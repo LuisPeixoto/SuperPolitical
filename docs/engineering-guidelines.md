@@ -378,3 +378,4 @@ secure, complete, sustainable, and able to compete worldwide with the best solut
 | `glib` 0.18, brought by the GTK layer of Tauri on Linux, has an advisory of moderate severity in functions the game does not call; Tauri has to move to a newer GTK first | 6, 14 | [#19](https://github.com/LuisPeixoto/SuperPolitical/issues/19) |
 | The installers are not signed, so Windows and macOS warn before opening them | 6 | [#20](https://github.com/LuisPeixoto/SuperPolitical/issues/20) |
 | Nobody who uses a screen reader every day has tried the interface; the rules and the keyboard paths were checked by programs | 11 | [#21](https://github.com/LuisPeixoto/SuperPolitical/issues/21) |
+| The installers of Windows and Linux were not run by hand, nor opened with the network off; on macOS both were | 2 | [#22](https://github.com/LuisPeixoto/SuperPolitical/issues/22) |

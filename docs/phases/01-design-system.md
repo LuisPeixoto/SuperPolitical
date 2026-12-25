@@ -6,7 +6,8 @@
 > - Sliders keep the native element, for the keyboard and screen readers, and only its drawing is ours. The select is fully ours.
 > - Pictures are compared in one browser. In the real webviews of the three systems the app measures its layout instead
 >   ([ADR 0004](../adr/0004-the-app-measures-itself.md)).
-> - The installers are built by the pipeline. Nobody has installed them by hand on Windows and Linux yet.
+> - The installers are built by the pipeline. The one for macOS was opened from the download, and a build of the same code ran with the network
+>   off. On Windows and Linux nobody did it by hand yet ([#22](https://github.com/LuisPeixoto/SuperPolitical/issues/22)).
 
 **Goal.** The visual language of the game exists as code, runs inside the desktop app on Windows, macOS and Linux, and is
 proven equal to the reference screens. From here on nobody draws a button: every screen is assembled from this kit.
