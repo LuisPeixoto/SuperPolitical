@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["apps/desktop/src-tauri"]
+members = ["crates/*", "apps/desktop/src-tauri"]
+default-members = ["crates/*"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,13 +12,19 @@ repository = "https://github.com/LuisPeixoto/SuperPolitical"
 publish = false
 
 [workspace.dependencies]
+sp-core = { path = "crates/sp-core" }
 dirs = "6"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+sha2 = "0.10"
 tempfile = "3"
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+
+# The engine is slow without optimization, and the tests simulate years.
+[profile.dev.package."*"]
+opt-level = 2
 
 [profile.release]
 codegen-units = 1

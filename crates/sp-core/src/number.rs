@@ -1,0 +1,182 @@
+//! Exact numbers. Nothing here rounds in a way that depends on the machine.
+
+use std::fmt;
+use std::iter::Sum;
+use std::ops::{Add, AddAssign, Neg, Sub, SubAssign};
+
+use crate::codec::{Decode, DecodeError, Encode, Reader, Writer};
+
+/// An amount in cents of a reference dollar of the year the data is from. Local currencies come with the economy (phase 4).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub struct Money(pub i64);
+
+impl Money {
+    pub const ZERO: Self = Self(0);
+
+    pub fn from_units(units: i64) -> Self {
+        Self(units.saturating_mul(100))
+    }
+}
+
+impl Add for Money {
+    type Output = Self;
+    fn add(self, other: Self) -> Self {
+        Self(self.0 + other.0)
+    }
+}
+
+impl Sub for Money {
+    type Output = Self;
+    fn sub(self, other: Self) -> Self {
+        Self(self.0 - other.0)
+    }
+}
+
+impl Neg for Money {
+    type Output = Self;
+    fn neg(self) -> Self {
+        Self(-self.0)
+    }
+}
+
+impl AddAssign for Money {
+    fn add_assign(&mut self, other: Self) {
+        self.0 += other.0;
+    }
+}
+
+impl SubAssign for Money {
+    fn sub_assign(&mut self, other: Self) {
+        self.0 -= other.0;
+    }
+}
+
+impl Sum for Money {
+    fn sum<I: Iterator<Item = Self>>(iter: I) -> Self {
+        iter.fold(Self::ZERO, Add::add)
+    }
+}
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let sign = if self.0 < 0 { "-" } else { "" };
+        write!(f, "{sign}{}.{:02}", self.0.unsigned_abs() / 100, self.0.unsigned_abs() % 100)
+    }
+}
+
+impl Encode for Money {
+    fn encode(&self, out: &mut Writer) {
+        self.0.encode(out);
+    }
+}
+
+impl Decode for Money {
+    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        i64::decode(from).map(Self)
+    }
+}
+
+/// A share or a probability between zero and almost four billion, with 32 bits after the point.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
+pub struct Rate(pub u64);
+
+impl Rate {
+    pub const ZERO: Self = Self(0);
+    pub const ONE: Self = Self(1 << 32);
+
+    /// `part` of every `whole`. Nothing out of nothing is zero.
+    pub fn of(part: u64, whole: u64) -> Self {
+        if whole == 0 {
+            return Self::ZERO;
+        }
+        Self(u64::try_from((u128::from(part) << 32) / u128::from(whole)).unwrap_or(u64::MAX))
+    }
+
+    /// The whole part and the 32 bits after the point of `count × rate`.
+    pub fn split(self, count: u64) -> (u64, u32) {
+        let product = u128::from(count) * u128::from(self.0);
+        (u64::try_from(product >> 32).unwrap_or(u64::MAX), product as u32)
+    }
+}
+
+impl Encode for Rate {
+    fn encode(&self, out: &mut Writer) {
+        self.0.encode(out);
+    }
+}
+
+impl Decode for Rate {
+    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        u64::decode(from).map(Self)
+    }
+}
+
+/// Divides `total` in proportion to the weights, in whole parts that add up exactly to it (largest remainder). Ties go to the first.
+/// Without any weight, the first gets everything; without anyone, there is nothing to divide.
+pub fn apportion(total: u64, weights: &[u64]) -> Vec<u64> {
+    let sum: u128 = weights.iter().map(|&w| u128::from(w)).sum();
+    let mut parts = vec![0; weights.len()];
+    if sum == 0 {
+        if let Some(first) = parts.first_mut() {
+            *first = total;
+        }
+        return parts;
+    }
+    let mut rest = total;
+    let mut remainders: Vec<(u128, usize)> = Vec::with_capacity(weights.len());
+    for (index, &weight) in weights.iter().enumerate() {
+        let product = u128::from(total) * u128::from(weight);
+        parts[index] = (product / sum) as u64;
+        rest -= parts[index];
+        remainders.push((product % sum, index));
+    }
+    // What is left is always less than the number of parts.
+    let rest = rest as usize;
+    if rest > 0 {
+        remainders.select_nth_unstable_by(rest - 1, |a, b| b.0.cmp(&a.0).then(a.1.cmp(&b.1)));
+        for &(_, index) in &remainders[..rest] {
+            parts[index] += 1;
+        }
+    }
+    parts
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_parts_always_add_up() {
+        let weights = [3, 0, 7, 7, 1_000_000_007, 13];
+        for total in [0, 1, 2, 5, 999, 8_200_000_000, u64::MAX] {
+            let parts = apportion(total, &weights);
+            assert_eq!(parts.iter().map(|&p| u128::from(p)).sum::<u128>(), u128::from(total));
+            assert_eq!(parts[1], 0, "no weight, no share");
+        }
+    }
+
+    #[test]
+    fn the_largest_remainder_wins_and_ties_go_to_the_first() {
+        assert_eq!(apportion(10, &[1, 1, 1]), [4, 3, 3]);
+        assert_eq!(apportion(1, &[49, 51]), [0, 1]);
+        assert_eq!(apportion(7, &[0, 0]), [7, 0]);
+        assert!(apportion(7, &[]).is_empty());
+    }
+
+    #[test]
+    fn a_rate_splits_what_is_whole_from_what_is_chance() {
+        let third = Rate::of(1, 3);
+        let (whole, fraction) = third.split(10);
+        assert_eq!(whole, 3);
+        assert!((1_431_655_700..1_431_655_770).contains(&fraction), "a third of 2^32, not {fraction}");
+        assert_eq!(Rate::of(5, 0), Rate::ZERO);
+        assert_eq!(Rate::ONE.split(42), (42, 0));
+    }
+
+    #[test]
+    fn money_is_written_with_its_cents() {
+        assert_eq!(Money(-5).to_string(), "-0.05");
+        assert_eq!(Money::from_units(1780).to_string(), "1780.00");
+        assert_eq!([Money(150), Money(-50)].into_iter().sum::<Money>(), Money(100));
+    }
+}
