@@ -94,7 +94,10 @@ impl Offices {
                         continue;
                     }
                     let mut random = Random::new(today.seed, stream::BEGINNING, office as u32, today.day);
-                    let person = today.people.invent(geography, country, tier.ages(), today.day, began, &mut random);
+                    // Old enough to have been elected years ago.
+                    let (youngest, oldest) = tier.ages();
+                    let person =
+                        today.people.invent(geography, country, (youngest + 12, oldest), today.day, began, &mut random);
                     offices.since[office] =
                         running_since(&rule, today.day).unwrap_or(today.day.plus_days(-(random.below(3650) as i32)));
                     offices.terms[office] = 1 + random.below(u32::from(rule.limit).clamp(1, 3)) as u8;

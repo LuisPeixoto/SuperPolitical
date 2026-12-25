@@ -189,7 +189,7 @@ macro_rules! codec {
         }
 
         impl $crate::codec::Decode for $name {
-            fn decode(from: &mut $crate::codec::Reader<'_>) -> Result<Self, $crate::codec::DecodeError> {
+            fn decode(from: &mut $crate::codec::Reader<'_>) -> ::std::result::Result<Self, $crate::codec::DecodeError> {
                 Ok(Self { $($field: $crate::codec::Decode::decode(from)?),* })
             }
         }

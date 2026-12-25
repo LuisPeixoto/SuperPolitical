@@ -1,0 +1,355 @@
+//! A game on disk: one SQLite file with the record of events and full copies of the world (ADR 0007).
+
+use std::fmt;
+use std::io::Read;
+use std::path::Path;
+use std::sync::Arc;
+
+use rusqlite::{Connection, ErrorCode, OpenFlags, OptionalExtension, Row, Transaction, params};
+use sp_core::codec::{Fingerprint, decode, encode};
+use sp_core::{Date, Effect, Event, EventId, EventKind, PersonId, Place};
+use sp_engine::{World, WorldError};
+use sp_geo::Geography;
+
+/// “SPOL”, which tells this file from any other SQLite file.
+const APPLICATION: i32 = 0x5350_4f4c;
+const FORMAT: i32 = 1;
+/// The copy of the largest world after 30 years has about 50 MB. More than this is damage or an attack.
+const LARGEST_COPY: u64 = 1 << 30;
+/// A copy of one year in every so many stays for good.
+const KEPT_YEARS: i32 = 5;
+
+const TABLES: &str = "
+CREATE TABLE game (id INTEGER PRIMARY KEY CHECK (id = 1), seed INTEGER NOT NULL, start INTEGER NOT NULL, package BLOB NOT NULL, countries TEXT) STRICT;
+CREATE TABLE copies (day INTEGER PRIMARY KEY, next_event INTEGER NOT NULL, fingerprint BLOB NOT NULL, state BLOB NOT NULL) STRICT;
+CREATE TABLE events (id INTEGER PRIMARY KEY, day INTEGER NOT NULL, kind INTEGER NOT NULL, place INTEGER NOT NULL, details BLOB NOT NULL) STRICT;
+CREATE INDEX events_by_place ON events (place, id);
+CREATE TABLE event_people (person INTEGER NOT NULL, event INTEGER NOT NULL, PRIMARY KEY (person, event)) STRICT, WITHOUT ROWID;
+";
+
+#[derive(Debug)]
+pub enum SaveError {
+    /// The file is not a game.
+    NotAGame,
+    /// Another program has this game open.
+    InUse,
+    /// Made by a version of the game that writes another format.
+    OtherFormat(i32),
+    /// There is already a file with this name.
+    AlreadyExists,
+    /// No copy of the world in the file can be opened.
+    NothingToOpen(WorldError),
+    /// The date is before the game or after what was lived.
+    NotLivedYet(Date),
+    Disk(rusqlite::Error),
+    File(std::io::Error),
+}
+
+impl fmt::Display for SaveError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NotAGame => write!(f, "This file is not a game of Superpolitical."),
+            Self::InUse => write!(f, "This game is open in another window. Close it there first."),
+            Self::OtherFormat(format) => {
+                write!(f, "This game has format {format} and this version opens format {FORMAT}.")
+            }
+            Self::AlreadyExists => write!(f, "There is already a file with this name. Choose another one."),
+            Self::NothingToOpen(why) => write!(f, "{why} There is no other copy in this game."),
+            Self::NotLivedYet(day) => write!(f, "This game has no {day}."),
+            Self::Disk(why) => write!(f, "The game could not be read or written: {why}."),
+            Self::File(why) => write!(f, "The game could not be read or written: {why}."),
+        }
+    }
+}
+
+impl std::error::Error for SaveError {}
+
+impl From<rusqlite::Error> for SaveError {
+    fn from(error: rusqlite::Error) -> Self {
+        match error.sqlite_error_code() {
+            Some(ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked) => Self::InUse,
+            Some(ErrorCode::NotADatabase) => Self::NotAGame,
+            _ => Self::Disk(error),
+        }
+    }
+}
+
+type Result<T> = std::result::Result<T, SaveError>;
+
+pub struct Game {
+    disk: Connection,
+    geography: Arc<Geography>,
+    package: Fingerprint,
+}
+
+impl Game {
+    /// Starts a file for a world and saves it. `countries` says which ones it has, when it does not have them all.
+    pub fn create(
+        path: &Path,
+        world: &mut World,
+        geography: Arc<Geography>,
+        package: Fingerprint,
+        countries: Option<&str>,
+    ) -> Result<Self> {
+        if path.exists() {
+            return Err(SaveError::AlreadyExists);
+        }
+        let disk = connect(path, OpenFlags::SQLITE_OPEN_CREATE)?;
+        disk.pragma_update(None, "application_id", APPLICATION)?;
+        disk.pragma_update(None, "user_version", FORMAT)?;
+        disk.execute_batch(TABLES)?;
+        disk.execute(
+            "INSERT INTO game VALUES (1, ?1, ?2, ?3, ?4)",
+            params![world.seed().0.cast_signed(), world.start().days(), package.0, countries],
+        )?;
+        let mut game = Self { disk, geography, package };
+        game.save(world)?;
+        Ok(game)
+    }
+
+    /// Opens a game in its latest copy that is whole. `load` receives the countries of the game and returns its geography.
+    pub fn open(
+        path: &Path,
+        load: impl FnOnce(Option<&str>) -> (Arc<Geography>, Fingerprint),
+    ) -> Result<(Self, World)> {
+        let disk = connect(path, OpenFlags::empty())?;
+        let application: i32 = disk.pragma_query_value(None, "application_id", |row| row.get(0))?;
+        if application != APPLICATION {
+            return Err(SaveError::NotAGame);
+        }
+        let format: i32 = disk.pragma_query_value(None, "user_version", |row| row.get(0))?;
+        if format != FORMAT {
+            return Err(SaveError::OtherFormat(format));
+        }
+        let countries: Option<String> = disk.query_row("SELECT countries FROM game", [], |row| row.get(0))?;
+        let (geography, package) = load(countries.as_deref());
+        let mut game = Self { disk, geography, package };
+        let world = game.latest()?;
+        game.forget_after(&world)?;
+        Ok((game, world))
+    }
+
+    /// Writes the new events and a full copy, all or nothing. After this, the world no longer needs to remember them.
+    pub fn save(&mut self, world: &mut World) -> Result<()> {
+        let snapshot = world.snapshot();
+        let state = zstd::encode_all(snapshot.as_slice(), 1).map_err(SaveError::File)?;
+        let writing = self.disk.transaction()?;
+        for (id, event) in world.log().iter() {
+            write_event(&writing, id, event)?;
+        }
+        writing.execute(
+            "INSERT OR REPLACE INTO copies VALUES (?1, ?2, ?3, ?4)",
+            params![world.today().days(), world.log().next().0.cast_signed(), Fingerprint::of(&snapshot).0, state],
+        )?;
+        forget_old_copies(&writing)?;
+        writing.commit()?;
+        world.drop_saved_events();
+        Ok(())
+    }
+
+    /// The world as it was on a day: the nearest copy before it, and the days since then lived again.
+    pub fn at(&self, day: Date) -> Result<World> {
+        let last: Option<i32> = self.disk.query_row("SELECT max(day) FROM copies", [], |row| row.get(0))?;
+        let days: Vec<i32> = self
+            .disk
+            .prepare("SELECT day FROM copies WHERE day <= ?1 ORDER BY day DESC")?
+            .query_map([day.days()], |row| row.get(0))?
+            .collect::<rusqlite::Result<_>>()?;
+        let mut world = None;
+        if last.is_some_and(|last| day.days() <= last) {
+            world = days.into_iter().find_map(|copy| self.copy(copy).ok());
+        }
+        let mut world = world.ok_or(SaveError::NotLivedYet(day))?;
+        while world.today() < day {
+            world.advance();
+        }
+        Ok(world)
+    }
+
+    /// The days that have a full copy.
+    pub fn copies(&self) -> Result<Vec<Date>> {
+        let mut query = self.disk.prepare("SELECT day FROM copies ORDER BY day")?;
+        let days = query.query_map([], |row| row.get(0).map(Date::from_days))?;
+        Ok(days.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn event(&self, id: EventId) -> Result<Option<Event>> {
+        let mut query = self.disk.prepare_cached("SELECT id, day, kind, place, details FROM events WHERE id = ?1")?;
+        Ok(query.query_row([id.0.cast_signed()], read_event).optional()?.map(|(_, event)| event))
+    }
+
+    /// The latest events of a place, the newest first.
+    pub fn events_at(&self, place: Place, limit: u32) -> Result<Vec<(EventId, Event)>> {
+        let mut query = self.disk.prepare_cached(
+            "SELECT id, day, kind, place, details FROM events WHERE place = ?1 ORDER BY id DESC LIMIT ?2",
+        )?;
+        let events = query.query_map(params![place_key(place), limit], read_event)?;
+        Ok(events.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The latest events of a person, the newest first.
+    pub fn events_of(&self, person: PersonId, limit: u32) -> Result<Vec<(EventId, Event)>> {
+        let mut query = self.disk.prepare_cached(
+            "SELECT id, day, kind, place, details FROM event_people JOIN events ON events.id = event WHERE person = ?1 ORDER BY event DESC LIMIT ?2",
+        )?;
+        let events = query.query_map(params![person.0, limit], read_event)?;
+        Ok(events.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn count_events(&self) -> Result<u64> {
+        Ok(self.disk.query_row("SELECT count(*) FROM events", [], |row| row.get::<_, i64>(0))?.cast_unsigned())
+    }
+
+    /// What must be true in a file, besides what the world checks about itself. Returns every fault, in words.
+    pub fn verify(&self) -> Result<Vec<String>> {
+        let mut faults = Vec::new();
+        let answer: String = self.disk.query_row("PRAGMA integrity_check(1)", [], |row| row.get(0))?;
+        if answer != "ok" {
+            faults.push(format!("the file is damaged: {answer}"));
+        }
+        for day in self.copies()? {
+            if let Err(why) = self.copy(day.days()) {
+                faults.push(format!("the copy of {day}: {why}"));
+            }
+        }
+        let next: i64 =
+            self.disk.query_row("SELECT next_event FROM copies ORDER BY day DESC LIMIT 1", [], |row| row.get(0))?;
+        let (count, last): (i64, i64) =
+            self.disk.query_row("SELECT count(*), max(id) FROM events", [], |row| Ok((row.get(0)?, row.get(1)?)))?;
+        if count != next || last != next - 1 {
+            faults.push(format!("the record has {count} events and the world lived {next}"));
+        }
+        let mut query = self.disk.prepare("SELECT id, day, kind, place, details FROM events ORDER BY id")?;
+        for event in query.query_map([], read_event)? {
+            let (id, event) = event?;
+            if event.causes.iter().any(|cause| *cause >= id)
+                || (event.causes.is_empty() && event.kind != EventKind::WorldBegan)
+            {
+                faults.push(format!("event {} has no cause before it", id.0));
+            }
+        }
+        Ok(faults)
+    }
+
+    fn latest(&self) -> Result<World> {
+        let mut query = self.disk.prepare("SELECT day FROM copies ORDER BY day DESC")?;
+        let mut problem = None;
+        for day in query.query_map([], |row| row.get(0))? {
+            match self.copy(day?) {
+                Ok(world) => return Ok(world),
+                Err(why) => problem = problem.or(Some(why)),
+            }
+        }
+        Err(problem.map_or(SaveError::NotAGame, SaveError::NothingToOpen))
+    }
+
+    fn copy(&self, day: i32) -> std::result::Result<World, WorldError> {
+        let damaged = || WorldError::Inconsistent("the file is damaged");
+        let (promised, state): (Vec<u8>, Vec<u8>) = self
+            .disk
+            .query_row("SELECT fingerprint, state FROM copies WHERE day = ?1", [day], |row| {
+                Ok((row.get(0)?, row.get(1)?))
+            })
+            .map_err(|_| damaged())?;
+        let mut snapshot = Vec::new();
+        zstd::Decoder::new(state.as_slice())
+            .and_then(|decoder| decoder.take(LARGEST_COPY).read_to_end(&mut snapshot))
+            .map_err(|_| damaged())?;
+        if Fingerprint::of(&snapshot).0.as_slice() != promised {
+            return Err(damaged());
+        }
+        World::restore(self.geography.clone(), self.package, &snapshot)
+    }
+
+    /// When the latest copy was damaged and an older one was opened, what came after it will be lived again.
+    fn forget_after(&mut self, world: &World) -> Result<()> {
+        let next = world.log().next().0.cast_signed();
+        let writing = self.disk.transaction()?;
+        writing.execute("DELETE FROM event_people WHERE event >= ?1", [next])?;
+        writing.execute("DELETE FROM events WHERE id >= ?1", [next])?;
+        writing.execute("DELETE FROM copies WHERE day > ?1", [world.today().days()])?;
+        Ok(writing.commit()?)
+    }
+}
+
+/// Opens the file for one program only, ready to survive a loss of power, and without trusting what is inside.
+fn connect(path: &Path, extra: OpenFlags) -> Result<Connection> {
+    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX | extra;
+    let disk = Connection::open_with_flags(path, flags)?;
+    disk.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true)?;
+    disk.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_TRUSTED_SCHEMA, false)?;
+    disk.pragma_update(None, "locking_mode", "EXCLUSIVE")?;
+    disk.pragma_update(None, "journal_mode", "WAL")?;
+    disk.pragma_update(None, "synchronous", "FULL")?;
+    Ok(disk)
+}
+
+/// The two latest copies stay, and the first one of every fifth year.
+fn forget_old_copies(writing: &Transaction<'_>) -> Result<()> {
+    let days: Vec<i32> = writing
+        .prepare("SELECT day FROM copies ORDER BY day")?
+        .query_map([], |row| row.get(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    let mut last_kept = None;
+    for (position, &day) in days.iter().enumerate() {
+        let period = Date::from_days(day).year().div_euclid(KEPT_YEARS);
+        if position + 2 >= days.len() || last_kept != Some(period) {
+            last_kept = Some(period);
+        } else {
+            writing.execute("DELETE FROM copies WHERE day = ?1", [day])?;
+        }
+    }
+    Ok(())
+}
+
+/// A place as one number, to search by it: the level and the identifier.
+fn place_key(place: Place) -> i64 {
+    let (level, id) = match place {
+        Place::World => (0, 0),
+        Place::Country(id) => (1, id.0),
+        Place::Region(id) => (2, id.0),
+        Place::Municipality(id) => (3, id.0),
+        Place::Locality(id) => (4, id.0),
+    };
+    level << 32 | i64::from(id)
+}
+
+/// The kind and the place are also columns, to search by them. The whole event is in the details.
+fn write_event(writing: &Transaction<'_>, id: EventId, event: &Event) -> Result<()> {
+    let id = id.0.cast_signed();
+    writing.prepare_cached("INSERT INTO events VALUES (?1, ?2, ?3, ?4, ?5)")?.execute(params![
+        id,
+        event.day.days(),
+        event.kind as u16,
+        place_key(event.place),
+        encode(&Details {
+            place: event.place,
+            people: event.people.clone(),
+            causes: event.causes.clone(),
+            effects: event.effects.clone()
+        })
+    ])?;
+    for person in &event.people {
+        writing.prepare_cached("INSERT OR IGNORE INTO event_people VALUES (?1, ?2)")?.execute(params![person.0, id])?;
+    }
+    Ok(())
+}
+
+struct Details {
+    place: Place,
+    people: Vec<PersonId>,
+    causes: Vec<EventId>,
+    effects: Vec<Effect>,
+}
+
+sp_core::codec!(Details { place, people, causes, effects });
+
+fn read_event(row: &Row<'_>) -> rusqlite::Result<(EventId, Event)> {
+    let damaged =
+        |column, why| rusqlite::Error::FromSqlConversionFailure(column, rusqlite::types::Type::Blob, Box::new(why));
+    let details: Details = decode(row.get_ref(4)?.as_blob()?).map_err(|why| damaged(4, why))?;
+    let kind: EventKind = decode(&row.get::<_, u16>(2)?.to_le_bytes()).map_err(|why| damaged(2, why))?;
+    let Details { place, people, causes, effects } = details;
+    let event = Event { day: Date::from_days(row.get(1)?), kind, place, people, causes, effects };
+    Ok((EventId(row.get::<_, i64>(0)?.cast_unsigned()), event))
+}

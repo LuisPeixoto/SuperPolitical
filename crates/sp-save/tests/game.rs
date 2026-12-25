@@ -1,0 +1,137 @@
+//! Games on disk, whole and damaged.
+
+use std::fs;
+use std::path::Path;
+use std::sync::{Arc, LazyLock};
+
+use sp_core::codec::Fingerprint;
+use sp_core::{Date, EventKind, Place, Seed};
+use sp_engine::World;
+use sp_geo::{Geography, package};
+use sp_save::{Game, SaveError};
+
+static DATA: LazyLock<(Arc<Geography>, Fingerprint)> = LazyLock::new(|| {
+    let bytes = fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
+    let (geography, _, fingerprint) = package::read(&bytes).unwrap();
+    (Arc::new(geography.keep(&["PT", "UY"])), fingerprint)
+});
+
+fn date(text: &str) -> Date {
+    text.parse().unwrap()
+}
+
+fn create(path: &Path) -> (Game, World) {
+    let mut world = World::new(DATA.0.clone(), DATA.1, Seed(1), date("2026-01-01"));
+    let game = Game::create(path, &mut world, DATA.0.clone(), DATA.1, Some("PT,UY")).unwrap();
+    (game, world)
+}
+
+fn open(path: &Path) -> Result<(Game, World), SaveError> {
+    Game::open(path, |countries| {
+        assert_eq!(countries, Some("PT,UY"));
+        (DATA.0.clone(), DATA.1)
+    })
+}
+
+/// Lives until a day, saving on the first of each month.
+fn live(game: &mut Game, world: &mut World, until: Date) {
+    while world.today() < until {
+        world.advance();
+        if world.today().is_due(sp_core::Cadence::Monthly) {
+            game.save(world).unwrap();
+        }
+    }
+}
+
+#[test]
+fn a_game_goes_on_from_where_it_was_saved() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("a.world");
+    let (mut game, mut world) = create(&path);
+    live(&mut game, &mut world, date("2028-03-01"));
+    drop(game);
+    let (mut game, mut again) = open(&path).unwrap();
+    assert_eq!((again.today(), again.fingerprint()), (world.today(), world.fingerprint()));
+    live(&mut game, &mut again, date("2029-01-01"));
+    while world.today() < again.today() {
+        world.advance();
+    }
+    assert_eq!(world.fingerprint(), again.fingerprint());
+    assert_eq!(game.verify().unwrap(), Vec::<String>::new());
+}
+
+#[test]
+fn any_day_can_be_seen_again_and_few_copies_are_kept() {
+    let folder = tempfile::tempdir().unwrap();
+    let (mut game, mut world) = create(&folder.path().join("a.world"));
+    live(&mut game, &mut world, date("2027-05-17"));
+    let expected = world.fingerprint();
+    live(&mut game, &mut world, date("2032-04-01"));
+    assert_eq!(game.at(date("2027-05-17")).unwrap().fingerprint(), expected);
+    let copies: Vec<String> = game.copies().unwrap().iter().map(Date::to_string).collect();
+    assert_eq!(copies, ["2026-01-01", "2030-01-01", "2032-03-01", "2032-04-01"]);
+    for never in ["2025-12-31", "2032-04-02"] {
+        assert!(matches!(game.at(date(never)), Err(SaveError::NotLivedYet(_))));
+    }
+}
+
+#[test]
+fn the_record_answers_who_where_and_why() {
+    let folder = tempfile::tempdir().unwrap();
+    let (mut game, mut world) = create(&folder.path().join("a.world"));
+    live(&mut game, &mut world, date("2030-04-01"));
+    let uruguay = Place::Country(world.geography().country_by_code("UY").unwrap());
+    let (head, ..) = world.state().offices.holder(world.geography(), uruguay).unwrap();
+    let events = game.events_of(head, 10).unwrap();
+    let took = events.iter().find(|(_, event)| event.kind == EventKind::TookOffice).unwrap();
+    assert_eq!((took.1.day, took.1.place), (date("2030-03-01"), uruguay));
+    let cause = game.event(took.1.causes[0]).unwrap().unwrap();
+    assert_eq!((cause.kind, cause.day), (EventKind::ElectionHeld, date("2029-10-28")));
+    assert!(game.events_at(uruguay, 100).unwrap().iter().any(|(id, _)| *id == took.1.causes[0]));
+}
+
+#[test]
+fn a_damaged_copy_costs_one_month_and_not_the_game() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("a.world");
+    let (mut game, mut world) = create(&path);
+    live(&mut game, &mut world, date("2026-06-01"));
+    drop(game);
+    let disk = rusqlite::Connection::open(&path).unwrap();
+    disk.execute("UPDATE copies SET state = zeroblob(length(state)) WHERE day = (SELECT max(day) FROM copies)", [])
+        .unwrap();
+    drop(disk);
+    let (mut game, mut again) = open(&path).unwrap();
+    assert_eq!(again.today(), date("2026-05-01"));
+    live(&mut game, &mut again, date("2026-06-01"));
+    assert_eq!(again.fingerprint(), world.fingerprint());
+    assert_eq!(game.verify().unwrap(), Vec::<String>::new());
+}
+
+#[test]
+fn what_is_not_a_game_is_refused_with_a_reason() {
+    let folder = tempfile::tempdir().unwrap();
+    let text = folder.path().join("text.world");
+    fs::write(&text, "this is a letter to my grandmother, long enough to be taken for something else").unwrap();
+    assert!(matches!(open(&text), Err(SaveError::NotAGame)));
+    let other = folder.path().join("other.world");
+    rusqlite::Connection::open(&other).unwrap().execute_batch("CREATE TABLE a (b)").unwrap();
+    assert!(matches!(open(&other), Err(SaveError::NotAGame)));
+
+    let path = folder.path().join("a.world");
+    let (game, _) = create(&path);
+    assert!(matches!(open(&path), Err(SaveError::InUse)));
+    drop(game);
+    assert!(matches!(
+        Game::create(
+            &path,
+            &mut World::new(DATA.0.clone(), DATA.1, Seed(1), date("2026-01-01")),
+            DATA.0.clone(),
+            DATA.1,
+            None
+        ),
+        Err(SaveError::AlreadyExists)
+    ));
+    rusqlite::Connection::open(&path).unwrap().pragma_update(None, "user_version", 9).unwrap();
+    assert!(matches!(open(&path), Err(SaveError::OtherFormat(9))));
+}
