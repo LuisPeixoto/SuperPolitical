@@ -1,12 +1,13 @@
-//! Builds `data/world.pack`, the only file of real data the game needs, from the sources in `data/sources.json` (DAD-09).
+//! Builds `data/world.pack` and `data/shapes.pack`, the only files of real data the game needs, from the sources in `data/sources.json` (DAD-09).
 //!
-//!     sp-import <folder of the sources> <package to write>
+//!     sp-import <folder of the sources> <folder to write>
 //!
 //! It runs from the root of the repository. The same sources and rules give the same bytes on every system.
 
 mod decimal;
 mod estimates;
 mod hierarchy;
+mod outlines;
 mod rules;
 mod sources;
 
@@ -15,7 +16,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use sp_geo::geography::NewCountry;
-use sp_geo::{Confidence, Country, Fact, Field, Geography, SpecialArea, package};
+use sp_geo::{Confidence, Country, Fact, Field, Geography, SpecialArea, package, shapes};
 
 use crate::decimal::decimal;
 use crate::estimates::{Methods, Statistics};
@@ -26,16 +27,11 @@ use crate::sources::{BrazilRow, CountryRow, Files, PlaceRow, Result, Row};
 fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().skip(1).collect();
     let [sources, output] = &arguments[..] else {
-        eprintln!("Usage: sp-import <folder of the sources> <package to write>");
+        eprintln!("Usage: sp-import <folder of the sources> <folder to write>");
         return ExitCode::from(2);
     };
-    match build(Path::new("data"), Path::new(sources))
-        .and_then(|bytes| std::fs::write(output, &bytes).map(|()| bytes.len()).map_err(|e| format!("{output}: {e}")))
-    {
-        Ok(size) => {
-            println!("{output}: {} KB", size / 1024);
-            ExitCode::SUCCESS
-        }
+    match build(Path::new("data"), Path::new(sources), Path::new(output)) {
+        Ok(()) => ExitCode::SUCCESS,
         Err(why) => {
             eprintln!("{why}");
             ExitCode::FAILURE
@@ -43,7 +39,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn build(data: &Path, sources: &Path) -> Result<Vec<u8>> {
+fn build(data: &Path, sources: &Path, output: &Path) -> Result<()> {
     let files = Files::open(&data.join("sources.json"), sources)?;
     let rules = Rules::read(&data.join("rules"))?;
     let countries = sources::countries(&files)?;
@@ -124,7 +120,21 @@ fn build(data: &Path, sources: &Path) -> Result<Vec<u8>> {
         world.localities.names.len(),
         world.methods.len()
     );
-    package::write(world, files.provenance).map_err(|e| e.to_string())
+    let drawn = outlines::build(&files, &world, &areas)?;
+    println!(
+        "{} outlines with {} points, {} lines",
+        drawn.outline_points.len(),
+        drawn.outlines.len() / 2,
+        drawn.line_points.len()
+    );
+    let save = |name: &str, bytes: &[u8]| {
+        println!("{name}: {} KB", bytes.len() / 1024);
+        std::fs::write(output.join(name), bytes).map_err(|e| format!("{name}: {e}"))
+    };
+    let packed = package::write(world, files.provenance).map_err(|e| e.to_string())?;
+    let (_, _, fingerprint) = package::read(&packed).map_err(|e| e.to_string())?;
+    save("world.pack", &packed)?;
+    save("shapes.pack", &shapes::write(&drawn, fingerprint).map_err(|e| e.to_string())?)
 }
 
 fn report(country: &CountryRow, level: &Level, populations: &[u64]) {

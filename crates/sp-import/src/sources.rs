@@ -298,6 +298,15 @@ pub fn natural_earth(files: &Files) -> Result<Vec<Row>> {
     dbase(&files.unzip(name, ".dbf")?).ok_or_else(|| format!("{name}: the table is damaged"))
 }
 
+impl Files {
+    /// The first divisions of every country in Natural Earth: the table and the file of the shapes.
+    pub fn divisions(&self) -> Result<(Vec<Row>, Vec<u8>)> {
+        let name = "natural-earth-admin1.zip";
+        let table = dbase(&self.unzip(name, ".dbf")?).ok_or_else(|| format!("{name}: the table is damaged"))?;
+        Ok((table, self.unzip(name, ".shp")?))
+    }
+}
+
 fn dbase(bytes: &[u8]) -> Option<Vec<Row>> {
     let short = |at: usize| Some(usize::from(u16::from_le_bytes([*bytes.get(at)?, *bytes.get(at + 1)?])));
     let count = u32::from_le_bytes(bytes.get(4..8)?.try_into().ok()?);

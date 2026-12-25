@@ -4,7 +4,7 @@ Everything a new game knows about the world is in `data/world.pack`, built by on
 
 ```bash
 node tools/fetch-data.mjs
-cargo run --release -p sp-import -- ~/.cache/superpolitical-data/2026-12-25 data/world.pack
+cargo run --release -p sp-import -- ~/.cache/superpolitical-data/2026-12-25 data
 ```
 
 The first command downloads the sources from the archive in the [releases](https://github.com/LuisPeixoto/SuperPolitical/releases) of this
