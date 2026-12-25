@@ -17,8 +17,11 @@ sp-engine = { path = "crates/sp-engine" }
 sp-geo = { path = "crates/sp-geo" }
 sp-people = { path = "crates/sp-people" }
 sp-politics = { path = "crates/sp-politics" }
+sp-save = { path = "crates/sp-save" }
+clap = { version = "4", features = ["derive"] }
 dirs = "6"
 rayon = "1"
+rusqlite = { version = "0.44", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"
@@ -30,6 +33,9 @@ zstd = { version = "0.13", default-features = false }
 unsafe_code = "forbid"
 
 # The engine is slow without optimization, and the tests simulate years.
+[profile.dev]
+opt-level = 1
+
 [profile.dev.package."*"]
 opt-level = 2
 
