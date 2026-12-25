@@ -374,6 +374,7 @@ secure, complete, sustainable, and able to compete worldwide with the best solut
 | Gap | Section | Issue |
 |---|---|---|
 | The licence of the project is not decided | 1 | [#15](https://github.com/LuisPeixoto/SuperPolitical/issues/15) |
-| The reference has no hover, focus, loading, empty or error states; phase 1 designs them | 4 | [#16](https://github.com/LuisPeixoto/SuperPolitical/issues/16) |
-| The bundled font covers Latin only; phase 1 brings Latin Extended | 11 | [#17](https://github.com/LuisPeixoto/SuperPolitical/issues/17) |
 | Links between the reference pages were checked by a script, not by a person clicking through them | 2 | [#18](https://github.com/LuisPeixoto/SuperPolitical/issues/18) |
+| `glib` 0.18, brought by the GTK layer of Tauri on Linux, has an advisory of moderate severity in functions the game does not call; Tauri has to move to a newer GTK first | 6, 14 | [#19](https://github.com/LuisPeixoto/SuperPolitical/issues/19) |
+| The installers are not signed, so Windows and macOS warn before opening them | 6 | [#20](https://github.com/LuisPeixoto/SuperPolitical/issues/20) |
+| Nobody who uses a screen reader every day has tried the interface; the rules and the keyboard paths were checked by programs | 11 | [#21](https://github.com/LuisPeixoto/SuperPolitical/issues/21) |
