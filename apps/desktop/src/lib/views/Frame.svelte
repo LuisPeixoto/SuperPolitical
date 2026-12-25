@@ -1,12 +1,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { ask } from "../engine/client.ts";
-  import type { Answers, SummaryName } from "../engine/types.ts";
+  import type { Answers, EconomySummary, IndicatorName, SummaryName } from "../engine/types.ts";
   import { i18n } from "../i18n/index.svelte.ts";
   import Shell from "../shell/Shell.svelte";
-  import type { HeaderFigure, Section } from "../shell/types.ts";
+  import type { AreaName, HeaderFigure, Section } from "../shell/types.ts";
   import { asDate, format, game } from "../stores/game.svelte.ts";
   import type { Settings } from "../stores/settings.svelte.ts";
+  import type { Tone } from "../ui/types.ts";
+  import { changeOf, valueOf } from "../world/economy.ts";
   import { portrait, profession, summary } from "../world/text.ts";
 
   /** The frame of every screen of an open game: who plays, how the world is, the clock and where to go. */
@@ -15,39 +17,72 @@
     area,
     section,
     children,
-  }: { settings: Settings; area: "world" | "news" | "character" | "settings"; section: string; children: Snippet } =
-    $props();
+  }: { settings: Settings; area: AreaName; section: string; children: Snippet } = $props();
 
   const m = $derived(i18n.m);
   let me = $state.raw<Answers["person"] | null>(null);
   let numbers = $state.raw<Answers["summary"] | null>(null);
-  const country = $derived(me?.country.id ?? null);
 
   $effect(() => {
     void game.month;
     if (!game.open) return;
     void (async () => {
       me = await ask("person", { id: null }).catch(() => null);
+      game.home = me?.country.id ?? null;
       numbers = await ask("summary", { country: me?.country.id ?? null }).catch(() => null);
     })();
   });
 
-  const names: readonly SummaryName[] = ["people", "births", "deaths", "children", "old"];
-  const figures = $derived<HeaderFigure[]>(
-    numbers
-      ? names.map((name) => {
-          const { value, change, trend } = numbers![name];
+  // Of a country, its economy (INT-03). Of the world alone, its people.
+  const money: { name: EconomySummary; opens: IndicatorName; tone: Tone; essential?: boolean }[] = [
+    { name: "product", opens: "product", tone: "positive", essential: true },
+    { name: "inflation", opens: "inflation", tone: "warning", essential: true },
+    { name: "idle", opens: "idle", tone: "party-1", essential: true },
+    { name: "policy", opens: "policy", tone: "party-2" },
+    { name: "dollar", opens: "dollar", tone: "party-3" },
+    { name: "debt", opens: "debt", tone: "warning" },
+    { name: "approval", opens: "approval", tone: "you", essential: true },
+  ];
+  const lived = $derived(
+    numbers?.approval
+      ? money.map(({ name, opens, tone, essential }): HeaderFigure => {
+          const told = numbers![name]!;
           return {
             label: m.summary[name],
-            value: summary(name, value),
-            change: change === null ? undefined : `${format().signed(change)}${name === "people" ? "%" : ""}`,
-            tone:
-              name === "deaths" ? "critical" : name === "old" ? "warning" : name === "people" ? "party-1" : "positive",
-            trend: trend.length > 1 ? trend : [value, value],
-            essential: name === "people" || name === "births" || name === "deaths",
+            value: valueOf(name, told.value, numbers!.money?.code ?? "USD"),
+            change: changeOf(name, told),
+            tone,
+            trend: told.trend.length > 1 ? told.trend : [told.value, told.value],
+            essential,
+            href: `#/indicator/${opens}`,
           };
         })
       : [],
+  );
+  const names: readonly SummaryName[] = ["people", "births", "deaths", "children", "old"];
+  const figures = $derived<HeaderFigure[]>(
+    lived.length
+      ? lived
+      : numbers
+        ? names.map((name) => {
+            const { value, change, trend } = numbers![name];
+            return {
+              label: m.summary[name],
+              value: summary(name, value),
+              change: change === null ? undefined : `${format().signed(change)}${name === "people" ? "%" : ""}`,
+              tone:
+                name === "deaths"
+                  ? "critical"
+                  : name === "old"
+                    ? "warning"
+                    : name === "people"
+                      ? "party-1"
+                      : "positive",
+              trend: trend.length > 1 ? trend : [value, value],
+              essential: name === "people" || name === "births" || name === "deaths",
+            };
+          })
+        : [],
   );
   const day = $derived(game.day === undefined ? null : asDate(game.day));
   const date = $derived(day ? { day: format().date(day), time: format().weekday(day) } : undefined);
@@ -59,11 +94,16 @@
 
   const areas = $derived([
     { id: "world", label: m.areas.world, icon: "world", href: "#/world" },
+    { id: "government", label: m.nav.government, icon: "government", href: "#/budget" },
+    { id: "economy", label: m.nav.economy, icon: "economy", href: "#/economy" },
+    { id: "society", label: m.nav.society, icon: "society", href: "#/society" },
+    { id: "business", label: m.nav.business, icon: "business", href: "#/companies" },
     { id: "news", label: m.areas.news, icon: "news", href: "#/news" },
     ...(me ? [{ id: "character", label: m.areas.character, icon: "character", href: "#/me" }] : []),
+    { id: "statistics", label: m.nav.statistics, icon: "statistics", href: "#/indicator/inflation" },
     { id: "settings", label: m.areas.settings, icon: "settings", href: "#/settings" },
   ]);
-  const chosen = $derived(game.country ?? country ?? 0);
+  const chosen = $derived(game.subject);
   const sections = $derived<Section[]>(
     {
       world: [
@@ -72,6 +112,20 @@
         ...(game.town === null ? [] : [{ label: m.world.city, href: `#/city/${game.town}` }]),
         { label: m.world.history, href: "#/history" },
       ],
+      government: [{ label: m.nav.budget, href: "#/budget" }],
+      economy: [
+        { label: m.nav.dashboard, href: "#/economy" },
+        { label: m.nav.bank, href: "#/bank" },
+        { label: m.nav.trade, href: "#/trade" },
+      ],
+      society: [
+        { label: m.nav.population, href: "#/society" },
+        { label: m.nav.services, href: "#/services" },
+        { label: m.nav.safety, href: "#/safety" },
+        { label: m.nav.migration, href: "#/migration" },
+      ],
+      business: [{ label: m.nav.companies, href: "#/companies" }],
+      statistics: [{ label: m.nav.indicator, href: "#/indicator" }],
       news: [{ label: m.news.title, href: "#/news" }],
       character: [{ label: m.profile.title, href: "#/me" }],
       settings: [

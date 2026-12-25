@@ -2,7 +2,7 @@ import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import type { Answers, Asked, Pulse, Questions } from "./types.ts";
 
 /** The version of the questions this interface knows. The engine says its own, and both must be the same. */
-export const CONTRACT = 1;
+export const CONTRACT = 2;
 
 // Unit tests have no window at all.
 const framed = typeof window !== "undefined" && window.top !== window;

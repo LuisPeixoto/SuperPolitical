@@ -109,6 +109,7 @@ export class PlacesLayer implements CustomLayerInterface {
   #steps?: WebGLBuffer;
   #buffers: WebGLBuffer[] = [];
   #fresh = false;
+  #hidden = false;
   readonly #order: Uint32Array;
   readonly #cells: Cell[];
   readonly #values: Uint8Array;
@@ -125,8 +126,9 @@ export class PlacesLayer implements CustomLayerInterface {
     this.#map?.triggerRepaint();
   }
 
-  /** The step of each municipality in the layer that is on, from 1 to 5, or nothing for the plain colour. */
-  color(steps: Uint8Array | undefined): void {
+  /** The step of each municipality in the layer that is on, from 1 to 5, or nothing for the plain colour. `hidden` draws none of them. */
+  color(steps: Uint8Array | undefined, hidden = false): void {
+    this.#hidden = hidden;
     for (let i = 0; i < this.#order.length; i++) this.#values[i] = steps?.[this.places.town[this.#order[i]!]!] ?? 0;
     this.#fresh = false;
     this.#map?.triggerRepaint();
@@ -173,6 +175,7 @@ export class PlacesLayer implements CustomLayerInterface {
     context: WebGLRenderingContext | WebGL2RenderingContext,
     options: Parameters<CustomLayerInterface["render"]>[1],
   ): void {
+    if (this.#hidden) return;
     const gl = context as WebGL2RenderingContext;
     const map = this.#map;
     if (!map || !this.#program) return;

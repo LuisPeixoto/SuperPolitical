@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { LayerName } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
+  import { scaleOf } from "../map/layers.ts";
   import { format } from "../stores/game.svelte.ts";
 
   /** What the colours of the map say. */
@@ -15,7 +16,9 @@
       ? format().compact(value)
       : layer === "social"
         ? format().number(value / 1000, 2)
-        : format().number(value, value < 10 && layer !== "elections" ? 1 : 0);
+        : format().number(value, layer !== "elections" && (value < 10 || isClose) ? 1 : 0);
+  /** Two marks that would read the same need a digit more. */
+  const isClose = $derived(limits.some((limit, at) => at > 0 && Math.round(limit) === Math.round(limits[at - 1]!)));
   const words = $derived(
     limits.length
       ? [
@@ -31,7 +34,7 @@
   {#if layer && words.length}
     <ol>
       {#each words as word, at (at)}
-        <li class="t-caption"><span style:background="var(--scale-approval-{at + 1})"></span>{word}</li>
+        <li class="t-caption"><span style:background="var(--scale-{scaleOf(layer)}-{at + 1})"></span>{word}</li>
       {/each}
     </ol>
   {:else if mine && !layer}

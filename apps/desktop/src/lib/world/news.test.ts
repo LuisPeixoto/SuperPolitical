@@ -23,6 +23,19 @@ const event = (changes: Partial<EventInfo>): EventInfo => ({
   offices: null,
   age: null,
   causes: [],
+  change: -3.2,
+  rate: 10.75,
+  share: 31.4,
+  taxes: 0.3,
+  money: 4e9,
+  people: 12_000,
+  topic: 2,
+  sector: 4,
+  notch: 11,
+  companies: [
+    { family: "Assis", style: 0, sector: 4, place: { name: "Recife" } },
+    { family: "Fava", style: 5, sector: 4, place: { name: "Sinop" } },
+  ] as EventInfo["companies"],
   ...changes,
 });
 
@@ -32,7 +45,7 @@ describe("stories", () => {
     for (const language of ["pt-BR", "en"] as const) {
       i18n.language = language;
       for (const id of [2, 3])
-        for (const kind of [1, 2, 3, 4, 5, 6] as const)
+        for (let kind = 1; kind <= 36; kind += 1)
           for (const tier of [0, 1, 2, 3])
             for (const left of [null, person("Rui Lima"), person("Rui Lima", false)]) {
               const { title, text } = story(

@@ -345,9 +345,7 @@ impl Shared {
                 }
                 (clock.speed, clock.stops, clock.target)
             };
-            while self.waiting.load(Ordering::SeqCst) > 0 {
-                std::thread::sleep(Duration::from_micros(50));
-            }
+            self.let_them_look();
             let begin = Instant::now();
             let Ok(mut world) = self.world.write() else { return };
             let first = world.log().next();
@@ -366,6 +364,13 @@ impl Shared {
             }
             // Late days are not lived in a hurry afterwards.
             next = next.max(begin) + Duration::from_secs(1) / speed.max(1);
+        }
+    }
+
+    /// Whoever asked something goes first. A screen waits for one day or for one copy, and never for both.
+    fn let_them_look(&self) {
+        while self.waiting.load(Ordering::SeqCst) > 0 {
+            std::thread::sleep(Duration::from_micros(50));
         }
     }
 
@@ -396,6 +401,7 @@ impl Shared {
         while writing.len() >= 2 {
             writing = self.written.wait(writing).unwrap_or_else(std::sync::PoisonError::into_inner);
         }
+        self.let_them_look();
         let mut world = self.world.write().map_err(|_| "The world stopped by mistake.")?;
         let saved = hold(&self.pulse).saved;
         if always || saved != Some(world.today()) {

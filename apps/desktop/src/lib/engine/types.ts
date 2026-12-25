@@ -77,6 +77,8 @@ export interface PersonCard {
 export type Confidence = "official" | "estimated" | "generated";
 export interface Origin {
   confidence: Confidence;
+  /** The value moves with the simulation. Its origin is where it started. */
+  live?: boolean;
   source: string;
   period: string;
   how: string;
@@ -129,6 +131,9 @@ export interface PlaceDetails {
   region?: PlaceName;
   people: { total: number; ages: number[]; incomes: number[]; schooled: number | null; working: number | null };
   figures: Record<FigureName, FigureValue>;
+  social: SocialInfo;
+  /** Percent of what is made there that comes from each sector. */
+  makes: number[];
   leader: Leader | null;
   above?: (Leader | null)[];
   calendar: Partial<Record<"head" | "legislature" | "region" | "town", VoteRule>>;
@@ -155,8 +160,8 @@ export interface TownRow {
 export interface EventInfo {
   id: number;
   day: Day;
-  /** 1 the world began, 2 election, 3 took office, 4 died, 5 fiscal year, 6 parliament. */
-  kind: 1 | 2 | 3 | 4 | 5 | 6;
+  /** The number of `EventKind` in crates/sp-core: 1 the world began, 2 election, 3 took office, and so on. */
+  kind: number;
   place: PlaceName | null;
   person: PersonCard | null;
   left: PersonCard | null;
@@ -165,8 +170,359 @@ export interface EventInfo {
   offices: number | null;
   age: number | null;
   causes: number[];
+  /** Percentages, amounts and counts of what changed. Each kind of event has some of them. */
+  change: number | null;
+  rate: number | null;
+  share: number | null;
+  taxes: number | null;
+  /** In dollars of the first day. */
+  money: number | null;
+  people: number | null;
+  topic: number | null;
+  sector: number | null;
+  notch: number | null;
+  companies: CompanyInfo[];
 }
-export type Subject = "elections" | "offices" | "deaths" | "years" | "parliaments";
+export type Subject =
+  | "elections"
+  | "offices"
+  | "deaths"
+  | "years"
+  | "parliaments"
+  | "economy"
+  | "companies"
+  | "society"
+  | "nature"
+  | "rates";
+
+/** The services and the social indicators of a place. Percentages, except where the name says another thing. */
+export interface SocialInfo {
+  poverty: number;
+  inequality: number;
+  /** In years. */
+  life: number;
+  /** For a thousand births. */
+  babies: number;
+  literacy: number;
+  schooling: number;
+  hunger: number;
+  sanitation: number;
+  health: number;
+  /** From 0 to 1000, like the next one. */
+  development: number;
+  mobility: number;
+  /** Homicides for a hundred thousand people. */
+  violence: number;
+  content: number;
+  /** Health, education, transport, water, energy, internet, safety, housing: from 0 to 100. */
+  offers: number[];
+}
+
+/** A number, how much it changed in a year and its line of two years. */
+export interface Told {
+  value: number;
+  change: number | null;
+  trend: number[];
+}
+export interface Money {
+  code: string;
+}
+export interface CompanyInfo {
+  id: number;
+  family: string;
+  style: number;
+  sector: number;
+  place: PlaceName;
+  country: PlaceName;
+  owner: PersonCard | null;
+  control: number;
+  founded: Day;
+  ended: Day | null;
+  share: number;
+  staff: number;
+  revenue: number;
+  profit: number;
+  debt: number;
+  risk: number;
+  growth: number;
+  capital?: number;
+}
+export interface SectorInfo {
+  sector: number;
+  output: number;
+  share: number;
+  jobs: number;
+  named?: number;
+}
+export interface Banker {
+  person: PersonCard;
+  until: Day;
+  hardness: number;
+  independence: number;
+  credibility: number;
+}
+export interface DebtPaths {
+  base: number[];
+  tighter: number[];
+  looser: number[];
+}
+export type EconomyIndicator =
+  | "nominal"
+  | "product"
+  | "each"
+  | "growth"
+  | "inflation"
+  | "idle"
+  | "income"
+  | "leastWage"
+  | "power"
+  | "productivity"
+  | "balance"
+  | "exports"
+  | "imports"
+  | "dollar"
+  | "debt"
+  | "foreign"
+  | "consumption"
+  | "savings"
+  | "inequality"
+  | "confidence";
+export interface EconomyDetails {
+  place: PlaceName;
+  money: Money;
+  indicators: Record<EconomyIndicator, Told>;
+  policy: number;
+  target: number;
+  debtPaths: DebtPaths;
+  sectors: SectorInfo[];
+  areas: number[];
+  partners: { place: PlaceName; sells: number; buys: number }[];
+  companies: CompanyInfo[];
+  count: number;
+  banker: Banker | null;
+  inRecession: boolean;
+}
+export interface BudgetDetails {
+  place: PlaceName;
+  year: number;
+  money: Money;
+  product: number;
+  revenue: number;
+  spending: number;
+  deficit: number;
+  deficitShare: number;
+  taxes: { amount: number; rate: number }[];
+  areas: { area: number; own: number; before: number; regions: number; towns: number }[];
+  mandatory: { pensions: number; interest: number; regions: number; towns: number };
+  local: { regions: number; towns: number; own: number };
+  debt: {
+    total: number;
+    share: number;
+    rate: number;
+    premium: number;
+    notch: number;
+    families: number;
+    abroad: number;
+    reserves: number;
+    sold: number;
+    paths: DebtPaths;
+  };
+  result: number[];
+  months: Day[];
+  next: Day;
+}
+export interface BankDetails {
+  place: PlaceName;
+  money: Money;
+  users: PlaceName[];
+  banker: Banker | null;
+  policy: number;
+  target: number;
+  inflation: number;
+  expected: number;
+  real: number;
+  neutral: number;
+  lending: number;
+  requirement: number;
+  reserves: number;
+  reservesInMonths: number;
+  credit: number;
+  families: number;
+  companies: number;
+  circulating: number;
+  deposits: number;
+  unpaid: [number, number];
+  capital: number;
+  banks: CompanyInfo[];
+  months: Day[];
+  policies: number[];
+  inflations: number[];
+  dollar: Told;
+  reforms: number;
+  heat: number;
+  parts: number[];
+  day: Day;
+}
+export interface TradeDetails {
+  place: PlaceName;
+  sells: number[];
+  buys: number[];
+  exports: Told;
+  imports: Told;
+  balance: number;
+  openness: number;
+  tariff: number;
+  prices: number[];
+  scarce: number[];
+  worth: number;
+  abroad: number;
+  invested: number;
+  partners: {
+    place: PlaceName;
+    sells: number;
+    buys: number;
+    share: number;
+    mostSold: number | null;
+    mostBought: number | null;
+  }[];
+}
+export interface CompaniesDetails {
+  place: PlaceName;
+  money: Money;
+  count: number;
+  opened: number;
+  closed: number;
+  merged: number;
+  sectors: SectorInfo[];
+  companies: CompanyInfo[];
+  employed: number;
+  growth: number;
+  profits: number;
+  unpaid: number;
+}
+export type SocialIndicator =
+  | "people"
+  | "births"
+  | "deaths"
+  | "life"
+  | "migration"
+  | "idle"
+  | "poverty"
+  | "inequality"
+  | "literacy"
+  | "schooling"
+  | "hunger"
+  | "sanitation"
+  | "health"
+  | "development"
+  | "mobility"
+  | "babies";
+export interface SocietyDetails {
+  place: PlaceName;
+  ages: number[];
+  incomes: number[];
+  indicators: Record<SocialIndicator, Told>;
+  groups: { group: number; mood: number; change: number; people: number }[];
+  approval: number;
+  trust: number;
+  divided: number;
+  protest: number;
+  worst: number;
+  regions: { place: PlaceName; people: number; social: SocialInfo }[];
+}
+export interface ServicesDetails {
+  place: PlaceName;
+  beds: number;
+  busy: number;
+  missingBeds: number;
+  waiting: number;
+  doctors: number;
+  vaccinated: number;
+  health: number;
+  epidemic: { months: number; severity: number } | null;
+  sinceEpidemic: number;
+  life: Told;
+  babies: Told;
+  literacy: Told;
+  schooling: Told;
+  school: number;
+  places: number;
+  pupils: number;
+  teachers: number;
+  outside: number;
+  stages: number[];
+  regions: { place: PlaceName; people: number; health: number; school: number }[];
+}
+export interface SafetyDetails {
+  place: PlaceName;
+  homicides: Told;
+  killed: number;
+  safety: number;
+  others: { robbery: number; home: number; online: number; solved: number };
+  causes: { cause: number; weight: number; usual: number }[];
+  regions: { place: PlaceName; people: number; homicides: number; gangs: number; safety: number }[];
+  spent: number;
+}
+export interface MigrationDetails {
+  place: PlaceName;
+  arrived: number;
+  left: number;
+  wholeYear: boolean;
+  from: { place: PlaceName; people: number }[];
+  to: { place: PlaceName; people: number }[];
+  reasons: number[];
+  regions: { place: PlaceName; people: number; left: number; arrived: number; net: number }[];
+  growing: { place: PlaceName; growth: number; people: number }[];
+  shrinking: { place: PlaceName; growth: number; people: number }[];
+  net: Told;
+}
+export const indicatorNames = [
+  "product",
+  "growth",
+  "inflation",
+  "idle",
+  "policy",
+  "dollar",
+  "debt",
+  "deficit",
+  "balance",
+  "each",
+  "income",
+  "confidence",
+  "approval",
+  "people",
+  "poverty",
+  "inequality",
+  "life",
+  "babies",
+  "literacy",
+  "schooling",
+  "hunger",
+  "sanitation",
+  "health",
+  "development",
+  "homicides",
+] as const;
+export type IndicatorName = (typeof indicatorNames)[number];
+export interface IndicatorDetails {
+  place: PlaceName;
+  money: Money;
+  value: number;
+  change: number | null;
+  months: Day[];
+  line: number[];
+  /** The country in the middle of the world: the position of the month and the value. */
+  world: [number, number][];
+  middle: number;
+  target: number | null;
+  parts: { key: string; value: number; share?: number }[];
+  origin: Origin;
+  hurts: boolean;
+  closed: boolean;
+  regions: { place: PlaceName; value: number }[];
+  since: Day;
+  why: EventInfo[] | null;
+}
 
 export interface TraitsInfo {
   looks: number[];
@@ -234,7 +590,12 @@ export interface MonthlySeries {
   births: number[];
   deaths: number[];
 }
-type Totals = Record<"day" | "people" | "children" | "old" | "births" | "deaths", number>;
+export interface Totals extends Record<
+  "day" | "people" | "children" | "old" | "births" | "deaths" | "product",
+  number
+> {
+  economy: Record<"inflation" | "idle" | "debt" | "poverty" | "life", number> | null;
+}
 
 interface Found<Row> {
   count: number;
@@ -250,16 +611,32 @@ export interface SearchResult {
 }
 
 export type SummaryName = "people" | "births" | "deaths" | "children" | "old";
+export type EconomySummary = "product" | "inflation" | "idle" | "policy" | "dollar" | "debt" | "approval";
 
 export interface Stops {
   elections: boolean;
   leaders: boolean;
   deaths: boolean;
+  crises: boolean;
   mine: boolean;
   country: number | null;
 }
 export type Step = "day" | "week" | "month" | "year";
-export type LayerName = "economy" | "demographics" | "elections" | "social" | "infrastructure";
+export type LayerName =
+  | "economy"
+  | "demographics"
+  | "elections"
+  | "social"
+  | "infrastructure"
+  | "poverty"
+  | "inequality"
+  | "idle"
+  | "mood"
+  | "housing"
+  | "health"
+  | "education"
+  | "violence"
+  | "moves";
 
 type Nothing = Record<string, never>;
 export interface Questions {
@@ -294,10 +671,23 @@ export interface Questions {
   event: { id: number };
   series: { country: number | null };
   summary: { country: number | null };
+  economy: { country: number };
+  budget: { country: number };
+  bank: { country: number };
+  trade: { country: number };
+  companies: { country: number };
+  society: { country: number };
+  services: { country: number };
+  safety: { country: number };
+  migration: { country: number };
+  indicator: { name: IndicatorName; country: number };
   past: { day: Day | null };
   search: { text: string; limit: number };
 }
 export type Asked = keyof Questions;
+/** The questions about one country as a whole. */
+export type CountryQuestion =
+  "economy" | "budget" | "bank" | "trade" | "companies" | "society" | "services" | "safety" | "migration";
 export interface Answers {
   contract: number;
   data: WorldInfo;
@@ -324,7 +714,17 @@ export interface Answers {
   events: EventInfo[];
   event: EventInfo[];
   series: MonthlySeries;
-  summary: Record<SummaryName, { value: number; change: number | null; trend: number[] }>;
+  summary: Record<SummaryName, Told> & Partial<Record<EconomySummary, Told>> & { money?: Money };
+  economy: EconomyDetails;
+  budget: BudgetDetails;
+  bank: BankDetails;
+  trade: TradeDetails;
+  companies: CompaniesDetails;
+  society: SocietyDetails;
+  services: ServicesDetails;
+  safety: SafetyDetails;
+  migration: MigrationDetails;
+  indicator: IndicatorDetails;
   past: Day;
   search: SearchResult;
 }

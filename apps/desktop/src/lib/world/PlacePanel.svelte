@@ -13,6 +13,7 @@
   import Calendar from "./Calendar.svelte";
   import EventList from "./EventList.svelte";
   import FigureGrid from "./FigureGrid.svelte";
+  import Life from "./Life.svelte";
   import LeaderCard from "./LeaderCard.svelte";
   import { address, figure, inside, kindOf, people } from "./text.ts";
 
@@ -126,6 +127,7 @@
         <p class="t-caption muted">{m.atStart}</p>
       {:else if tab === "economy" || tab === "services"}
         <FigureGrid details={shown} names={tab === "economy" ? economy : services} />
+        {#if tab === "services"}<Life details={shown} />{/if}
         <p class="t-caption muted">{m.atStart}</p>
       {:else if tab === "people"}
         <strong class="t-row">{m.ages}</strong>
