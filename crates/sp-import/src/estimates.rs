@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::ops::Range;
 
+use sp_core::number::{LOG_ONE, log2};
 use sp_core::{Rate, apportion};
 use sp_geo::{Confidence, Currency, Fact, Field, Geography, Measure, Method, MethodId, Vital};
 
@@ -535,27 +536,6 @@ fn median(mut values: Vec<i64>) -> i64 {
     values.get(values.len() / 2).copied().unwrap_or(0)
 }
 
-const LOG_ONE: u64 = 1 << 16;
-
-/// The logarithm in base 2 with 16 bits after the point, worked out by squaring. Zero for zero.
-fn log2(value: u64) -> u64 {
-    if value == 0 {
-        return 0;
-    }
-    let whole = u64::from(value.ilog2());
-    // The number between 1 and 2, with 32 bits after the point.
-    let mut rest = (u128::from(value) << 32) >> whole;
-    let mut result = whole << 16;
-    for bit in (0..16).rev() {
-        rest = (rest * rest) >> 32;
-        if rest >= 2 << 32 {
-            rest >>= 1;
-            result |= 1 << bit;
-        }
-    }
-    result
-}
-
 /// From 0 to 1000: life from 20 to 85 years and production from US$ 100 to US$ 75,000 a person, as the United Nations measure them.
 /// `life` has three digits after the point and `product` is in cents.
 fn development(life: i64, product: i64) -> i64 {
@@ -568,16 +548,6 @@ fn development(life: i64, product: i64) -> i64 {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn the_logarithm_is_exact_in_powers_and_close_between_them() {
-        assert_eq!(log2(1), 0);
-        assert_eq!(log2(1 << 40), 40 << 16);
-        assert_eq!(log2(0), 0);
-        // log2(10) = 3.3219281, times 65536 = 217706.6
-        assert!((217_704..=217_706).contains(&log2(10)), "{}", log2(10));
-        assert!((1..5000).all(|n| log2(n) <= log2(n + 1)));
-    }
 
     #[test]
     fn development_follows_life_and_income() {

@@ -4,13 +4,11 @@ use sp_core::codec::{Decode, DecodeError, Encode, Reader, Writer};
 use sp_core::random::stream;
 use sp_core::{
     CountryId, Date, Effect, EffectKind, Event, EventId, EventKind, EventLog, MunicipalityId, OfficeRule, PersonId,
-    Place, Random, RegionId, Seed,
+    Place, Random, RegionId, Seed, ratio,
 };
 use sp_geo::{Field, Geography};
 use sp_people::People;
 
-/// In a hundred, how many of the ones who may run again win.
-const RETURNED: u32 = 60;
 const TOO_OLD_TO_RUN: i32 = 80;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,6 +67,10 @@ pub struct Today<'a> {
     pub log: &'a mut EventLog,
     pub seed: Seed,
     pub day: Date,
+    /// How many people approve who governs a place, in millionths.
+    pub approval: &'a dyn Fn(Place) -> i64,
+    /// What happened in the streets of a country, if it is newer than its last election.
+    pub streets: &'a dyn Fn(CountryId) -> Option<EventId>,
 }
 
 impl Offices {
@@ -148,15 +150,38 @@ impl Offices {
             effects.push(Effect { what: EffectKind::Offices, amount: disputed.len() as i64 });
         }
         let cause = self.elections[last].unwrap_or(began);
-        let election = record(today, EventKind::ElectionHeld, Place::Country(country), None, cause, effects);
+        // Who wins again depends on how people live. The luck of each office is drawn before the event, so it can say how many lost.
+        let wins: Vec<bool> = disputed
+            .iter()
+            .map(|&office| {
+                let mut random = Random::new(today.seed, stream::ELECTIONS, office as u32, today.day);
+                random.chance(chance_to_return((today.approval)(describe(today.geography, office).2)), 100)
+            })
+            .collect();
+        if !wins.is_empty() {
+            let kept = wins.iter().filter(|&&won| won).count() as i64;
+            effects.push(Effect { what: EffectKind::Share, amount: ratio(kept, wins.len() as i64) });
+        }
+        let causes = match (today.streets)(country).filter(|&protest| protest > cause) {
+            Some(protest) if tier != Tier::Legislature => vec![protest, cause],
+            _ => vec![cause],
+        };
+        let election = today.log.record(Event {
+            day: today.day,
+            kind: EventKind::ElectionHeld,
+            place: Place::Country(country),
+            people: vec![],
+            causes,
+            effects,
+        });
         self.elections[last] = Some(election);
-        for office in disputed {
-            let mut random = Random::new(today.seed, stream::ELECTIONS, office as u32, today.day);
+        for (office, won) in disputed.into_iter().zip(wins) {
+            let mut random = Random::new(today.seed, stream::ELECTIONS, office as u32 | 1 << 31, today.day);
             let may_run = |person: &PersonId| {
                 (rule.limit == 0 || self.terms[office] < rule.limit)
                     && today.people.age(*person, today.day) < TOO_OLD_TO_RUN
             };
-            let returned = self.holders[office].filter(may_run).filter(|_| random.chance(RETURNED, 100));
+            let returned = self.holders[office].filter(may_run).filter(|_| won);
             self.elected[office] = Some(returned.unwrap_or_else(|| {
                 today.people.invent(today.geography, country, tier.ages(), today.day, election, &mut random)
             }));
@@ -181,6 +206,18 @@ impl Offices {
                 });
             let terms = if winner == before { self.terms[office].saturating_add(1) } else { 1 };
             self.take(today, office, winner, terms, election);
+        }
+    }
+
+    /// The last election of a kind of office of a country, if the game has seen one.
+    pub fn last_election(&self, country: CountryId, tier: Tier) -> Option<EventId> {
+        self.elections[country.index() * Tier::ALL.len() + tier as usize]
+    }
+
+    /// Who governs a country has to leave, and somebody else finishes the term.
+    pub fn fall(&mut self, today: &mut Today<'_>, country: CountryId, cause: EventId) {
+        if self.holders[country.index()].is_some() {
+            self.succeed(today, country.index(), cause);
         }
     }
 
@@ -273,6 +310,11 @@ fn record(
         causes: vec![cause],
         effects,
     })
+}
+
+/// In a hundred, how many of the ones who may run again win, by how many approve them.
+fn chance_to_return(approval: i64) -> u32 {
+    (60 + (approval / 10_000 - 45) * 17 / 10).clamp(6, 95) as u32
 }
 
 /// The offices of a tier in a country. The parliament has none with a name.

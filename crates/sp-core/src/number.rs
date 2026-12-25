@@ -169,6 +169,28 @@ pub fn apportion(total: u64, weights: &[u64]) -> Vec<u64> {
     parts
 }
 
+/// One, in the logarithms of `log2`.
+pub const LOG_ONE: u64 = 1 << 16;
+
+/// The logarithm in base 2 with 16 bits after the point, worked out by squaring. Zero for zero.
+pub fn log2(value: u64) -> u64 {
+    if value == 0 {
+        return 0;
+    }
+    let whole = u64::from(value.ilog2());
+    // The number between 1 and 2, with 32 bits after the point.
+    let mut rest = (u128::from(value) << 32) >> whole;
+    let mut result = whole << 16;
+    for bit in (0..16).rev() {
+        rest = (rest * rest) >> 32;
+        if rest >= 2 << 32 {
+            rest >>= 1;
+            result |= 1 << bit;
+        }
+    }
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -209,6 +231,16 @@ mod tests {
         let mut at = 100;
         (0..200).for_each(|_| at = toward(at, -3, 12));
         assert_eq!(at, -3);
+    }
+
+    #[test]
+    fn the_logarithm_is_exact_in_powers_and_close_between_them() {
+        assert_eq!(log2(1), 0);
+        assert_eq!(log2(1 << 40), 40 << 16);
+        assert_eq!(log2(0), 0);
+        // log2(10) = 3.3219281, times 65536 = 217706.6
+        assert!((217_704..=217_706).contains(&log2(10)), "{}", log2(10));
+        assert!((1..5000).all(|n| log2(n) <= log2(n + 1)));
     }
 
     #[test]
