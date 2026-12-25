@@ -1,0 +1,46 @@
+name: Seeds
+
+# A hundred worlds live thirty years every night (NF-09, NF-10). It fails when one of them has an impossible value or an open account, or does not
+# look like the real world. Sums that do not fit stop the program here, which the version for players does not do because it costs time.
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+    inputs:
+      first:
+        description: Number of the first world
+        default: "1"
+  push:
+    branches: ["ci/seeds"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS: "true"
+
+jobs:
+  live:
+    name: Ten worlds from ${{ matrix.ten }}
+    strategy:
+      fail-fast: false
+      matrix:
+        ten: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: seeds
+      - name: Live
+        env:
+          FIRST: ${{ inputs.first || '1' }}
+          TEN: ${{ matrix.ten }}
+        run: |
+          set -o pipefail
+          cargo run --quiet --release -p sp-cli -- seeds --count 10 --first $((FIRST + TEN * 10)) --years 30 | tee worlds.txt
+          { echo '```'; cat worlds.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
