@@ -43,7 +43,7 @@
 
 <CountryView question="bank">
   {#snippet children(data)}
-    {const marks = $derived(axis([...data.policies, ...data.inflations, 0]))}
+    {const marks = $derived(axis([...data.policies, ...data.inflations, data.target, 0]))}
     {const dollar = $derived(axis(data.dollar.trend))}
     {const banker = $derived(data.banker)}
     {const seen = $derived(data.months.length > 1)}

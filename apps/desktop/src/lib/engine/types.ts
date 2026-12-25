@@ -566,6 +566,10 @@ export interface SavedGame {
   day?: Day;
   forward?: boolean;
   open?: boolean;
+  /** The first day that can be seen again. */
+  from?: Day;
+  /** Made by an older version. */
+  old?: boolean;
   problem?: string;
   about?: {
     mode?: "career" | "observer";

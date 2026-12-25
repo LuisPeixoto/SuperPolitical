@@ -67,6 +67,20 @@ fn a_game_is_created_lived_closed_and_opened_again() {
     assert_eq!(ask(&again, "check", json!({}))["faults"], json!([]));
 }
 
+/// A game of 0.3.0 says so in the list before anybody opens it (NF-12). What happens when it opens is tested where games are saved.
+#[test]
+fn a_game_of_the_version_before_is_listed() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    let fixture = concat!(env!("CARGO_MANIFEST_DIR"), "/../sp-save/tests/fixtures/game-0.3.0.world");
+    std::fs::copy(fixture, folder.path().join("game-1.world")).unwrap();
+    std::fs::copy(fixture, folder.path().join("game-1.world-0.3.0")).unwrap();
+    let listed = ask(&game, "games", json!({}));
+    assert_eq!(listed.as_array().unwrap().len(), 1, "the old file that is kept is not another game");
+    assert_eq!((&listed[0]["old"], &listed[0]["problem"]), (&json!(true), &Value::Null));
+    assert_eq!(listed[0]["day"], json!(day("2028-01-01")));
+}
+
 /// Closing the window in the middle of a year must not change what happens later.
 #[test]
 fn a_game_closed_in_the_middle_of_an_advance_goes_on_as_if_it_had_not() {

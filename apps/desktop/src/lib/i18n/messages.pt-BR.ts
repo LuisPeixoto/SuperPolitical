@@ -626,6 +626,7 @@ export const ptBR = {
     alone: "Ninguém joga",
     back: "Voltar no tempo",
     backOf: "{name}, qualquer data desta partida",
+    old: "Esta partida é da versão 0.3.0, sem economia. Ao abrir, ela passa para a {version} e continua do mesmo dia. A antiga fica guardada ao lado, e os dias de antes não podem ser revividos.",
     backNote: "Voltar cria uma cópia. A partida original fica guardada.",
     onlyLook: "Só consultar",
     playFrom: "Jogar daqui",

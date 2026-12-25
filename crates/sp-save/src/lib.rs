@@ -126,6 +126,8 @@ pub struct Glance {
     pub package: Vec<u8>,
     /// It was made by an older version and becomes one of this version when it opens.
     pub old: bool,
+    /// The first day that can be seen again.
+    pub from: Date,
 }
 
 /// More than this is not a description.
@@ -162,7 +164,8 @@ impl Game {
     pub fn glance(path: &Path) -> Result<Glance> {
         let disk = guarded(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
         let old = check_kind(&disk)? == OLD_FORMAT;
-        let glance = disk.query_row("SELECT seed, start, day, forward, about, package FROM game", [], |row| {
+        let question = "SELECT seed, start, day, forward, about, package, (SELECT min(day) FROM copies) FROM game";
+        let glance = disk.query_row(question, [], |row| {
             Ok(Glance {
                 seed: Seed(row.get::<_, i64>(0)?.cast_unsigned()),
                 start: Date::from_days(row.get(1)?),
@@ -171,6 +174,7 @@ impl Game {
                 about: row.get(4)?,
                 package: row.get(5)?,
                 old,
+                from: Date::from_days(row.get::<_, Option<i32>>(6)?.unwrap_or(row.get(2)?)),
             })
         })?;
         if glance.about.len() > LONGEST_ABOUT { Err(SaveError::NotAGame) } else { Ok(glance) }

@@ -631,6 +631,7 @@ export const en: Messages = {
     alone: "Nobody plays",
     back: "Go back in time",
     backOf: "{name}, any day of this game",
+    old: "This game is from version 0.3.0, without an economy. When it opens it becomes one of {version} and goes on from the same day. The old one is kept beside it, and the days before cannot be lived again.",
     backNote: "Going back makes a copy. The original game is kept.",
     onlyLook: "Just look",
     playFrom: "Play from here",

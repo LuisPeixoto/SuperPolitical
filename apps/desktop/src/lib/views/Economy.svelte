@@ -65,7 +65,7 @@
       <div class="four">
         {#each lines as { name, tone: shade } (name)}
           {const told = $derived(data.indicators[name])}
-          {const marks = $derived(axis(told.trend))}
+          {const marks = $derived(axis(name === "inflation" ? [...told.trend, data.target] : told.trend))}
           <Card>
             <OpenFigure
               {name}
