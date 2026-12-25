@@ -16,5 +16,5 @@ pub use codec::{Decode, Encode, Fingerprint, Reader, Writer};
 pub use date::{Cadence, Date, Weekday};
 pub use event::{Effect, EffectKind, Event, EventId, EventKind, EventLog, Place};
 pub use ids::{CountryId, LocalityId, MunicipalityId, PersonId, RegionId};
-pub use number::{Money, Rate, apportion};
+pub use number::{Money, ONE, Rate, apportion, part, ratio, scale, toward};
 pub use random::{Random, Seed};

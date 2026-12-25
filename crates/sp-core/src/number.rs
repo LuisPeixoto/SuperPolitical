@@ -76,6 +76,34 @@ impl Decode for Money {
     }
 }
 
+/// A million parts: the whole of a share, an index on its first day, 100%. Every rate of the economy is counted in them.
+pub const ONE: i64 = 1_000_000;
+
+/// `amount × by ÷ over`, cut toward zero, without losing anything on the way. Over zero it is zero.
+pub fn scale(amount: i64, by: i64, over: i64) -> i64 {
+    if over == 0 {
+        return 0;
+    }
+    let exact = i128::from(amount) * i128::from(by) / i128::from(over);
+    i64::try_from(exact).unwrap_or(if exact < 0 { i64::MIN } else { i64::MAX })
+}
+
+/// A share of an amount, in millionths.
+pub fn part(amount: i64, share: i64) -> i64 {
+    scale(amount, share, ONE)
+}
+
+/// How much of `whole` is `amount`, in millionths.
+pub fn ratio(amount: i64, whole: i64) -> i64 {
+    scale(amount, ONE, whole)
+}
+
+/// Goes one of `steps` parts of the way. It always gets there: the last steps are of one unit.
+pub fn toward(from: i64, to: i64, steps: i64) -> i64 {
+    let step = (to - from) / steps.max(1);
+    from + if step == 0 { (to - from).signum() } else { step }
+}
+
 /// A share or a probability between zero and almost four billion, with 32 bits after the point.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Default)]
 pub struct Rate(pub u64);
@@ -171,6 +199,16 @@ mod tests {
         assert!((1_431_655_700..1_431_655_770).contains(&fraction), "a third of 2^32, not {fraction}");
         assert_eq!(Rate::of(5, 0), Rate::ZERO);
         assert_eq!(Rate::ONE.split(42), (42, 0));
+    }
+
+    #[test]
+    fn shares_of_an_amount_never_overflow_and_a_goal_is_always_reached() {
+        assert_eq!((part(200, 75_000), ratio(15, 200), scale(-7, 1, 2)), (15, 75_000, -3));
+        assert_eq!(part(i64::MAX, 3 * ONE), i64::MAX);
+        assert_eq!(scale(5, 5, 0), 0);
+        let mut at = 100;
+        (0..200).for_each(|_| at = toward(at, -3, 12));
+        assert_eq!(at, -3);
     }
 
     #[test]
