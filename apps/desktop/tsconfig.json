@@ -1,0 +1,18 @@
+{
+  "extends": "@tsconfig/svelte/tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "skipLibCheck": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "noEmit": true,
+    "isolatedModules": true,
+    "types": ["svelte", "vite/client"],
+    "paths": { "$lib/*": ["./src/lib/*"], "$design/*": ["../../design/*"] }
+  },
+  "include": ["src/**/*.ts", "src/**/*.svelte"]
+}
