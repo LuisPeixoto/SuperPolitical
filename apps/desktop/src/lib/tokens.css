@@ -1,0 +1,222 @@
+/* Written by tools/tokens.mjs from design/tokens.json. Do not edit by hand. */
+:root {
+  color-scheme: dark;
+  --bg: #0C1B19;
+  --panel: #11241F;
+  --raised: #1D3A33;
+  --sea: #0A1719;
+  --line: #2A443D;
+  --line-strong: #5C7A70;
+  --off: #46655C;
+  --ink: #E8EFE4;
+  --body: #C4D3CB;
+  --muted: #9DB5AA;
+  --outline: #071311;
+  --you: #FF7A4D;
+  --positive: #7FB0A1;
+  --warning: #E3C27A;
+  --critical: #F08CA0;
+  --party-1: #8FB4DB;
+  --party-2: #C7A3C9;
+  --party-3: #6F8F85;
+  --undecided: #5D6F68;
+  --overlay: rgba(12,27,25,.88);
+  --scale-approval-1: #6B4A57;
+  --scale-approval-2: #8D6F78;
+  --scale-approval-3: #7D8F86;
+  --scale-approval-4: #6FA594;
+  --scale-approval-5: #8CC9B5;
+  --scale-risk-1: #8CC9B5;
+  --scale-risk-2: #6FA594;
+  --scale-risk-3: #A89A6A;
+  --scale-risk-4: #C27A78;
+  --scale-risk-5: #B5505F;
+  --scale-damage-1: #4F8A64;
+  --scale-damage-2: #8A9A5C;
+  --scale-damage-3: #C2A255;
+  --scale-damage-4: #CF7F55;
+  --scale-damage-5: #B84C43;
+  --scale-governing-parties-1: #5E9484;
+  --scale-governing-parties-2: #7FB0A1;
+  --scale-governing-parties-3: #A9CDBF;
+  --scale-governing-parties-4: #D3E5DC;
+  --font: "Schibsted Grotesk Variable", Arial, sans-serif;
+  --text-scale: 1;
+  --size-rail: calc(12.5px * var(--text-scale));
+  --size-caption: calc(13px * var(--text-scale));
+  --size-detail: calc(13.5px * var(--text-scale));
+  --size-base: calc(14px * var(--text-scale));
+  --size-row: calc(14.5px * var(--text-scale));
+  --size-lead: calc(15px * var(--text-scale));
+  --size-control-large: calc(16px * var(--text-scale));
+  --size-card-title-small: calc(18px * var(--text-scale));
+  --size-card-title: calc(20px * var(--text-scale));
+  --size-panel-title: calc(22px * var(--text-scale));
+  --size-figure: calc(26px * var(--text-scale));
+  --size-title-side: calc(28px * var(--text-scale));
+  --size-title: calc(32px * var(--text-scale));
+  --size-display-small: calc(46px * var(--text-scale));
+  --size-display: calc(62px * var(--text-scale));
+  --size-display-large: calc(84px * var(--text-scale));
+  --space-2: 2px;
+  --space-3: 3px;
+  --space-4: 4px;
+  --space-5: 5px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-26: 26px;
+  --space-40: 40px;
+  --radius-tile: 12px;
+  --radius-field: 14px;
+  --radius-nav: 16px;
+  --radius-card: 18px;
+  --radius-figure: 20px;
+  --radius-pill: 999px;
+  --control-small: 36px;
+  --control: 40px;
+  --control-large: 46px;
+  --control-hero: 54px;
+  --header: 66px;
+  --subnav: 42px;
+  --rail: 92px;
+  --rail-item: 80px 69px;
+  --bar: 7px;
+  --bar-large: 12px;
+  --avatar-small: 42px;
+  --avatar: 48px;
+  --avatar-large: 64px;
+  --gap-cards: 14px;
+  --page-padding: 16px 20px;
+  --card-padding: 16px 18px;
+  --motion-fast: 120ms;
+  --motion-base: 160ms;
+  --motion-slow: 200ms;
+  --easing: cubic-bezier(.2,.8,.2,1);
+}
+:root[data-palette="safe"] {
+  --you: #F2C230;
+  --positive: #5FB0FF;
+  --warning: #F1ECE2;
+  --critical: #F5804F;
+  --party-1: #A8B8C8;
+  --party-2: #C9A8E8;
+}
+:root[data-palette="contrast"] {
+  --bg: #000000;
+  --panel: #000000;
+  --raised: #1C2B27;
+  --line: #7F978D;
+  --line-strong: #E8EFE4;
+  --off: #5C7A70;
+  --ink: #FFFFFF;
+  --body: #F1F5EE;
+  --muted: #D3E0D8;
+  --you: #FFB000;
+  --positive: #6FE3C1;
+  --warning: #FFF0A8;
+  --critical: #FFB0C0;
+  --party-1: #A9C4FF;
+  --party-2: #E3C1E6;
+}
+.t-rail {
+  font-size: var(--size-rail);
+  line-height: 1.2;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.t-caption {
+  font-size: var(--size-caption);
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.t-detail {
+  font-size: var(--size-detail);
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.t-base {
+  font-size: var(--size-base);
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.t-row {
+  font-size: var(--size-row);
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.t-lead {
+  font-size: var(--size-lead);
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.t-control-large {
+  font-size: var(--size-control-large);
+  line-height: 1.3;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+.t-card-title-small {
+  font-size: var(--size-card-title-small);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  font-weight: 800;
+}
+.t-card-title {
+  font-size: var(--size-card-title);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  font-weight: 800;
+}
+.t-panel-title {
+  font-size: var(--size-panel-title);
+  line-height: 1.15;
+  letter-spacing: -.02em;
+  font-weight: 800;
+}
+.t-figure {
+  font-size: var(--size-figure);
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  font-weight: 800;
+}
+.t-title-side {
+  font-size: var(--size-title-side);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  font-weight: 800;
+}
+.t-title {
+  font-size: var(--size-title);
+  line-height: 1.08;
+  letter-spacing: -.03em;
+  font-weight: 800;
+}
+.t-display-small {
+  font-size: var(--size-display-small);
+  line-height: 1.05;
+  letter-spacing: -.045em;
+  font-weight: 800;
+}
+.t-display {
+  font-size: var(--size-display);
+  line-height: 1;
+  letter-spacing: -.05em;
+  font-weight: 800;
+}
+.t-display-large {
+  font-size: var(--size-display-large);
+  line-height: 0.95;
+  letter-spacing: -.055em;
+  font-weight: 800;
+}
