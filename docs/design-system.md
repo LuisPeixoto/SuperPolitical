@@ -1,7 +1,9 @@
 # Design system contract
 
 Superpolitical has one design system and every screen follows it strictly. The reference lives in [`design/`](../design/README.md): the
-tokens, the components, the icons and the picture of each screen. The app implements it from [phase 1](phases/01-design-system.md) on.
+tokens, the components, the icons and the picture of each screen. The app implements it in `apps/desktop/src/lib`: the kit in `ui/` and
+`charts/`, the frame of every screen in `shell/`. Both can be seen live in the app: *Ver o design system* in the first window, or the address
+`#/gallery/foundations`.
 
 ## The contract
 
@@ -43,12 +45,15 @@ tokens, the components, the icons and the picture of each screen. The app implem
 The full list, with scales for maps and the colours reserved for illustrations, is in `tokens.json`. Text and accents pass 4.5:1 on the three
 surfaces and the border of controls passes 3:1; `tools/check-design.mjs` measures it.
 
-The theme is dark. Two other palettes, one safe for red-green colour blindness and one with high contrast, arrive in phase 1.
+The theme is dark, with three palettes the player chooses in Settings: **standard**; **safe**, where the states stay apart for red-green
+colour blindness (in the standard one, positive and critical look alike to those players); and **contrast**, with at least 7:1 for every text.
+The same script measures the three, and simulates how the safe one looks with deuteranopia and protanopia.
 
 ## Type
 
 Schibsted Grotesk in three weights: 400 for text, 600 for names and values in rows, 800 for titles and figures. Titles are tight (−.02em to
-−.055em as they grow). Nothing is smaller than 13 px, except the rail (12.5 px). Money, votes and dates use tabular figures when they change.
+−.055em as they grow). Nothing is smaller than 13 px, except the rail (12.5 px). The tabular figures of the font are not used, because they
+also widen commas and points; columns of numbers align by their right edge. The player can scale every text from 90% to 130%.
 
 | Role | Size | Seen in |
 |---|---|---|
@@ -76,6 +81,54 @@ Schibsted Grotesk in three weights: 400 for text, 600 for names and values in ro
 | Conversation | Who speaks, what was said, the possible answers with their effects | [Debate](../design/screens/debate.webp), [Advisors](../design/screens/advisors.webp) |
 | Moment | Full screen, large type, few choices | [Monthly summary](../design/screens/monthly-summary.webp), [Legacy](../design/screens/legacy.webp) |
 
+## The kit
+
+Screens import these and nothing else. Each file starts with a comment that says when to use it, and the gallery shows it in every state.
+
+| Group | Components |
+|---|---|
+| Actions | `Button` (primary, secondary, soft, quiet, danger), `IconButton`, `Chips` (one choice), `ChipSet` (any number), `Segmented`, `Menu`, `Tooltip` |
+| Fields | `TextField`, `SearchField`, `Select`, `Slider`, `Switch`, `Stepper`, `PalettePreview` |
+| Surfaces | `Card`, `Panel` (beside, or floating over a map), `DecisionCard`, `ChoiceCard`, `Dialog` (dialog or sheet), `Toaster` |
+| Texts | `ScreenTitle`, `CardTitle`, `Figure`, `KeyValues`, `Tag`, `OriginTag`, `Legend` |
+| Lists | `Table` (sorts, and draws only the rows in sight), `Rows`, `ItemRow`, `PersonRow`, `EventRow`, `Message` |
+| People | `Portrait`, `PortraitCard`, `Network` |
+| Progress | `Bar`, `Meter`, `SegmentedBar`, `Steps`, `Timeline`, `CauseChain` |
+| Charts | `LineChart` (with a band or a fan of scenarios), `BarChart`, `Pyramid`, `Ring`, `Treemap`, `Radar`, `Scatter`, `Sparkline` |
+| Politics | `Hemicycle`, `IdeologyMap`, `TechTree` |
+| Map | `Pin`, `PlaceLabel`, `LayerBar` |
+| States | `Loading`, `EmptyState`, `ErrorState`, `StaleNote` |
+| Frame | `Shell`, `Header`, `Subnav`, `Rail`, `Board` |
+
+## How it is enforced
+
+| Check | What it catches | Run it |
+|---|---|---|
+| `tools/check-design.mjs` | A colour outside the tokens in the reference, broken links, low contrast, a safe palette that is not safe | from the root |
+| `tools/tokens.mjs --check` | Stale CSS and TypeScript, or a window with another background | from the root |
+| `tools/check-ui.mjs` | A colour, size, radius or duration written by hand, or a sentence outside the catalogues | from the root |
+| `tests/layout.mjs` | Text cut or outside the window, in every screen at up to five sizes, with small and large text, in two languages | `npm run test:screens` |
+| `tests/access.mjs` | Faults of WCAG 2.2 AA in the three palettes, and seven keyboard paths | `npm run test:screens` |
+| `tests/compare.mjs` | A rebuilt screen that moves away from its reference | `npm run test:screens` |
+| `scripts/launch-check.mjs` | The same layout faults, inside the real webview of each system | after a build |
+
+`npm run verify`, in `apps/desktop`, runs all the ones of the interface.
+
 ## Known differences
 
-None yet: the app starts in phase 1.
+Six screens of the reference were rebuilt with the kit and the same sample data (*Telas* in the gallery). Drawn by the same browser at
+1920 × 1080, between 1% and 7% of the pixels differ. The limits are in `apps/desktop/tests/accepted.json`. What remains, and why:
+
+| Where | Difference | Reason |
+|---|---|---|
+| Everywhere | Small lines beside the figures of the header have another shape | They come from random sample data |
+| Everywhere | Titles of small cards use 18 px where the reference sometimes has 17 | One size instead of two that nobody can tell apart |
+| World | Names of the decision cards are 14.5 px and not 14 | The same role has the same size in all screens |
+| Floor vote | The half circle and the cards below sit a few pixels away | The kit gives the free height to the cards, so the screen fits other windows |
+| Companies | The rectangles of the sectors have other proportions | In the reference they were placed by hand; here the area is exactly the value |
+| Profile | Cards are up to 6 px shorter | The kit has one spacing for all meters |
+| Settings | The slider and the arrow of the selects are drawn by us | Each system would draw its own |
+| Screens with a date | A real minus sign (−) in place of a hyphen | It has the width of the plus sign |
+
+At narrower windows the screens leave out what the reference shows only at full width: below 1840 px the small lines of the header, below
+1540 px three of its seven figures (GDP, inflation, unemployment and popularity always stay).
