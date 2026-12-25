@@ -39,8 +39,8 @@ kinds! {
     PersonDied = 4,
     /// A fiscal year began.
     FiscalYearBegan = 5,
-    /// The population of a country passed a round number, up or down.
-    PopulationMilestone = 6,
+    /// The members elected to a parliament began their work.
+    LegislatureBegan = 6,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -67,9 +67,11 @@ pub enum EffectKind {
     /// An office became empty; the amount is the number of the person who left it.
     Vacancy = 2,
     /// Offices disputed in an election.
-    Seats = 3,
-    /// The population after the event.
-    Population = 4,
+    Offices = 3,
+    /// Which offices: 0 the head of the country, 1 the parliament, 2 the regions, 3 the municipalities.
+    Tier = 4,
+    /// How old the person was.
+    Age = 5,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -80,56 +82,6 @@ pub struct Event {
     pub people: Vec<PersonId>,
     pub causes: Vec<EventId>,
     pub effects: Vec<Effect>,
-}
-
-/// Why something happened: an event already on record, or another one of the same batch, by its position in it.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Cause {
-    Known(EventId),
-    Here(usize),
-}
-
-/// An event before it has a number.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Draft {
-    pub kind: EventKind,
-    pub place: Place,
-    pub people: Vec<PersonId>,
-    pub causes: Vec<Cause>,
-    pub effects: Vec<Effect>,
-}
-
-/// Where a system leaves what it caused during a day.
-#[derive(Default, Debug)]
-pub struct Outbox(Vec<Draft>);
-
-impl Outbox {
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    /// Leaves an event and says its position, to be the cause of the next ones.
-    pub fn push(&mut self, draft: Draft) -> Cause {
-        self.0.push(draft);
-        Cause::Here(self.0.len() - 1)
-    }
-
-    pub fn is_empty(&self) -> bool {
-        self.0.is_empty()
-    }
-
-    /// Adds the events of another piece of the same work, after these ones.
-    pub fn append(&mut self, other: Self) {
-        let before = self.0.len();
-        self.0.extend(other.0.into_iter().map(|mut draft| {
-            for cause in &mut draft.causes {
-                if let Cause::Here(position) = cause {
-                    *position += before;
-                }
-            }
-            draft
-        }));
-    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -154,38 +106,27 @@ impl EventLog {
         EventId(self.first + self.events.len() as u64)
     }
 
-    /// Writes what a system caused. An event without a cause is a fault of the system that made it, and is refused.
-    pub fn commit(&mut self, day: Date, outbox: Outbox) -> Result<(), String> {
-        let base = self.next().0;
-        for (position, draft) in outbox.0.into_iter().enumerate() {
-            let id = base + position as u64;
-            let causes: Vec<EventId> = draft
-                .causes
-                .iter()
-                .map(|cause| match *cause {
-                    Cause::Known(id) => id,
-                    Cause::Here(position) => EventId(base + position as u64),
-                })
-                .collect();
-            if let Some(wrong) = causes.iter().find(|cause| cause.0 >= id) {
-                return Err(format!(
-                    "{:?} on {day} says it was caused by event {}, which comes later",
-                    draft.kind, wrong.0
-                ));
-            }
-            if causes.is_empty() && draft.kind != EventKind::WorldBegan {
-                return Err(format!("{:?} on {day} has no cause", draft.kind));
-            }
-            self.events.push(Event {
-                day,
-                kind: draft.kind,
-                place: draft.place,
-                people: draft.people,
-                causes,
-                effects: draft.effects,
-            });
-        }
-        Ok(())
+    /// Writes an event and says its number, to be the cause of the next ones.
+    ///
+    /// # Panics
+    ///
+    /// When it has no cause or its cause comes later: the system that made it is wrong, and going on would leave a record nobody can trust.
+    pub fn record(&mut self, event: Event) -> EventId {
+        let id = self.next();
+        assert!(
+            !event.causes.is_empty() || event.kind == EventKind::WorldBegan,
+            "{:?} on {} has no cause",
+            event.kind,
+            event.day
+        );
+        assert!(
+            event.causes.iter().all(|&cause| cause < id),
+            "{:?} on {} was caused by something later",
+            event.kind,
+            event.day
+        );
+        self.events.push(event);
+        id
     }
 
     /// Events from one on. Those already dropped from memory are not here.
@@ -275,8 +216,9 @@ impl Decode for EffectKind {
         Ok(match u8::decode(from)? {
             1 => Self::Holder,
             2 => Self::Vacancy,
-            3 => Self::Seats,
-            4 => Self::Population,
+            3 => Self::Offices,
+            4 => Self::Tier,
+            5 => Self::Age,
             _ => return Err(DecodeError::Invalid("effect")),
         })
     }
@@ -290,70 +232,56 @@ mod tests {
     use super::*;
     use crate::codec::{decode, encode};
 
-    fn draft(kind: EventKind, causes: Vec<Cause>) -> Draft {
-        Draft { kind, place: Place::World, people: vec![], causes, effects: vec![] }
-    }
-
-    fn day() -> Date {
-        "2026-01-01".parse().unwrap()
+    fn event(kind: EventKind, causes: &[EventId]) -> Event {
+        Event {
+            day: "2026-01-01".parse().unwrap(),
+            kind,
+            place: Place::World,
+            people: vec![],
+            causes: causes.to_vec(),
+            effects: vec![],
+        }
     }
 
     #[test]
     fn a_chain_of_causes_can_be_followed_to_the_beginning() {
         let mut log = EventLog::new();
-        let mut outbox = Outbox::new();
-        let began = outbox.push(draft(EventKind::WorldBegan, vec![]));
-        let vote = outbox.push(draft(EventKind::ElectionHeld, vec![began]));
-        outbox.push(draft(EventKind::TookOffice, vec![vote]));
-        log.commit(day(), outbox).unwrap();
-        let events: Vec<_> = log.iter().collect();
-        assert_eq!(events[2].1.causes, [EventId(1)]);
-        assert_eq!(events[1].1.causes, [EventId(0)]);
+        let began = log.record(event(EventKind::WorldBegan, &[]));
+        let vote = log.record(event(EventKind::ElectionHeld, &[began]));
+        log.record(event(EventKind::TookOffice, &[vote]));
+        let causes: Vec<&[EventId]> = log.iter().map(|(_, event)| event.causes.as_slice()).collect();
+        assert_eq!(causes, [&[][..], &[EventId(0)], &[EventId(1)]]);
     }
 
     #[test]
-    fn an_event_without_a_cause_or_caused_by_the_future_is_refused() {
-        let mut log = EventLog::new();
-        let refused = |log: &mut EventLog, causes| {
-            let mut outbox = Outbox::new();
-            outbox.push(draft(EventKind::PersonDied, causes));
-            log.commit(day(), outbox).unwrap_err()
-        };
-        assert!(refused(&mut log, vec![]).contains("no cause"));
-        assert!(refused(&mut log, vec![Cause::Known(EventId(5))]).contains("later"));
-        assert!(refused(&mut log, vec![Cause::Here(0)]).contains("later"));
+    #[should_panic(expected = "no cause")]
+    fn an_event_without_a_cause_is_refused() {
+        EventLog::new().record(event(EventKind::PersonDied, &[]));
     }
 
     #[test]
-    fn pieces_of_work_keep_their_causes_when_joined() {
+    #[should_panic(expected = "something later")]
+    fn an_event_cannot_cause_itself() {
+        EventLog::new().record(event(EventKind::PersonDied, &[EventId(0)]));
+    }
+
+    #[test]
+    fn the_numbers_go_on_after_the_saved_ones_are_dropped() {
         let mut log = EventLog::starting_at(EventId(100));
-        let piece = || {
-            let mut outbox = Outbox::new();
-            let vote = outbox.push(draft(EventKind::ElectionHeld, vec![Cause::Known(EventId(3))]));
-            outbox.push(draft(EventKind::TookOffice, vec![vote]));
-            outbox
-        };
-        let mut all = piece();
-        all.append(piece());
-        log.commit(day(), all).unwrap();
-        let causes: Vec<u64> = log.iter().map(|(_, event)| event.causes[0].0).collect();
-        assert_eq!(causes, [3, 100, 3, 102]);
-        assert_eq!(log.since(EventId(102)).len(), 2);
+        log.record(event(EventKind::ElectionHeld, &[EventId(3)]));
+        log.record(event(EventKind::TookOffice, &[EventId(100)]));
+        assert_eq!(log.since(EventId(101)).len(), 1);
         log.drop_saved();
-        assert_eq!((log.next(), log.in_memory(), log.since(EventId(100)).len()), (EventId(104), 0, 0));
+        assert_eq!((log.next(), log.in_memory(), log.since(EventId(100)).len()), (EventId(102), 0, 0));
     }
 
     #[test]
     fn every_kind_survives_the_disk() {
         for &kind in EventKind::ALL {
-            let event = Event {
-                day: day(),
-                kind,
-                place: Place::Municipality(MunicipalityId(9)),
-                people: vec![PersonId(1)],
-                causes: vec![EventId(4)],
-                effects: vec![Effect { what: EffectKind::Holder, amount: 1 }],
-            };
+            let mut event = event(kind, &[EventId(4)]);
+            event.place = Place::Municipality(MunicipalityId(9));
+            event.people = vec![PersonId(1)];
+            event.effects = vec![Effect { what: EffectKind::Holder, amount: 1 }];
             assert_eq!(decode::<Event>(&encode(&event)), Ok(event));
         }
         assert!(decode::<EventKind>(&[0xff, 0xff]).is_err());
