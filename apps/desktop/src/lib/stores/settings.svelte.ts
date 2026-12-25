@@ -1,0 +1,75 @@
+import type { Backend } from "../backend.ts";
+import { i18n, languages, type Language } from "../i18n/index.svelte.ts";
+import type { PaletteName } from "../tokens.ts";
+
+export interface Choices {
+  language: Language;
+  palette: PaletteName;
+  /** In percent of the size drawn in the design system. */
+  textSize: number;
+  reduceMotion: boolean;
+}
+
+export const palettes: readonly PaletteName[] = ["standard", "safe", "contrast"];
+export const textSizes = { min: 90, max: 130, step: 5 } as const;
+export const defaults: Choices = { language: "pt-BR", palette: "standard", textSize: 100, reduceMotion: false };
+
+/** Reads what was saved, keeping only values that still make sense. An old or edited file never breaks the game. */
+export function parse(text: string | null): Choices {
+  const saved: Partial<Record<keyof Choices, unknown>> = text ? JSON.parse(text) : {};
+  const choice = <T>(value: unknown, allowed: readonly T[], fallback: T) =>
+    allowed.includes(value as T) ? (value as T) : fallback;
+  const size =
+    typeof saved.textSize === "number" && Number.isFinite(saved.textSize) ? saved.textSize : defaults.textSize;
+  return {
+    language: choice(saved.language, languages, defaults.language),
+    palette: choice(saved.palette, palettes, defaults.palette),
+    textSize: Math.min(textSizes.max, Math.max(textSizes.min, Math.round(size / textSizes.step) * textSizes.step)),
+    reduceMotion: saved.reduceMotion === true,
+  };
+}
+
+export class Settings {
+  choices = $state<Choices>({ ...defaults });
+  problem = $state<"load" | "save" | null>(null);
+  #pending: Promise<void> = Promise.resolve();
+
+  constructor(private readonly backend: Backend) {}
+
+  async load(): Promise<void> {
+    try {
+      this.choices = parse(await this.backend.loadSettings());
+    } catch (error) {
+      console.error("settings", error);
+      this.problem = "load";
+    }
+    this.apply();
+  }
+
+  change(changes: Partial<Choices>): Promise<void> {
+    this.choices = { ...this.choices, ...changes };
+    this.apply();
+    const text = JSON.stringify(this.choices);
+    // One save at a time and in order, so the last choice is the one that stays.
+    this.#pending = this.#pending.then(async () => {
+      try {
+        await this.backend.saveSettings(text);
+        this.problem = null;
+      } catch (error) {
+        console.error("settings", error);
+        this.problem = "save";
+      }
+    });
+    return this.#pending;
+  }
+
+  private apply(): void {
+    i18n.language = this.choices.language;
+    if (typeof document === "undefined") return;
+    const root = document.documentElement;
+    root.lang = this.choices.language;
+    root.dataset.palette = this.choices.palette;
+    root.dataset.motion = this.choices.reduceMotion ? "reduced" : "full";
+    root.style.setProperty("--text-scale", String(this.choices.textSize / 100));
+  }
+}

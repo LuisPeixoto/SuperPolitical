@@ -1,0 +1,27 @@
+import { invoke, isTauri } from "@tauri-apps/api/core";
+
+/** The few things the interface asks of the shell. In a plain browser (development and tests) the settings live in the page. */
+export interface Backend {
+  loadSettings(): Promise<string | null>;
+  saveSettings(text: string): Promise<void>;
+  selfCheckWanted(): Promise<boolean>;
+  finishSelfCheck(passed: boolean, report: string): Promise<void>;
+}
+
+const shell: Backend = {
+  loadSettings: () => invoke<string | null>("load_settings"),
+  saveSettings: (text) => invoke("save_settings", { text }),
+  selfCheckWanted: () => invoke<boolean>("self_check_wanted"),
+  finishSelfCheck: (passed, report) => invoke("finish_self_check", { passed, report }),
+};
+
+const KEY = "superpolitical.settings";
+const page: Backend = {
+  loadSettings: async () => localStorage.getItem(KEY),
+  saveSettings: async (text) => localStorage.setItem(KEY, text),
+  selfCheckWanted: async () => false,
+  finishSelfCheck: async () => {},
+};
+
+/** A frame opened by the self check has no shell of its own, so it behaves like a page. */
+export const backend: Backend = isTauri() && window.top === window ? shell : page;
