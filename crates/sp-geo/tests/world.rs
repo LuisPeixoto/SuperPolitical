@@ -5,7 +5,7 @@ use std::sync::LazyLock;
 
 use sp_core::MunicipalityId;
 use sp_geo::geography::Found;
-use sp_geo::{Confidence, Field, Geography, PackageError, Provenance, Standing, package};
+use sp_geo::{Confidence, Field, Geography, Measure, PackageError, Provenance, Standing, package};
 
 static BYTES: LazyLock<Vec<u8>> =
     LazyLock::new(|| fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap());
@@ -96,6 +96,26 @@ fn the_parts_add_up_to_the_whole() {
     }
     let people: i64 = world.facts.column(Field::Population).iter().sum();
     assert!((8_000_000_000..8_500_000_000).contains(&people), "{people} people in the world");
+}
+
+#[test]
+fn a_country_starts_from_what_was_published_about_it() {
+    let brazil = WORLD.0.country(WORLD.0.country_by_code("BR").unwrap());
+    // World Bank, 2025: 5.0168% of inflation, 17.8207% of the GDP in exports, 5.587286 reais for a dollar.
+    assert_eq!(brazil.measure(Measure::Inflation), 50_168);
+    assert_eq!(brazil.measure(Measure::Exports), 178_207);
+    assert_eq!(brazil.measure(Measure::NetMigration), -217_283);
+    let real = &WORLD.0.currencies[usize::from(brazil.currency)];
+    assert_eq!((real.code.as_str(), real.rate.value), ("BRL", 5_587_286));
+    let users = |code: &str| {
+        WORLD.0.countries.iter().filter(|c| WORLD.0.currencies[usize::from(c.currency)].code == code).count()
+    };
+    assert!(users("EUR") >= 30 && users("XOF") == 8, "countries that share their money");
+    // Nobody publishes the literacy of Germany. The game says that it does not know it.
+    let germany = WORLD.0.country(WORLD.0.country_by_code("DE").unwrap());
+    let literacy = germany.measures[Measure::Literacy.index()];
+    assert_eq!(WORLD.0.methods[usize::from(literacy.method.0)].confidence, Confidence::Generated);
+    assert!(literacy.value > 900_000);
 }
 
 #[test]

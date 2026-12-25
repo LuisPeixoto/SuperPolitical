@@ -65,10 +65,64 @@
       "credit": "The World Bank: World Development Indicators",
       "files": [
         {
+          "file": "worldbank-BX.KLT.DINV.WD.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/BX.KLT.DINV.WD.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 730943,
+          "sha256": "f8d37617fe630848f10efab22d04cf108bd71cf352a963363413cc98bf497703"
+        },
+        {
+          "file": "worldbank-EG.ELC.ACCS.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/EG.ELC.ACCS.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 655551,
+          "sha256": "b35149c3db99a76dcc39b13e238ffbeb4eddd4d3a097dc2581e1c7814a28e1be"
+        },
+        {
+          "file": "worldbank-FI.RES.TOTL.CD.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/FI.RES.TOTL.CD?format=json&per_page=20000&date=2015:2025",
+          "bytes": 685303,
+          "sha256": "492c3b6b9f015c9660a467cb93976a6ac4072bccb81a1cca1e0569a53750ca11"
+        },
+        {
+          "file": "worldbank-FP.CPI.TOTL.ZG.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG?format=json&per_page=20000&date=2015:2025",
+          "bytes": 676284,
+          "sha256": "bf0b60e714286ea699ca8c2a92a8bbcca0ac445759015fdcdee1fb757fcd024d"
+        },
+        {
+          "file": "worldbank-FR.INR.DPST.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/FR.INR.DPST?format=json&per_page=20000&date=2015:2025",
+          "bytes": 613121,
+          "sha256": "1c93cdf4b068d31ee08ea74d7fc6f0d838a928182d80a2e2ba24ab18846231a7"
+        },
+        {
+          "file": "worldbank-FR.INR.LEND.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/FR.INR.LEND?format=json&per_page=20000&date=2015:2025",
+          "bytes": 612040,
+          "sha256": "e6d53861871f9c319ca5880a3bbc6c201172e6bba1252313e9b01dd2cef4b0d7"
+        },
+        {
+          "file": "worldbank-FS.AST.PRVT.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/FS.AST.PRVT.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 701694,
+          "sha256": "ddc2a819bdd41aaa9c8e9e6c6944fa2bd0fb6935a6f02f061fe80d482eb65549"
+        },
+        {
+          "file": "worldbank-GB.XPD.RSDV.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GB.XPD.RSDV.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 689369,
+          "sha256": "e6c98a5f0f47175f1d548964174386237d4a86547fd3c316bfdd9fa949c164f9"
+        },
+        {
           "file": "worldbank-GC.DOD.TOTL.GD.ZS.json",
           "from": "https://api.worldbank.org/v2/country/all/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=20000&date=2015:2025",
           "bytes": 672647,
           "sha256": "9599c79142bb390cfc4d876e2332982392a215548463cc38dbc71a468a2bbb9f"
+        },
+        {
+          "file": "worldbank-GC.REV.SOCL.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GC.REV.SOCL.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 652571,
+          "sha256": "8f684b9139f8bfcd5cde6e3b6bd44a898e323b00669ad1819a9831674b5afdee"
         },
         {
           "file": "worldbank-GC.REV.XGRT.GD.ZS.json",
@@ -77,10 +131,100 @@
           "sha256": "5de5d8a549dca4f4d9296ba47dc74a342d061caed73fa39902537eff7707c23d"
         },
         {
+          "file": "worldbank-GC.TAX.GSRV.RV.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GC.TAX.GSRV.RV.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 689215,
+          "sha256": "469fc22d6e6fc228c05210967ed1a48e6f416a9f20b8dec1e036b7baef66d5db"
+        },
+        {
+          "file": "worldbank-GC.TAX.INTT.RV.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GC.TAX.INTT.RV.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 688755,
+          "sha256": "24d0874ee75514625db8aec6f12cb0230f9d68e1b3894756f353fa495d3e0e87"
+        },
+        {
+          "file": "worldbank-GC.TAX.YPKG.RV.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GC.TAX.YPKG.RV.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 732827,
+          "sha256": "908095017539da27cb1dbb378ca2c0986cf03868e5df3e4bb1b69cf439bddf09"
+        },
+        {
+          "file": "worldbank-GC.XPN.INTP.RV.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GC.XPN.INTP.RV.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 659788,
+          "sha256": "4c006f79141e2d6463f7e1dd65cf8ea346c9a66e00bda3a002d7e4b2f539871e"
+        },
+        {
           "file": "worldbank-GC.XPN.TOTL.GD.ZS.json",
           "from": "https://api.worldbank.org/v2/country/all/indicator/GC.XPN.TOTL.GD.ZS?format=json&per_page=20000&date=2015:2025",
           "bytes": 615184,
           "sha256": "a0ab1523768bcd93806e58aed67df7af5f13af3d970f1d7dccad354c53432ef1"
+        },
+        {
+          "file": "worldbank-IT.NET.USER.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/IT.NET.USER.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 690808,
+          "sha256": "b29ed4b1ac0c9fde217532804484f39847fae25b490f159ca6f15ffd978c6633"
+        },
+        {
+          "file": "worldbank-MS.MIL.XPND.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/MS.MIL.XPND.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 655958,
+          "sha256": "9c247b90b124cca3ed5ee8eb342a6e325814dff6e993074737e2f59d4c281885"
+        },
+        {
+          "file": "worldbank-NE.CON.GOVT.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NE.CON.GOVT.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 737920,
+          "sha256": "6f3795b985b95ccda7167a4d9b2ed674bdb5ad9d13a868c72b808320072f0791"
+        },
+        {
+          "file": "worldbank-NE.CON.PRVT.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NE.CON.PRVT.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 746778,
+          "sha256": "4fe21a89db366acf1081a815416df03adf98010f7d0af5b8349ecdddb3edaba5"
+        },
+        {
+          "file": "worldbank-NE.EXP.GNFS.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NE.EXP.GNFS.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 683874,
+          "sha256": "b6f8c22bb44f2f3f31baba1805abf6cd88eaffb7903feaae050a2f465828638e"
+        },
+        {
+          "file": "worldbank-NE.GDI.TOTL.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NE.GDI.TOTL.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 664821,
+          "sha256": "04def633113438694557fcccd4fc6dc5872c282e77332bc10863840388ca8d94"
+        },
+        {
+          "file": "worldbank-NE.IMP.GNFS.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NE.IMP.GNFS.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 684019,
+          "sha256": "abe8847eb6cdc3d5698e934c096476a5add94084ca4ba294d41914bcbf6ff608"
+        },
+        {
+          "file": "worldbank-NV.AGR.TOTL.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NV.AGR.TOTL.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 739210,
+          "sha256": "def590a4a32fc3baaff8ce4c5b81ca63abcdb6fee8bada2d9d193c0bbcc0b8b6"
+        },
+        {
+          "file": "worldbank-NV.IND.MANF.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NV.IND.MANF.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 676423,
+          "sha256": "997c4de80e0d7adc5869b54915b3b3f73504a3545c753ebd6dcf620be2a9237c"
+        },
+        {
+          "file": "worldbank-NV.IND.TOTL.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NV.IND.TOTL.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 736314,
+          "sha256": "0f1c28c4a0500272dfb87d043385f7d09e26ad23b2bd37b75f593c3a761a4828"
+        },
+        {
+          "file": "worldbank-NV.SRV.TOTL.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NV.SRV.TOTL.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 663143,
+          "sha256": "52830e13a11c3cdbe089f37b9ff23ee03b253b4d8d9d1c2ead8f614742894da6"
         },
         {
           "file": "worldbank-NY.GDP.MKTP.CD.json",
@@ -89,10 +233,88 @@
           "sha256": "37f3dc6b8429ae321c2e082dfb67feef7f3fb01db04763b5cfe167b228abedcf"
         },
         {
+          "file": "worldbank-NY.GDP.MKTP.KD.ZG.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.KD.ZG?format=json&per_page=20000&date=2015:2025",
+          "bytes": 641714,
+          "sha256": "91bf0020c9b025758bde112100197544e1279bbcdd36b3bfb8fb2c3774677a2a"
+        },
+        {
+          "file": "worldbank-PA.NUS.FCRF.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/PA.NUS.FCRF?format=json&per_page=20000&date=2015:2025",
+          "bytes": 700958,
+          "sha256": "f352fb0e3db1dd8f45a387e54afc00bed0e5c0e5a37280f0e4729cdbf24455c0"
+        },
+        {
+          "file": "worldbank-SE.ADT.LITR.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SE.ADT.LITR.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 717709,
+          "sha256": "227d42d8f4464f751b31014dd565daffc38037764d363553d729dfa759719857"
+        },
+        {
+          "file": "worldbank-SE.PRM.ENRL.TC.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SE.PRM.ENRL.TC.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 651639,
+          "sha256": "4f8e4bbfd77066a5501f5d7d7478eda2cdbc5c19525d30df1c6c9b4449e54a85"
+        },
+        {
+          "file": "worldbank-SE.SEC.ENRR.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SE.SEC.ENRR?format=json&per_page=20000&date=2015:2025",
+          "bytes": 653329,
+          "sha256": "1872a6ede92dc07141a9676207d552501adb3f8107ad5e31f286d1f715180e8f"
+        },
+        {
+          "file": "worldbank-SE.XPD.TOTL.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SE.XPD.TOTL.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 722415,
+          "sha256": "0212b82b81a40917e5ccc60a19193f6a004463950e6f4c9e3079d97f3e471b41"
+        },
+        {
+          "file": "worldbank-SH.H2O.BASW.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SH.H2O.BASW.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 766443,
+          "sha256": "e66b0180f808373bfa128154c3ce73fd203b5bb702470204bf6f606d62bcb4a2"
+        },
+        {
+          "file": "worldbank-SH.IMM.MEAS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SH.IMM.MEAS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 691401,
+          "sha256": "e67ca652b0c1d766aec50ea7512866a5bd42c6473abe85386af202ce67d0ebca"
+        },
+        {
           "file": "worldbank-SH.MED.BEDS.ZS.json",
           "from": "https://api.worldbank.org/v2/country/all/indicator/SH.MED.BEDS.ZS?format=json&per_page=20000&date=2015:2025",
           "bytes": 634031,
           "sha256": "4b3f6010a6adbb5784190ae33fa08f1420612c3e4e0fd6fdd83fe55ec626466c"
+        },
+        {
+          "file": "worldbank-SH.MED.PHYS.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SH.MED.PHYS.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 623893,
+          "sha256": "31f4f3463ed51c5870db6e1f646317e1df629c4662c827df7be3bf36dc3c93ca"
+        },
+        {
+          "file": "worldbank-SH.STA.BASS.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SH.STA.BASS.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 755636,
+          "sha256": "a96bcf71ccf592558dca5357a9b05fef030fb830d874464ce13ac7883c7f4bc4"
+        },
+        {
+          "file": "worldbank-SH.XPD.GHED.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SH.XPD.GHED.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 728436,
+          "sha256": "b831274b9a82e5b3409a2d43076942f117d369d4dfd3636762be908174d14a2a"
+        },
+        {
+          "file": "worldbank-SI.POV.GINI.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SI.POV.GINI?format=json&per_page=20000&date=2015:2025",
+          "bytes": 557803,
+          "sha256": "3a68ad6660df473c246cc08ce4501d7abdb3bbe584713c56eea2ee0d92bea4d5"
+        },
+        {
+          "file": "worldbank-SI.POV.LMIC.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SI.POV.LMIC?format=json&per_page=20000&date=2015:2025",
+          "bytes": 723946,
+          "sha256": "4d4d2806532d9ffa3b9993ef804d406ec7a626a9b152154cdcc401729987e2be"
         },
         {
           "file": "worldbank-SL.TLF.TOTL.IN.json",
@@ -107,6 +329,18 @@
           "sha256": "0fd8caf04e2d311b01cd8e54846b701189b05bdf3da7e6591f4f079364f6ceda"
         },
         {
+          "file": "worldbank-SM.POP.NETM.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SM.POP.NETM?format=json&per_page=20000&date=2015:2025",
+          "bytes": 570609,
+          "sha256": "07b307421da208571447d90c4213be57e1397581fc32032913d52238126fe3c4"
+        },
+        {
+          "file": "worldbank-SN.ITK.DEFC.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SN.ITK.DEFC.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 681865,
+          "sha256": "4ce0f048f2df662bc02b6429633020dfd67e9eb3f06d78ac5f98d5753041f81e"
+        },
+        {
           "file": "worldbank-SP.DYN.CBRT.IN.json",
           "from": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.CBRT.IN?format=json&per_page=20000&date=2015:2025",
           "bytes": 650988,
@@ -117,6 +351,12 @@
           "from": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.CDRT.IN?format=json&per_page=20000&date=2015:2025",
           "bytes": 649688,
           "sha256": "61de4ade282c32b87167fe8b1cf7e912b309e8b0e3db19cc6b8852c142fded7b"
+        },
+        {
+          "file": "worldbank-SP.DYN.IMRT.IN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.IMRT.IN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 675104,
+          "sha256": "c0a7cdc86a47231a83825d2372d45e295204479566c78857a3bc3c75e0c9d29a"
         },
         {
           "file": "worldbank-SP.DYN.LE00.IN.json",
@@ -141,6 +381,66 @@
           "from": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=20000&date=2015:2025",
           "bytes": 588710,
           "sha256": "6159896e779790158aa245bba404d4a209511675656abb62982a21f503b4fecd"
+        },
+        {
+          "file": "worldbank-SP.URB.TOTL.IN.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SP.URB.TOTL.IN.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 696206,
+          "sha256": "d5507cd6c43c2a783cdad94205445182a12fe034d12a04bcec2b369f5ab75990"
+        },
+        {
+          "file": "worldbank-TM.TAX.MRCH.WM.AR.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TM.TAX.MRCH.WM.AR.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 710136,
+          "sha256": "70f9d2d6626ba9718952514a04d1388b9911ac0ffe651b58ae60e96c08be8277"
+        },
+        {
+          "file": "worldbank-TM.VAL.FOOD.ZS.UN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TM.VAL.FOOD.ZS.UN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 687604,
+          "sha256": "82136518a226a7de262a13639fd475689c1f34580febc27ff791436f0e193cf4"
+        },
+        {
+          "file": "worldbank-TM.VAL.FUEL.ZS.UN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TM.VAL.FUEL.ZS.UN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 687573,
+          "sha256": "e515034476c3bfa01932bb606774986c4ab53d788aa991be14c704da3eb43019"
+        },
+        {
+          "file": "worldbank-TM.VAL.MANF.ZS.UN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TM.VAL.MANF.ZS.UN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 710969,
+          "sha256": "7681a92ce857cd0ed160e7cf5b9918e07252b7881355edcf4d8755135e1a0d3d"
+        },
+        {
+          "file": "worldbank-TM.VAL.MMTL.ZS.UN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TM.VAL.MMTL.ZS.UN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 720315,
+          "sha256": "eb655dc8e6e218ad5d389b839246ff784ba726bf5aac038b90bf21ae321cdac1"
+        },
+        {
+          "file": "worldbank-TX.VAL.FOOD.ZS.UN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TX.VAL.FOOD.ZS.UN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 687664,
+          "sha256": "622a059aaf96f77184c2557a388a88bbcd81c2723fa1e18ee4ea283f6c6a54c5"
+        },
+        {
+          "file": "worldbank-TX.VAL.FUEL.ZS.UN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TX.VAL.FUEL.ZS.UN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 687296,
+          "sha256": "3b6f956a81cb38ddf245edc85d943b47c3553cab1870e58e4f38dad1a7f2366e"
+        },
+        {
+          "file": "worldbank-TX.VAL.MANF.ZS.UN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TX.VAL.MANF.ZS.UN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 710963,
+          "sha256": "7f0ec6414efed2e03167dab2fb9628b7b0c2daa5906180784acdc67691052069"
+        },
+        {
+          "file": "worldbank-TX.VAL.MMTL.ZS.UN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/TX.VAL.MMTL.ZS.UN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 719996,
+          "sha256": "f8dd6718b3391308d2224d018777f3380d4847c0878fae26307083f6a6435191"
         },
         {
           "file": "worldbank-VC.IHR.PSRC.P5.json",

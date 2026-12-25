@@ -93,8 +93,13 @@ fn build(data: &Path, sources: &Path, output: &Path) -> Result<()> {
         return Err(format!("there are places in {lost}, which is not a country of the list"));
     }
 
-    let mut world = Geography::build(new, special_areas(&areas, &countries, &rules), rules.cultures());
     let mut methods = Methods::default();
+    let (currencies, positions) = statistics.currencies(&countries, &mut methods);
+    for (position, (new, row)) in new.iter_mut().zip(&countries).enumerate() {
+        new.country.currency = positions[position];
+        new.country.measures = statistics.measures(row, &mut methods);
+    }
+    let mut world = Geography::build(new, special_areas(&areas, &countries, &rules), rules.cultures(), currencies);
     for ((country, row), people) in world.country_ids().zip(&countries).zip(populations) {
         let towns = world.municipalities_of(country);
         let (_, (source, period)) = statistics.population(row);

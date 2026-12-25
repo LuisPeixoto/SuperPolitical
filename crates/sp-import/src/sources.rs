@@ -104,6 +104,8 @@ pub struct CountryRow {
     pub hectares: i64,
     pub population: i64,
     pub continent: String,
+    /// Three letters. Antarctica has none.
+    pub currency: String,
 }
 
 pub struct PlaceRow {
@@ -127,7 +129,7 @@ pub fn countries(files: &Files) -> Result<Vec<CountryRow>> {
     let mut rows = Vec::new();
     for line in files.text(name)?.lines().filter(|line| !line.starts_with('#') && !line.is_empty()) {
         let fields: Vec<&str> = line.split('\t').collect();
-        let [code, _, _, _, title, _, area, population, continent, ..] = fields[..] else {
+        let [code, _, _, _, title, _, area, population, continent, _, currency, ..] = fields[..] else {
             return Err(format!("{name}: short line: {line}"));
         };
         if GONE.contains(&code) {
@@ -139,6 +141,7 @@ pub fn countries(files: &Files) -> Result<Vec<CountryRow>> {
             hectares: decimal(area, 2).unwrap_or(0),
             population: decimal(population, 0).unwrap_or(0),
             continent: continent.into(),
+            currency: currency.into(),
         });
     }
     rows.sort_by(|a, b| a.code.cmp(&b.code));

@@ -65,6 +65,13 @@ pub mod stream {
     pub const SUCCESSION: u32 = 4;
     pub const BEGINNING: u32 = 5;
     pub const TRAITS: u32 = 6;
+    pub const ECONOMY: u32 = 7;
+    pub const COMPANIES: u32 = 8;
+    pub const MIGRATION: u32 = 9;
+    pub const SOCIETY: u32 = 10;
+    pub const NATURE: u32 = 11;
+    pub const BUDGET: u32 = 12;
+    pub const MONEY: u32 = 13;
 }
 
 /// SplitMix64: small, fast, good enough for a game, and the same on every processor.

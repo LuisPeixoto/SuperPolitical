@@ -169,6 +169,22 @@ impl Encode for String {
     }
 }
 
+/// A list whose length never changes, so it is not written.
+impl<T: Encode, const N: usize> Encode for [T; N] {
+    fn encode(&self, out: &mut Writer) {
+        self.iter().for_each(|item| item.encode(out));
+    }
+}
+
+impl<T: Decode, const N: usize> Decode for [T; N] {
+    const LEAST: usize = T::LEAST * N;
+
+    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        let items = (0..N).map(|_| T::decode(from)).collect::<Result<Vec<_>, _>>()?;
+        items.try_into().map_err(|_| DecodeError::Short)
+    }
+}
+
 impl Decode for String {
     const LEAST: usize = 8;
 

@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 
 use sp_core::{Rate, apportion};
-use sp_geo::{Confidence, Fact, Field, Geography, Method, MethodId, Vital};
+use sp_geo::{Confidence, Currency, Fact, Field, Geography, Measure, Method, MethodId, Vital};
 
 use crate::sources::{BrazilRow, CountryRow, Files, Indicator, Result, Row, indicator};
 
@@ -17,7 +17,13 @@ const FAMILIES: i128 = 60;
 /// How many people the statistics of birth and age are given for.
 const DAYS_IN_FOUR_YEARS: u128 = 1461;
 
+/// How many countries of a similar wealth answer for one that does not say.
+const ALIKE: usize = 15;
+
 pub struct Statistics {
+    measures: Vec<Indicator>,
+    /// Production of a person of each country, in cents, from the lowest.
+    wealth: Vec<(i64, String)>,
     tables: HashMap<&'static str, Indicator>,
     /// The value in the middle of the world, for who has none.
     middle: HashMap<&'static str, i64>,
@@ -59,6 +65,10 @@ impl Statistics {
         for (code, places) in INDICATORS {
             tables.insert(code, indicator(files, code, places)?);
         }
+        let measures = Measure::ALL
+            .iter()
+            .map(|measure| indicator(files, measure.code(), measure.places()))
+            .collect::<Result<Vec<_>>>()?;
         let mut middle = HashMap::new();
         for (&code, table) in &tables {
             middle.insert(
@@ -78,7 +88,14 @@ impl Statistics {
                 other_production.insert(code.clone(), (value, row.get("GDP_YEAR").cloned().unwrap_or_default()));
             }
         }
-        let mut statistics = Self { tables, middle, other_production, continent_production: HashMap::new() };
+        let mut statistics = Self {
+            measures,
+            wealth: Vec::new(),
+            tables,
+            middle,
+            other_production,
+            continent_production: HashMap::new(),
+        };
         let mut by_continent: HashMap<String, Vec<i64>> = HashMap::new();
         for country in countries {
             let (people, _) = statistics.population(country);
@@ -88,7 +105,101 @@ impl Statistics {
         }
         statistics.continent_production =
             by_continent.into_iter().map(|(continent, values)| (continent, median(values))).collect();
+        statistics.wealth = countries.iter().map(|row| (statistics.wealth_of(row), row.code.clone())).collect();
+        statistics.wealth.sort();
         Ok(statistics)
+    }
+
+    fn wealth_of(&self, country: &CountryRow) -> i64 {
+        let people = self.population(country).0;
+        self.production(country, people).value / people.max(1) as i64
+    }
+
+    /// Everything known about the country as a whole. What is missing is the middle of the countries with the closest production of a person.
+    pub fn measures(&self, country: &CountryRow, methods: &mut Methods) -> Vec<Fact> {
+        let own = self.wealth_of(country);
+        let mut alike: Vec<&(i64, String)> = self.wealth.iter().filter(|(_, code)| *code != country.code).collect();
+        alike.sort_by_key(|(wealth, code)| (wealth.abs_diff(own), code));
+        Measure::ALL
+            .iter()
+            .zip(&self.measures)
+            .map(|(measure, table)| {
+                let code = measure.code();
+                if let Some(&(value, year)) = table.get(&country.code) {
+                    let method = methods.id(
+                        &format!("World Bank, {code}"),
+                        &year.to_string(),
+                        "published for the country",
+                        Confidence::Official,
+                    );
+                    return Fact { value, method };
+                }
+                // Nobody moves to or from a place without data.
+                let value = if *measure == Measure::NetMigration {
+                    0
+                } else {
+                    median(
+                        alike.iter().filter_map(|(_, code)| table.get(code)).map(|known| known.0).take(ALIKE).collect(),
+                    )
+                };
+                let method = methods.id(
+                    &format!("World Bank, {code}: no data for this country"),
+                    "2015–2025",
+                    "the middle of the 15 countries with the closest production of a person",
+                    Confidence::Generated,
+                );
+                Fact { value, method }
+            })
+            .collect()
+    }
+
+    /// The currencies, and which one each country uses. The rate is the one of the largest member that publishes it.
+    pub fn currencies(&self, countries: &[CountryRow], methods: &mut Methods) -> (Vec<Currency>, Vec<u16>) {
+        let code = |row: &CountryRow| if row.currency.is_empty() { "USD".to_string() } else { row.currency.clone() };
+        let mut codes: Vec<String> = countries.iter().map(code).collect();
+        codes.sort();
+        codes.dedup();
+        let rates = &self.measures[Measure::ExchangeRate.index()];
+        let currencies = codes
+            .iter()
+            .map(|currency| {
+                let known = countries
+                    .iter()
+                    .filter(|row| code(row) == *currency)
+                    .filter_map(|row| {
+                        let &(value, year) = rates.get(&row.code).filter(|known| known.0 > 0)?;
+                        // A member that still counts in its old money is not an example.
+                        Some((year, self.population(row).0, value))
+                    })
+                    .max();
+                let rate = match known {
+                    Some((year, _, value)) => Fact {
+                        value,
+                        method: methods.id(
+                            "World Bank, PA.NUS.FCRF",
+                            &year.to_string(),
+                            "average of the year in the largest country that uses the currency",
+                            Confidence::Official,
+                        ),
+                    },
+                    None => Fact {
+                        value: 1_000_000,
+                        method: methods.id(
+                            "World Bank, PA.NUS.FCRF: no data for this currency",
+                            "2026",
+                            "counted as one for a dollar on the first day",
+                            Confidence::Generated,
+                        ),
+                    },
+                };
+                Currency { code: currency.clone(), rate }
+            })
+            .collect();
+        let positions = countries
+            .iter()
+            .map(|row| codes.binary_search(&code(row)).expect("every currency is in the list") as u16)
+            .collect();
+        (currencies, positions)
     }
 
     fn published(&self, country: &str, code: &'static str) -> Option<Known> {
