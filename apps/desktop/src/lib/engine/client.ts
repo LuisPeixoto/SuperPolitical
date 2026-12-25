@@ -1,0 +1,75 @@
+import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import type { Answers, Asked, Pulse, Questions } from "./types.ts";
+
+/** The version of the questions this interface knows. The engine says its own, and both must be the same. */
+export const CONTRACT = 1;
+
+// Unit tests have no window at all.
+const framed = typeof window !== "undefined" && window.top !== window;
+/** A frame opened by the self check asks through the window it is in. */
+const shell = framed
+  ? (window.top as unknown as { __TAURI_INTERNALS__?: { invoke: typeof invoke } }).__TAURI_INTERNALS__
+  : undefined;
+const inside = framed ? shell !== undefined : isTauri();
+const call: typeof invoke = shell ? (command, given) => shell.invoke(command, given) : invoke;
+const text = new TextDecoder();
+
+/** What the engine said when it could not answer, in words for the player. */
+export class EngineError extends Error {}
+
+async function bytes(name: string, question: unknown): Promise<ArrayBuffer> {
+  if (inside) {
+    try {
+      return await call<ArrayBuffer>("engine", { name, arguments: question });
+    } catch (error) {
+      throw new EngineError(typeof error === "string" ? error : String(error));
+    }
+  }
+  // In a browser, during development and tests, `crates/sp-session/examples/serve.rs` answers.
+  const answer = await fetch(`/engine/${name}`, {
+    method: "POST",
+    headers: { "x-superpolitical": "1" },
+    body: JSON.stringify(question),
+  });
+  if (answer.status === 400) throw new EngineError(await answer.text());
+  if (!answer.ok) throw new EngineError(`${answer.status}`);
+  return answer.arrayBuffer();
+}
+
+export async function ask<Name extends Asked>(name: Name, question: Questions[Name]): Promise<Answers[Name]> {
+  return JSON.parse(text.decode(await bytes(name, question))) as Answers[Name];
+}
+
+/** What is long comes as numbers, ready to be drawn. */
+export const askNumbers = (name: "map" | "places" | "layer", question: object = {}): Promise<ArrayBuffer> =>
+  bytes(name, question);
+
+/** Hears about the days as they pass. */
+export function watch(heard: (pulse: Pulse) => void): void {
+  if (inside && !framed) {
+    void invoke("watch", { channel: new Channel<Pulse>(heard) });
+    return;
+  }
+  let last = "";
+  const beat = async () => {
+    try {
+      const pulse = await ask("pulse", {});
+      const now = JSON.stringify(pulse);
+      if (now !== last) heard(pulse);
+      last = now;
+    } catch {
+      // The engine of the tests can be late or gone. The next beat asks again.
+    }
+    setTimeout(beat, 150);
+  };
+  void beat();
+}
+
+/** Whether there is an engine to ask. The gallery works without one. */
+export async function present(): Promise<boolean> {
+  try {
+    return (await ask("contract", {})) === CONTRACT;
+  } catch {
+    return false;
+  }
+}

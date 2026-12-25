@@ -1,4 +1,5 @@
 import type { Backend } from "../backend.ts";
+import type { Step } from "../engine/types.ts";
 import { i18n, languages, type Language } from "../i18n/index.svelte.ts";
 import type { PaletteName } from "../tokens.ts";
 
@@ -8,17 +9,37 @@ export interface Choices {
   /** In percent of the size drawn in the design system. */
   textSize: number;
   reduceMotion: boolean;
+  /** What the main button of the header advances. */
+  advanceBy: Step;
+  /** When time stops by itself. */
+  stops: Record<StopName, boolean>;
+  /** Stop only with what happens in the country of the player. */
+  stopsHere: boolean;
 }
+export type StopName = "elections" | "leaders" | "deaths" | "mine";
 
 export const palettes: readonly PaletteName[] = ["standard", "safe", "contrast"];
 export const textSizes = { min: 90, max: 130, step: 5 } as const;
-export const defaults: Choices = { language: "pt-BR", palette: "standard", textSize: 100, reduceMotion: false };
+export const steps: readonly Step[] = ["day", "week", "month", "year"];
+export const stopNames: readonly StopName[] = ["elections", "leaders", "deaths", "mine"];
+export const defaults: Choices = {
+  language: "pt-BR",
+  palette: "standard",
+  textSize: 100,
+  reduceMotion: false,
+  advanceBy: "day",
+  stops: { elections: false, leaders: false, deaths: false, mine: true },
+  stopsHere: true,
+};
 
 /** Reads what was saved, keeping only values that still make sense. An old or edited file never breaks the game. */
 export function parse(text: string | null): Choices {
   const saved: Partial<Record<keyof Choices, unknown>> = text ? JSON.parse(text) : {};
   const choice = <T>(value: unknown, allowed: readonly T[], fallback: T) =>
     allowed.includes(value as T) ? (value as T) : fallback;
+  const stops = (typeof saved.stops === "object" && saved.stops ? saved.stops : {}) as Partial<
+    Record<StopName, unknown>
+  >;
   const size =
     typeof saved.textSize === "number" && Number.isFinite(saved.textSize) ? saved.textSize : defaults.textSize;
   return {
@@ -26,6 +47,11 @@ export function parse(text: string | null): Choices {
     palette: choice(saved.palette, palettes, defaults.palette),
     textSize: Math.min(textSizes.max, Math.max(textSizes.min, Math.round(size / textSizes.step) * textSizes.step)),
     reduceMotion: saved.reduceMotion === true,
+    advanceBy: choice(saved.advanceBy, steps, defaults.advanceBy),
+    stops: Object.fromEntries(
+      stopNames.map((name) => [name, typeof stops[name] === "boolean" ? stops[name] : defaults.stops[name]]),
+    ) as Choices["stops"],
+    stopsHere: saved.stopsHere !== false,
   };
 }
 

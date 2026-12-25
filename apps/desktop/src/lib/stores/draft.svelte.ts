@@ -1,0 +1,41 @@
+import type { Character, Day, TraitsInfo } from "../engine/types.ts";
+
+/** What the player is choosing for a new game, kept while they go from one step to the next. */
+class Draft {
+  mode = $state<"career" | "observer">("career");
+  start = $state<Day>(Date.UTC(2026, 0, 1) / 864e5);
+  seed = $state(newSeed());
+  forward = $state(false);
+  mortal = $state(true);
+  town = $state<number | null>(null);
+  townName = $state("");
+  country = $state<number | null>(null);
+  given = $state("");
+  family = $state("");
+  female = $state(true);
+  age = $state(29);
+  traits = $state<TraitsInfo | null>(null);
+
+  again(): void {
+    this.seed = newSeed();
+    [this.town, this.country, this.traits, this.given, this.family, this.townName] = [null, null, null, "", "", ""];
+  }
+
+  /** The character as the engine wants it, or nothing when it is the world alone. */
+  character(): Character | null {
+    if (this.mode === "observer" || this.town === null || !this.traits) return null;
+    const { given, family, female, town, mortal } = this;
+    // Born about the middle of the year, so the age is right on the first day whatever it is.
+    const birth = this.start - Math.round(this.age * 365.25 + 180);
+    return { given, family, female, birth, town, mortal, traits: $state.snapshot(this.traits) };
+  }
+}
+
+/** Short enough to write down and to tell a friend. */
+function newSeed(): string {
+  const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const pick = () => letters[Math.floor(Math.random() * letters.length)];
+  return `PLENARIO-${Array.from({ length: 5 }, pick).join("")}`;
+}
+
+export const draft = new Draft();
