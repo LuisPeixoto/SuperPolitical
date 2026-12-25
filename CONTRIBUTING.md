@@ -11,14 +11,19 @@ Read [AGENTS.md](AGENTS.md): it has the rules, the order of reading and the gate
 
 ## Setup
 
-You need [Node.js](https://nodejs.org) 22 or newer. From phase 1 on you will also need [Rust](https://rustup.rs) (stable) and, on Linux, the
+You need [Node.js](https://nodejs.org) 22 or newer, [Rust](https://rustup.rs) (stable), Chrome for the tests of the screens and, on Linux, the
 [system packages of Tauri](https://tauri.app/start/prerequisites/#linux).
 
 ```bash
 git clone https://github.com/LuisPeixoto/SuperPolitical.git
 cd SuperPolitical
-node tools/plan.mjs --check && node tools/check-design.mjs && node tools/check-docs.mjs
+cd apps/desktop
+npm ci
+npm run tauri dev      # opens the game and reloads as you change it
+npm run verify         # format, types, tests, layout, access and likeness to the reference
 ```
+
+Set `SUPERPOLITICAL_HOME` to a temporary folder to keep your own settings out of the way. The other gates are in [AGENTS.md](AGENTS.md#the-gates).
 
 To see the design, open `design/screens/main-menu.html` in a browser and click through.
 
