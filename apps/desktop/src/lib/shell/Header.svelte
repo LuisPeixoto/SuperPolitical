@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import { i18n } from "../i18n/index.svelte.ts";
   import Sparkline from "../charts/Sparkline.svelte";
   import Button from "../ui/Button.svelte";
@@ -16,8 +17,23 @@
     speed?: string;
     onspeed?: (speed: string) => void;
     onadvance?: () => void;
+    /** What the main button says, when it is not one day. */
+    advanceLabel?: string;
+    advancing?: boolean;
+    extra?: Snippet;
   }
-  let { homeHref, player, figures = [], date, speed, onspeed, onadvance }: Props = $props();
+  let {
+    homeHref,
+    player,
+    figures = [],
+    date,
+    speed,
+    onspeed,
+    onadvance,
+    advanceLabel,
+    advancing = false,
+    extra,
+  }: Props = $props();
   const speeds = $derived([
     { value: "0", text: "II", label: i18n.m.shell.pause },
     { value: "1", text: "1×", label: i18n.m.shell.normal },
@@ -52,7 +68,7 @@
                 class="t-caption"
                 style:color={tone(figure.tone)}
               >
-                {figure.change}
+                {figure.change ?? ""}
               </span>
             </span>
           </span>
@@ -69,7 +85,10 @@
         </span>
       </span>
       {#if speed}<Segmented label={i18n.m.shell.speed} options={speeds} value={speed} onchange={onspeed} />{/if}
-      {#if onadvance}<Button variant="primary" onclick={onadvance}>{i18n.m.shell.advance}</Button>{/if}
+      {#if onadvance}<Button variant="primary" onclick={onadvance} busy={advancing}>
+          {advanceLabel ?? i18n.m.shell.advance}
+        </Button>{/if}
+      {@render extra?.()}
     </div>
   {/if}
 </header>

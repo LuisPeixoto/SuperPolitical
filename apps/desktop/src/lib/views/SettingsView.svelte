@@ -2,10 +2,12 @@
   import { tick } from "svelte";
   import { fill, i18n, languages } from "../i18n/index.svelte.ts";
   import Board from "../shell/Board.svelte";
-  import { defaults, palettes, textSizes, type Settings } from "../stores/settings.svelte.ts";
+  import { game } from "../stores/game.svelte.ts";
+  import { defaults, palettes, steps, stopNames, textSizes, type Settings } from "../stores/settings.svelte.ts";
   import Button from "../ui/Button.svelte";
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
+  import Chips from "../ui/Chips.svelte";
   import ErrorState from "../ui/ErrorState.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
   import PalettePreview from "../ui/PalettePreview.svelte";
@@ -40,6 +42,34 @@
       onretry={() => settings.change({})}
     />{/if}
   <div class="grid">
+    <Card>
+      <CardTitle title={m.game} />
+      <span class="t-row plain">{m.advanceBy}</span>
+      <Chips
+        label={m.advanceBy}
+        options={steps.map((value) => ({ value, label: m.units[value] }))}
+        value={choices.advanceBy}
+        onchange={(advanceBy) => settings.change({ advanceBy })}
+      />
+      <span class="t-row plain">{m.writer}</span>
+      <p class="t-detail body">{m.writerText}</p>
+    </Card>
+    <Card>
+      <CardTitle title={m.stopWhen} />
+      {#each stopNames as name (name)}
+        <Switch
+          label={m.stops[name]}
+          checked={choices.stops[name]}
+          onchange={(on) => settings.change({ stops: { ...choices.stops, [name]: on } })}
+        />
+      {/each}
+      <Switch
+        label={m.onlyMine}
+        hint={m.onlyMineHint}
+        checked={choices.stopsHere}
+        onchange={(stopsHere) => settings.change({ stopsHere })}
+      />
+    </Card>
     <Card>
       <CardTitle title={m.reading} />
       <Slider
@@ -86,6 +116,9 @@
           rows={[
             { label: m.creditFont, value: "Schibsted Grotesk, OFL 1.1" },
             { label: m.creditMap, value: m.publicDomain },
+            { label: m.creditPlaces, value: "GeoNames, CC BY 4.0" },
+            { label: m.creditFigures, value: "World Bank, CC BY 4.0" },
+            { label: m.creditBrazil, value: "IBGE" },
             { label: m.creditPeople, value: m.fictional },
           ]}
         />
@@ -94,7 +127,10 @@
   </div>
   <footer>
     <span class="t-base muted">{m.saved} {fill(m.version, { version })}.</span>
-    <Button onclick={() => settings.change({ ...defaults })}>{m.defaults}</Button>
+    <span class="buttons">
+      <Button onclick={() => settings.change({ ...defaults })}>{m.defaults}</Button>
+      {#if game.open}<Button href="#/">{m.leave}</Button>{/if}
+    </span>
   </footer>
 </Board>
 
@@ -115,6 +151,11 @@
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-8);
+  }
+
+  .buttons {
+    display: flex;
+    gap: var(--space-10);
   }
 
   footer {

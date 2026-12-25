@@ -1,0 +1,172 @@
+<script lang="ts">
+  import { ask } from "../engine/client.ts";
+  import { follow } from "../engine/follow.ts";
+  import type { Answers, EventInfo, PlaceDetails, PlaceId } from "../engine/types.ts";
+  import { fill, i18n } from "../i18n/index.svelte.ts";
+  import WorldMap from "../map/WorldMap.svelte";
+  import { format, game } from "../stores/game.svelte.ts";
+  import CardTitle from "../ui/CardTitle.svelte";
+  import KeyValues from "../ui/KeyValues.svelte";
+  import Loading from "../ui/Loading.svelte";
+  import Panel from "../ui/Panel.svelte";
+  import Table from "../ui/Table.svelte";
+  import Calendar from "../world/Calendar.svelte";
+  import EventList from "../world/EventList.svelte";
+  import FigureGrid from "../world/FigureGrid.svelte";
+  import LeaderCard from "../world/LeaderCard.svelte";
+  import { kindOf, people } from "../world/text.ts";
+
+  /** One municipality, as close as the data goes: its places, who governs it, its figures and what happened there (DAD-07). */
+  let { town }: { town: number } = $props();
+  const m = $derived(i18n.m.place);
+  let details = $state.raw<PlaceDetails | null>(null);
+  let events = $state.raw<EventInfo[]>([]);
+
+  const followTown = follow<[Answers["place"], EventInfo[]]>(([found, happened]) => {
+    [details, events] = [found, happened];
+    game.country = found.country.id;
+  });
+  $effect(() => {
+    void [game.month, game.latest];
+    const id = town;
+    game.town = id;
+    followTown(`${id}`, () =>
+      Promise.all([ask("place", { kind: "town", id }), ask("events", { kind: "town", id, limit: 30 })]),
+    );
+  });
+
+  const shown = $derived(details?.place.id === town ? details : null);
+  const places = $derived(shown?.places?.largest ?? []);
+  function pick(place: PlaceId) {
+    if (place.kind === "town") location.hash = `/city/${place.id}`;
+  }
+</script>
+
+<div class="stage">
+  <WorldMap label={i18n.m.world.map} focus={{ kind: "town", id: town }} onpick={pick} />
+  {#if shown}
+    <div class="at">
+      <Panel kind="float">
+        <span class="t-caption muted">
+          <a href="#/world">{i18n.m.world.title}</a> /
+          <a href="#/country/{shown.country.id}">{game.name(shown.country)}</a>
+          /
+          <a href="#/region/{shown.region?.id}">{shown.region?.name}</a>
+        </span>
+        <h1 class="t-title-side">{shown.place.name}</h1>
+        <span class="t-caption muted">{kindOf(shown.place, shown.country.id)}</span>
+      </Panel>
+    </div>
+  {/if}
+</div>
+<aside>
+  {#if !shown}<Loading lines={10} />{:else}
+    <section>
+      <CardTitle title={m.peopleOf} />
+      <div class="leaders">
+        <LeaderCard leader={shown.leader} title={m.leader.town} />
+        {#if shown.above?.[0]}<LeaderCard leader={shown.above[0]} title={m.leader.region} />{/if}
+        {#if shown.above?.[1]}<LeaderCard leader={shown.above[1]} title={m.leader.country} />{/if}
+      </div>
+    </section>
+    <section>
+      <CardTitle
+        title={m.places}
+        note={fill(m.placesCount, { shown: places.length, count: format().number(shown.places?.count ?? 0) })}
+      />
+      <Table
+        label={m.places}
+        columns={[
+          { key: "name", label: m.place, width: 70, text: (row) => row[0], sort: (row) => row[0] },
+          {
+            key: "people",
+            label: m.people,
+            width: 30,
+            align: "right",
+            text: (row) => people(row[1]),
+            sort: (row) => row[1],
+          },
+        ]}
+        rows={places}
+        id={(row) => `${row[0]} ${row[2]} ${row[3]}`}
+        height={Math.min(220, 40 + places.length * 34)}
+      />
+    </section>
+    <section>
+      <CardTitle title={m.tabs.economy} />
+      <FigureGrid
+        details={shown}
+        names={["gdp", "gdpPerPerson", "revenue", "spending", "debt", "incomePerPerson", "unemployment", "companies"]}
+      />
+    </section>
+    <section>
+      <CardTitle title={m.services} />
+      <FigureGrid
+        details={shown}
+        names={[
+          "development",
+          "schoolPlaces",
+          "hospitalBeds",
+          "bedsPerTenThousand",
+          "homicides",
+          "homicidesPerHundredThousand",
+        ]}
+      />
+      <KeyValues
+        rows={[
+          { label: m.figures.population, value: people(shown.people.total) },
+          ...(shown.code && /^\d+$/.test(shown.code) ? [{ label: m.code, value: shown.code }] : []),
+        ]}
+      />
+      <p class="t-caption muted">{m.atStart}</p>
+    </section>
+    <section>
+      <CardTitle title={m.nextVote} />
+      <Calendar calendar={shown.calendar} />
+    </section>
+    <section>
+      <CardTitle title={m.happened} />
+      {#if events.length}<EventList {events} />{:else}<p class="t-detail muted">{m.noEvents}</p>{/if}
+    </section>
+  {/if}
+</aside>
+
+<style>
+  .stage {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .at {
+    position: absolute;
+    left: 20px;
+    top: 18px;
+    max-width: calc(100% - 40px);
+  }
+
+  aside {
+    position: relative;
+    width: 640px;
+    max-width: 50%;
+    flex: none;
+    border-left: 1px solid var(--line);
+    padding: var(--space-16) var(--space-20);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-20);
+  }
+
+  section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-10);
+  }
+
+  .leaders {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: var(--space-14);
+  }
+</style>
