@@ -40,6 +40,7 @@ Run them chained, and read the real exit status:
 ```bash
 node tools/plan.mjs --check && node tools/check-design.mjs && node tools/tokens.mjs --check && node tools/check-ui.mjs && node tools/check-docs.mjs
 cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && cargo deny check
+node tools/check-world.mjs
 ```
 
 In `apps/desktop`:
@@ -50,6 +51,9 @@ node scripts/launch-check.mjs ../../target/debug/superpolitical
 ```
 
 The last one opens the app, which measures its own screens and closes. `main` is watched after each push, on the three systems.
+
+`check-world` lives thirty years and compares the result with the one in the repository. Read the [engine guide](docs/engine-guide.md) before
+accepting another one.
 
 ## The plan is data
 

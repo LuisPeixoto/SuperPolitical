@@ -10,7 +10,7 @@ it is fixed, and credit you unless you prefer otherwise.
 
 ## Supported versions
 
-There is no release yet. While the project is below 1.0, only the latest release receives security fixes.
+While the project is below 1.0, only the latest release receives security fixes.
 
 ## Principles the code follows
 

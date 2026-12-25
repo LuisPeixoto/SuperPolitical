@@ -1,5 +1,16 @@
 # Phase 2: World engine (v0.2.0)
 
+> **Done** on 25 December 2026. How to use it is in the [engine guide](../engine-guide.md). What was delivered differently from the plan:
+>
+> - The world has 250 countries and territories, 100,904 municipalities and 237,904 places, more than the 185,000 expected.
+> - The calendar comes from rules compiled for 57 countries. The others have a default one, and the game says it is generated
+>   ([#24](https://github.com/LuisPeixoto/SuperPolitical/issues/24)).
+> - Of the municipality data (DAD-04), what depends on parties is missing: ruling party, voting intention and electoral history from before the
+>   game. It comes in phase 6, with the parties. Infrastructure and activities come with the economy, in phase 4.
+> - The values of a municipality are the ones of the first day. Only the population, the people with a name and the offices live in this phase.
+> - The program is called `superpolitical-cli`, because `superpolitical` is the app.
+> - Drawing with wgpu was not measured: see [ADR 0009](../adr/0009-map.md).
+
 **Goal.** A Rust library that holds the whole world and advances it day by day, always with the same result for the same seed,
 on the three systems. There is no new screen: it runs from a command line. It also answers, with measurements, the two
 questions that could sink the project: is the engine fast enough, and can the three webviews draw the map?
@@ -20,7 +31,7 @@ questions that could sink the project: is the engine fast enough, and can the th
 | Reconciliation | Missing values estimated from the level above; the sum of the cities always equals the state and the country |
 | People | Office holders for every municipality, state and country; age, birth, death, and the minimum life cycle later phases build on |
 | Saves | One SQLite file per game with periodic full copies and a log between them; recovery after a crash |
-| Command line | `superpolitical world new`, `run --years 30`, `inspect`, `verify`, `bench` |
+| Command line | `superpolitical-cli world new`, `run --years 30`, `inspect`, `verify`, `bench` |
 
 <!-- plan:start -->
 ## Screens

@@ -7,8 +7,8 @@ a company, lead a party, represent a country. Every country, city, company and p
 
 ![The world screen, from the design reference](design/screens/world.webp)
 
-> **Status: phase 1 of 12 is done.** Version 0.1.0 has the design system of the game, in an app that opens on the three systems. The world
-> itself starts in phase 2, so there is nothing to play yet. Images marked as reference are drawings of what the game will look like.
+> **Status: phases 1 and 2 of 12 are done.** The design system is in an app that opens on the three systems, and the whole world lives thirty
+> years from the command line. The two meet in phase 3, so there is nothing to play yet. Images marked as reference are drawings of what the game will look like.
 
 ## What it will be
 
@@ -37,6 +37,15 @@ These are from the design reference. All of them are in the [screen index](docs/
 | ![Buttons and choices of the kit](docs/images/kit-actions.jpg) | ![Settings](docs/images/settings.jpg) |
 | Buttons, choices and menus | Language, text size, three palettes and reduced motion |
 
+And from the command line, 250 countries and territories, 100,904 municipalities and 237,904 places live thirty years in about a minute, always the
+same for the same seed:
+
+```bash
+cargo run --release -p sp-cli -- inspect "Brazil/Rio de Janeiro/Campos dos Goytacazes"
+```
+
+The [engine guide](docs/engine-guide.md) has the other commands, and [real data](docs/data.md) says where every number comes from.
+
 Get the installers in the [releases](https://github.com/LuisPeixoto/SuperPolitical/releases). They are not signed yet, so Windows and macOS warn
 before opening them; [platforms](docs/platforms.md#installing-an-unsigned-version) says how to go on. To run from the code, see
 [CONTRIBUTING.md](CONTRIBUTING.md#setup).
@@ -48,7 +57,7 @@ Twelve phases, each one a release that works on the three systems.
 | Phase | What you get |
 |---|---|
 | ✅ [1. Design system](docs/phases/01-design-system.md) | The visual language as code, in an app that opens on the three systems |
-| [2. World engine](docs/phases/02-world-engine.md) | The world runs 30 years alone, always the same for the same seed |
+| ✅ [2. World engine](docs/phases/02-world-engine.md) | The world runs 30 years alone, always the same for the same seed |
 | [3. Living map and observer](docs/phases/03-living-map.md) | Look at it: from the planet to the city, with news and history |
 | [4. Economy and society](docs/phases/04-economy-society.md) | Money and people behave, and you can see why |
 | [5. Government and laws](docs/phases/05-government-laws.md) | Govern a city, a state or the country |
@@ -71,6 +80,8 @@ Twelve phases, each one a release that works on the three systems.
 | [Design system contract](docs/design-system.md) | How the interface looks and the rules to follow |
 | [Design reference](design/README.md) | Screens, tokens, icons, portraits and maps |
 | [Architecture](docs/architecture.md) | How the engine and the app fit together |
+| [Engine guide](docs/engine-guide.md) | How to live thirty years from the command line, and the rules for changing the engine |
+| [Real data](docs/data.md) | Where the world comes from, with licences, estimates and known gaps |
 | [Windows, macOS and Linux](docs/platforms.md) | What is supported and how it is checked |
 | [Engineering guidelines](docs/engineering-guidelines.md) | The rules every change follows |
 
