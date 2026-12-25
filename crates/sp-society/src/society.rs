@@ -588,6 +588,11 @@ fn live(
     weight.map(|weight| (weight * i128::from(ONE) / all) as i64)
 }
 
+/// Many people are out of work who were not before.
+fn forces_out(here: &Conditions) -> bool {
+    here.idle > here.usual_idle + 8_000 || here.idle > here.idle_before + 8_000
+}
+
 impl Climate {
     fn month(&mut self, id: CountryId, here: &Conditions, seed: Seed, day: Date, sick: u32, news: &mut Vec<News>) {
         let mut random = Random::new(seed, stream::SOCIETY, id.0 | 1 << 29, day);
@@ -697,7 +702,8 @@ impl Climate {
                 news.push(
                     News::of(EventKind::ProtestsBegan, id)
                         .because(Because::Of(why))
-                        .because(Because::Of(Topic::Mood))
+                        // Whatever people shout, who lost a job is there too.
+                        .because(Because::Of(if forces_out(here) { Topic::Jobs } else { Topic::Mood }))
                         .about(Topic::Mood)
                         .with(EffectKind::Topic, angriest as i64)
                         .with(EffectKind::Share, self.approval),

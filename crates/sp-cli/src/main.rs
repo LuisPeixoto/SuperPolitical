@@ -2,6 +2,7 @@
 
 mod economy;
 mod inspect;
+mod seeds;
 
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
@@ -61,6 +62,19 @@ enum Command {
         /// Codes of the countries, such as BR,US
         countries: String,
         #[arg(long, default_value_t = 10)]
+        years: i32,
+        #[command(flatten)]
+        options: NewWorld,
+    },
+    /// Lives many worlds and refuses the ones with impossible values, open accounts or years that look like no real ones
+    Seeds {
+        /// How many
+        #[arg(long, default_value_t = 1)]
+        count: u32,
+        /// The number of the first one
+        #[arg(long, default_value_t = 1)]
+        first: u32,
+        #[arg(long, default_value_t = 30)]
         years: i32,
         #[command(flatten)]
         options: NewWorld,
@@ -135,6 +149,7 @@ fn run(command: Command) -> Outcome {
             let (mut world, ..) = new_world(&options)?;
             economy::show(&mut world, &countries, years)
         }
+        Command::Seeds { count, first, years, options } => many(count, first, years, options),
         Command::Bench { years, options } => bench(years, &options),
     }
 }
@@ -236,6 +251,24 @@ fn sources() -> Outcome {
         println!("{}\n  {}\n  {}\n  {}", source.name, source.credit, source.licence, source.address);
     }
     Ok(())
+}
+
+fn many(count: u32, first: u32, years: i32, mut options: NewWorld) -> Outcome {
+    if !(2..=200).contains(&years) {
+        return Err("Say between 2 and 200 years.".into());
+    }
+    let mut wrong = 0;
+    for number in first..first.saturating_add(count) {
+        options.seed = format!("seed {number}");
+        match seeds::live(new_world(&options)?.0, years) {
+            Ok(line) => println!("ok seed {number}: {line}"),
+            Err(why) => {
+                wrong += 1;
+                println!("FAIL seed {number}: {why}");
+            }
+        }
+    }
+    if wrong == 0 { Ok(()) } else { Err(format!("{wrong} of {count} worlds are wrong.")) }
 }
 
 fn bench(years: i32, options: &NewWorld) -> Outcome {

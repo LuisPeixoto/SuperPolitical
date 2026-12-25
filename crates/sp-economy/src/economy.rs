@@ -321,6 +321,14 @@ impl Economy {
             apportion(owes.iter().sum::<i64>() as u64, &lent)
         };
         let nobody = lent.iter().all(|&l| l == 0);
+        // A country that owes more than it makes in a year does not pay all of it. Who lent takes the loss.
+        let relief: Vec<i64> = self
+            .nations
+            .iter()
+            .map(|n| ((-n.book.abroad()).max(0) - scale(n.year(), ONE, worth(n))).max(0) / 18)
+            .collect();
+        let has_lenders = !nobody;
+        let lost = if nobody { Vec::new() } else { apportion(relief.iter().sum::<i64>() as u64, &lent) };
         // Money sent home and help: what some receive, others send.
         let supports: Vec<i64> =
             self.nations.iter().map(|n| part(scale(n.months[0], ONE, worth(n)), n.support)).collect();
@@ -329,6 +337,10 @@ impl Economy {
         let given = apportion(helped as u64, &givers);
         let has_givers = givers.iter().any(|&g| g > 0);
         for (at, nation) in self.nations.iter_mut().enumerate().filter(|(_, nation)| nation.active) {
+            if has_lenders {
+                let less = relief[at] - lost[at] as i64;
+                nation.book.forgive(less, part(less, nation.worth));
+            }
             let invested = arrives[at] - leaves[at] as i64;
             let income = returns[at] as i64 - earned[at] + if nobody { 0 } else { received[at] as i64 - owes[at] };
             let here = |dollars: i64| part(dollars, nation.worth);
@@ -501,7 +513,8 @@ impl Economy {
 
         if nation.bank_capital() < 45_000 {
             let assets = nation.book.lent() + nation.debt() - nation.book.bonds_of_families();
-            let saved = part(assets, 80_000) - nation.book.equity();
+            // A government can only save as much as somebody lends to it.
+            let saved = (part(assets, 80_000) - nation.book.equity()).min(nation.year() / 12);
             nation.book.pay_banks(Flow::Rescue, Holder::Nation, saved);
             nation.confidence = (nation.confidence - 80_000).max(600_000);
             nation.finance(policy);

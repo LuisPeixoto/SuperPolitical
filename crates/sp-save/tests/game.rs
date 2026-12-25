@@ -184,3 +184,33 @@ fn another_game_can_start_from_a_past_day_and_the_first_stays() {
     let latest = second.events_of_countries(EventId(u64::MAX >> 1), 3).unwrap();
     assert!(latest.len() == 3 && latest.windows(2).all(|pair| pair[0].0 > pair[1].0));
 }
+
+/// A real game of version 0.3.0, two years old, written by that version.
+#[test]
+fn a_game_of_the_version_before_opens_and_goes_on() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("old.world");
+    fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/game-0.3.0.world"), &path).unwrap();
+    let glance = Game::glance(&path).unwrap();
+    assert!(glance.old && glance.day == date("2028-01-01"));
+
+    let (mut game, mut world) = open(&path).unwrap();
+    assert_eq!((world.today(), world.start()), (date("2028-01-01"), date("2026-01-01")));
+    assert_eq!(world.verify(), Vec::<String>::new());
+    assert!(game.count_events().unwrap() >= 23, "what happened is still in the record");
+    let portugal = world.geography().country_by_code("PT").unwrap();
+    assert!(world.state().economy.nations[portugal.index()].months[0] > 0, "it has an economy now");
+    live(&mut game, &mut world, date("2029-01-01"));
+    assert_eq!(game.verify().unwrap(), Vec::<String>::new());
+    drop(game);
+    let (game, again) = open(&path).unwrap();
+    assert_eq!(again.fingerprint(), world.fingerprint());
+    assert!(matches!(game.at(date("2027-01-01")), Err(SaveError::NotLivedYet(_))), "other rules made those days");
+    drop(game);
+    assert!(!Game::glance(&path).unwrap().old);
+
+    // Going back is possible: the old file is beside the new one, as it was.
+    let kept = folder.path().join("old.world-0.3.0");
+    let before = rusqlite::Connection::open(&kept).unwrap();
+    assert_eq!(before.pragma_query_value(None, "user_version", |row| row.get::<_, i32>(0)).unwrap(), 2);
+}

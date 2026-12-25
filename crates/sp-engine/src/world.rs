@@ -179,7 +179,6 @@ impl World {
             effects: vec![],
         });
         let derived = Arc::new(Derived::new(&geography));
-        let mut memory = Memory::new(geography.countries.len(), BEGAN);
         let mut people = People::default();
         let offices = Offices::new(
             &mut Today {
@@ -197,31 +196,53 @@ impl World {
             people.play(&geography, player, BEGAN);
         }
         let population = Population::new(&geography);
-        let (economy, society) = begin(&geography, &derived, &population, &people, &offices, seed, start);
-        memory.note(None, Topic::Nature, BEGAN);
+        Self::found(geography, package, derived, (seed, start, start), population, people, offices, log)
+    }
+
+    /// Everything that starts together: money, companies, services and what is written down about them.
+    #[expect(clippy::too_many_arguments, reason = "it is the whole world")]
+    fn found(
+        geography: Arc<Geography>,
+        package: Fingerprint,
+        derived: Arc<Derived>,
+        (seed, start, today): (Seed, Date, Date),
+        population: Population,
+        mut people: People,
+        offices: Offices,
+        log: EventLog,
+    ) -> Self {
+        let (economy, society) = begin(&geography, &derived, &population, &people, &offices, seed, today);
         let columns = Columns::of(&society);
         let statistics = Statistics::new(geography.countries.len());
         let companies =
-            Companies::new(&geography, &derived.links, &economy.nations, seed, start, &mut |country, random| {
-                let person = people.invent(&geography, country, (38, 78), start, BEGAN, random);
+            Companies::new(&geography, &derived.links, &economy.nations, seed, today, &mut |country, random| {
+                let person = people.invent(&geography, country, (38, 78), today, BEGAN, random);
                 (person, people.name_parts(person).1)
             });
+        let memory = Memory::new(geography.countries.len(), BEGAN);
         let state = State { population, people, offices, economy, companies, society, memory, statistics };
-        let mut world = Self {
-            geography,
-            package,
-            seed,
-            start,
-            today: start,
-            state,
-            derived,
-            columns,
-            log,
-            spent: Spent::default(),
-        };
+        let mut world =
+            Self { geography, package, seed, start, today, state, derived, columns, log, spent: Spent::default() };
         world.name_bankers();
         world.write_down();
         world
+    }
+
+    /// Goes on with a world of an older version, whose people and offices are the ones it had.
+    pub(crate) fn go_on(
+        geography: Arc<Geography>,
+        package: Fingerprint,
+        (seed, start, today, next): (Seed, Date, Date, EventId),
+        population: Population,
+        people: People,
+        mut offices: Offices,
+    ) -> Result<Self, WorldError> {
+        check_dates(start, today)?;
+        check_people(&geography, &population, &people, &offices, today, next)?;
+        offices.link();
+        let derived = Arc::new(Derived::new(&geography));
+        let log = EventLog::starting_at(next);
+        Ok(Self::found(geography, package, derived, (seed, start, today), population, people, offices, log))
     }
 
     /// Goes to the next day. The systems always work in this order; each one sees what the ones before left in the record today.
@@ -612,19 +633,15 @@ impl World {
         if copy.package != package.0 {
             return Err(WorldError::OtherPackage);
         }
-        let years = 1900..LAST_YEAR;
-        if copy.today < copy.start || !years.contains(&copy.start.year()) || !years.contains(&copy.today.year()) {
-            return Err(WorldError::Inconsistent("its dates"));
-        }
-        if !copy.state.population.fits(&geography) {
-            return Err(WorldError::Inconsistent("its population"));
-        }
-        if !copy.state.people.fits(&geography, copy.today, copy.next_event) {
-            return Err(WorldError::Inconsistent("its people"));
-        }
-        if !copy.state.offices.fits(&geography, copy.state.people.count(), copy.today, copy.next_event) {
-            return Err(WorldError::Inconsistent("its offices"));
-        }
+        check_dates(copy.start, copy.today)?;
+        check_people(
+            &geography,
+            &copy.state.population,
+            &copy.state.people,
+            &copy.state.offices,
+            copy.today,
+            copy.next_event,
+        )?;
         let countries = geography.countries.len();
         if !copy.state.statistics.fits(countries, copy.today) {
             return Err(WorldError::Inconsistent("its statistics"));
@@ -712,6 +729,32 @@ impl World {
     fn name(&self, country: CountryId) -> &str {
         &self.geography.country(country).name
     }
+}
+
+fn check_dates(start: Date, today: Date) -> Result<(), WorldError> {
+    let years = 1900..LAST_YEAR;
+    let right = today >= start && years.contains(&start.year()) && years.contains(&today.year());
+    if right { Ok(()) } else { Err(WorldError::Inconsistent("its dates")) }
+}
+
+fn check_people(
+    geography: &Geography,
+    population: &Population,
+    people: &People,
+    offices: &Offices,
+    today: Date,
+    next: EventId,
+) -> Result<(), WorldError> {
+    if !population.fits(geography) {
+        return Err(WorldError::Inconsistent("its population"));
+    }
+    if !people.fits(geography, today, next) {
+        return Err(WorldError::Inconsistent("its people"));
+    }
+    if !offices.fits(geography, people.count(), today, next) {
+        return Err(WorldError::Inconsistent("its offices"));
+    }
+    Ok(())
 }
 
 /// What the economy needs to know of the people of each country.

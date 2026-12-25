@@ -951,7 +951,9 @@ impl Nation {
 
     /// What people expect of prices, and how they feel about the rest of the year.
     pub fn feel(&mut self, target: i64, credibility: i64, approval: i64, noise: i64) {
-        let lived = self.inflation();
+        // When prices slow down fast, people look at the last months and not at the whole year.
+        let year = self.inflation();
+        let lived = if self.pace < year / 2 { self.pace.max(0) + (year - self.pace) / 5 } else { year };
         let hoped = part(target, credibility) + part(lived, ONE - credibility);
         self.expected = toward(self.expected, hoped, 5).clamp(-20_000, WILDEST / 2);
         let trust =
