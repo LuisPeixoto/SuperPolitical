@@ -101,12 +101,12 @@ fn the_parts_add_up_to_the_whole() {
 #[test]
 fn a_country_starts_from_what_was_published_about_it() {
     let brazil = WORLD.0.country(WORLD.0.country_by_code("BR").unwrap());
-    // World Bank, 2025: 5.0168% of inflation, 17.8207% of the GDP in exports, 5.5873 reais for a dollar.
+    // World Bank, 2025: 5.0168% of inflation, 17.8207% of the GDP in exports, 5.587286 reais for a dollar.
     assert_eq!(brazil.measure(Measure::Inflation), 50_168);
     assert_eq!(brazil.measure(Measure::Exports), 178_207);
     assert_eq!(brazil.measure(Measure::NetMigration), -217_283);
     let real = &WORLD.0.currencies[usize::from(brazil.currency)];
-    assert_eq!((real.code.as_str(), real.rate.value), ("BRL", 5_587_287));
+    assert_eq!((real.code.as_str(), real.rate.value), ("BRL", 5_587_286));
     let users = |code: &str| {
         WORLD.0.countries.iter().filter(|c| WORLD.0.currencies[usize::from(c.currency)].code == code).count()
     };
