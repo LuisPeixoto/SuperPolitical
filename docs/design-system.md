@@ -88,11 +88,11 @@ Screens import these and nothing else. Each file starts with a comment that says
 | Group | Components |
 |---|---|
 | Actions | `Button` (primary, secondary, soft, quiet, danger), `IconButton`, `Chips` (one choice), `ChipSet` (any number), `Segmented`, `Menu`, `Tooltip` |
-| Fields | `TextField`, `SearchField`, `Select`, `Slider`, `Switch`, `Stepper`, `PalettePreview` |
+| Fields | `TextField`, `SearchField`, `Select`, `Slider`, `Switch`, `Stepper`, `Swatches`, `PalettePreview` |
 | Surfaces | `Card`, `Panel` (beside, or floating over a map), `DecisionCard`, `ChoiceCard`, `Dialog` (dialog or sheet), `Toaster` |
 | Texts | `ScreenTitle`, `CardTitle`, `Figure`, `KeyValues`, `Tag`, `OriginTag`, `Legend` |
 | Lists | `Table` (sorts, and draws only the rows in sight), `Rows`, `ItemRow`, `PersonRow`, `EventRow`, `Message` |
-| People | `Portrait`, `PortraitCard`, `Network` |
+| People | `Portrait` (a drawn picture, or a face generated from numbers with `faceKey`), `PortraitCard`, `Network` |
 | Progress | `Bar`, `Meter`, `SegmentedBar`, `Steps`, `Timeline`, `CauseChain` |
 | Charts | `LineChart` (with a band or a fan of scenarios), `BarChart`, `Pyramid`, `Ring`, `Treemap`, `Radar`, `Scatter`, `Sparkline` |
 | Politics | `Hemicycle`, `IdeologyMap`, `TechTree` |

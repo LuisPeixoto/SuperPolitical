@@ -44,7 +44,14 @@ Countries are worked on at the same time by all the cores. The result never depe
 | `sp-politics` | Offices, terms and elections |
 | `sp-engine` | The world and the order of its days |
 | `sp-save` | Games on disk |
+| `sp-session` | The game that is open: its clock, its saves and the answers to every screen |
 | `sp-cli` | The command line |
+
+## People with a face
+
+A person is born with looks, beliefs, skills and a trade, drawn from the culture of the country and from the identity of the person, never from the
+day somebody looks at them. The engine keeps ten small numbers for the looks; `apps/desktop/src/lib/ui/face.ts` draws them, so a face
+weighs nothing in a game and grows old by itself. The player is one more person, with the same rules.
 
 ## Rules for who changes it
 
@@ -70,6 +77,8 @@ node tools/check-world.mjs --write
 | The result is the same with 1, 2 and 16 threads | `crates/sp-engine/tests/world.rs` |
 | A copy goes on exactly as the original, and a damaged one is refused | `crates/sp-engine/tests/world.rs` |
 | Killed a hundred times while it saves, a game always opens and loses at most one month | `crates/sp-cli/tests/cli.rs` |
+| Closed in the middle of an advance, a game goes on as if it had not been | `crates/sp-session/tests/session.rs` |
+| A panel opens in less than 150 ms while the years pass | `crates/sp-session/tests/session.rs` |
 | The data package is built again with the same bytes | The *World* job of the pipeline |
 
 ## What it does not do yet

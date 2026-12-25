@@ -47,6 +47,16 @@ Each crate is created in the phase that needs it, not before.
 | One panel, one search, one action | A command with a typed answer |
 | Small notices | Events |
 
+Every question goes through one command, `engine`, with a name and typed arguments (`crates/sp-session`, `apps/desktop/src/lib/engine/types.ts`).
+Both sides carry the number of the contract, and the interface says so when they differ. A screen that follows the days uses `follow`: one question
+at a time for each subject, and the last one is always answered.
+
+In a browser, `crates/sp-session/examples/serve.rs` answers the same questions, so the screens are developed and tested with the real world:
+
+```bash
+cargo run --release -p sp-session --example serve -- apps/desktop/dist target/games
+```
+
 ## State and saves
 
 The state of the world stays in memory, in columns, with numeric identifiers. A game is one SQLite file: the log of events, the history that
@@ -59,7 +69,7 @@ can be consulted and a full copy of the state from time to time. Going back to a
 | Engine | Rust, edition 2024 | Requirements |
 | Shell | Tauri 2 | Requirements |
 | Interface | Svelte 5, TypeScript, Vite | [ADR 0001](adr/0001-interface-stack.md) |
-| Map | MapLibre GL JS | [ADR 0009](adr/0009-map.md) |
+| Map | MapLibre GL JS, with shapes that cross once as numbers | [ADR 0009](adr/0009-map.md), [ADR 0010](adr/0010-map-shapes.md) |
 | Numbers, chance and results | Whole numbers, one generator per system, entity and day | [ADR 0005](adr/0005-same-world-everywhere.md) |
 | State | Columns in memory | [ADR 0006](adr/0006-state-in-columns.md) |
 | Saves | One SQLite file per game | [ADR 0007](adr/0007-saves.md) |

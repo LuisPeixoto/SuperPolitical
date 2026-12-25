@@ -13,10 +13,14 @@ With `SUPERPOLITICAL_SELF_CHECK=<file>`, the built app opens each screen in a fr
 text cut or outside the window, unwanted scrolling, broken images and a missing font. It writes a report and closes with 0 or 1.
 `apps/desktop/scripts/launch-check.mjs` runs it, and the pipeline does so on the three systems at every push.
 
+Since phase 3 it also lives a game before measuring: it creates a world, advances a year, closes it, opens it again and checks it. Then, in the
+window itself, it flies from the planet to Campos dos Goytacazes while the days pass and lives in observer mode, counting frames.
+`SUPERPOLITICAL_SELF_CHECK_YEARS=30` makes that part as long as a release asks for.
+
 Pictures are compared separately, in one browser, against the reference pages drawn by that same browser, so that differences come from our
 code and not from how each system smooths letters.
 
 ## Cost
 
-The check does not click like a person; the end-to-end run of phase 3 does. The code of the check ships inside the app (about 3 kB) and does
+The check asks the engine and opens the screens, but does not click like a person. The keyboard paths are tested in a browser. The code of the check ships inside the app (about 3 kB) and does
 nothing without the variable.

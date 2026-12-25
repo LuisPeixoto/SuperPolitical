@@ -36,8 +36,16 @@ A new source needs its licence in `data/sources.json` first.
 `data/rules/` has what is not a statistic: names of the divisions, terms and election days, standing of each country, and names to invent people
 from. Every person of the game is fictional.
 
+## Outlines
+
+`sp-import` gives each polygon of Natural Earth to the region of the game that has most of its places, joins the ones of the same region and keeps
+each border once, for both sides. The result is `data/shapes.pack`. Only the outline comes from there: names, codes and people are the ones above.
+
 ## Known gaps
 
+- About 490 of the 3,826 regions have no outline of their own, most of them small islands or recent divisions. Kenya still has the outline of its
+  old provinces. Their places are on the map, and the panel opens from them.
+- Municipalities have no outline: they are points. There are no roads, railways, rivers or airports yet.
 - Outside Brazil the values of a municipality are estimates. The area is the weakest one: it is shared out by population, not measured.
 - The calendars of the 40 countries with most people, 82% of the world, were checked on 25 December 2026: of 200 rules, 134 were confirmed in a law,
   an electoral authority or the news of the day, and 66 were not, almost all about regions and municipalities. Another 29 countries were compiled
