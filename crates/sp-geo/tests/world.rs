@@ -1,0 +1,84 @@
+//! The package in the repository, checked against facts anyone can look up.
+
+use std::fs;
+use std::sync::LazyLock;
+
+use sp_core::MunicipalityId;
+use sp_geo::geography::Found;
+use sp_geo::{Confidence, Field, Geography, PackageError, Provenance, Standing, package};
+
+static BYTES: LazyLock<Vec<u8>> =
+    LazyLock::new(|| fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap());
+static WORLD: LazyLock<(Geography, Provenance)> = LazyLock::new(|| {
+    let (geography, provenance, _) = package::read(&BYTES).unwrap();
+    (geography, provenance)
+});
+
+fn municipality(path: &str) -> MunicipalityId {
+    match WORLD.0.find(path) {
+        Ok(Found::Municipality(id)) => id,
+        other => panic!("{path}: {other:?}"),
+    }
+}
+
+#[test]
+fn every_country_and_territory_is_there() {
+    let world = &WORLD.0;
+    let count = |standing| world.countries.iter().filter(|c| c.standing == standing).count();
+    assert_eq!(world.countries.len(), 250);
+    assert_eq!(count(Standing::Sovereign), 194, "the 193 members of the United Nations and the Vatican");
+    assert!(world.country_ids().all(|id| !world.municipalities_of(id).is_empty()), "no country without a municipality");
+    let empty: Vec<&str> = world.countries.iter().filter(|c| c.capital.is_none()).map(|c| c.code.as_str()).collect();
+    // Where the source does not say which city is the capital, neither does the game.
+    assert_eq!(empty, ["AQ", "BV", "EH", "HM", "IL", "IO", "PS", "TK", "UM"]);
+    assert!(world.areas.iter().any(|area| area.name == "Siachen Glacier"));
+}
+
+#[test]
+fn brazil_is_the_one_of_ibge() {
+    let world = &WORLD.0;
+    let brazil = world.country_by_code("br").unwrap();
+    assert_eq!((world.regions_of(brazil).len(), world.municipalities_of(brazil).len()), (27, 5571));
+    assert_eq!(world.total(world.municipalities_of(brazil), Field::Population), 203_080_756, "census of 2022");
+    let campos = municipality("Brasil/Rio de Janeiro/campos dos goytacazes");
+    let population = world.facts.get(campos.index(), Field::Population);
+    assert_eq!((world.municipalities.codes[campos.index()].as_str(), population.value), ("3301009", 483_540));
+    assert_eq!(world.methods[usize::from(population.method.0)].confidence, Confidence::Official);
+    assert_eq!(world.facts.get(campos.index(), Field::Area).value, 403_249);
+}
+
+#[test]
+fn the_parts_add_up_to_the_whole() {
+    let world = &WORLD.0;
+    for town in (0..world.municipalities.names.len()).map(MunicipalityId::from_index) {
+        let places = world.localities_of(town);
+        let sum: i64 = world.localities.populations[places.clone()].iter().map(|&p| i64::from(p)).sum();
+        assert!(
+            places.is_empty() || sum == world.facts.get(town.index(), Field::Population).value,
+            "{}",
+            world.municipalities.names[town.index()]
+        );
+    }
+    let people: i64 = world.facts.column(Field::Population).iter().sum();
+    assert!((8_000_000_000..8_500_000_000).contains(&people), "{people} people in the world");
+}
+
+#[test]
+fn every_source_has_its_licence() {
+    let sources = &WORLD.1.sources;
+    assert!(
+        sources.len() > 20
+            && sources.iter().all(|s| !s.licence.is_empty() && !s.credit.is_empty() && s.sha256.len() == 64)
+    );
+}
+
+#[test]
+fn a_damaged_package_is_refused() {
+    assert_eq!(package::read(b"").unwrap_err(), PackageError::NotAPackage);
+    assert_eq!(package::read(b"SPWORLD\n\x09\0\0\0").unwrap_err(), PackageError::OtherVersion(9));
+    let half = &BYTES[..BYTES.len() / 2];
+    assert!(matches!(package::read(half), Err(PackageError::Damaged(_))));
+    let mut changed = BYTES.clone();
+    changed[20] ^= 1;
+    assert!(matches!(package::read(&changed), Err(PackageError::Damaged(_))));
+}

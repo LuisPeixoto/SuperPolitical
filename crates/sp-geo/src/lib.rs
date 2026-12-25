@@ -1,0 +1,12 @@
+//! What a game starts from and never changes: the places of the world, their first values with the origin of each one, and the rules of
+//! each country. It is loaded once from the data package and shared by everything.
+
+pub mod fact;
+pub mod geography;
+pub mod package;
+
+pub use fact::{Confidence, Fact, Facts, Field, Method, MethodId};
+pub use geography::{
+    Country, Culture, Geography, Localities, Municipalities, Offices, Region, SpecialArea, Standing, Vital,
+};
+pub use package::{PackageError, Provenance, SourceNote};

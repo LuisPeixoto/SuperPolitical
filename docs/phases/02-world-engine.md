@@ -82,7 +82,7 @@ The items of the original idea this phase answers for. When a requirement summar
 5. `feat/random-streams`
 6. `feat/scheduler`: threads, parallel by country, same result with 1 or 16 threads.
 7. `feat/data-pipeline`: download list pinned by size and hash, licences recorded, validation, versioned package.
-8. `feat/geography-brazil`: the 5,570 municipalities.
+8. `feat/geography-brazil`: the 5,571 municipalities.
 9. `feat/geography-world`: every country and territory, and one country with little data as a test.
 10. `feat/estimates`: values from the level above, with their confidence.
 11. `feat/people-base`

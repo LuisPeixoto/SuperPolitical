@@ -1,0 +1,175 @@
+{
+  "$comment": "Where the world comes from. Each file is pinned by size and SHA-256; the archive keeps the exact ones, because some sources change every day.",
+  "version": "2026-12-25",
+  "archive": "https://github.com/LuisPeixoto/SuperPolitical/releases/download/data-2026-12-25/",
+  "sources": [
+    {
+      "name": "GeoNames",
+      "address": "https://www.geonames.org",
+      "licence": "CC BY 4.0",
+      "licenceAddress": "https://creativecommons.org/licenses/by/4.0/",
+      "credit": "GeoNames (geonames.org)",
+      "files": [
+        {
+          "file": "geonames-cities500.zip",
+          "from": "https://download.geonames.org/export/dump/cities500.zip",
+          "bytes": 13969539,
+          "sha256": "1c249916bb3d42258bf80d03ac6812a7727e0666e58f1260403fa36c5df6d0b7"
+        },
+        {
+          "file": "geonames-countryInfo.txt",
+          "from": "https://download.geonames.org/export/dump/countryInfo.txt",
+          "bytes": 32112,
+          "sha256": "79f8f59ea01cbb40438bf1856dd6c2ff201f03f8fc72d0530b2646aaf603ef04"
+        },
+        {
+          "file": "geonames-admin1CodesASCII.txt",
+          "from": "https://download.geonames.org/export/dump/admin1CodesASCII.txt",
+          "bytes": 149456,
+          "sha256": "f8f097f17c62ce2d751a235be3cae5ca5d099c5794d8eab3afb0385f08f05813"
+        },
+        {
+          "file": "geonames-admin2Codes.txt",
+          "from": "https://download.geonames.org/export/dump/admin2Codes.txt",
+          "bytes": 2373357,
+          "sha256": "918131abd2c45a7fac63f8643cd59bcae583a82949de24b5d566d53ed4ab2349"
+        }
+      ]
+    },
+    {
+      "name": "Natural Earth",
+      "address": "https://www.naturalearthdata.com",
+      "licence": "Public domain",
+      "licenceAddress": "https://www.naturalearthdata.com/about/terms-of-use/",
+      "credit": "Made with Natural Earth",
+      "files": [
+        {
+          "file": "natural-earth-admin0.zip",
+          "from": "https://naciscdn.org/naturalearth/10m/cultural/ne_10m_admin_0_countries.zip",
+          "bytes": 4930492,
+          "sha256": "ce1ac7036499a0edd641fbc093cd209a98f96a49d2eca8480aaacad35138a7f6"
+        }
+      ]
+    },
+    {
+      "name": "World Bank",
+      "address": "https://data.worldbank.org",
+      "licence": "CC BY 4.0",
+      "licenceAddress": "https://datacatalog.worldbank.org/public-licenses",
+      "credit": "The World Bank: World Development Indicators",
+      "files": [
+        {
+          "file": "worldbank-GC.DOD.TOTL.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GC.DOD.TOTL.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 672647,
+          "sha256": "9599c79142bb390cfc4d876e2332982392a215548463cc38dbc71a468a2bbb9f"
+        },
+        {
+          "file": "worldbank-GC.REV.XGRT.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GC.REV.XGRT.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 670898,
+          "sha256": "5de5d8a549dca4f4d9296ba47dc74a342d061caed73fa39902537eff7707c23d"
+        },
+        {
+          "file": "worldbank-GC.XPN.TOTL.GD.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/GC.XPN.TOTL.GD.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 615184,
+          "sha256": "a0ab1523768bcd93806e58aed67df7af5f13af3d970f1d7dccad354c53432ef1"
+        },
+        {
+          "file": "worldbank-NY.GDP.MKTP.CD.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/NY.GDP.MKTP.CD?format=json&per_page=20000&date=2015:2025",
+          "bytes": 619465,
+          "sha256": "37f3dc6b8429ae321c2e082dfb67feef7f3fb01db04763b5cfe167b228abedcf"
+        },
+        {
+          "file": "worldbank-SH.MED.BEDS.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SH.MED.BEDS.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 634031,
+          "sha256": "4b3f6010a6adbb5784190ae33fa08f1420612c3e4e0fd6fdd83fe55ec626466c"
+        },
+        {
+          "file": "worldbank-SL.TLF.TOTL.IN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SL.TLF.TOTL.IN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 598969,
+          "sha256": "2cee8dc521fcaf5e3acca759e2deda5043b43eb48f36f21b09203da071dd7a2d"
+        },
+        {
+          "file": "worldbank-SL.UEM.TOTL.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SL.UEM.TOTL.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 741904,
+          "sha256": "0fd8caf04e2d311b01cd8e54846b701189b05bdf3da7e6591f4f079364f6ceda"
+        },
+        {
+          "file": "worldbank-SP.DYN.CBRT.IN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.CBRT.IN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 650988,
+          "sha256": "4047b0fa1de1669f67d9b812f1a20262286e460661e88a91e22aaf6cc258cbe6"
+        },
+        {
+          "file": "worldbank-SP.DYN.CDRT.IN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.CDRT.IN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 649688,
+          "sha256": "61de4ade282c32b87167fe8b1cf7e912b309e8b0e3db19cc6b8852c142fded7b"
+        },
+        {
+          "file": "worldbank-SP.DYN.LE00.IN.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SP.DYN.LE00.IN?format=json&per_page=20000&date=2015:2025",
+          "bytes": 666548,
+          "sha256": "d39a6143008fca8c1d5eefd457d7f26a5b23928bfd1a7d33d39ecab7071900a8"
+        },
+        {
+          "file": "worldbank-SP.POP.0014.TO.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.0014.TO.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 709659,
+          "sha256": "cff3f748d950c23e578a3f72596a207c972c71c3ff6c22b02ae5574cd54e4a5a"
+        },
+        {
+          "file": "worldbank-SP.POP.65UP.TO.ZS.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.65UP.TO.ZS?format=json&per_page=20000&date=2015:2025",
+          "bytes": 733040,
+          "sha256": "8f1e56abfb958371f2b1272e83119c81d19aa623dfa99210af409fa4a7d7ee29"
+        },
+        {
+          "file": "worldbank-SP.POP.TOTL.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/SP.POP.TOTL?format=json&per_page=20000&date=2015:2025",
+          "bytes": 588710,
+          "sha256": "6159896e779790158aa245bba404d4a209511675656abb62982a21f503b4fecd"
+        },
+        {
+          "file": "worldbank-VC.IHR.PSRC.P5.json",
+          "from": "https://api.worldbank.org/v2/country/all/indicator/VC.IHR.PSRC.P5?format=json&per_page=20000&date=2015:2025",
+          "bytes": 673350,
+          "sha256": "0a4322cd1e11d6c3cba2dd22f6e985e88b5527fdb814a42ad4bd1ed18daa656e"
+        }
+      ]
+    },
+    {
+      "name": "IBGE",
+      "address": "https://www.ibge.gov.br",
+      "licence": "Open data of the Brazilian government, free to reuse with credit (Decree 8.777/2016, article 4)",
+      "licenceAddress": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8777.htm",
+      "credit": "IBGE: Censo Demográfico 2022, Áreas Territoriais and Produto Interno Bruto dos Municípios",
+      "files": [
+        {
+          "file": "ibge-municipios.json",
+          "from": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios?view=nivelado",
+          "bytes": 2372053,
+          "sha256": "28df854e73f8664a78049fed4bd0ca281047cb69dff73ae7e3660812938feb98"
+        },
+        {
+          "file": "ibge-populacao-area-2022.json",
+          "from": "https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93%7C6318?localidades=N6%5Ball%5D",
+          "bytes": 1393061,
+          "sha256": "05009a029ae8c18b95ff7188e6907edcaf58d53184ae8ccfee8af4aaed305eb6"
+        },
+        {
+          "file": "ibge-pib.json",
+          "from": "https://servicodados.ibge.gov.br/api/v3/agregados/5938/periodos/-1/variaveis/37?localidades=N6%5Ball%5D",
+          "bytes": 697582,
+          "sha256": "3a8a40bee92b85650d32333d089fb9103d22f0bb278fededca8b6d0b24b34f51"
+        }
+      ]
+    }
+  ]
+}
