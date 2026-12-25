@@ -1,0 +1,228 @@
+<script lang="ts">
+  import { ask } from "../engine/client.ts";
+  import type { FoundPlace } from "../engine/types.ts";
+  import { i18n } from "../i18n/index.svelte.ts";
+  import WorldMap from "../map/WorldMap.svelte";
+  import { draft } from "../stores/draft.svelte.ts";
+  import { asDate, format, game } from "../stores/game.svelte.ts";
+  import Button from "../ui/Button.svelte";
+  import Card from "../ui/Card.svelte";
+  import CardTitle from "../ui/CardTitle.svelte";
+  import ChoiceCard from "../ui/ChoiceCard.svelte";
+  import KeyValues from "../ui/KeyValues.svelte";
+  import Panel from "../ui/Panel.svelte";
+  import Select from "../ui/Select.svelte";
+  import Switch from "../ui/Switch.svelte";
+  import TextField from "../ui/TextField.svelte";
+  import Heading from "../world/Heading.svelte";
+  import { people } from "../world/text.ts";
+  import TownSearch from "../world/TownSearch.svelte";
+
+  /** How and where to begin. Only the ways to play that exist are offered. */
+  const m = $derived(i18n.m.newGame);
+  const modes = $derived(i18n.m.modes);
+  let place = $state.raw<FoundPlace | null>(null);
+  const starts = [
+    [2026, 0],
+    [2026, 6],
+    [2027, 0],
+  ].map(([year, month]) => Date.UTC(year!, month!, 1) / 864e5);
+  const career = $derived(draft.mode === "career");
+  const ready = $derived(draft.seed.trim() !== "" && (!career || draft.town !== null));
+
+  // Coming back from the next step, the city is still the chosen one.
+  $effect(() => {
+    if (draft.town === null || place?.id === draft.town) return;
+    const id = draft.town;
+    void ask("town", { id }).then((found) => (place = found));
+  });
+  function choose(found: FoundPlace) {
+    place = found;
+    draft.townName = found.name;
+    // Another country gives other names and faces.
+    if (draft.country !== found.country) draft.traits = null;
+    [draft.town, draft.country] = [found.id, found.country ?? null];
+  }
+</script>
+
+<div class="page">
+  <Heading title={m.title} sub={m.sub} />
+  <main>
+    <div class="choices">
+      <h2 class="t-panel-title">{m.mode}</h2>
+      <div class="modes">
+        <ChoiceCard
+          icon="character"
+          title={modes.career}
+          text={modes.careerText}
+          selected={career}
+          onclick={() => (draft.mode = "career")}
+        />
+        <ChoiceCard
+          icon="world"
+          title={modes.observer}
+          text={modes.observerText}
+          selected={!career}
+          onclick={() => (draft.mode = "observer")}
+        />
+      </div>
+      <div class="cards">
+        <Card>
+          <CardTitle title={m.world} />
+          <Select
+            label={m.start}
+            options={starts.map((day) => ({ value: String(day), label: format().date(asDate(day)) }))}
+            value={String(draft.start)}
+            onchange={(day) => (draft.start = Number(day))}
+          />
+          <TextField label={m.seed} bind:value={draft.seed} maxlength={60} hint={m.seedHint} />
+          <KeyValues rows={[{ label: m.people, value: m.fictional }]} />
+        </Card>
+        <Card>
+          <CardTitle title={m.rules} />
+          {#if career}
+            <Switch
+              label={m.mortal}
+              hint={m.mortalHint}
+              checked={draft.mortal}
+              onchange={(mortal) => (draft.mortal = mortal)}
+            />
+          {/if}
+          <Switch
+            label={m.forward}
+            hint={m.forwardHint}
+            checked={draft.forward}
+            onchange={(forward) => (draft.forward = forward)}
+          />
+        </Card>
+      </div>
+    </div>
+    <aside>
+      <div class="stage">
+        <WorldMap
+          label={i18n.m.world.map}
+          focus={career && draft.town !== null ? { kind: "town", id: draft.town } : null}
+          mine={career ? draft.country : null}
+          onpick={career
+            ? (picked) => {
+                if (picked.kind === "town") void ask("town", { id: picked.id }).then(choose);
+              }
+            : undefined}
+        />
+        {#if career}
+          <div class="at">
+            <Panel kind="float" width={380}>
+              <span class="t-caption muted">{m.where}</span>
+              <strong class="t-card-title">
+                {place ? `${game.countryName(place.country ?? 0)}, ${place.regionName}` : m.choose}
+              </strong>
+              <TownSearch label={m.find} onpick={choose} />
+            </Panel>
+          </div>
+        {/if}
+      </div>
+      <div class="below">
+        {#if !career}
+          <strong class="t-title-side">{m.watching}</strong>
+          <p class="t-lead body">{m.watchingText}</p>
+        {:else if place}
+          <strong class="t-title-side">{place.name}</strong>
+          <KeyValues
+            rows={[
+              { label: m.population, value: people(place.people) },
+              { label: m.region, value: place.regionName ?? "" },
+            ]}
+          />
+        {:else}
+          <strong class="t-title-side">{m.choose}</strong>
+        {/if}
+        <div class="actions">
+          <Button size="large" href="#/">{m.back}</Button>
+          <Button
+            variant="primary"
+            size="large"
+            full
+            disabled={!ready}
+            href={career ? "#/new/character" : "#/creating"}
+          >
+            {career ? m.character : m.begin}
+          </Button>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<style>
+  .page {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  main {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  .choices {
+    flex: 62 1 0;
+    min-width: 0;
+    padding: var(--space-26) var(--space-26) var(--space-26) var(--space-40);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-16);
+  }
+
+  .modes,
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--gap-cards);
+  }
+
+  aside {
+    flex: 38 1 0;
+    min-width: 480px;
+    border-left: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .at {
+    position: absolute;
+    left: 20px;
+    top: 18px;
+  }
+
+  .below {
+    flex: none;
+    min-height: 260px;
+    background: var(--panel);
+    border-top: 1px solid var(--line);
+    padding: var(--space-20) var(--space-26);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+
+  p {
+    font-weight: 400;
+  }
+
+  .actions {
+    margin-top: auto;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-10);
+  }
+</style>

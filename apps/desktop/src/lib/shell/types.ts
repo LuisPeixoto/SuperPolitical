@@ -3,7 +3,7 @@ import type { Tone } from "../ui/types.ts";
 export interface HeaderFigure {
   label: string;
   value: string;
-  change: string;
+  change?: string;
   tone: Tone;
   trend: readonly number[];
   /** Always in sight, however narrow the window: GDP, inflation, unemployment and popularity. */

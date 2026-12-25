@@ -16,7 +16,7 @@ const child = spawn(program, {
   env: { ...process.env, SUPERPOLITICAL_HOME: home, SUPERPOLITICAL_SELF_CHECK: report },
   stdio: "inherit",
 });
-const limit = setTimeout(() => child.kill("SIGKILL"), 150_000);
+const limit = setTimeout(() => child.kill("SIGKILL"), 450_000);
 child.on("error", (error) => {
   console.error(error.message);
   process.exit(2);

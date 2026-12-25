@@ -1,6 +1,20 @@
 @import "@fontsource-variable/schibsted-grotesk/wght.css";
 @import "./lib/tokens.css";
 
+/* The same font under a name that says its weight, for the letters of the map. */
+@font-face {
+  font-family: "Schibsted Grotesk Bold";
+  font-weight: 400 900;
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+1E00-1E9F, U+1EF2-1EFF;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk Bold";
+  font-weight: 400 900;
+  src: url("@fontsource-variable/schibsted-grotesk/files/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+}
+
 *,
 *::before,
 *::after {

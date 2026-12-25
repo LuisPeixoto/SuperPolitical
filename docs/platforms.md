@@ -44,7 +44,7 @@ Each release has a `SHA256SUMS` file to check what was downloaded.
 - **Every push**: format, lint, tests, build, and the app opening on the three systems and measuring its own screens inside the real webview
   ([ADR 0004](adr/0004-the-app-measures-itself.md)).
 - The same seed gives the same fingerprint on Windows, macOS (ARM and Intel) and Linux.
-- **From phase 3**: an end-to-end run opens the app, creates a world, advances a year, saves, closes and opens it again.
+- The same run creates a world, advances a year, closes the game, opens it again and checks it.
 - **Before each release**: the installers of the three systems are installed and opened by hand, and what was not tried is said in the release notes.
 
 A branch that fails on one system is not merged, even when the fault looks like a problem of that system.

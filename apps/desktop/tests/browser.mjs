@@ -1,5 +1,7 @@
 // What the browser tests share: the built interface served locally, and one Chrome to open it.
-import { existsSync, readFileSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -9,6 +11,9 @@ import { preview } from "vite";
 export const here = dirname(fileURLToPath(import.meta.url));
 export const root = resolve(here, "../../..");
 
+/** The program that answers the interface with the real world: `cargo build --release -p sp-session --example serve`. */
+const program = process.env.SUPERPOLITICAL_SERVE;
+
 const load = (path) =>
   ts.transpileModule(readFileSync(resolve(here, "../src/lib", path), "utf8"), {
     compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -16,29 +21,82 @@ const load = (path) =>
 const data = (code) => `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 const partsUrl = data(load("views/parts.ts"));
 /** The same list of screens and sizes the app uses to check itself. */
-export const { views } = await import(
-  data(load("views/list.ts").replace(/from "\.\/parts\.ts"/, `from "${partsUrl}"`))
-);
+const { views: all } = await import(data(load("views/list.ts").replace(/from "\.\/parts\.ts"/, `from "${partsUrl}"`)));
+// Without the engine only the parts of the kit can be seen. The pipeline always has it.
+export const views = program ? all : all.filter((view) => !view.game);
 const measureCode = load("measure.ts").replace(/^export /gm, "");
 
-export async function start() {
-  if (!existsSync(resolve(here, "../dist/index.html"))) throw new Error("Build the interface first: npm run build");
-  const server = await preview({
-    root: resolve(here, ".."),
-    logLevel: "error",
-    preview: { port: 0, host: "127.0.0.1" },
+/** Serves the interface with the engine behind it and, when there is a game to look at, a world two years old. */
+async function serve() {
+  if (!program) {
+    const server = await preview({
+      root: resolve(here, ".."),
+      logLevel: "error",
+      preview: { port: 0, host: "127.0.0.1" },
+    });
+    return { address: server.resolvedUrls.local[0], stop: () => server.httpServer.close() };
+  }
+  const games = mkdtempSync(resolve(tmpdir(), "superpolitical-"));
+  const child = spawn(program, [resolve(here, "../dist"), games, "0"], { stdio: ["ignore", "pipe", "inherit"] });
+  const address = await new Promise((found, failed) => {
+    child.stdout.once("data", (text) => found(`${String(text).trim()}/`));
+    child.once("exit", () => failed(new Error("the engine of the tests did not start")));
   });
-  const address = server.resolvedUrls.local[0];
+  return {
+    address,
+    stop() {
+      child.kill();
+      rmSync(games, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    },
+  };
+}
+
+/** Asks the engine behind the interface. */
+export async function ask(address, name, question = {}) {
+  const answer = await fetch(`${address}engine/${name}`, {
+    method: "POST",
+    headers: { "x-superpolitical": "1" },
+    body: JSON.stringify(question),
+  });
+  if (!answer.ok) throw new Error(`${name}: ${await answer.text()}`);
+  return answer.json();
+}
+
+/** A game with a character from Campos dos Goytacazes, two years old, the same in every test. */
+async function play(address) {
+  const start = Date.UTC(2026, 0, 1) / 864e5;
+  const { traits } = await ask(address, "invent", { country: 30, number: 3, female: true });
+  const player = {
+    given: "Marina",
+    family: "Couto",
+    female: true,
+    birth: start - 11000,
+    town: 9467,
+    traits,
+    mortal: true,
+  };
+  await ask(address, "create", { seed: "tests", start, player, forward: false });
+  for (let year = 0; year < 2; year += 1) {
+    await ask(address, "clock", { advance: "year" });
+    while ((await ask(address, "pulse")).advancing) await new Promise((done) => setTimeout(done, 50));
+  }
+}
+
+export async function start({ game = false } = {}) {
+  if (!existsSync(resolve(here, "../dist/index.html"))) throw new Error("Build the interface first: npm run build");
+  const server = await serve();
+  const { address } = server;
+  if (game && program) await play(address);
   const browser = await chromium.launch({
     channel: "chrome",
-    args: ["--force-color-profile=srgb", "--font-render-hinting=none"],
+    args: ["--force-color-profile=srgb", "--font-render-hinting=none", "--enable-unsafe-swiftshader"],
   });
   return {
     browser,
     address,
     async stop() {
       await browser.close();
-      await new Promise((done) => server.httpServer.close(done));
+      server.stop();
     },
   };
 }

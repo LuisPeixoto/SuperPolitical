@@ -7,8 +7,8 @@ a company, lead a party, represent a country. Every country, city, company and p
 
 ![The world screen, from the design reference](design/screens/world.webp)
 
-> **Status: phases 1 and 2 of 12 are done.** The design system is in an app that opens on the three systems, and the whole world lives thirty
-> years from the command line. The two meet in phase 3, so there is nothing to play yet. Images marked as reference are drawings of what the game will look like.
+> **Status: phases 1 to 3 of 12 are done.** You can create a world and a character, go from the planet to any city and watch years of history.
+> There is no office to win yet: money moves in phase 4 and power in phases 5 and 6. Images marked as reference are drawings of what comes next.
 
 ## What it will be
 
@@ -32,12 +32,16 @@ These are from the design reference. All of them are in the [screen index](docs/
 
 | | |
 |---|---|
-| ![First screen](docs/images/first-screen.jpg) | ![Charts of the kit](docs/images/kit-charts.jpg) |
-| The first screen of version 0.1.0 | The charts, in the gallery of the design system |
-| ![Buttons and choices of the kit](docs/images/kit-actions.jpg) | ![Settings](docs/images/settings.jpg) |
-| Buttons, choices and menus | Language, text size, three palettes and reduced motion |
+| ![Observer mode](docs/images/observer.jpg) | ![Brazil](docs/images/country.jpg) |
+| Observer mode: the world alone | A country, with the origin of each number |
+| ![A city](docs/images/city.jpg) | ![A character](docs/images/character.jpg) |
+| Campos dos Goytacazes, one of 100,904 municipalities | Who you are before politics |
+| ![News](docs/images/news.jpg) | ![A person](docs/images/person.jpg) |
+| News, with the reason for each story | Everybody has a face, ideas and relations |
 
-And from the command line, 250 countries and territories, 100,904 municipalities and 237,904 places live thirty years in about a minute, always the
+These are pictures of the game. The [player guide](docs/player-guide.md) says how to use it.
+
+The same world runs from the command line: 250 countries and territories, 100,904 municipalities and 237,904 places live thirty years in about a minute, always the
 same for the same seed:
 
 ```bash
@@ -58,7 +62,7 @@ Twelve phases, each one a release that works on the three systems.
 |---|---|
 | ✅ [1. Design system](docs/phases/01-design-system.md) | The visual language as code, in an app that opens on the three systems |
 | ✅ [2. World engine](docs/phases/02-world-engine.md) | The world runs 30 years alone, always the same for the same seed |
-| [3. Living map and observer](docs/phases/03-living-map.md) | Look at it: from the planet to the city, with news and history |
+| ✅ [3. Living map and observer](docs/phases/03-living-map.md) | Look at it: from the planet to the city, with news and history |
 | [4. Economy and society](docs/phases/04-economy-society.md) | Money and people behave, and you can see why |
 | [5. Government and laws](docs/phases/05-government-laws.md) | Govern a city, a state or the country |
 | [6. Parties and elections](docs/phases/06-parties-elections.md) | **First playable version:** from councillor to president |
@@ -73,6 +77,7 @@ Twelve phases, each one a release that works on the three systems.
 
 | Guide | What it answers |
 |---|---|
+| [Player guide](docs/player-guide.md) | How to play what exists today |
 | [Roadmap](docs/roadmap.md) | What comes when, and why in this order |
 | [Screens](docs/screens.md) | Every screen, with the phases that build it |
 | [Requirements](docs/requirements.md) | What the game must do, with IDs, phases and screens |

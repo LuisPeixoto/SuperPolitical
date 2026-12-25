@@ -2,11 +2,16 @@
   import { i18n } from "$lib/i18n/index.svelte.ts";
   import { router } from "$lib/router.svelte.ts";
   import Shell from "$lib/shell/Shell.svelte";
+  import { ask } from "$lib/engine/client.ts";
+  import { game } from "$lib/stores/game.svelte.ts";
   import type { Settings } from "$lib/stores/settings.svelte.ts";
   import Toaster from "$lib/ui/Toaster.svelte";
+  import { toasts } from "$lib/ui/toasts.svelte.ts";
+  import { fill } from "$lib/i18n/index.svelte.ts";
   import Home from "$lib/views/Home.svelte";
   import SettingsView from "$lib/views/SettingsView.svelte";
   import { parts, screenNames, type PartName } from "$lib/views/parts.ts";
+  import { story } from "$lib/world/news.ts";
 
   let { settings }: { settings: Settings } = $props();
   const m = $derived(i18n.m);
@@ -15,44 +20,136 @@
   const demo = $derived(
     area === "gallery" && second === "screens" ? screenNames.find((name) => name === third) : undefined,
   );
-  const gallery = $derived(area === "gallery");
-  // Only the areas that exist are offered. The others arrive with their phases.
   const areas = $derived([
     { id: "gallery", label: m.gallery.short, icon: "works", href: "#/gallery/foundations" },
     { id: "settings", label: m.areas.settings, icon: "settings", href: "#/settings" },
   ]);
   const sections = $derived(
-    gallery
-      ? parts.map((name: PartName) => ({ label: m.gallery.parts[name], href: `#/gallery/${name}` }))
-      : [{ label: m.settings.title, href: "#/settings" }],
+    parts.map((name: PartName) => ({ label: m.gallery.parts[name], href: `#/gallery/${name}` })),
   );
 
+  /** The number after the name of a screen, such as the one of the city in `/city/9467`. */
+  const id = $derived(second !== undefined && /^\d+$/.test(second) ? Number(second) : null);
+  // These need a world. Without one, the address goes back to the menu.
+  const inGame = ["world", "country", "region", "city", "history", "news", "person", "me", "observer", "search"];
+  const lost = $derived(inGame.includes(area ?? "") && !game.open);
+  $effect(() => {
+    if (lost) location.hash = "/";
+  });
+
+  // The screens of the game know when they are ready by themselves; the others are ready when they open.
   function ready() {
     document.documentElement.dataset.ready = router.path;
   }
   const opened = (_: Element) => ready();
+
+  // What stops the time goes to the engine when the player changes it, and when a game opens.
+  $effect(() => {
+    const { stops, stopsHere } = settings.choices;
+    const chosen = { ...stops };
+    if (!game.id) return;
+    void ask("person", { id: null })
+      .then((me) => me.country.id)
+      .catch(() => null)
+      .then((mine) => game.stops({ ...chosen, country: stopsHere ? mine : null }))
+      .catch(() => {});
+  });
+
+  // Why the time stopped, and what goes wrong with a save, are said wherever the player is.
+  let told: number | null = null;
+  $effect(() => {
+    const event = game.stoppedBy;
+    if (event === null || event === told) return;
+    told = event;
+    void ask("event", { id: event }).then(([first, second]) => {
+      if (!first) return;
+      const run = () => (location.hash = `/news/${event}`);
+      toasts.show(fill(m.time.stopped, { event: story(first, second).title }), {
+        tone: "warning",
+        action: { label: m.news.why, run },
+      });
+    });
+  });
+  let warned = "";
+  $effect(() => {
+    const problem = game.saveProblem;
+    if (problem && problem !== warned) toasts.show(`${m.time.saveProblem}. ${problem}`, { tone: "critical" });
+    warned = problem;
+  });
 </script>
 
-{#key router.path}
+{#snippet framed(
+  name: "world" | "news" | "character" | "settings",
+  section: string,
+  load: () => Promise<{ default: any }>,
+  props: object,
+)}
+  {#await import("$lib/views/Frame.svelte") then { default: Frame }}
+    <Frame {settings} area={name} {section}>
+      {#await load() then { default: View }}<div class="screen" {@attach opened}><View {...props} /></div>{/await}
+    </Frame>
+  {/await}
+{/snippet}
+{#snippet alone(load: () => Promise<{ default: any }>)}
+  {#await load() then { default: View }}<div class="screen" {@attach opened}><View /></div>{/await}
+{/snippet}
+
+{#key area === "news" || area === "country" || area === "region" ? area.replace("region", "country") : router.path}
   {#if demo}
     {#await import("$lib/demo/Demo.svelte") then { default: Demo }}<div class="screen" {@attach opened}>
         <Demo screen={demo} />
       </div>{/await}
-  {:else if gallery || area === "settings"}
+  {:else if area === "gallery"}
+    <Shell homeHref="#/" {areas} area="gallery" {sections} section={`#/gallery/${part}`}>
+      {#await import("$lib/views/Gallery.svelte") then { default: Gallery }}<div class="screen" {@attach opened}>
+          <Gallery {part} />
+        </div>{/await}
+    </Shell>
+  {:else if area === "new" && second === "character"}
+    {@render alone(() => import("$lib/views/CreateCharacter.svelte"))}
+  {:else if area === "new"}
+    {@render alone(() => import("$lib/views/NewGame.svelte"))}
+  {:else if area === "creating"}
+    {@render alone(() => import("$lib/views/Creating.svelte"))}
+  {:else if lost}
+    <div class="screen"><Home /></div>
+  {:else if area === "observer"}
+    {@render alone(() => import("$lib/views/Observer.svelte"))}
+  {:else if area === "search"}
+    {@render alone(() => import("$lib/views/Search.svelte"))}
+  {:else if area === "world"}
+    {@render framed("world", "#/world", () => import("$lib/views/World.svelte"), {})}
+  {:else if (area === "country" || area === "region") && id !== null}
+    {const country = $derived(area === "country" ? id : game.countryOf(id))}
+    {@render framed("world", `#/country/${country}`, () => import("$lib/views/Country.svelte"), {
+      country,
+      region: area === "region" ? id : null,
+    })}
+  {:else if area === "city" && id !== null}
+    {@render framed("world", `#/city/${id}`, () => import("$lib/views/City.svelte"), { town: id })}
+  {:else if area === "history"}
+    {@render framed("world", "#/history", () => import("$lib/views/History.svelte"), {})}
+  {:else if area === "news"}
+    {@render framed("news", "#/news", () => import("$lib/views/News.svelte"), { event: id })}
+  {:else if area === "person" && id !== null}
+    {@render framed("world", "", () => import("$lib/views/Person.svelte"), { id })}
+  {:else if area === "me"}
+    {@render framed("character", "#/me", () => import("$lib/views/Me.svelte"), {})}
+  {:else if area === "games" && game.open}
+    {@render framed("settings", "#/games", () => import("$lib/views/Games.svelte"), {})}
+  {:else if area === "games"}
+    {@render alone(() => import("$lib/views/Games.svelte"))}
+  {:else if area === "settings" && game.open}
+    {@render framed("settings", "#/settings", async () => ({ default: SettingsView }), { settings })}
+  {:else if area === "settings"}
     <Shell
       homeHref="#/"
       {areas}
-      area={gallery ? "gallery" : "settings"}
-      {sections}
-      section={gallery ? `#/gallery/${part}` : "#/settings"}
+      area="settings"
+      sections={[{ label: m.settings.title, href: "#/settings" }]}
+      section="#/settings"
     >
-      {#if gallery}
-        {#await import("$lib/views/Gallery.svelte") then { default: Gallery }}<div class="screen" {@attach opened}>
-            <Gallery {part} />
-          </div>{/await}
-      {:else}
-        <div class="screen" {@attach opened}><SettingsView {settings} /></div>
-      {/if}
+      <div class="screen" {@attach opened}><SettingsView {settings} /></div>
     </Shell>
   {:else}
     <div class="screen" {@attach opened}><Home /></div>

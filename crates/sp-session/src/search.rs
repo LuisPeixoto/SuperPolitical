@@ -55,7 +55,49 @@ fn rank(name: &str, text: &str) -> Option<u8> {
     Some(if starts_word { 2 } else { 3 })
 }
 
+#[derive(Deserialize)]
+pub struct TownOf {
+    id: u32,
+}
+
+/// A municipality of the data, with the population of the first day. It answers before there is a game.
+fn city(geography: &Geography, id: MunicipalityId) -> Value {
+    let mut row = name(geography, Place::Municipality(id));
+    row["people"] = json!(geography.facts.get(id.index(), sp_geo::Field::Population).value);
+    row["regionName"] = json!(geography.regions[geography.municipalities.regions[id.index()].index()].name);
+    row
+}
+
 impl Session {
+    pub(crate) fn town(&self, of: TownOf) -> Result<Value> {
+        let geography = &self.data()?.geography;
+        let known = (of.id as usize) < geography.municipalities.names.len();
+        known.then(|| city(geography, MunicipalityId(of.id))).ok_or_else(|| "There is no such place.".into())
+    }
+
+    /// Cities by name, to choose where to be born.
+    pub(crate) fn cities(&self, search: SearchFor) -> Result<Value> {
+        let data = self.data()?;
+        let text = plain(&search.text.chars().take(80).collect::<String>());
+        let people = |at: usize| data.geography.facts.get(at, sp_geo::Field::Population).value;
+        let mut hits: Vec<(u8, Reverse<i64>, usize)> = Vec::new();
+        if !text.is_empty() {
+            let ranked = data
+                .index
+                .towns
+                .iter()
+                .enumerate()
+                .filter_map(|(at, name)| Some((rank(name, &text)?, Reverse(people(at)), at)));
+            hits.extend(ranked);
+        }
+        hits.sort_unstable();
+        let rows = hits
+            .iter()
+            .take(search.limit.min(50))
+            .map(|&(_, _, at)| city(&data.geography, MunicipalityId::from_index(at)));
+        Ok(found(rows.collect(), hits.len()))
+    }
+
     pub(crate) fn search(&self, search: SearchFor) -> Result<Value> {
         let index = &self.data()?.index;
         let text = plain(&search.text.chars().take(80).collect::<String>());

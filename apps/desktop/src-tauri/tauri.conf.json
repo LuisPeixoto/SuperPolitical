@@ -2,7 +2,7 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Superpolitical",
   "mainBinaryName": "superpolitical",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "identifier": "dev.superpolitical.game",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -26,7 +26,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; frame-src 'self'; connect-src ipc: http://ipc.localhost"
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self'; frame-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
     }
   },
   "bundle": {

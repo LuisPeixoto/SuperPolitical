@@ -69,6 +69,13 @@
 
   /* In a narrow map the words give their place to the icons; the name stays in the title. */
   @container (max-width: 1320px) {
+    button:nth-last-child(n + 9) span,
+    button:nth-last-child(n + 9) ~ button:not([aria-pressed="true"]) span {
+      display: none;
+    }
+  }
+
+  @container (max-width: 760px) {
     button:not([aria-pressed="true"]) span {
       display: none;
     }

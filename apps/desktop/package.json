@@ -1,7 +1,7 @@
 {
   "name": "superpolitical-desktop",
   "private": true,
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Superpolitical, a living-world politics simulator",
   "author": "Luis Peixoto",
   "type": "module",
@@ -24,6 +24,7 @@
     "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@tauri-apps/cli": "~2.12",
     "@tsconfig/svelte": "^5.0.9",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^26.6.12",
     "axe-core": "^4.14.1",
     "maplibre-gl": "^6.23.1",

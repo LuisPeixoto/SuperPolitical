@@ -67,6 +67,40 @@ fn a_game_is_created_lived_closed_and_opened_again() {
     assert_eq!(ask(&again, "check", json!({}))["faults"], json!([]));
 }
 
+/// Closing the window in the middle of a year must not change what happens later.
+#[test]
+fn a_game_closed_in_the_middle_of_an_advance_goes_on_as_if_it_had_not() {
+    let told = |game: &Arc<Session>| {
+        let events = ask(game, "events", json!({ "limit": 500 }));
+        let towns = ask(game, "towns", json!({ "sort": "people", "limit": 200 }));
+        (events, towns, ask(game, "series", json!({ "country": null })))
+    };
+    let (one, two) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+    let calm = session(one.path());
+    observer(&calm);
+    ask(&calm, "clock", json!({ "advance": "year" }));
+    wait(&calm);
+
+    let hurried = session(two.path());
+    let id = observer(&hurried)["id"].clone();
+    ask(&hurried, "clock", json!({ "speed": 1000 }));
+    while ask(&hurried, "pulse", json!({}))["day"].as_i64() < Some(i64::from(day("2026-05-10"))) {
+        std::thread::sleep(Duration::from_millis(2));
+    }
+    ask(&hurried, "close", json!({}));
+    drop(hurried);
+
+    let again = session(two.path());
+    let opened = ask(&again, "open", json!({ "id": id }))["day"].as_i64().unwrap();
+    assert!((i64::from(day("2026-05-10"))..i64::from(day("2026-12-31"))).contains(&opened), "it opened in {opened}");
+    for _ in opened..i64::from(day("2027-01-01")) {
+        ask(&again, "clock", json!({ "advance": "day" }));
+        wait(&again);
+    }
+    assert_eq!(ask(&again, "check", json!({}))["faults"], json!([]));
+    assert!(told(&calm) == told(&again), "the interrupted game is another one");
+}
+
 #[test]
 fn from_the_planet_to_campos_with_the_origin_of_each_value() {
     let folder = tempfile::tempdir().unwrap();

@@ -1,0 +1,531 @@
+<script lang="ts" module>
+  import { setWorkerUrl, type Map as Camera } from "maplibre-gl";
+  import worker from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
+
+  setWorkerUrl(new URL(worker, location.href).href);
+
+  /** The maps on screen that are already drawn. The self check moves their camera to count frames. */
+  export const drawn = new Set<Camera>();
+</script>
+
+<script lang="ts">
+  import type { FeatureCollection } from "geojson";
+  import relief from "$design/map/relief.jpg";
+  import { Map as MapView, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
+  import "maplibre-gl/dist/maplibre-gl.css";
+  import { untrack } from "svelte";
+  import { ask, askNumbers } from "../engine/client.ts";
+  import type { LayerName, PlaceId } from "../engine/types.ts";
+  import { i18n } from "../i18n/index.svelte.ts";
+  import { game } from "../stores/game.svelte.ts";
+  import Pin from "../ui/Pin.svelte";
+  import type { Tone } from "../ui/types.ts";
+  import { limits, step, steps } from "./layers.ts";
+  import { nearest, PlacesLayer, type Places } from "./places.ts";
+  import { outlineOf, type Shapes } from "./shapes.ts";
+
+  /** Something that is happening somewhere, over the map. */
+  export interface Mark {
+    key: string | number;
+    longitude: number;
+    latitude: number;
+    icon: string;
+    tone: Tone;
+    label: string;
+    onopen?: () => void;
+  }
+
+  interface Props {
+    label: string;
+    /** What the colours say. Without a layer, each country has a colour different from its neighbours. */
+    layer?: LayerName | null;
+    selected?: PlaceId | null;
+    /** The country of the player, in the colour of the player. */
+    mine?: number | null;
+    /** Where the map starts. A change flies there. */
+    focus?: PlaceId | null;
+    /** The part of the window covered by panels, so the focus stays in sight. */
+    padding?: { top?: number; right?: number; bottom?: number; left?: number };
+    marks?: readonly Mark[];
+    /** A map that is only a picture: it does not move and has no names. */
+    still?: boolean;
+    past?: boolean;
+    onpick?: (place: PlaceId) => void;
+    /** The limits between the steps of the layer, for the legend. */
+    onlimits?: (limits: number[]) => void;
+  }
+  let {
+    label,
+    layer = null,
+    selected = null,
+    mine = null,
+    focus = null,
+    padding = {},
+    marks = [],
+    still = false,
+    past = false,
+    onpick,
+    onlimits,
+  }: Props = $props();
+
+  type Level = "country" | "region";
+  const REGIONS_FROM = 3.4;
+  const TOWNS_FROM = 6.2;
+  // The map draws its own letters and takes the weight from the name of the family (app.css).
+  const font = ["Schibsted Grotesk Bold"];
+
+  let box: HTMLDivElement;
+  let map = $state.raw<MapView>();
+  let shapes = $state.raw<Shapes>();
+  let places: Places | undefined;
+  let dots: PlacesLayer | undefined;
+  let level = $state<Level>("country");
+  let shown = $state.raw<({ x: number; y: number } | undefined)[]>([]);
+
+  const color = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
+  const empty: FeatureCollection = { type: "FeatureCollection", features: [] };
+  const tints = ["party-3", "party-2", "positive", "warning", "party-1", "critical", "scale-damage-1", "off"] as const;
+
+  function style(): StyleSpecification {
+    const label = (id: string, filter: unknown[], minzoom: number, maxzoom: number, size: unknown, tone: string) => ({
+      id,
+      type: "symbol",
+      source: "labels",
+      filter,
+      minzoom,
+      maxzoom,
+      layout: {
+        "text-field": ["get", "text"],
+        "text-font": font,
+        "text-size": size,
+        "text-letter-spacing": 0.04,
+        "text-max-width": 9,
+        "symbol-sort-key": ["get", "order"],
+        "text-padding": 4,
+      },
+      paint: { "text-color": color(tone), "text-halo-color": color("outline"), "text-halo-width": 1.4 },
+    });
+    const kind = (name: string) => ["==", ["get", "kind"], name];
+    const room = (least: number, most: number) => [
+      "all",
+      kind("country"),
+      [">=", ["get", "room"], least],
+      ["<", ["get", "room"], most],
+    ];
+    return {
+      version: 8,
+      sources: {
+        relief: {
+          type: "image",
+          url: new URL(relief, location.href).href,
+          // The drawing goes from 169° W to 191° E; scripts/relief.mjs says where it ends.
+          coordinates: [
+            [-169, 83],
+            [191, 83],
+            [191, -59.8407],
+            [-169, -59.8407],
+          ],
+        },
+        land: { type: "geojson", data: empty, tolerance: 0.3 },
+        borders: { type: "geojson", data: empty, tolerance: 0.3 },
+        chosen: { type: "geojson", data: empty },
+        labels: { type: "geojson", data: empty },
+        towns: { type: "geojson", data: empty },
+      },
+      layers: [
+        { id: "sea", type: "background", paint: { "background-color": color("sea") } },
+        {
+          id: "relief",
+          type: "raster",
+          source: "relief",
+          paint: {
+            "raster-fade-duration": 0,
+            // The drawing is made for the planet. From close it would be only a stain.
+            "raster-opacity": ["interpolate", ["linear"], ["zoom"], 5, 1, 7.5, 0.12],
+          },
+        },
+        {
+          id: "land",
+          type: "fill",
+          source: "land",
+          paint: {
+            "fill-color": ["to-color", ["coalesce", ["feature-state", "color"], color("off")]],
+            // From close, the colour says less and the places say more.
+            "fill-opacity": [
+              "interpolate",
+              ["linear"],
+              ["zoom"],
+              5,
+              ["coalesce", ["feature-state", "alpha"], 0],
+              8,
+              ["*", 0.5, ["coalesce", ["feature-state", "alpha"], 0]],
+            ],
+            "fill-antialias": false,
+          },
+        },
+        {
+          id: "region-borders",
+          type: "line",
+          source: "borders",
+          filter: ["==", ["get", "kind"], 2],
+          minzoom: 2.6,
+          paint: {
+            "line-color": color("outline"),
+            "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.4, 7, 1.2],
+            "line-opacity": ["interpolate", ["linear"], ["zoom"], 2.6, 0, 3.6, 0.6],
+          },
+        },
+        {
+          id: "coast",
+          type: "line",
+          source: "borders",
+          filter: ["==", ["get", "kind"], 0],
+          paint: { "line-color": color("positive"), "line-width": 0.6, "line-opacity": 0.35 },
+        },
+        {
+          id: "country-borders",
+          type: "line",
+          source: "borders",
+          filter: ["==", ["get", "kind"], 1],
+          paint: {
+            "line-color": color("outline"),
+            "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.7, 5, 1.8, 9, 3],
+            "line-opacity": 0.9,
+          },
+        },
+        {
+          id: "chosen",
+          type: "line",
+          source: "chosen",
+          layout: { "line-join": "round" },
+          paint: { "line-color": color("ink"), "line-width": ["interpolate", ["linear"], ["zoom"], 1, 1.4, 6, 2.6] },
+        },
+        ...(still
+          ? []
+          : [
+              label(
+                "countries-large",
+                room(150_000, 1e12),
+                0,
+                6,
+                ["interpolate", ["linear"], ["zoom"], 1, 11, 4, 17],
+                "ink",
+              ),
+              label(
+                "countries-middle",
+                room(15_000, 150_000),
+                1.7,
+                7,
+                ["interpolate", ["linear"], ["zoom"], 2, 10.5, 5, 16],
+                "ink",
+              ),
+              label(
+                "countries-small",
+                room(0, 15_000),
+                3.2,
+                8,
+                ["interpolate", ["linear"], ["zoom"], 3, 10.5, 6, 15],
+                "ink",
+              ),
+              label("region-codes", ["all", kind("region"), ["!=", ["get", "code"], ""]], 3.6, 5.2, 12, "ink"),
+              label("regions", kind("region"), 5.2, 8.2, ["interpolate", ["linear"], ["zoom"], 5, 12, 8, 17], "ink"),
+              {
+                id: "towns",
+                type: "symbol",
+                source: "towns",
+                layout: {
+                  "text-field": ["get", "text"],
+                  "text-font": font,
+                  "text-size": ["interpolate", ["linear"], ["get", "size"], 4, 11.5, 7, 15],
+                  "text-anchor": "left",
+                  "text-offset": [0.6, 0],
+                  "text-max-width": 12,
+                  "symbol-sort-key": ["-", ["get", "size"]],
+                  "text-padding": 3,
+                },
+                paint: {
+                  "text-color": color("body"),
+                  "text-halo-color": color("outline"),
+                  "text-halo-width": 1.4,
+                },
+              },
+            ]),
+      ] as StyleSpecification["layers"],
+    };
+  }
+
+  $effect(() => {
+    const view = new MapView({
+      container: box,
+      style: style(),
+      center: [11, 24],
+      // The planet from side to side.
+      zoom: Math.log2(box.clientWidth / 512),
+      minZoom: Math.min(1, Math.log2(box.clientWidth / 512)),
+      maxZoom: 13,
+      maxPitch: 0,
+      dragRotate: false,
+      pitchWithRotate: false,
+      attributionControl: false,
+      fadeDuration: 0,
+      interactive: !still,
+      locale: { "Map.Title": untrack(() => label) },
+    });
+    view.touchZoomRotate.disableRotation();
+    view.keyboard.disableRotation();
+    let gone = false;
+    view.once("load", async () => {
+      const [outlines, points] = await Promise.all([game.shapes(), game.places()]);
+      if (gone) return;
+      (view.getSource("land") as GeoJSONSource).setData(outlines.regions);
+      (view.getSource("borders") as GeoJSONSource).setData(outlines.borders);
+      places = points;
+      dots = new PlacesLayer(points);
+      view.addLayer(dots, still ? undefined : "countries-large");
+      shapes = outlines;
+      map = view;
+      if (!still) void writeTowns(view);
+      drawn.add(view);
+      box.dataset.ready = "true";
+    });
+    view.on("zoom", () => (level = view.getZoom() >= REGIONS_FROM ? "region" : "country"));
+    view.on("render", place);
+    view.on("moveend", () => !still && void writeTowns(view));
+    view.on("click", (event) => pick(view, event.point, event.lngLat));
+    if (onpick) view.on("mousemove", "land", () => (view.getCanvas().style.cursor = "pointer"));
+    view.on("mouseleave", "land", () => (view.getCanvas().style.cursor = ""));
+    return () => {
+      gone = true;
+      drawn.delete(view);
+      map = undefined;
+      view.remove();
+    };
+  });
+
+  function place() {
+    const view = map;
+    if (!view || (marks.length === 0 && shown.length === 0)) return;
+    // A pin that would cover another one waits until the map is closer. The first ones matter more.
+    const placed: { x: number; y: number }[] = [];
+    shown = marks.map((mark) => {
+      const { x, y } = view.project([mark.longitude, mark.latitude]);
+      if (placed.some((other) => Math.hypot(other.x - x, other.y - y) < 46)) return undefined;
+      placed.push({ x, y });
+      return { x, y };
+    });
+  }
+  $effect(() => {
+    void marks;
+    untrack(place);
+  });
+
+  function pick(view: MapView, point: { x: number; y: number }, at: { lng: number; lat: number }) {
+    if (!onpick || !places) return;
+    const zoom = view.getZoom();
+    if (zoom >= TOWNS_FROM) {
+      // Within 24 pixels of the pointer.
+      const reach = (24 * 360) / (512 * 2 ** zoom);
+      const found = nearest(places, ((at.lng + 540) % 360) - 180, at.lat, reach, zoom);
+      if (found !== undefined) return onpick({ kind: "town", id: places.town[found]! });
+    }
+    const region = view.queryRenderedFeatures([point.x, point.y], { layers: ["land"] })[0]?.id;
+    if (typeof region !== "number") return;
+    onpick(zoom >= REGIONS_FROM ? { kind: "region", id: region } : { kind: "country", id: game.countryOf(region) });
+  }
+
+  /** The names of the largest towns in sight. The engine knows them all; only these cross. */
+  async function writeTowns(view: MapView) {
+    const zoom = view.getZoom();
+    const source = view.getSource("towns") as GeoJSONSource | undefined;
+    if (!source) return;
+    if (zoom < 3.2) return void source.setData(empty);
+    const bounds = view.getBounds();
+    const turn = (degrees: number) => Math.round((((degrees + 540) % 360) - 180) * 1e5);
+    const wide = bounds.getEast() - bounds.getWest() >= 360;
+    const towns = await ask("names", {
+      west: wide ? -180e5 : turn(bounds.getWest()),
+      east: wide ? 180e5 : turn(bounds.getEast()),
+      south: Math.round(bounds.getSouth() * 1e5),
+      north: Math.round(bounds.getNorth() * 1e5),
+      limit: zoom < 5 ? 40 : 90,
+    });
+    source.setData({
+      type: "FeatureCollection",
+      features: towns.map(([text, longitude, latitude, people]) => ({
+        type: "Feature",
+        properties: { text, size: Math.log10(people + 1) },
+        geometry: { type: "Point", coordinates: [longitude / 1e5, latitude / 1e5] },
+      })),
+    });
+  }
+
+  // Names of countries and regions, in the language of the player.
+  $effect(() => {
+    const info = game.info;
+    if (!map || !info || still) return;
+    const at = (x: number, y: number) => ({ type: "Point" as const, coordinates: [x / 1e5, y / 1e5] });
+    (map.getSource("labels") as GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features: [
+        ...info.countries.map((country) => ({
+          type: "Feature" as const,
+          properties: {
+            kind: "country",
+            text: game.name(country).toLocaleUpperCase(i18n.language),
+            room: country.room,
+            order: -country.room,
+          },
+          geometry: at(...country.label),
+        })),
+        ...info.regions
+          .filter(([, , , , room]) => room > 0)
+          .map(([name, , x, y, room, code]) => ({
+            type: "Feature" as const,
+            properties: { kind: "region", text: name, code, room, order: -room },
+            geometry: at(x, y),
+          })),
+      ],
+    });
+    map.setLayoutProperty("region-codes", "text-field", ["get", "code"]);
+  });
+
+  // The colours of the territories.
+  $effect(() => {
+    const [view, info, outlines, name] = [map, game.info, shapes, layer];
+    void [game.month, i18n.language, past];
+    if (!view || !info || !outlines) return;
+    const now = level;
+    let old = false;
+    void (async () => {
+      const paint = (region: number, tone: string, alpha: number) =>
+        view.setFeatureState({ source: "land", id: region }, { color: color(tone), alpha });
+      dots?.paint(
+        ["warning", ...[1, 2, 3, 4, 5].map((at) => `scale-approval-${at}`)].map((tone, at) =>
+          rgb(color(tone), at ? 1 : 0.8),
+        ),
+      );
+      if (!name) {
+        for (const { id } of outlines.regions.features) {
+          const country = info.countries[info.regions[id as number]![1]]!;
+          const own = info.regions[id as number]![1] === mine;
+          paint(id as number, own ? "you" : tints[country.color]!, own ? 0.75 : 0.5);
+        }
+        dots?.color(undefined);
+        return onlimits?.([]);
+      }
+      const [values, towns] = (
+        await Promise.all([
+          askNumbers("layer", { layer: name, level: now, past }),
+          askNumbers("layer", { layer: name, level: "town", past }),
+        ])
+      ).map((buffer) => new Float32Array(buffer));
+      if (old || !map) return;
+      const between = limits(values!);
+      for (const { id } of outlines.regions.features) {
+        const at = step(values![now === "country" ? info.regions[id as number]![1] : (id as number)]!, between);
+        paint(id as number, at ? `scale-approval-${at}` : "off", at ? 0.78 : 0.35);
+      }
+      dots?.color(steps(towns!, between));
+      onlimits?.(between);
+    })().catch(() => {
+      // The game was closed while the map asked. The next one paints it again.
+    });
+    return () => (old = true);
+  });
+
+  // The outline of what is selected.
+  $effect(() => {
+    const [view, info, outlines, one] = [map, game.info, shapes, selected];
+    if (!view || !info || !outlines) return;
+    const range: [number, number] | undefined =
+      one?.kind === "country"
+        ? info.countries[one.id]?.regions
+        : one?.kind === "region"
+          ? [one.id, one.id + 1]
+          : undefined;
+    (view.getSource("chosen") as GeoJSONSource).setData(range ? outlineOf(outlines.lines, ...range) : empty);
+  });
+
+  // Goes to the place in focus.
+  let first = true;
+  $effect(() => {
+    const [view, one] = [map, focus];
+    if (!view || !one) return;
+    const target = untrack(() => where(one));
+    if (!target) return;
+    const go = { ...target, padding: { top: 0, right: 0, bottom: 0, left: 0, ...untrack(() => padding) } };
+    const calm = document.documentElement.dataset.motion === "reduced" || first;
+    if (calm) view.jumpTo(go);
+    else view.flyTo({ ...go, duration: 900, essential: true });
+    first = false;
+  });
+
+  function where({ kind, id }: PlaceId): { center: [number, number]; zoom: number } | undefined {
+    const info = game.info;
+    if (!info) return undefined;
+    const pixels = Math.min(box.clientWidth, box.clientHeight * 1.3);
+    const fit = (room: number, x: number, y: number, most: number) => {
+      const degrees = Math.max(0.15, Math.sqrt(room / 1000)) * 1.75;
+      return {
+        center: [x / 1e5, y / 1e5] as [number, number],
+        zoom: Math.min(most, Math.log2((360 * pixels) / (512 * degrees))),
+      };
+    };
+    if (kind === "country") {
+      const country = info.countries[id];
+      return country && fit(country.room, ...country.label, 7);
+    }
+    if (kind === "region") {
+      const region = info.regions[id];
+      return region && fit(region[4], region[2], region[3], 8.5);
+    }
+    if (!places) return undefined;
+    // The largest place of the municipality. The columns are in order of municipality and, inside it, of size.
+    const at = places.town.indexOf(id);
+    if (at < 0) return where({ kind: "region", id: regionOfTown(id) });
+    return { center: [places.longitude[at]! / 1e5, places.latitude[at]! / 1e5], zoom: 8.6 };
+  }
+
+  function regionOfTown(town: number): number {
+    const country = game.info?.countries.find(({ towns: [from, to] }) => town >= from && town < to);
+    return country?.regions[0] ?? 0;
+  }
+
+  function rgb(text: string, alpha: number): number[] {
+    const value = parseInt(text.slice(1), 16);
+    return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255, alpha];
+  }
+</script>
+
+<div class="map" data-measure="skip">
+  <div
+    class="view"
+    bind:this={box}
+    data-map
+    role={still ? "img" : undefined}
+    aria-label={still ? label : undefined}
+  ></div>
+  {#each marks as mark, at (mark.key)}{#if shown[at]}<Pin
+        x={shown[at].x}
+        y={shown[at].y}
+        icon={mark.icon}
+        tone={mark.tone}
+        label={mark.label}
+        onopen={mark.onopen}
+      />{/if}{/each}
+</div>
+
+<style>
+  .map {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: var(--sea);
+  }
+
+  .view {
+    position: absolute;
+    inset: 0;
+    font-family: var(--font);
+  }
+</style>

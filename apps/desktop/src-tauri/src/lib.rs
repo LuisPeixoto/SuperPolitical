@@ -21,8 +21,8 @@ fn save_settings(text: String) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn self_check_wanted() -> bool {
-    self_check::report_file().is_some()
+fn self_check_wanted() -> u32 {
+    self_check::years()
 }
 
 #[tauri::command]

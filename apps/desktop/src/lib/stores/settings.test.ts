@@ -6,7 +6,7 @@ import { defaults, parse, Settings } from "./settings.svelte.ts";
 const fake = (changes: Partial<Backend>): Backend => ({
   loadSettings: async () => null,
   saveSettings: async () => {},
-  selfCheckWanted: async () => false,
+  selfCheckWanted: async () => 0,
   finishSelfCheck: async () => {},
   ...changes,
 });
@@ -21,6 +21,15 @@ describe("settings", () => {
     });
     expect(parse('{"textSize":"big"}')).toEqual(defaults);
     expect(parse('{"textSize":103}').textSize).toBe(105);
+  });
+  it("keep how time runs, and fill what an older file did not have", () => {
+    expect(parse('{"advanceBy":"month","stops":{"deaths":true,"mine":"no","war":true},"stopsHere":false}')).toEqual({
+      ...defaults,
+      advanceBy: "month",
+      stops: { ...defaults.stops, deaths: true },
+      stopsHere: false,
+    });
+    expect(parse('{"advanceBy":"century","stops":7}')).toEqual(defaults);
   });
   it("say so when the file is damaged, and go on with the defaults", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
