@@ -11,9 +11,11 @@ use sp_core::{
     Place, Seed, apportion,
 };
 use sp_geo::{Field, Geography};
-use sp_people::{AGES, People, Population};
+use sp_people::{AGES, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
+
+use crate::statistics::Statistics;
 
 /// The number of the first event of every game.
 const BEGAN: EventId = EventId(0);
@@ -26,9 +28,10 @@ pub struct State {
     pub population: Population,
     pub people: People,
     pub offices: Offices,
+    pub statistics: Statistics,
 }
 
-codec!(State { population, people, offices });
+codec!(State { population, people, offices, statistics });
 
 pub struct World {
     geography: Arc<Geography>,
@@ -39,6 +42,15 @@ pub struct World {
     state: State,
     log: EventLog,
     spent: Spent,
+}
+
+/// What a save has to write.
+pub struct Unsaved {
+    pub day: Date,
+    /// The number of the first of the events.
+    pub first: EventId,
+    pub events: Vec<Event>,
+    pub snapshot: Vec<u8>,
 }
 
 /// The time each system took since the game was opened. It is only for measuring and is never part of the state.
@@ -85,8 +97,14 @@ impl fmt::Display for WorldError {
 impl std::error::Error for WorldError {}
 
 impl World {
-    /// Day one. The same data, seed and day always give the same world.
-    pub fn new(geography: Arc<Geography>, package: Fingerprint, seed: Seed, start: Date) -> Self {
+    /// Day one. The same data, seed, day and player always give the same world. Without a player, it is the world alone.
+    pub fn new(
+        geography: Arc<Geography>,
+        package: Fingerprint,
+        seed: Seed,
+        start: Date,
+        player: Option<NewPlayer>,
+    ) -> Self {
         let mut log = EventLog::new();
         log.record(Event {
             day: start,
@@ -99,17 +117,14 @@ impl World {
         let mut people = People::default();
         let mut today = Today { geography: &geography, people: &mut people, log: &mut log, seed, day: start };
         let offices = Offices::new(&mut today, BEGAN);
-        let population = Population::new(&geography);
-        Self {
-            geography,
-            package,
-            seed,
-            start,
-            today: start,
-            state: State { population, people, offices },
-            log,
-            spent: Spent::default(),
+        if let Some(player) = player {
+            people.play(&geography, player, BEGAN);
         }
+        let population = Population::new(&geography);
+        let mut statistics = Statistics::default();
+        statistics.record(&geography, &population, start);
+        let state = State { population, people, offices, statistics };
+        Self { geography, package, seed, start, today: start, state, log, spent: Spent::default() }
     }
 
     /// Goes to the next day. The systems always work in this order; each one sees what the ones before left in the record today.
@@ -129,6 +144,7 @@ impl World {
         let mut today =
             Today { geography: &self.geography, people: &mut self.state.people, log: &mut self.log, seed, day };
         self.state.offices.advance(&mut today, BEGAN, &deaths);
+        self.state.statistics.record(&self.geography, &self.state.population, day);
         let end = Instant::now();
 
         self.spent.days += 1;
@@ -180,8 +196,17 @@ impl World {
         self.spent
     }
 
-    /// Forgets the events that are already on disk.
-    pub fn drop_saved_events(&mut self) {
+    /// Hands over what is not on disk yet: a full copy and the new events, which the world forgets. Writing them can take its time while the
+    /// world goes on.
+    pub fn take_unsaved(&mut self) -> Unsaved {
+        let events = self.log.since(EventId(0)).to_vec();
+        let first = EventId(self.log.next().0 - events.len() as u64);
+        self.log.drop_saved();
+        Unsaved { day: self.today, first, events, snapshot: self.snapshot() }
+    }
+
+    /// Forgets the events without keeping them, to measure or to look at the past.
+    pub fn forget_events(&mut self) {
         self.log.drop_saved();
     }
 
@@ -221,6 +246,9 @@ impl World {
         }
         if !copy.state.offices.fits(&geography, copy.state.people.count(), copy.today, copy.next_event) {
             return Err(WorldError::Inconsistent("its offices"));
+        }
+        if !copy.state.statistics.fits(&geography, copy.today) {
+            return Err(WorldError::Inconsistent("its statistics"));
         }
         copy.state.offices.link();
         Ok(Self {
