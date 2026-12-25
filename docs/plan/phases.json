@@ -3,72 +3,84 @@
     "number": 1,
     "slug": "design-system",
     "title": "Design system",
-    "release": "0.1.0"
+    "release": "0.1.0",
+    "issue": 3
   },
   {
     "number": 2,
     "slug": "world-engine",
     "title": "World engine",
-    "release": "0.2.0"
+    "release": "0.2.0",
+    "issue": 4
   },
   {
     "number": 3,
     "slug": "living-map",
     "title": "Living map and observer",
-    "release": "0.3.0"
+    "release": "0.3.0",
+    "issue": 5
   },
   {
     "number": 4,
     "slug": "economy-society",
     "title": "Economy and society",
-    "release": "0.4.0"
+    "release": "0.4.0",
+    "issue": 6
   },
   {
     "number": 5,
     "slug": "government-laws",
     "title": "Government and laws",
-    "release": "0.5.0"
+    "release": "0.5.0",
+    "issue": 7
   },
   {
     "number": 6,
     "slug": "parties-elections",
     "title": "Parties and elections",
-    "release": "0.6.0"
+    "release": "0.6.0",
+    "issue": 8
   },
   {
     "number": 7,
     "slug": "geopolitics-defense",
     "title": "Geopolitics and defence",
-    "release": "0.7.0"
+    "release": "0.7.0",
+    "issue": 9
   },
   {
     "number": 8,
     "slug": "people-careers",
     "title": "People, families and careers",
-    "release": "0.8.0"
+    "release": "0.8.0",
+    "issue": 10
   },
   {
     "number": 9,
     "slug": "justice-media-intelligence",
     "title": "Justice, media and intelligence",
-    "release": "0.9.0"
+    "release": "0.9.0",
+    "issue": 11
   },
   {
     "number": 10,
     "slug": "markets-science-climate",
     "title": "Markets, science, climate and advisors",
-    "release": "0.10.0"
+    "release": "0.10.0",
+    "issue": 12
   },
   {
     "number": 11,
     "slug": "immersion",
     "title": "Immersion",
-    "release": "0.11.0"
+    "release": "0.11.0",
+    "issue": 13
   },
   {
     "number": 12,
     "slug": "expansion",
     "title": "Expansion",
-    "release": "1.0.0"
+    "release": "1.0.0",
+    "issue": 14
   }
 ]

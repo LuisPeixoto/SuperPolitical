@@ -75,10 +75,10 @@ const phaseSection = (phase) => {
   return out.join("\n");
 };
 
-const overview = table(["Phase", "Release", "New screens", "Screens that grow", "Requirements"], phases.map((phase) => {
+const overview = table(["Phase", "Release", "New screens", "Screens that grow", "Requirements", "Progress"], phases.map((phase) => {
   const own = screens.filter((s) => s.stages.some((stage) => stage.phase === phase.number));
   const fresh = own.filter((s) => s.stages[0].phase === phase.number).length;
-  return [`[${phase.number}. ${phase.title}](phases/${file(phase)})`, `v${phase.release}`, fresh, own.length - fresh, requirements.filter((r) => r.phase === phase.number).length];
+  return [`[${phase.number}. ${phase.title}](phases/${file(phase)})`, `v${phase.release}`, fresh, own.length - fresh, requirements.filter((r) => r.phase === phase.number).length, `[#${phase.issue}](https://github.com/LuisPeixoto/SuperPolitical/issues/${phase.issue})`];
 }));
 
 const areas = [["entry", "Entry and modes"], ["world", "World"], ["government", "Government"], ["politics", "Politics"], ["news", "News"], ["economy", "Economy"], ["business", "Business"], ["society", "Society"], ["diplomacy", "Diplomacy"], ["defense", "Defence"], ["character", "Character"], ["statistics", "Statistics"], ["settings", "Settings"]];
