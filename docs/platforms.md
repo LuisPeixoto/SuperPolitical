@@ -10,8 +10,9 @@ The game must work the same on the three systems from the first release. This pa
 | macOS | 13, Apple silicon and Intel | WKWebView (Safari) | `.dmg` for each processor |
 | Linux | Ubuntu 22.04 or equivalent, x86-64 | WebKitGTK 4.1 | `.AppImage`, `.deb`, `.rpm` |
 
-The pipeline builds and opens the app on Ubuntu 22.04 and on the current runners of GitHub for macOS (Apple silicon) and Windows. The oldest
-systems of the table, and Macs with Intel, get an installer but were not tried by anyone yet.
+The pipeline builds and opens the app on Ubuntu 22.04 and on the current runners of GitHub for macOS (Apple silicon) and Windows. The disk image for Macs
+with Intel was opened from the download, on macOS 26. The oldest systems of the table were not tried by anyone yet, nor were the installers of
+Windows and Linux by hand.
 
 ## Installing an unsigned version
 
