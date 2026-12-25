@@ -117,3 +117,15 @@ fn a_damaged_package_is_refused() {
     changed[20] ^= 1;
     assert!(matches!(package::read(&changed), Err(PackageError::Damaged(_))));
 }
+
+#[test]
+fn the_outlines_belong_to_this_world() {
+    let shapes = fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/shapes.pack")).unwrap();
+    let (geography, _, fingerprint) = package::read(&BYTES).unwrap();
+    let drawn = sp_geo::shapes::read(&shapes, &geography, fingerprint).unwrap();
+    let brazil = geography.regions_of(geography.country_by_code("BR").unwrap());
+    assert!(brazil.clone().all(|region| drawn.region_room[region] > 0), "every state of Brazil has an outline");
+    assert_eq!(brazil.filter(|&region| drawn.region_codes[region].len() == 2).count(), 27);
+    let other = sp_core::codec::Fingerprint([0; 32]);
+    assert!(matches!(sp_geo::shapes::read(&shapes, &geography, other), Err(PackageError::Damaged(_))));
+}

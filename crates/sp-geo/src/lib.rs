@@ -4,9 +4,11 @@
 pub mod fact;
 pub mod geography;
 pub mod package;
+pub mod shapes;
 
 pub use fact::{Confidence, Fact, Facts, Field, Method, MethodId};
 pub use geography::{
     Country, Culture, Geography, Localities, Municipalities, Offices, Region, RuleOrigin, SpecialArea, Standing, Vital,
 };
 pub use package::{PackageError, Provenance, SourceNote};
+pub use shapes::Shapes;

@@ -117,8 +117,8 @@ jobs:
         run: node tools/fetch-data.mjs target/sources
       - name: The data package can be built again, byte by byte
         run: |
-          cargo run --release -p sp-import -- target/sources data/world.pack
-          git diff --exit-code --stat data/world.pack
+          cargo run --release -p sp-import -- target/sources data
+          git diff --exit-code --stat data/world.pack data/shapes.pack
 
   screens:
     name: Screens in a browser
