@@ -137,6 +137,8 @@ pub struct Nation {
     pub local_tax: i64,
     /// What the nation, the regions and the towns spend in a year in each area.
     pub areas: [i64; Area::COUNT],
+    /// The same before the last budget.
+    pub areas_before: [i64; Area::COUNT],
     /// What a person of 65 years or more receives in a year.
     pub pension: i64,
     /// Share of the revenue of the nation given to regions and to towns.
@@ -216,6 +218,7 @@ codec!(Nation {
     taxes,
     local_tax,
     areas,
+    areas_before,
     pension,
     to_regions,
     to_towns,
@@ -337,6 +340,7 @@ impl Nation {
             taxes: [0; Tax::COUNT],
             local_tax: 0,
             areas: [0; Area::COUNT],
+            areas_before: [0; Area::COUNT],
             pension: 0,
             to_regions: 0,
             to_towns: 0,
@@ -541,6 +545,7 @@ impl Nation {
         let sum: i64 = left.iter().sum::<i64>().max(1);
         self.areas = left.map(|amount| scale(public_year - regions - towns, amount, sum));
         self.areas[Area::Assistance.index()] = assistance;
+        self.areas_before = self.areas;
     }
 
     /// What the nation, the regions and the towns spend together in a year in each area.

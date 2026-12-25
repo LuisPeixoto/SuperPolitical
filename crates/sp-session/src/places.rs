@@ -3,12 +3,14 @@
 use std::ops::Range;
 
 use serde::Deserialize;
-use serde_json::{Map, Value, json};
+use serde_json::{Value, json};
 use sp_core::{CountryId, Date, MunicipalityId, OfficeRule, Place, RegionId};
 use sp_engine::{Series, World};
-use sp_geo::{Confidence, Field, Geography};
+use sp_geo::Geography;
 use sp_people::{AGES, GROUPS, Group};
 
+use crate::economy::Months;
+use crate::figures;
 use crate::people::card;
 use crate::{Day, Result, Session};
 
@@ -62,71 +64,6 @@ pub fn name(geography: &Geography, place: Place) -> Value {
     }
 }
 
-/// The names of the fields for the interface.
-const KEYS: [(Field, &str); Field::COUNT] = [
-    (Field::Population, "population"),
-    (Field::Area, "area"),
-    (Field::Gdp, "gdp"),
-    (Field::Income, "income"),
-    (Field::Revenue, "revenue"),
-    (Field::Spending, "spending"),
-    (Field::Debt, "debt"),
-    (Field::LabourForce, "labourForce"),
-    (Field::Unemployed, "unemployed"),
-    (Field::Companies, "companies"),
-    (Field::SchoolPlaces, "schoolPlaces"),
-    (Field::HospitalBeds, "hospitalBeds"),
-    (Field::Homicides, "homicides"),
-    (Field::Development, "development"),
-];
-
-fn confidence(confidence: Confidence) -> &'static str {
-    confidence.label()
-}
-
-/// A value and where it came from. In a country the municipalities can have several origins: the weakest one is shown.
-fn fact(geography: &Geography, towns: Range<usize>, field: Field) -> (i64, Value) {
-    let total = geography.total(towns.clone(), field);
-    let mut worst = geography.facts.get(towns.start, field).method;
-    for town in towns {
-        let method = geography.facts.get(town, field).method;
-        if geography.methods[usize::from(method.0)].confidence > geography.methods[usize::from(worst.0)].confidence {
-            worst = method;
-        }
-    }
-    let method = &geography.methods[usize::from(worst.0)];
-    let origin = json!({ "confidence": confidence(method.confidence), "source": method.source, "period": method.period, "how": method.how });
-    (total, origin)
-}
-
-/// Every figure of a place, with its origin. The ones for each person are worked out here, never in the interface.
-fn figures(world: &World, towns: Range<usize>) -> Map<String, Value> {
-    let geography = world.geography();
-    let mut out = Map::new();
-    let mut values = [0_i64; Field::COUNT];
-    let mut origins = vec![Value::Null; Field::COUNT];
-    for (field, key) in KEYS {
-        let (value, origin) = fact(geography, towns.clone(), field);
-        (values[field.index()], origins[field.index()]) = (value, origin.clone());
-        let shown = if field.unit().starts_with("cents") { value as f64 / 100.0 } else { value as f64 };
-        out.insert(key.into(), json!({ "value": shown, "origin": origin }));
-    }
-    let of = |field: Field| values[field.index()] as f64;
-    let mut each = |key: &str, field: Field, whole: f64, scale: f64| {
-        let value = if whole > 0.0 { json!(of(field) * scale / whole) } else { Value::Null };
-        out.insert(key.into(), json!({ "value": value, "origin": origins[field.index()] }));
-    };
-    let people = of(Field::Population);
-    each("gdpPerPerson", Field::Gdp, people, 0.01);
-    each("incomePerPerson", Field::Income, people, 0.01);
-    each("unemployment", Field::Unemployed, of(Field::LabourForce), 100.0);
-    each("bedsPerTenThousand", Field::HospitalBeds, people, 10_000.0);
-    each("homicidesPerHundredThousand", Field::Homicides, people, 100_000.0);
-    each("debtOfRevenue", Field::Debt, of(Field::Revenue), 100.0);
-    each("density", Field::Population, of(Field::Area), 100.0);
-    out
-}
-
 /// Who lives there today.
 fn people(world: &World, towns: Range<usize>) -> Value {
     let mut ages = [0_u64; AGES];
@@ -158,7 +95,7 @@ fn people(world: &World, towns: Range<usize>) -> Value {
 fn calendar(rule: OfficeRule, origin: &sp_geo::RuleOrigin, today: Date) -> Value {
     json!({
         "next": rule.vote.map(|vote| vote.after(today).days()), "last": rule.vote.and_then(|vote| vote.latest(today)).map(Date::days),
-        "every": rule.vote.map(|vote| vote.every), "limit": rule.limit, "confidence": confidence(origin.confidence), "source": origin.source, "note": origin.note,
+        "every": rule.vote.map(|vote| vote.every), "limit": rule.limit, "confidence": origin.confidence.label(), "source": origin.source, "note": origin.note,
     })
 }
 
@@ -184,7 +121,7 @@ fn describe(world: &World, of: PlaceOf) -> Result<Value> {
         calendar(rule, &offices.origins[tier], today)
     };
     let mut out = json!({
-        "place": name(geography, place), "day": today.days(), "people": people(world, towns.clone()), "figures": figures(world, towns.clone()),
+        "place": name(geography, place), "day": today.days(), "people": people(world, towns.clone()), "figures": figures::figures(world, country, towns.clone()), "social": figures::social(&world.social(country, towns.clone())),
         "leader": leader(world, place), "country": name(geography, Place::Country(country)),
     });
     match place {
@@ -295,15 +232,24 @@ impl Session {
                 _ => return Err("There is no such place.".into()),
             };
             let count = inside.len();
+            let mut made: Option<(CountryId, figures::Outputs)> = None;
             let mut rows: Vec<(f64, String, Value)> = inside
                 .into_iter()
                 .map(|(place, towns)| {
-                    let of_field = |field| geography.total(towns.clone(), field) as f64;
-                    let people = world.state().population.of_towns(towns.clone());
+                    let country = match place {
+                        Place::Country(id) => id,
+                        _ => figures::country_of(geography, towns.start),
+                    };
+                    if made.as_ref().is_none_or(|(known, _)| *known != country) {
+                        made = Some((country, figures::outputs(world, country)));
+                    }
+                    let outputs = made.as_ref().map(|(_, outputs)| outputs).ok_or("The world has no such place.")?;
+                    let now = figures::now(world, country, towns, outputs);
+                    let people = now.social.people;
                     let ratio = |part: f64, whole: f64| if whole > 0.0 { part / whole } else { -1.0 };
-                    let gdp = ratio(of_field(Field::Gdp) * 0.01, of_field(Field::Population));
-                    let unemployment = ratio(of_field(Field::Unemployed) * 100.0, of_field(Field::LabourForce));
-                    let (development, density) = (of_field(Field::Development), ratio(people as f64 * 100.0, of_field(Field::Area)));
+                    let gdp = ratio(now.product as f64 * 0.01, people as f64);
+                    let unemployment = ratio(now.idle as f64 * 100.0, now.force as f64);
+                    let (development, density) = (now.social.development as f64, ratio(people as f64 * 100.0, now.area as f64));
                     let shown = name(geography, place);
                     let title = sp_geo::geography::plain(shown["namePt"].as_str().or(shown["name"].as_str()).unwrap_or_default());
                     let key = match of.sort {
@@ -316,12 +262,12 @@ impl Session {
                     };
                     let leader = world.state().offices.holder(geography, place).map(|(person, ..)| card(world, person));
                     let row = json!({
-                        "place": shown, "leader": leader, "people": people, "gdp": of_field(Field::Gdp) * 0.01, "gdpPerPerson": gdp,
+                        "place": shown, "leader": leader, "people": people, "gdp": now.product as f64 * 0.01, "gdpPerPerson": gdp,
                         "unemployment": unemployment, "development": development, "density": density,
                     });
-                    (key, title, row)
+                    Ok((key, title, row))
                 })
-                .collect();
+                .collect::<Result<_>>()?;
             rows.sort_by(|a, b| {
                 let values = if of.ascending { a.0.total_cmp(&b.0) } else { b.0.total_cmp(&a.0) };
                 values.then_with(|| a.1.cmp(&b.1))
@@ -342,33 +288,55 @@ impl Session {
         })?
     }
 
-    /// The figures of the header: what is alive in the world, with how it changed in twelve months.
+    /// The figures of the header (INT-03): of a country, its economy; of the world, its people.
     pub(crate) fn summary(&self, of: SeriesOf) -> Result<Value> {
         self.play()?.look(|world| {
             let country = known(world, of.country)?;
             let statistics = &world.state().statistics;
             let [people, children, old, births, deaths] =
-                [Series::People, Series::Children, Series::Old, Series::Births, Series::Deaths].map(|series| statistics.of(series, country));
+                [Series::People, Series::Children, Series::Old, Series::Births, Series::Deaths]
+                    .map(|series| statistics.of(series, country));
             let last = people.len() - 1;
             let trend = |value: &dyn Fn(usize) -> f64| (last.saturating_sub(23)..=last).map(value).collect::<Vec<f64>>();
             let year = |at: usize| at.saturating_sub(12);
-            let share = |part: &[u64], at: usize| if people[at] == 0 { 0.0 } else { part[at] as f64 * 100.0 / people[at] as f64 };
+            let share =
+                |part: &[i64], at: usize| if people[at] == 0 { 0.0 } else { part[at] as f64 * 100.0 / people[at] as f64 };
             // Births and deaths are counted since the first day, so a year is the difference between two months.
-            let yearly = |counts: &[u64], at: usize| (counts[at] - counts[year(at)]) as f64;
+            let yearly = |counts: &[i64], at: usize| (counts[at] - counts[year(at)]) as f64;
             let now = match country {
                 Some(id) => world.state().population.of_towns(world.geography().municipalities_of(id)),
                 None => world.state().population.of_towns(0..world.geography().municipalities.names.len()),
             };
             let before = people[year(last)];
-            let growth = if before == 0 || last == 0 { Value::Null } else { json!((now as f64 / before as f64 - 1.0) * 100.0) };
-            let moved = |part: &[u64]| if last == 0 { Value::Null } else { json!(share(part, last) - share(part, year(last))) };
-            Ok(json!({
+            let growth =
+                if before == 0 || last == 0 { Value::Null } else { json!((now as f64 / before as f64 - 1.0) * 100.0) };
+            let moved = |part: &[i64]| if last == 0 { Value::Null } else { json!(share(part, last) - share(part, year(last))) };
+            let mut out = json!({
                 "people": { "value": now, "change": growth, "trend": trend(&|at| people[at] as f64) },
                 "births": { "value": yearly(&births, last), "change": null, "trend": trend(&|at| yearly(&births, at)) },
                 "deaths": { "value": yearly(&deaths, last), "change": null, "trend": trend(&|at| yearly(&deaths, at)) },
                 "children": { "value": share(&children, last), "change": moved(&children), "trend": trend(&|at| share(&children, at)) },
                 "old": { "value": share(&old, last), "change": moved(&old), "trend": trend(&|at| share(&old, at)) },
-            }))
+            });
+            if let Some(country) = country.filter(|id| world.state().economy.nations[id.index()].active) {
+                let months = Months { world, country };
+                let share = |series| move |ago: usize| figures::percent(statistics.ago(series, country, ago));
+                out["money"] = crate::economy::money_of(world, country);
+                out["product"] = months.told_in_percent(|ago| months.year(Series::Product, ago));
+                out["inflation"] = months.told(share(Series::Inflation));
+                out["idle"] = months.told(|ago| months.idle(ago));
+                out["policy"] = months.told(share(Series::Policy));
+                out["dollar"] = months.told_in_percent(|ago| months.dollar(ago));
+                out["debt"] = months.told(|ago| months.debt(ago));
+                out["approval"] = months.told(share(Series::Approval));
+            } else if country.is_none() {
+                let product = statistics.of(Series::Product, None);
+                out["product"] = json!({
+                    "value": product[last] as f64 * 0.12, "change": (last > 0).then(|| (product[last] as f64 / product[year(last)].max(1) as f64 - 1.0) * 100.0),
+                    "trend": trend(&|at| product[at] as f64 * 0.12),
+                });
+            }
+            Ok(out)
         })?
     }
 
@@ -392,7 +360,15 @@ impl Session {
                 let value = |series| statistics.of(series, country)[at];
                 json!({
                     "day": months[at].days(), "people": value(Series::People), "children": value(Series::Children), "old": value(Series::Old),
-                    "births": value(Series::Births), "deaths": value(Series::Deaths),
+                    "births": value(Series::Births), "deaths": value(Series::Deaths), "product": value(Series::Product) as f64 * 0.12,
+                    "economy": country.filter(|id| world.state().economy.nations[id.index()].active).map(|country| {
+                        let months = Months { world, country };
+                        let ago = months.count() - 1 - at;
+                        json!({
+                            "inflation": figures::percent(months.ago(Series::Inflation, ago)), "idle": months.idle(ago), "debt": months.debt(ago),
+                            "poverty": figures::percent(months.ago(Series::Poverty, ago)), "life": months.ago(Series::LifeExpectancy, ago) as f64 / 1000.0,
+                        })
+                    }),
                 })
             };
             let changed = leaders(world).iter().zip(&before).filter(|(now, then)| now != then).count();

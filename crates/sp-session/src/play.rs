@@ -28,6 +28,8 @@ pub struct Stops {
     leaders: bool,
     /// Who leads the country dies.
     deaths: bool,
+    /// A crisis begins: a recession, a default, protests, an epidemic or a government that falls.
+    crises: bool,
     /// Something happens to the character of the player.
     mine: bool,
     /// Only in this country. Without it, in any.
@@ -461,6 +463,13 @@ fn stops_time(world: &World, event: &Event, stops: Stops) -> bool {
         EventKind::ElectionHeld => stops.elections && has(EffectKind::Tier, |tier| tier < 2),
         EventKind::TookOffice => stops.leaders && has(EffectKind::Vacancy, |_| true),
         EventKind::PersonDied => stops.deaths,
+        EventKind::RecessionBegan
+        | EventKind::DebtDefaulted
+        | EventKind::BanksRescued
+        | EventKind::InflationSurged
+        | EventKind::ProtestsBegan
+        | EventKind::GovernmentFell
+        | EventKind::EpidemicBegan => stops.crises,
         _ => false,
     }
 }

@@ -667,6 +667,7 @@ impl Economy {
                 .max(1) as u64
         });
         let areas = apportion(new.max(0) as u64, &weights);
+        nation.areas_before = nation.areas;
         nation.areas = std::array::from_fn(|area| areas[area] as i64);
         let revenue = nation.revenue() * 12;
         let more = ratio(charged, revenue.max(1)).clamp(-80_000, 120_000);

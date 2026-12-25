@@ -267,18 +267,22 @@ impl World {
 
         self.advance_offices(&deaths);
         let offices = Instant::now();
-        let mut society = offices;
-        let new_month = day.parts().2 == 1;
-        if new_month {
-            let conditions = self.live_economy();
-            society = Instant::now();
-            self.live_society(&conditions);
+        // The month does not fall on one day: money on the first, people on the second and towns on the third. So no day is much longer than
+        // the others, and a screen that asks something never waits for all of them.
+        let (_, _, of_month) = day.parts();
+        if of_month == 1 {
+            self.live_economy();
             self.name_bankers();
         }
         self.decide_budgets();
-        if new_month {
+        if of_month == 1 {
             self.write_down();
         }
+        let society = Instant::now();
+        if of_month == 2 {
+            self.live_society();
+        }
+        self.decide_locally();
         let end = Instant::now();
 
         self.spent.days += 1;
@@ -339,8 +343,8 @@ impl World {
         }
     }
 
-    /// A month of money and work. Returns what it means for the people of each country.
-    fn live_economy(&mut self) -> Vec<Conditions> {
+    /// A month of money and work.
+    fn live_economy(&mut self) {
         let (geography, derived) = (&*self.geography, &*self.derived);
         let around = around(geography, derived, &self.state, self.seed);
         let State { economy, memory, .. } = &mut self.state;
@@ -365,7 +369,6 @@ impl World {
             })
             .collect();
         population.employ(geography, &jobs, &pull);
-        geography.country_ids().map(|id| conditions(geography, &self.state, id, self.seed, self.today)).collect()
     }
 
     /// A month of the companies with a name.
@@ -402,8 +405,13 @@ impl World {
     }
 
     /// A month of services, crime, mood, diseases and moves.
-    fn live_society(&mut self, conditions: &[Conditions]) {
+    fn live_society(&mut self) {
         let geography = self.geography.clone();
+        let countries: Vec<CountryId> = geography.country_ids().collect();
+        let conditions: Vec<Conditions> = countries
+            .into_par_iter()
+            .map(|id| conditions(&geography, &self.state, id, self.seed, self.today))
+            .collect();
         let derived = self.derived.clone();
         let near: Vec<u32> =
             (0..geography.countries.len()).flat_map(|id| derived.links.sellers_to(id).to_vec()).collect();
@@ -414,7 +422,7 @@ impl World {
             &derived.ground,
             &near,
             population,
-            conditions,
+            &conditions,
             &purses,
             &economy.vigor,
             self.seed,
@@ -458,7 +466,7 @@ impl World {
         self.remember_from(before);
     }
 
-    /// On the first day of its fiscal year, each government decides what to spend and what to charge, and each town what to repair.
+    /// On the first day of its fiscal year, each government decides what to spend and what to charge.
     fn decide_budgets(&mut self) {
         let geography = self.geography.clone();
         let deciding: Vec<CountryId> = geography
@@ -484,6 +492,16 @@ impl World {
             {
                 news.write(&mut self.log, memory, self.today);
             }
+        }
+    }
+
+    /// Two days later, each town decides what to repair with its part.
+    fn decide_locally(&mut self) {
+        let geography = self.geography.clone();
+        let day = self.today.plus_days(-2);
+        for id in geography.country_ids().filter(|&id| geography.country(id).offices.fiscal.in_year(day.year()) == day)
+        {
+            let State { society, people, offices, .. } = &mut self.state;
             let seed = self.seed;
             society.decide_locally(&geography, id, |town| {
                 let place = Place::Municipality(MunicipalityId::from_index(town));
@@ -578,6 +596,11 @@ impl World {
 
     pub fn links(&self) -> &Links {
         &self.derived.links
+    }
+
+    /// How many of the people of 15 to 64 of a country want to work, in millionths.
+    pub fn willing(&self, country: CountryId) -> i64 {
+        self.derived.willing[country.index()]
     }
 
     pub fn ground(&self) -> &Ground {

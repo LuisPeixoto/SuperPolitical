@@ -3464,14 +3464,17 @@ dependencies = [
 name = "sp-session"
 version = "0.3.0"
 dependencies = [
+ "rayon",
  "serde",
  "serde_json",
  "sp-core",
+ "sp-economy",
  "sp-engine",
  "sp-geo",
  "sp-people",
  "sp-politics",
  "sp-save",
+ "sp-society",
  "tempfile",
 ]
 
