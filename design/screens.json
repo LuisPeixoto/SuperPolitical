@@ -1,0 +1,1321 @@
+[
+  {
+    "id": "screen-map",
+    "title": "Screen map",
+    "titlePt": "Mapa de telas",
+    "area": "entry",
+    "requirements": [],
+    "stages": [
+      {
+        "phase": 1,
+        "delivers": "The index of the reference screens; the component gallery links to it"
+      }
+    ]
+  },
+  {
+    "id": "main-menu",
+    "title": "Main menu",
+    "titlePt": "Tela inicial",
+    "area": "entry",
+    "requirements": [],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Start, continue, open and leave a game; the living planet behind the menu"
+      }
+    ]
+  },
+  {
+    "id": "new-game",
+    "title": "New game",
+    "titlePt": "Nova partida",
+    "area": "entry",
+    "requirements": [
+      "MOD-01",
+      "MOD-02",
+      "MOD-04",
+      "MOD-05"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Observer mode, start date, world seed and rules"
+      },
+      {
+        "phase": 6,
+        "delivers": "Career and president modes, with the offices you can start from"
+      },
+      {
+        "phase": 10,
+        "delivers": "Business and diplomat modes"
+      },
+      {
+        "phase": 12,
+        "delivers": "Historical starts with their own data"
+      }
+    ]
+  },
+  {
+    "id": "create-character",
+    "title": "Create character",
+    "titlePt": "Criar personagem",
+    "area": "entry",
+    "requirements": [
+      "PER-01"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Name, looks, birthplace, profession, education, beliefs and goals, with a drawn portrait"
+      }
+    ]
+  },
+  {
+    "id": "creating-world",
+    "title": "Creating the world",
+    "titlePt": "Criando o mundo",
+    "area": "entry",
+    "requirements": [
+      "DAD-01",
+      "DAD-02",
+      "DAD-05"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Real progress of world creation, with the totals checked as they close"
+      }
+    ]
+  },
+  {
+    "id": "observer",
+    "title": "Observer mode",
+    "titlePt": "Modo observador",
+    "area": "entry",
+    "requirements": [
+      "MOD-01",
+      "MUN-01"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "The world alone: speeds, live events, health of the simulation, follow a person"
+      }
+    ]
+  },
+  {
+    "id": "sandbox",
+    "title": "Sandbox",
+    "titlePt": "Mundo livre",
+    "area": "entry",
+    "requirements": [
+      "MOD-03"
+    ],
+    "stages": [
+      {
+        "phase": 8,
+        "delivers": "Change countries, people, economy and events, with the accounts still closing"
+      }
+    ]
+  },
+  {
+    "id": "scenario-editor",
+    "title": "Scenario editor",
+    "titlePt": "Criador de cenários",
+    "area": "entry",
+    "requirements": [
+      "MOD-06"
+    ],
+    "stages": [
+      {
+        "phase": 12,
+        "delivers": "Countries, borders, people, parties, rules and goals; test and share"
+      }
+    ]
+  },
+  {
+    "id": "shared-world",
+    "title": "Shared world",
+    "titlePt": "Mundo compartilhado",
+    "area": "entry",
+    "requirements": [
+      "MOD-07"
+    ],
+    "stages": [
+      {
+        "phase": 12,
+        "delivers": "Several people in one world, on a server that keeps going"
+      }
+    ]
+  },
+  {
+    "id": "monthly-summary",
+    "title": "Monthly summary",
+    "titlePt": "Resumo do mês",
+    "area": "entry",
+    "requirements": [
+      "REL-05"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "What you decided, what the world did without you, accounts of the month, what comes next"
+      }
+    ]
+  },
+  {
+    "id": "fall-from-office",
+    "title": "Fall from office",
+    "titlePt": "Perda do cargo",
+    "area": "entry",
+    "requirements": [
+      "PER-09",
+      "LEI-11"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Losing an election or an office, and the ways to go on"
+      },
+      {
+        "phase": 9,
+        "delivers": "Impeachment, removal, fines and prison"
+      }
+    ]
+  },
+  {
+    "id": "legacy",
+    "title": "Legacy",
+    "titlePt": "Fim da carreira",
+    "area": "entry",
+    "requirements": [
+      "PER-10"
+    ],
+    "stages": [
+      {
+        "phase": 8,
+        "delivers": "How history remembers you and who goes on: heir, ally or observer"
+      }
+    ]
+  },
+  {
+    "id": "search",
+    "title": "Search everything",
+    "titlePt": "Busca",
+    "area": "entry",
+    "requirements": [
+      "INT-04"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Cities, people, companies, parties and laws in one index, with a map preview"
+      }
+    ]
+  },
+  {
+    "id": "world",
+    "title": "World",
+    "titlePt": "O mundo",
+    "area": "world",
+    "requirements": [
+      "MUN-01",
+      "MUN-02",
+      "MAP-01",
+      "MAP-02",
+      "MAP-04",
+      "MAP-06",
+      "INT-01",
+      "INT-02",
+      "INT-03",
+      "GEO-01"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Planet map, zoom to the municipality, territory panel, time controls, events of the day"
+      },
+      {
+        "phase": 4,
+        "delivers": "GDP, inflation, unemployment and popularity live in the header"
+      },
+      {
+        "phase": 5,
+        "delivers": "Every area of the navigation in place, with what is not built yet left out"
+      },
+      {
+        "phase": 7,
+        "delivers": "Military, diplomatic, trade, energy, environmental, safety and logistics layers; governments abroad that decide alone"
+      },
+      {
+        "phase": 11,
+        "delivers": "Political, geographic, topographic and satellite views"
+      }
+    ]
+  },
+  {
+    "id": "country",
+    "title": "Country",
+    "titlePt": "Brasil",
+    "area": "world",
+    "requirements": [
+      "MAP-03",
+      "MAP-05",
+      "DAD-06"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Country map with the six V1 layers and the origin of each value"
+      },
+      {
+        "phase": 6,
+        "delivers": "Heat maps, flows and change over time on the map"
+      }
+    ]
+  },
+  {
+    "id": "city",
+    "title": "City up close",
+    "titlePt": "Cidade de perto",
+    "area": "world",
+    "requirements": [
+      "DAD-03",
+      "DAD-04",
+      "DAD-07",
+      "DAD-08",
+      "MAP-07",
+      "SOC-01",
+      "INF-04"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "City panel with government, economy, services and history"
+      },
+      {
+        "phase": 4,
+        "delivers": "Population groups, jobs, housing, transport, water and internet of the city"
+      },
+      {
+        "phase": 11,
+        "delivers": "Neighbourhoods, rural areas, industrial regions, economic zones and military land"
+      }
+    ]
+  },
+  {
+    "id": "world-history",
+    "title": "World history",
+    "titlePt": "História do mundo",
+    "area": "world",
+    "requirements": [
+      "REL-04",
+      "MUN-04",
+      "MUN-06"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Timeline of recorded events, any date of the game, chain of causes"
+      },
+      {
+        "phase": 4,
+        "delivers": "Crises, bankruptcies and protests that arise from the economy, with their causes"
+      },
+      {
+        "phase": 7,
+        "delivers": "Changes of border, regime and bloc"
+      }
+    ]
+  },
+  {
+    "id": "cabinet",
+    "title": "Cabinet",
+    "titlePt": "Governo",
+    "area": "government",
+    "requirements": [
+      "GOV-02",
+      "GOV-03",
+      "GOV-06",
+      "GOV-08"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Ministers, governing base in both houses, bills in progress, who to convince"
+      },
+      {
+        "phase": 8,
+        "delivers": "Ministers who disagree, leak, break away and resign"
+      }
+    ]
+  },
+  {
+    "id": "ministry",
+    "title": "Ministries",
+    "titlePt": "Ministério por dentro",
+    "area": "government",
+    "requirements": [
+      "GOV-04",
+      "GOV-05",
+      "GOV-09"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Budget, staff, goals and performance of each body; create, merge and close"
+      },
+      {
+        "phase": 9,
+        "delivers": "Regulators, autarchies and state companies with their own leadership"
+      }
+    ]
+  },
+  {
+    "id": "laws",
+    "title": "Laws",
+    "titlePt": "Leis",
+    "area": "government",
+    "requirements": [
+      "LEI-01",
+      "LEI-02",
+      "LEI-04",
+      "LEI-05",
+      "LEI-12"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Law editor by parameters, 12 areas, 11 types, cost, winners, losers and uncertainty"
+      }
+    ]
+  },
+  {
+    "id": "floor-vote",
+    "title": "Floor vote",
+    "titlePt": "Votação no Congresso",
+    "area": "government",
+    "requirements": [
+      "LEI-03",
+      "GOV-10"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Vote by party and by person, negotiation, obstruction, result and veto"
+      }
+    ]
+  },
+  {
+    "id": "budget",
+    "title": "Budget",
+    "titlePt": "Orçamento",
+    "area": "government",
+    "requirements": [
+      "ECO-02",
+      "ECO-03",
+      "ECO-09",
+      "ECO-14"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "Revenue, spending by sector, mandatory costs, debt, rating, bonds and transfers"
+      }
+    ]
+  },
+  {
+    "id": "public-works",
+    "title": "Public works",
+    "titlePt": "Obras públicas",
+    "area": "government",
+    "requirements": [
+      "INF-01",
+      "INF-02",
+      "INF-03"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Works on the map, stage by stage, delays, extra costs and maintenance"
+      }
+    ]
+  },
+  {
+    "id": "justice",
+    "title": "Justice and investigations",
+    "titlePt": "Justiça e investigações",
+    "area": "government",
+    "requirements": [
+      "LEI-06",
+      "LEI-07",
+      "LEI-08",
+      "LEI-09",
+      "LEI-10",
+      "LEI-13",
+      "LEI-14",
+      "LEI-15"
+    ],
+    "stages": [
+      {
+        "phase": 9,
+        "delivers": "Investigations, evidence, courts, precedents, inquiries, impeachment and rights"
+      }
+    ]
+  },
+  {
+    "id": "crisis-room",
+    "title": "Crisis room",
+    "titlePt": "Sala de crise",
+    "area": "government",
+    "requirements": [
+      "GOV-01",
+      "MUN-05"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Decisions under pressure, with options limited by the legal powers of the office"
+      },
+      {
+        "phase": 10,
+        "delivers": "Floods, droughts, fires and other disasters by regional risk"
+      }
+    ]
+  },
+  {
+    "id": "state-government",
+    "title": "State government",
+    "titlePt": "Governo do estado",
+    "area": "government",
+    "requirements": [
+      "GOV-01",
+      "GOV-07"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Governing a state: taxes, police, schools, mayors and the talks with the capital"
+      }
+    ]
+  },
+  {
+    "id": "city-hall",
+    "title": "City hall",
+    "titlePt": "Prefeitura",
+    "area": "government",
+    "requirements": [
+      "GOV-01",
+      "GOV-07"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Governing a city: decisions of the day, budget, neighbourhoods and team"
+      }
+    ]
+  },
+  {
+    "id": "city-council",
+    "title": "City council",
+    "titlePt": "Câmara municipal",
+    "area": "government",
+    "requirements": [
+      "GOV-01",
+      "PER-06"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Being a councillor: bills, votes, inspecting the city hall, requests from residents"
+      },
+      {
+        "phase": 6,
+        "delivers": "Election to the council and the steps to other offices"
+      }
+    ]
+  },
+  {
+    "id": "parties",
+    "title": "Parties",
+    "titlePt": "Partidos",
+    "area": "politics",
+    "requirements": [
+      "ELE-01",
+      "ELE-02",
+      "ELE-03"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Parties in parliament, ideology map, leadership, funds and alliances"
+      },
+      {
+        "phase": 6,
+        "delivers": "Join, change party and run for its leadership"
+      }
+    ]
+  },
+  {
+    "id": "found-party",
+    "title": "Found a party",
+    "titlePt": "Fundar partido",
+    "area": "politics",
+    "requirements": [
+      "ELE-02"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Name, symbol, colour, programme, signatures and who comes along"
+      }
+    ]
+  },
+  {
+    "id": "dossier",
+    "title": "Politician dossier",
+    "titlePt": "Dossiê",
+    "area": "politics",
+    "requirements": [
+      "PER-02",
+      "PER-04"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Who the person is: age, ideology, skills, wealth, relationships"
+      },
+      {
+        "phase": 8,
+        "delivers": "Biography generated from the life lived, family and what the person wants now"
+      }
+    ]
+  },
+  {
+    "id": "lobby",
+    "title": "Lobby and influence",
+    "titlePt": "Lobby e influência",
+    "area": "politics",
+    "requirements": [
+      "MID-08"
+    ],
+    "stages": [
+      {
+        "phase": 9,
+        "delivers": "Pressure groups, what they want, what they offer and the ethical limits"
+      }
+    ]
+  },
+  {
+    "id": "electorate",
+    "title": "Electorate",
+    "titlePt": "Eleitorado e pesquisas",
+    "area": "politics",
+    "requirements": [
+      "ELE-04",
+      "ELE-05"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "How each group sees you, polls with margin and bias, a voter up close"
+      }
+    ]
+  },
+  {
+    "id": "campaign",
+    "title": "Campaign",
+    "titlePt": "Campanha",
+    "area": "politics",
+    "requirements": [
+      "ELE-06",
+      "ELE-07",
+      "ELE-12"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Running mate, team, schedule, message, where to spend, donors and limits"
+      }
+    ]
+  },
+  {
+    "id": "debate",
+    "title": "Debate",
+    "titlePt": "Debate",
+    "area": "politics",
+    "requirements": [
+      "ELE-06"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Questions, answers with different effects, live reaction and fact checking"
+      }
+    ]
+  },
+  {
+    "id": "election-night",
+    "title": "Election night",
+    "titlePt": "Apuração",
+    "area": "politics",
+    "requirements": [
+      "ELE-08",
+      "ELE-09",
+      "ELE-10"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Count by municipality, two rounds, seats by quota, projections"
+      },
+      {
+        "phase": 9,
+        "delivers": "Contests, recounts and fraud investigations"
+      }
+    ]
+  },
+  {
+    "id": "transition",
+    "title": "Government transition",
+    "titlePt": "Transição de governo",
+    "area": "politics",
+    "requirements": [
+      "ELE-11"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Outgoing and incoming government, appointments, first 100 days"
+      }
+    ]
+  },
+  {
+    "id": "press",
+    "title": "Press and networks",
+    "titlePt": "Imprensa e redes",
+    "area": "news",
+    "requirements": [
+      "MID-01",
+      "MID-02",
+      "MID-03",
+      "MID-04"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "News written from templates, each linked to the event that caused it"
+      },
+      {
+        "phase": 9,
+        "delivers": "Outlets with a line and interests, the same fact told in different ways, investigative reporters"
+      }
+    ]
+  },
+  {
+    "id": "social-network",
+    "title": "Your social network",
+    "titlePt": "Sua rede social",
+    "area": "news",
+    "requirements": [
+      "MID-05",
+      "MID-06",
+      "MID-09"
+    ],
+    "stages": [
+      {
+        "phase": 9,
+        "delivers": "Posts, comments, live video, photos, trends, supporters, critics and rumours"
+      }
+    ]
+  },
+  {
+    "id": "press-conference",
+    "title": "Press conference",
+    "titlePt": "Coletiva de imprensa",
+    "area": "news",
+    "requirements": [
+      "ELE-06",
+      "MID-07"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Questions from journalists during campaigns and in office"
+      },
+      {
+        "phase": 9,
+        "delivers": "Effect of each answer on opinion, reputation and agenda"
+      }
+    ]
+  },
+  {
+    "id": "economy",
+    "title": "Economy",
+    "titlePt": "Economia",
+    "area": "economy",
+    "requirements": [
+      "ECO-01",
+      "ECO-13"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "The 19 indicators, public debt in three scenarios, sectors and trading partners"
+      }
+    ]
+  },
+  {
+    "id": "central-bank",
+    "title": "Central bank",
+    "titlePt": "Banco Central",
+    "area": "economy",
+    "requirements": [
+      "ECO-04",
+      "ECO-05",
+      "ECO-10"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "Rates, target, reserve requirements, currency and the bank's independence"
+      },
+      {
+        "phase": 10,
+        "delivers": "Banks, deposits, defaults and banking crises"
+      }
+    ]
+  },
+  {
+    "id": "foreign-trade",
+    "title": "Foreign trade",
+    "titlePt": "Comércio exterior",
+    "area": "economy",
+    "requirements": [
+      "ECO-08",
+      "GEO-03"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "What the country sells and buys, partners, ports and tariffs"
+      },
+      {
+        "phase": 7,
+        "delivers": "Trade agreements under negotiation and disputes"
+      }
+    ]
+  },
+  {
+    "id": "energy-resources",
+    "title": "Energy and resources",
+    "titlePt": "Energia e recursos",
+    "area": "economy",
+    "requirements": [
+      "INF-05",
+      "INF-06"
+    ],
+    "stages": [
+      {
+        "phase": 7,
+        "delivers": "Energy mix, risk of shortage, reserves, extraction cost and new projects"
+      }
+    ]
+  },
+  {
+    "id": "science-technology",
+    "title": "Science and technology",
+    "titlePt": "Ciência e tecnologia",
+    "area": "economy",
+    "requirements": [
+      "MUN-07",
+      "SOC-15"
+    ],
+    "stages": [
+      {
+        "phase": 10,
+        "delivers": "Technology paths, universities, research, brain drain and the effect on jobs"
+      }
+    ]
+  },
+  {
+    "id": "companies",
+    "title": "Sectors and companies",
+    "titlePt": "Setores e empresas",
+    "area": "business",
+    "requirements": [
+      "ECO-06",
+      "ECO-07"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "Companies by sector, owners, revenue, jobs, risk, openings and closures"
+      }
+    ]
+  },
+  {
+    "id": "my-company",
+    "title": "My company",
+    "titlePt": "Minha empresa",
+    "area": "business",
+    "requirements": [
+      "ECO-12",
+      "MOD-04"
+    ],
+    "stages": [
+      {
+        "phase": 10,
+        "delivers": "Your company: prices, pay, capacity, partners, branches and competitors"
+      }
+    ]
+  },
+  {
+    "id": "stock-market",
+    "title": "Stock market",
+    "titlePt": "Bolsa e investimentos",
+    "area": "business",
+    "requirements": [
+      "ECO-11",
+      "ECO-12"
+    ],
+    "stages": [
+      {
+        "phase": 10,
+        "delivers": "Shares, bonds, funds, property, commodities and crypto; your portfolio and conflicts of interest"
+      }
+    ]
+  },
+  {
+    "id": "society",
+    "title": "Society",
+    "titlePt": "Sociedade e população",
+    "area": "society",
+    "requirements": [
+      "SOC-02",
+      "SOC-04",
+      "SOC-05",
+      "SOC-12",
+      "SOC-13"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "The 15 social indicators by state, age pyramid, mood of each group"
+      },
+      {
+        "phase": 6,
+        "delivers": "Protests, strikes, trust in institutions, polarization and turnout"
+      }
+    ]
+  },
+  {
+    "id": "health-education",
+    "title": "Health and education",
+    "titlePt": "Saúde e educação",
+    "area": "society",
+    "requirements": [
+      "SOC-06",
+      "SOC-07",
+      "SOC-08",
+      "SOC-14"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "Beds, queues, vaccination, schools, teachers, results and dropout"
+      },
+      {
+        "phase": 10,
+        "delivers": "Epidemics, health plans, medicines, research, technical schools and grants"
+      }
+    ]
+  },
+  {
+    "id": "public-safety",
+    "title": "Public safety",
+    "titlePt": "Segurança pública",
+    "area": "society",
+    "requirements": [
+      "SOC-09",
+      "SOC-10"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "Crime by state and its causes"
+      },
+      {
+        "phase": 5,
+        "delivers": "Police, prisons, prevention, intelligence and national operations"
+      }
+    ]
+  },
+  {
+    "id": "migration",
+    "title": "Migration",
+    "titlePt": "Migração",
+    "area": "society",
+    "requirements": [
+      "SOC-03",
+      "SOC-11",
+      "SOC-16"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "Flows between cities, states and countries, and why people move"
+      },
+      {
+        "phase": 7,
+        "delivers": "Border, refuge, naturalization, attracting professionals and refugee crises"
+      }
+    ]
+  },
+  {
+    "id": "environment",
+    "title": "Environment",
+    "titlePt": "Meio ambiente",
+    "area": "society",
+    "requirements": [
+      "INF-07",
+      "INF-08",
+      "INF-09",
+      "MUN-05"
+    ],
+    "stages": [
+      {
+        "phase": 10,
+        "delivers": "Deforestation, climate, disasters, licensing, reforestation, waste and carbon market"
+      }
+    ]
+  },
+  {
+    "id": "culture-sport-tourism",
+    "title": "Culture, sport and tourism",
+    "titlePt": "Cultura, esporte e turismo",
+    "area": "society",
+    "requirements": [
+      "EXT-01"
+    ],
+    "stages": [
+      {
+        "phase": 11,
+        "delivers": "Tourism, sport, culture, religion, property and retail, each with an effect on another system"
+      }
+    ]
+  },
+  {
+    "id": "relations",
+    "title": "International relations",
+    "titlePt": "Relações internacionais",
+    "area": "diplomacy",
+    "requirements": [
+      "GEO-02",
+      "GEO-04",
+      "GEO-06",
+      "GEO-08"
+    ],
+    "stages": [
+      {
+        "phase": 7,
+        "delivers": "Relations with every country, agenda, ambassadors, aid, sanctions and breaks"
+      }
+    ]
+  },
+  {
+    "id": "negotiation",
+    "title": "Negotiation",
+    "titlePt": "Diplomacia",
+    "area": "diplomacy",
+    "requirements": [
+      "GEO-03",
+      "GEO-06"
+    ],
+    "stages": [
+      {
+        "phase": 7,
+        "delivers": "Clauses on the table, what each side will not give up, chance of agreement"
+      }
+    ]
+  },
+  {
+    "id": "organizations",
+    "title": "International organizations",
+    "titlePt": "Organizações internacionais",
+    "area": "diplomacy",
+    "requirements": [
+      "GEO-05",
+      "DEF-09"
+    ],
+    "stages": [
+      {
+        "phase": 7,
+        "delivers": "UN, NATO, EU, Mercosur, BRICS, WTO, IMF, World Bank, OAS and African Union, with real voting rules"
+      }
+    ]
+  },
+  {
+    "id": "armed-forces",
+    "title": "Armed forces",
+    "titlePt": "Forças armadas",
+    "area": "defense",
+    "requirements": [
+      "DEF-01",
+      "DEF-10"
+    ],
+    "stages": [
+      {
+        "phase": 7,
+        "delivers": "Army, navy and air force, readiness, bases, programmes, reserve"
+      }
+    ]
+  },
+  {
+    "id": "world-conflicts",
+    "title": "World conflicts",
+    "titlePt": "Conflitos no mundo",
+    "area": "defense",
+    "requirements": [
+      "DEF-02",
+      "DEF-03",
+      "DEF-08",
+      "DEF-09",
+      "GEO-07"
+    ],
+    "stages": [
+      {
+        "phase": 7,
+        "delivers": "Tensions and conflicts of 12 types, how each one built up, peace missions, disputes"
+      }
+    ]
+  },
+  {
+    "id": "conflict",
+    "title": "Conflict",
+    "titlePt": "Conflito",
+    "area": "defense",
+    "requirements": [
+      "DEF-04",
+      "DEF-05",
+      "DEF-06"
+    ],
+    "stages": [
+      {
+        "phase": 7,
+        "delivers": "Orders by region, forces, losses, cost and the way to peace"
+      }
+    ]
+  },
+  {
+    "id": "intelligence",
+    "title": "Intelligence",
+    "titlePt": "Inteligência",
+    "area": "defense",
+    "requirements": [
+      "DEF-07",
+      "DEF-11",
+      "DEF-12",
+      "DEF-13"
+    ],
+    "stages": [
+      {
+        "phase": 9,
+        "delivers": "Reports with confidence, operations abroad, counterintelligence and cyber defence"
+      }
+    ]
+  },
+  {
+    "id": "profile",
+    "title": "Your character",
+    "titlePt": "Seu personagem",
+    "area": "character",
+    "requirements": [
+      "PER-02",
+      "PER-03",
+      "PER-05",
+      "PER-07"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Your character: skills, personality, health, life events"
+      },
+      {
+        "phase": 6,
+        "delivers": "Reputation by place and by group"
+      },
+      {
+        "phase": 8,
+        "delivers": "Family, heirs and influential groups"
+      }
+    ]
+  },
+  {
+    "id": "career",
+    "title": "Work and career",
+    "titlePt": "Trabalho e carreira",
+    "area": "character",
+    "requirements": [
+      "PER-06",
+      "PER-08",
+      "PER-12"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "The 13 offices and what each one requires"
+      },
+      {
+        "phase": 8,
+        "delivers": "Openings, résumé, interview, salary, promotion, dismissal, exams and specialization"
+      }
+    ]
+  },
+  {
+    "id": "movements",
+    "title": "Movements and causes",
+    "titlePt": "Movimentos e causas",
+    "area": "character",
+    "requirements": [
+      "PER-11",
+      "SOC-05"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Join or lead movements, organize an act, how discontent grows"
+      }
+    ]
+  },
+  {
+    "id": "advisors",
+    "title": "Advisors",
+    "titlePt": "Assessores",
+    "area": "character",
+    "requirements": [
+      "IA-01",
+      "IA-02",
+      "IA-04"
+    ],
+    "stages": [
+      {
+        "phase": 10,
+        "delivers": "Questions answered with data of the game, every number checkable, AI optional"
+      }
+    ]
+  },
+  {
+    "id": "reports",
+    "title": "Reports",
+    "titlePt": "Relatórios",
+    "area": "statistics",
+    "requirements": [
+      "REL-01",
+      "REL-02",
+      "REL-03",
+      "REL-07"
+    ],
+    "stages": [
+      {
+        "phase": 6,
+        "delivers": "Six V1 reports, comparisons, rankings, correlations and trends"
+      },
+      {
+        "phase": 7,
+        "delivers": "Military, diplomatic, business, environmental and infrastructure reports"
+      }
+    ]
+  },
+  {
+    "id": "indicator",
+    "title": "Indicator up close",
+    "titlePt": "Indicador de perto",
+    "area": "statistics",
+    "requirements": [
+      "INT-05",
+      "DAD-06"
+    ],
+    "stages": [
+      {
+        "phase": 4,
+        "delivers": "Any number opened up: composition, change over time, source and confidence"
+      }
+    ]
+  },
+  {
+    "id": "my-decisions",
+    "title": "My decisions",
+    "titlePt": "Minhas decisões",
+    "area": "statistics",
+    "requirements": [
+      "REL-05"
+    ],
+    "stages": [
+      {
+        "phase": 5,
+        "delivers": "Every decision with what was expected and what happened"
+      }
+    ]
+  },
+  {
+    "id": "forecasts",
+    "title": "Forecasts",
+    "titlePt": "Previsões",
+    "area": "statistics",
+    "requirements": [
+      "REL-06"
+    ],
+    "stages": [
+      {
+        "phase": 10,
+        "delivers": "Copies of the game that test an idea, with assumptions, scenarios and margin"
+      }
+    ]
+  },
+  {
+    "id": "settings",
+    "title": "Settings",
+    "titlePt": "Ajustes",
+    "area": "settings",
+    "requirements": [
+      "MUN-03",
+      "IA-03",
+      "NF-13",
+      "NF-14",
+      "NF-16"
+    ],
+    "stages": [
+      {
+        "phase": 1,
+        "delivers": "Language, text size, colour palettes, reduced motion and privacy, on the real shell"
+      },
+      {
+        "phase": 3,
+        "delivers": "Time step, automatic pauses by type of event, texts without AI"
+      }
+    ]
+  },
+  {
+    "id": "saved-games",
+    "title": "Saved games",
+    "titlePt": "Partidas salvas",
+    "area": "settings",
+    "requirements": [
+      "REL-04",
+      "NF-05",
+      "NF-07",
+      "NF-12"
+    ],
+    "stages": [
+      {
+        "phase": 3,
+        "delivers": "Automatic saves, copies, going back to any date, integrity check"
+      },
+      {
+        "phase": 4,
+        "delivers": "Saves of older versions open and are upgraded"
+      }
+    ]
+  }
+]
