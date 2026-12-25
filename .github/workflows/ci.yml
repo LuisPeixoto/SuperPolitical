@@ -82,7 +82,7 @@ jobs:
         run: npx tauri build --debug --no-bundle
       - name: Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
-      - name: Tests of the shell
+      - name: Tests of the engine and of the shell
         run: cargo test --workspace
       - name: The app opens and every screen fits, on Linux
         if: runner.os == 'Linux'
@@ -93,6 +93,32 @@ jobs:
       - name: The app opens and every screen fits, on Windows
         if: runner.os == 'Windows'
         run: node apps/desktop/scripts/launch-check.mjs target/debug/superpolitical.exe
+
+  world:
+    name: World (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: world
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Thirty years give the same world, and a day is fast
+        run: node tools/check-world.mjs
+      - name: Download the sources of the data
+        run: node tools/fetch-data.mjs target/sources
+      - name: The data package can be built again, byte by byte
+        run: |
+          cargo run --release -p sp-import -- target/sources data/world.pack
+          git diff --exit-code --stat data/world.pack
 
   screens:
     name: Screens in a browser
