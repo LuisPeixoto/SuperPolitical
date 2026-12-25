@@ -26,7 +26,7 @@ const css = [
   ...entries(tokens.radius).map(([name, value]) => line(`radius-${name}`, `${value}px`)),
   ...entries(tokens.size).flatMap(([name, value]) =>
     Array.isArray(value) ? [line(name, value.map((v) => `${v}px`).join(" "))] : [line(name, `${value}px`)]),
-  ...["fast", "base", "slow"].map((name) => line(`motion-${name}`, `${tokens.motion[name]}ms`)),
+  ...["fast", "base", "slow", "loop"].map((name) => line(`motion-${name}`, `${tokens.motion[name]}ms`)),
   line("easing", tokens.motion.easing),
   "}",
   ...entries(tokens.palettes).map(([palette, changes]) =>

@@ -97,6 +97,7 @@
   --motion-fast: 120ms;
   --motion-base: 160ms;
   --motion-slow: 200ms;
+  --motion-loop: 1200ms;
   --easing: cubic-bezier(.2,.8,.2,1);
 }
 :root[data-palette="safe"] {

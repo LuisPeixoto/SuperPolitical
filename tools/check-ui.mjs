@@ -20,7 +20,7 @@ const checkStyle = (file, body, offset) => {
   for (const match of body.replace(/\/\*[\s\S]*?\*\//g, (text) => text.replace(/[^\n]/g, " ")).matchAll(/([\w-]+)\s*:\s*([^;{}]+)[;}]/g)) {
     const [, property, value] = match;
     const at = `${file}:${offset + body.slice(0, match.index).split("\n").length}`;
-    const bare = value.replace(/var\([^)]*\)/g, "");
+    const bare = value.replace(/var\([^)]*\)/g, "").replace(/calc\([^;]*\)/g, "");
     if (/#[0-9a-f]{3,8}\b|\b(rgb|hsl|oklch|lab)a?\(/i.test(bare)) errors.push(`${at}: colour "${value.trim()}" is not a token`);
     if (lengths.test(property) && /(?<![\w.])-?\d*\.?\d+(px|em|rem|pt)\b/.test(bare)) errors.push(`${at}: ${property}: ${value.trim()} is not a token`);
     if (times.test(property) && /\d(ms|s)\b/.test(bare)) errors.push(`${at}: ${property}: ${value.trim()} is not a token`);
