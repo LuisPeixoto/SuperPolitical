@@ -1,0 +1,213 @@
+//! The questions the interface asks, in the order a player would cause them, with the whole world.
+
+use std::path::Path;
+use std::sync::Arc;
+use std::time::{Duration, Instant};
+
+use serde_json::{Value, json};
+use sp_session::{Answer, Session};
+
+fn session(home: &Path) -> Arc<Session> {
+    Arc::new(Session::new(home.to_path_buf()))
+}
+
+fn ask(session: &Arc<Session>, name: &str, arguments: Value) -> Value {
+    match session.ask(name, arguments) {
+        Ok(Answer::Json(value)) => value,
+        Ok(Answer::Numbers(_)) => panic!("{name} answered numbers"),
+        Err(why) => panic!("{name}: {why}"),
+    }
+}
+
+fn day(text: &str) -> i32 {
+    text.parse::<sp_core::Date>().unwrap().days()
+}
+
+fn observer(session: &Arc<Session>) -> Value {
+    ask(session, "create", json!({ "seed": "test", "start": day("2026-01-01"), "player": null }))
+}
+
+/// Waits until the clock stops.
+fn wait(session: &Arc<Session>) -> Value {
+    let begin = Instant::now();
+    loop {
+        let pulse = ask(session, "pulse", json!({}));
+        if pulse["advancing"] == json!(false) && pulse["speed"] == json!(0) {
+            return pulse;
+        }
+        assert!(begin.elapsed() < Duration::from_secs(120), "the clock never stopped: {pulse}");
+        std::thread::sleep(Duration::from_millis(5));
+    }
+}
+
+fn town(session: &Arc<Session>, text: &str) -> u64 {
+    ask(session, "search", json!({ "text": text, "limit": 1 }))["towns"]["rows"][0]["id"].as_u64().unwrap()
+}
+
+#[test]
+fn a_game_is_created_lived_closed_and_opened_again() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    let id = observer(&game)["id"].as_str().unwrap().to_string();
+    ask(&game, "clock", json!({ "advance": "year" }));
+    assert_eq!(wait(&game)["day"], json!(day("2027-01-01")));
+    ask(&game, "clock", json!({ "advance": "day" }));
+    wait(&game);
+    ask(&game, "close", json!({}));
+    assert!(game.ask("place", json!({ "kind": "country", "id": 0 })).is_err(), "there is no game open");
+
+    let again = session(folder.path());
+    let games = ask(&again, "games", json!({}));
+    assert_eq!(
+        (games[0]["id"].as_str(), games[0]["day"].as_i64()),
+        (Some(id.as_str()), Some(i64::from(day("2027-01-02"))))
+    );
+    assert_eq!(games[0]["about"]["mode"], "observer");
+    ask(&again, "open", json!({ "id": id }));
+    assert_eq!(ask(&again, "check", json!({}))["faults"], json!([]));
+}
+
+#[test]
+fn from_the_planet_to_campos_with_the_origin_of_each_value() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    observer(&game);
+    let campos = ask(&game, "place", json!({ "kind": "town", "id": town(&game, "campos dos goytacazes") }));
+    assert_eq!(
+        (campos["place"]["name"].as_str(), campos["people"]["total"].as_u64()),
+        (Some("Campos dos Goytacazes"), Some(483_540))
+    );
+    assert_eq!(campos["figures"]["population"]["origin"]["confidence"], "official");
+    assert_eq!(campos["figures"]["companies"]["origin"]["confidence"], "generated");
+    assert_eq!(
+        (campos["region"]["name"].as_str(), campos["country"]["name"].as_str()),
+        (Some("Rio de Janeiro"), Some("Brazil"))
+    );
+    assert!(campos["leader"]["person"]["name"].is_string() && campos["above"].as_array().unwrap().len() == 2);
+    let region = campos["region"]["id"].clone();
+    let towns = ask(&game, "towns", json!({ "kind": "region", "id": region, "limit": 3 }));
+    assert_eq!(
+        (towns["count"].as_u64(), towns["rows"][0]["place"]["name"].as_str()),
+        (Some(92), Some("Rio de Janeiro"))
+    );
+    let person = ask(&game, "person", json!({ "id": campos["leader"]["person"]["id"] }));
+    assert_eq!(person["office"]["place"], campos["place"]);
+    assert!(person["relations"].as_array().unwrap().iter().any(|one| one["kind"] == "above"));
+}
+
+#[test]
+fn the_player_exists_and_time_stops_at_what_matters() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    observer(&game);
+    let home = town(&game, "campos dos goytacazes");
+    let brazil = ask(&game, "search", json!({ "text": "brasil", "limit": 1 }))["countries"]["rows"][0]["id"].clone();
+    let invented = ask(&game, "invent", json!({ "country": brazil, "number": 7, "female": true }));
+    let player = json!({
+        "given": "Marina", "family": "Couto", "female": true, "birth": day("1996-04-02"), "town": home, "traits": invented["traits"], "mortal": true,
+    });
+    let start = day("2026-01-01");
+    let mut young = player.clone();
+    young["birth"] = json!(day("2015-01-01"));
+    assert!(game.ask("create", json!({ "seed": "a", "start": start, "player": young })).is_err());
+    ask(&game, "create", json!({ "seed": "a", "start": start, "player": player }));
+    let me = ask(&game, "person", json!({}));
+    assert_eq!(
+        (me["name"].as_str(), me["you"].as_bool(), me["age"].as_i64()),
+        (Some("Marina Couto"), Some(true), Some(29))
+    );
+    assert_eq!(me["home"]["name"], "Campos dos Goytacazes");
+
+    ask(&game, "clock", json!({ "stops": { "elections": true, "country": brazil } }));
+    ask(&game, "clock", json!({ "advance": "year" }));
+    let stopped = wait(&game);
+    assert_eq!(stopped["day"], json!(day("2026-10-04")), "the first Sunday of October");
+    let chain = ask(&game, "event", json!({ "id": stopped["stoppedBy"] }));
+    assert_eq!(
+        (chain[0]["place"]["name"].as_str(), chain.as_array().unwrap().last().unwrap()["kind"].as_u64()),
+        (Some("Brazil"), Some(1))
+    );
+}
+
+#[test]
+fn the_past_opens_and_another_game_starts_there() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    let id = observer(&game)["id"].clone();
+    ask(&game, "clock", json!({ "advance": "year" }));
+    wait(&game);
+    ask(&game, "clock", json!({ "advance": "month" }));
+    wait(&game);
+    assert_eq!(ask(&game, "past", json!({ "day": day("2026-06-15") })), json!(day("2026-06-15")));
+    assert_eq!(
+        ask(&game, "place", json!({ "kind": "country", "id": 0, "past": true }))["day"],
+        json!(day("2026-06-15"))
+    );
+    assert_eq!(
+        ask(&game, "place", json!({ "kind": "country", "id": 0 }))["day"],
+        json!(day("2027-02-01")),
+        "today goes on"
+    );
+    let compared = ask(&game, "compare", json!({ "day": day("2026-06-15") }));
+    assert!(compared["newLeaders"].as_u64().unwrap() > 0);
+    assert!(game.ask("past", json!({ "day": day("2040-01-01") })).is_err());
+    ask(&game, "past", json!({ "day": null }));
+
+    let other = ask(&game, "branch", json!({ "id": id, "day": day("2026-06-15") }));
+    ask(&game, "open", json!({ "id": other }));
+    assert_eq!(ask(&game, "pulse", json!({}))["day"], json!(day("2026-06-15")));
+    ask(&game, "delete", json!({ "id": other }));
+    assert_eq!(ask(&game, "games", json!({})).as_array().unwrap().len(), 1);
+    for name in ["../secret", "", "a/b", "game-1"] {
+        assert!(game.ask("delete", json!({ "id": name })).is_err(), "{name:?}");
+    }
+}
+
+/// NF-02 and NF-03: the screens are answered while the world lives as fast as it can.
+#[test]
+fn a_panel_opens_in_less_than_150_ms_while_the_years_pass() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    observer(&game);
+    let campos = town(&game, "campos dos goytacazes");
+    ask(&game, "clock", json!({ "speed": 1000 }));
+    let (mut slowest, mut slowest_events) = (Duration::ZERO, Duration::ZERO);
+    for round in 0..60 {
+        let begin = Instant::now();
+        ask(&game, "place", json!({ "kind": "town", "id": campos + round }));
+        slowest = slowest.max(begin.elapsed());
+        // The events wait for the disk, which is busy with the saves of a month in each tenth of a second.
+        let begin = Instant::now();
+        ask(&game, "events", json!({ "limit": 5 }));
+        slowest_events = slowest_events.max(begin.elapsed());
+        std::thread::sleep(Duration::from_millis(20));
+    }
+    assert!(
+        ask(&game, "pulse", json!({}))["day"].as_i64().unwrap() > i64::from(day("2026-02-01")),
+        "the days passed meanwhile"
+    );
+    println!("slowest panel: {slowest:?}, slowest events: {slowest_events:?}");
+    assert!(slowest < Duration::from_millis(150), "the slowest panel took {slowest:?}");
+    assert!(slowest_events < Duration::from_secs(1), "the slowest events took {slowest_events:?}");
+}
+
+#[test]
+fn a_wrong_question_is_explained() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    observer(&game);
+    for (name, arguments) in [
+        ("nothing", json!({})),
+        ("place", json!({ "kind": "planet", "id": 1 })),
+        ("place", json!({ "kind": "town", "id": 9_999_999 })),
+        ("person", json!({ "id": 9_999_999 })),
+        ("event", json!({ "id": 99_999_999 })),
+        ("towns", json!({ "kind": "country", "id": 5000, "limit": 1 })),
+        ("series", json!({ "country": 5000 })),
+        ("clock", json!({ "advance": "century" })),
+    ] {
+        assert!(game.ask(name, arguments.clone()).is_err(), "{name} {arguments}");
+    }
+    assert!(ask(&game, "person", json!({ "id": 0 }))["name"].is_string());
+    assert!(ask(&game, "search", json!({ "text": "", "limit": 5 }))["towns"]["rows"].as_array().unwrap().is_empty());
+}
