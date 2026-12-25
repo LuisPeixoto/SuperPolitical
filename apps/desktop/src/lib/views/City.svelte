@@ -20,21 +20,23 @@
   let { town }: { town: number } = $props();
   const m = $derived(i18n.m.place);
   let details = $state.raw<PlaceDetails | null>(null);
-  let events = $state.raw<EventInfo[]>([]);
+  let happened = $state.raw<{ at: number; events: EventInfo[] } | null>(null);
 
-  const followTown = follow<[Answers["place"], EventInfo[]]>(([found, happened]) => {
-    [details, events] = [found, happened];
+  const followTown = follow<Answers["place"]>((found) => {
+    details = found;
     game.country = found.country.id;
   });
+  const followEvents = follow<{ at: number; events: EventInfo[] }>((found) => (happened = found));
   $effect(() => {
     void [game.month, game.latest];
     const id = town;
     game.town = id;
-    followTown(`${id}`, () =>
-      Promise.all([ask("place", { kind: "town", id }), ask("events", { kind: "town", id, limit: 30 })]),
-    );
+    followTown(`${id}`, () => ask("place", { kind: "town", id }));
+    followEvents(`${id}`, async () => ({ at: id, events: await ask("events", { kind: "town", id, limit: 30 }) }));
   });
 
+  /** Nothing while the ones of this city have not arrived: the ones of another city would be a lie. */
+  const events = $derived(happened?.at === town ? happened.events : null);
   const shown = $derived(details?.place.id === town ? details : null);
   const places = $derived(shown?.places?.largest ?? []);
   function pick(place: PlaceId) {
@@ -126,7 +128,7 @@
     </section>
     <section>
       <CardTitle title={m.happened} />
-      {#if events.length}<EventList {events} />{:else}<p class="t-detail muted">{m.noEvents}</p>{/if}
+      {#if events?.length}<EventList {events} />{:else if events}<p class="t-detail muted">{m.noEvents}</p>{/if}
     </section>
   {/if}
 </aside>
