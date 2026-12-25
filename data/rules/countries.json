@@ -1,0 +1,24 @@
+{
+  "$comment": "What the sources do not say, or say in another way. `names` are the names used in Brazil, where Natural Earth has the ones of Portugal, a wrong one, or none. `disputed` are places with a government that part of the world does not recognize, or land under claims nobody has settled. `dependent` belong to another country. All the others are members of the United Nations, plus the Vatican, an observer.",
+  "names": {
+    "AI": "Anguila", "AM": "Armênia", "AX": "Ilhas Åland", "AZ": "Azerbaijão", "BH": "Bahrein", "BJ": "Benin", "BL": "São Bartolomeu", "BQ": "Bonaire, Santo Eustáquio e Saba",
+    "BV": "Ilha Bouvet", "BY": "Belarus", "CC": "Ilhas Cocos", "CD": "República Democrática do Congo", "CW": "Curaçao", "CX": "Ilha Christmas",
+    "CZ": "Tchéquia", "DJ": "Djibuti", "EE": "Estônia", "FJ": "Fiji", "FO": "Ilhas Faroé", "FK": "Ilhas Malvinas (Falkland)", "GF": "Guiana Francesa", "GP": "Guadalupe",
+    "IE": "Irlanda", "IR": "Irã", "KE": "Quênia", "KY": "Ilhas Cayman", "LV": "Letônia", "MC": "Mônaco", "MF": "São Martinho (França)", "MG": "Madagascar",
+    "MK": "Macedônia do Norte", "MM": "Mianmar", "MQ": "Martinica", "MU": "Maurício", "NC": "Nova Caledônia", "PG": "Papua-Nova Guiné", "PL": "Polônia",
+    "PM": "São Pedro e Miquelão", "RE": "Reunião", "RO": "Romênia", "SI": "Eslovênia", "SJ": "Svalbard e Jan Mayen", "SX": "São Martinho (Países Baixos)",
+    "TC": "Ilhas Turcas e Caicos", "TF": "Terras Austrais e Antárticas Francesas", "TK": "Tokelau", "TM": "Turcomenistão", "TT": "Trinidad e Tobago",
+    "UM": "Ilhas Menores dos Estados Unidos", "VN": "Vietnã", "YE": "Iêmen", "YT": "Mayotte"
+  },
+  "areas": {
+    "Spratly Islands": "Ilhas Spratly", "Southern Patagonian Ice Field": "Campo de Gelo Patagônico Sul", "Baykonur Cosmodrome": "Cosmódromo de Baikonur",
+    "Cyprus No Mans Area": "Linha Verde do Chipre", "Akrotiri Sovereign Base Area": "Base de Akrotiri", "Dhekelia Sovereign Base Area": "Base de Dhekelia",
+    "Bajo Nuevo Bank (Petrel Is.)": "Banco Baixo Novo", "Serranilla Bank": "Banco Serranilla", "Scarborough Reef": "Recife de Scarborough", "Siachen Glacier": "Geleira de Siachen",
+    "Northern Cyprus": "Chipre do Norte", "Indian Ocean Territories": "Territórios australianos do Oceano Índico"
+  },
+  "disputed": ["AQ", "EH", "PS", "TW", "XK"],
+  "dependent": [
+    "AI", "AS", "AW", "AX", "BL", "BM", "BQ", "BV", "CC", "CK", "CW", "CX", "FK", "FO", "GF", "GG", "GI", "GL", "GP", "GS", "GU", "HK", "HM", "IM", "IO", "JE",
+    "KY", "MF", "MO", "MP", "MQ", "MS", "NC", "NF", "NU", "PF", "PM", "PN", "PR", "RE", "SH", "SJ", "SX", "TC", "TF", "TK", "UM", "VG", "VI", "WF", "YT"
+  ]
+}
