@@ -251,7 +251,7 @@ impl Session {
                 let _ = std::fs::remove_file(&path);
                 why.to_string()
             })?;
-        self.begin(Play::start(id, path, about, new.forward, game, world))
+        self.begin(Play::start(id, path, about, new.forward, game, world)?)
     }
 
     fn begin(&self, play: Play) -> Result<Value> {
@@ -285,7 +285,7 @@ impl Session {
             Game::open(&path, |_| (data.geography.clone(), data.fingerprint)).map_err(|why| why.to_string())?;
         let saved: Value = serde_json::from_str(&glance.about).unwrap_or_default();
         let about = json!({ "mode": saved["mode"], "seedText": saved["seedText"] });
-        self.begin(Play::start(id.to_string(), path, about, glance.forward, game, world))
+        self.begin(Play::start(id.to_string(), path, about, glance.forward, game, world)?)
     }
 
     pub(crate) fn close(&self) -> Result<Value> {
@@ -310,14 +310,7 @@ impl Session {
             self.close()?;
         }
         // Only what is a game is deleted, whatever its name is.
-        match Game::glance(&path) {
-            Ok(_) | Err(sp_save::SaveError::OtherFormat(_)) => {}
-            Err(why) => return Err(why.to_string()),
-        }
-        std::fs::remove_file(&path).map_err(|why| format!("The game could not be deleted: {why}."))?;
-        for extra in ["world-wal", "world-shm"] {
-            let _ = std::fs::remove_file(path.with_extension(extra));
-        }
+        Game::delete(&path).map_err(|why| why.to_string())?;
         Ok(Value::Null)
     }
 
@@ -356,11 +349,11 @@ impl Session {
         play.save()?;
         let mut faults = play.look(World::verify)?;
         faults.extend(play.disk().verify().map_err(|why| why.to_string())?);
-        Ok(json!({ "faults": faults, "events": play.disk().count_events().map_err(|why| why.to_string())? }))
+        Ok(json!({ "faults": faults, "events": play.record().count_events().map_err(|why| why.to_string())? }))
     }
 
     pub(crate) fn copies(&self) -> Result<Value> {
-        let days = self.play()?.disk().copies().map_err(|why| why.to_string())?;
+        let days = self.play()?.record().copies().map_err(|why| why.to_string())?;
         Ok(json!(days.into_iter().map(Date::days).collect::<Vec<_>>()))
     }
 

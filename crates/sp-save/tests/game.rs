@@ -123,6 +123,8 @@ fn what_is_not_a_game_is_refused_with_a_reason() {
     let path = folder.path().join("a.world");
     let (game, _) = create(&path);
     assert!(matches!(open(&path), Err(SaveError::InUse)));
+    assert!(matches!(Game::delete(&path), Err(SaveError::InUse)) && path.exists());
+    assert!(matches!(Game::delete(&other), Err(SaveError::NotAGame)) && other.exists());
     drop(game);
     assert!(matches!(
         Game::create(
@@ -137,6 +139,31 @@ fn what_is_not_a_game_is_refused_with_a_reason() {
     ));
     rusqlite::Connection::open(&path).unwrap().pragma_update(None, "user_version", 9).unwrap();
     assert!(matches!(open(&path), Err(SaveError::OtherFormat(9))));
+}
+
+#[test]
+fn the_record_is_read_while_a_save_waits_for_the_disk() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("a.world");
+    let (mut game, mut world) = create(&path);
+    let record = game.reader().unwrap();
+    let before = record.count_events().unwrap();
+    // Somebody holds the pen, as a save does until the disk answers.
+    let mut pen = rusqlite::Connection::open(&path).unwrap();
+    let slow = pen.transaction_with_behavior(rusqlite::TransactionBehavior::Immediate).unwrap();
+    slow.execute("DELETE FROM events", []).unwrap();
+    assert_eq!(record.count_events().unwrap(), before);
+    slow.rollback().unwrap();
+    drop(pen);
+
+    live(&mut game, &mut world, date("2027-03-01"));
+    assert!(game.count_events().unwrap() > before, "something happened in a year");
+    assert_eq!(record.count_events().unwrap(), game.count_events().unwrap(), "what was saved is seen at once");
+    drop((record, game));
+    let left: Vec<_> = fs::read_dir(folder.path()).unwrap().map(|file| file.unwrap().file_name()).collect();
+    assert_eq!(left, ["a.world"], "a closed game is one file");
+    Game::delete(&path).unwrap();
+    assert_eq!(fs::read_dir(folder.path()).unwrap().count(), 0);
 }
 
 #[test]

@@ -13,7 +13,10 @@ A crash may lose at most one simulated month and never the game (NF-07). The his
 - Copies are compressed with Zstandard and carry their fingerprint, which is checked when they are opened.
 - The two latest monthly copies stay, and one for each fifth year. Any other date is reached by opening the nearest earlier copy and living the
   days again, which gives the same world (ADR 0005). When the player can act (phase 4), the actions go in a log and are repeated on the same days.
-- The file is locked while it is open, so two programs never write to the same game.
+- A game has one owner while it is open, so two programs never write to it. The lock is an empty file beside the game (`.world-lock`), which the
+  system lets go when the program ends, however it ends. Until version 0.2.0 SQLite kept the file for itself, and whoever read the record waited for
+  the save: almost three seconds on the slow disk of a virtual machine with Windows.
+- The record is read through a second connection, which only reads.
 - A game remembers the version of its format and the fingerprint of the data package it was created with.
 
 ## Cost
