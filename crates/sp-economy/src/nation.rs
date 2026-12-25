@@ -6,6 +6,15 @@ use sp_geo::{Country, Measure};
 use crate::book::{Book, Debtor, Flow, Holder, Opening};
 use crate::sector::{Area, Basket, INVESTED, PAYROLL, PURCHASED, Product, Sector, Tax};
 
+/// What can be going on in a country, by its position in `Nation::going` and `Nation::since`.
+pub const RECESSION: usize = 0;
+pub const PRICES: usize = 1;
+pub const IDLE: usize = 2;
+pub const BANKS: usize = 3;
+pub const RATING: usize = 4;
+pub const DEFAULT: usize = 5;
+/// The parliament refused a budget.
+pub const BLOCKED: usize = 6;
 /// A month of a yearly amount or rate.
 const MONTHS: i64 = 12;
 /// Part of the capital that wears out in a year.
@@ -135,8 +144,8 @@ pub struct Nation {
     pub to_towns: i64,
     /// 0 is the safest and 20 is who does not pay.
     pub notch: i64,
-    /// Months until something can happen again: recession, inflation, rating, unemployment.
-    pub since: [u16; 6],
+    /// Months since each of the things above happened, so the same news is not told every month.
+    pub since: [u16; 7],
     /// What is going on now: recession, inflation, unemployment, banks.
     pub going: [bool; 6],
     /// Rain and other luck of the crops, and how many months are left.
@@ -332,7 +341,7 @@ impl Nation {
             to_regions: 0,
             to_towns: 0,
             notch: 10,
-            since: [600; 6],
+            since: [600; 7],
             going: [false; 6],
             drought: 0,
             foreign_owned: 0,
@@ -1004,6 +1013,16 @@ impl Nation {
         (self.nation_spending() + self.interest() - self.revenue()) * MONTHS
     }
 
+    /// What companies pay for a year of work, on average.
+    pub fn average_wage(&self) -> i64 {
+        (self.wages + self.public_wages) * MONTHS / self.employed.max(1)
+    }
+
+    /// The least somebody receives for a year of work. It follows the average.
+    pub fn least_wage(&self) -> i64 {
+        self.average_wage() * 42 / 100
+    }
+
     /// People at work in each sector.
     pub fn jobs(&self) -> [i64; Sector::COUNT] {
         let weights: [u64; Sector::COUNT] = std::array::from_fn(|s| {
@@ -1021,12 +1040,19 @@ impl Nation {
     /// Why less was produced than half a year ago: the part of the demand that fell the most, and what moves it.
     pub fn why_less(&self, policy: i64) -> Topic {
         let (now, then) = (&self.past_demand[0], &self.past_demand[7]);
+        // Who invests waits when the parliament and the government do not agree, when money is dear or when banks are in trouble.
+        let investment = if self.since[BLOCKED] < 15 {
+            Topic::Budget
+        } else if policy - self.expected > 40_000 {
+            Topic::Interest
+        } else if self.since[BANKS] < 24 {
+            Topic::Banks
+        } else {
+            Topic::Mood
+        };
         let falls = [
             (then.consumption - now.consumption, if self.inflation() > 80_000 { Topic::Prices } else { Topic::Jobs }),
-            (
-                then.investment - now.investment,
-                if policy - self.expected > 40_000 { Topic::Interest } else { Topic::Banks },
-            ),
+            (then.investment - now.investment, investment),
             (then.public - now.public, Topic::Budget),
             ((then.exports - then.imports) - (now.exports - now.imports), Topic::Trade),
         ];

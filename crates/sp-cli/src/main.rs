@@ -1,5 +1,6 @@
 //! The engine without an interface: creates worlds, lives years, explains places, checks games and measures speed.
 
+mod economy;
 mod inspect;
 
 use std::path::{Path, PathBuf};
@@ -55,6 +56,15 @@ enum Command {
     },
     /// Checks everything that must be true in a game
     Verify { game: PathBuf },
+    /// Lives years in a new world and shows the numbers of some countries, year by year
+    Economy {
+        /// Codes of the countries, such as BR,US
+        countries: String,
+        #[arg(long, default_value_t = 10)]
+        years: i32,
+        #[command(flatten)]
+        options: NewWorld,
+    },
     /// Lives in a new world without saving and measures each day
     Bench {
         #[arg(long, default_value_t = 1)]
@@ -121,6 +131,10 @@ fn run(command: Command) -> Outcome {
             inspect::show(&world, Some(&game), &place)
         }
         Command::Verify { game } => verify(&game),
+        Command::Economy { countries, years, options } => {
+            let (mut world, ..) = new_world(&options)?;
+            economy::show(&mut world, &countries, years)
+        }
         Command::Bench { years, options } => bench(years, &options),
     }
 }
@@ -235,7 +249,7 @@ fn bench(years: i32, options: &NewWorld) -> Outcome {
     }
     let spent = world.spent();
     let each = |total: std::time::Duration| total.as_secs_f64() * 1000.0 / f64::from(spent.days.max(1));
-    let all = spent.population + spent.people + spent.offices;
+    let all = spent.population + spent.people + spent.offices + spent.economy + spent.society;
     println!(
         "{} days, {:.1} ms each, slowest {:.1} ms",
         spent.days,
@@ -243,10 +257,12 @@ fn bench(years: i32, options: &NewWorld) -> Outcome {
         spent.slowest_day.as_secs_f64() * 1000.0
     );
     println!(
-        "  population {:.1} ms, people {:.1} ms, offices {:.1} ms",
+        "  population {:.1} ms, people {:.1} ms, offices {:.1} ms, economy {:.1} ms, society {:.1} ms",
         each(spent.population),
         each(spent.people),
-        each(spent.offices)
+        each(spent.offices),
+        each(spent.economy),
+        each(spent.society)
     );
     println!("  {} people with a name, {} alive", world.state().people.count(), world.state().people.living());
     println!("  {} threads", std::thread::available_parallelism().map_or(1, usize::from));

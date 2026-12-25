@@ -13,16 +13,9 @@ use crate::links::Links;
 use crate::locals::{Locals, Together};
 use crate::money::{Currency, Zone, reformed};
 use crate::nation::{Around, Beginning, FirstTrade, Nation, wanted_trade};
+use crate::nation::{BANKS, BLOCKED, DEFAULT, IDLE, PRICES, RATING, RECESSION};
 use crate::sector::{Area, Product, Sector, Tax};
 use crate::trade::Trade;
-
-/// What can be going on in a country, by its position in `Nation::going` and `Nation::since`.
-pub const RECESSION: usize = 0;
-pub const PRICES: usize = 1;
-pub const IDLE: usize = 2;
-pub const BANKS: usize = 3;
-pub const RATING: usize = 4;
-pub const DEFAULT: usize = 5;
 
 /// What foreigners earn in a year from what they own.
 const YIELD: i64 = 35_000;
@@ -79,7 +72,6 @@ impl Economy {
         let (trade, bought, sold) = Trade::new(links, &first);
         let mut nations: Vec<Nation> = geography
             .country_ids()
-            .into_iter()
             .map(|id| {
                 if !active[id.index()] {
                     return Nation::empty();
@@ -448,7 +440,11 @@ impl Economy {
                 None if why == Topic::Trade => {
                     event.because(Because::Of(Topic::Trade)).because(Because::World(Topic::Trade))
                 }
-                None => event.because(Because::Of(why)),
+                // Dear or cheap money is behind every decision to buy and to invest.
+                None => event
+                    .because(Because::Of(why))
+                    .because(Because::Of(Topic::Interest))
+                    .because(Because::Of(Topic::Debt)),
             };
             tell(event.with(EffectKind::Topic, why as i64));
         } else if nation.going[RECESSION] && change > 4_000 && nation.since[RECESSION] > 5 {
@@ -531,7 +527,7 @@ impl Economy {
             let share = (ONE - ratio(500_000, nation.debt_share())).clamp(400_000, 950_000);
             let lost = nation.book.cut_bonds(share);
             (nation.since[DEFAULT], nation.notch) = (0, 20);
-            nation.debt_rate = nation.debt_rate / 2;
+            nation.debt_rate /= 2;
             nation.confidence = (nation.confidence - 200_000).max(600_000);
             tell(
                 News::of(EventKind::DebtDefaulted, id)
@@ -604,6 +600,7 @@ impl Economy {
 
     /// The government decides the year (ECO-02, ECO-03): how much to spend, on what, and how much to charge. `needs` says how much worse than the
     /// rest each area is, and `parliament` whether somebody can refuse.
+    #[expect(clippy::too_many_arguments, reason = "each one belongs to another system")]
     pub fn budget(
         &mut self,
         geography: &Geography,
@@ -634,6 +631,7 @@ impl Economy {
         let mut random = Random::new(seed, stream::BUDGET, id.0 | 1 << 30, day);
         if parliament && change > 5_000 && around.approval < 330_000 && random.chance(55, 100) {
             nation.confidence = (nation.confidence - 60_000).max(600_000);
+            nation.since[BLOCKED] = 0;
             return Some(
                 News::of(EventKind::BudgetBlocked, id)
                     .because(Because::Of(Topic::Mood))

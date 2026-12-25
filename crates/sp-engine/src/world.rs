@@ -4,18 +4,24 @@ use std::fmt;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use rayon::prelude::*;
 use sp_core::codec;
 use sp_core::codec::{DecodeError, Fingerprint, decode, encode};
+use sp_core::random::stream;
 use sp_core::{
-    CountryId, Date, Effect, EffectKind, Event, EventId, EventKind, EventLog, LocalityId, MunicipalityId, PersonId,
-    Place, Seed, apportion,
+    Because, CountryId, Date, Effect, EffectKind, Event, EventId, EventKind, EventLog, LocalityId, Memory,
+    MunicipalityId, News, ONE, PersonId, Place, Random, Seed, Topic, apportion, ratio, scale,
 };
+use sp_economy::{Area, Around, Economy, Links, Outside, Sector};
 use sp_geo::{Field, Geography};
-use sp_people::{AGES, NewPlayer, People, Population};
+use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
+use sp_society::society::Purses;
+use sp_society::{Conditions, Ground, Service, Society, services};
 
-use crate::statistics::Statistics;
+use crate::indicators;
+use crate::statistics::{Line, Series, Statistics};
 
 /// The number of the first event of every game.
 const BEGAN: EventId = EventId(0);
@@ -28,10 +34,62 @@ pub struct State {
     pub population: Population,
     pub people: People,
     pub offices: Offices,
+    pub economy: Economy,
+    pub society: Society,
+    /// The last event of each topic in each country, where the next ones find their causes.
+    pub memory: Memory,
     pub statistics: Statistics,
 }
 
-codec!(State { population, people, offices, statistics });
+codec!(State { population, people, offices, economy, society, memory, statistics });
+
+/// What comes from the geography or from the state and would only take space in a game.
+struct Derived {
+    links: Links,
+    ground: Ground,
+    /// Of each country, how many of the people of 15 to 64 want to work, in millionths.
+    willing: Vec<i64>,
+}
+
+/// What life in each town changes in the people of the month, one column for each thing.
+#[derive(Default)]
+struct Columns {
+    births: Vec<u16>,
+    deaths: Vec<u16>,
+    school: Vec<u16>,
+    development: Vec<u16>,
+    quality: Vec<u16>,
+}
+
+impl Columns {
+    fn of(society: &Society) -> Self {
+        let column = |of: fn(&sp_society::society::Town) -> u16| society.towns.par_iter().map(of).collect();
+        Self {
+            births: column(|town| town.births),
+            deaths: column(|town| town.deaths),
+            school: column(|town| town.school),
+            development: column(|town| town.development),
+            quality: column(|town| services::quality(&town.offer)),
+        }
+    }
+}
+
+impl Derived {
+    fn new(geography: &Geography) -> Self {
+        let willing = geography
+            .country_ids()
+            .map(|id| {
+                let towns = geography.municipalities_of(id);
+                // Who works, and who looks for work, in the proportion that was published.
+                let force = geography.total(towns.clone(), Field::LabourForce);
+                let idle = ratio(geography.total(towns, Field::Unemployed), force).clamp(0, 600_000);
+                let working = i64::from(geography.country(id).vital.working) * 1000;
+                scale(working, ONE, ONE - idle).clamp(200_000, 985_000)
+            })
+            .collect();
+        Self { links: Links::new(geography), ground: Ground::new(geography), willing }
+    }
+}
 
 pub struct World {
     geography: Arc<Geography>,
@@ -40,6 +98,8 @@ pub struct World {
     start: Date,
     today: Date,
     state: State,
+    derived: Arc<Derived>,
+    columns: Columns,
     log: EventLog,
     spent: Spent,
 }
@@ -60,6 +120,9 @@ pub struct Spent {
     pub population: Duration,
     pub people: Duration,
     pub offices: Duration,
+    /// The month of the economy, of the society and of what they write down.
+    pub economy: Duration,
+    pub society: Duration,
     pub slowest_day: Duration,
 }
 
@@ -114,17 +177,45 @@ impl World {
             causes: vec![],
             effects: vec![],
         });
+        let derived = Arc::new(Derived::new(&geography));
+        let mut memory = Memory::new(geography.countries.len(), BEGAN);
         let mut people = People::default();
-        let mut today = Today { geography: &geography, people: &mut people, log: &mut log, seed, day: start };
-        let offices = Offices::new(&mut today, BEGAN);
+        let offices = Offices::new(
+            &mut Today {
+                geography: &geography,
+                people: &mut people,
+                log: &mut log,
+                seed,
+                day: start,
+                approval: &|_| 450_000,
+                streets: &|_| None,
+            },
+            BEGAN,
+        );
         if let Some(player) = player {
             people.play(&geography, player, BEGAN);
         }
         let population = Population::new(&geography);
-        let mut statistics = Statistics::default();
-        statistics.record(&geography, &population, start);
-        let state = State { population, people, offices, statistics };
-        Self { geography, package, seed, start, today: start, state, log, spent: Spent::default() }
+        let (economy, society) = begin(&geography, &derived, &population, &people, &offices, seed, start);
+        memory.note(None, Topic::Nature, BEGAN);
+        let columns = Columns::of(&society);
+        let statistics = Statistics::new(geography.countries.len());
+        let state = State { population, people, offices, economy, society, memory, statistics };
+        let mut world = Self {
+            geography,
+            package,
+            seed,
+            start,
+            today: start,
+            state,
+            derived,
+            columns,
+            log,
+            spent: Spent::default(),
+        };
+        world.name_bankers();
+        world.write_down();
+        world
     }
 
     /// Goes to the next day. The systems always work in this order; each one sees what the ones before left in the record today.
@@ -133,7 +224,13 @@ impl World {
         let (geography, seed, day) = (&*self.geography, self.seed, self.today);
         let begin = Instant::now();
 
-        self.state.population.advance(geography, seed, day);
+        let life = Local {
+            births: &self.columns.births,
+            deaths: &self.columns.deaths,
+            school: &self.columns.school,
+            development: &self.columns.development,
+        };
+        self.state.population.advance(geography, seed, day, &life);
         let population = Instant::now();
 
         let dead = self.state.people.advance(seed, day);
@@ -141,17 +238,241 @@ impl World {
             dead.iter().map(|life| (life.person, self.record_death(life.person, life.age))).collect();
         let people = Instant::now();
 
-        let mut today =
-            Today { geography: &self.geography, people: &mut self.state.people, log: &mut self.log, seed, day };
-        self.state.offices.advance(&mut today, BEGAN, &deaths);
-        self.state.statistics.record(&self.geography, &self.state.population, day);
+        self.advance_offices(&deaths);
+        let offices = Instant::now();
+        let mut society = offices;
+        let new_month = day.parts().2 == 1;
+        if new_month {
+            let conditions = self.live_economy();
+            society = Instant::now();
+            self.live_society(&conditions);
+            self.name_bankers();
+        }
+        self.decide_budgets();
+        if new_month {
+            self.write_down();
+        }
         let end = Instant::now();
 
         self.spent.days += 1;
         self.spent.population += population - begin;
         self.spent.people += people - population;
-        self.spent.offices += end - people;
+        self.spent.offices += offices - people;
+        self.spent.economy += society - offices;
+        self.spent.society += end - society;
         self.spent.slowest_day = self.spent.slowest_day.max(end - begin);
+    }
+
+    /// Somebody replaces who died, countries vote and winners take office.
+    fn advance_offices(&mut self, deaths: &[(PersonId, EventId)]) {
+        let State { people, offices, population, society, memory, .. } = &mut self.state;
+        let geography = &*self.geography;
+        // Half a term, and nobody more charming than anybody else: what is left is how people live there.
+        let approval = |place: Place| match place {
+            Place::Country(id) => society.climates[id.index()].approval,
+            Place::Region(id) => {
+                let country = geography.regions[id.index()].country;
+                society.approval_of(population, geography.municipalities_of_region(id), country, 24, 50)
+            }
+            Place::Municipality(id) => {
+                society.approval_of(population, id.index()..id.index() + 1, geography.country_of(id), 24, 50)
+            }
+            Place::World | Place::Locality(_) => 450_000,
+        };
+        let streets = |country: CountryId| Some(memory.of(Some(country), Topic::Mood)).filter(|&event| event != BEGAN);
+        let before = self.log.next();
+        let mut today = Today {
+            geography,
+            people,
+            log: &mut self.log,
+            seed: self.seed,
+            day: self.today,
+            approval: &approval,
+            streets: &streets,
+        };
+        offices.advance(&mut today, BEGAN, deaths);
+        self.remember_from(before);
+    }
+
+    /// What offices wrote is what the next events about the government come from.
+    fn remember_from(&mut self, before: EventId) {
+        let found: Vec<(CountryId, EventId)> = self
+            .log
+            .since(before)
+            .iter()
+            .enumerate()
+            .filter_map(|(at, event)| {
+                let Place::Country(country) = event.place else { return None };
+                matches!(event.kind, EventKind::ElectionHeld | EventKind::TookOffice | EventKind::LegislatureBegan)
+                    .then_some((country, EventId(before.0 + at as u64)))
+            })
+            .collect();
+        for (country, event) in found {
+            self.state.memory.note(Some(country), Topic::Government, event);
+        }
+    }
+
+    /// A month of money and work. Returns what it means for the people of each country.
+    fn live_economy(&mut self) -> Vec<Conditions> {
+        let (geography, derived) = (&*self.geography, &*self.derived);
+        let around = around(geography, derived, &self.state, self.seed);
+        let State { economy, population, memory, .. } = &mut self.state;
+        let outside = Outside { around: &around, quality: &self.columns.quality };
+        for news in economy.month(geography, &derived.links, self.seed, self.today, &outside) {
+            news.write(&mut self.log, memory, self.today);
+        }
+        let jobs: Vec<i64> = economy.nations.iter().map(|nation| nation.employed).collect();
+        // Work is where towns do well.
+        let pull: Vec<u16> = economy
+            .vigor
+            .par_iter()
+            .zip(&self.columns.development)
+            .zip(&derived.ground.development)
+            .map(|((&vigor, &now), &first)| {
+                let moved = i32::from(now) - i32::from(first);
+                (1000 + (i32::from(vigor) - 1000) / 2 + (i32::from(first) - 600) / 6 + moved / 2).clamp(400, 1800)
+                    as u16
+            })
+            .collect();
+        population.employ(geography, &jobs, &pull);
+        geography.country_ids().map(|id| conditions(geography, &self.state, id, self.seed, self.today)).collect()
+    }
+
+    /// A month of services, crime, mood, diseases and moves.
+    fn live_society(&mut self, conditions: &[Conditions]) {
+        let geography = self.geography.clone();
+        let derived = self.derived.clone();
+        let near: Vec<u32> =
+            (0..geography.countries.len()).flat_map(|id| derived.links.sellers_to(id).to_vec()).collect();
+        let State { economy, population, society, memory, .. } = &mut self.state;
+        let purses = Purses { regions: &economy.regions.spending, towns: &economy.towns.spending };
+        let (news, moves) = society.month(
+            &geography,
+            &derived.ground,
+            &near,
+            population,
+            conditions,
+            &purses,
+            &economy.vigor,
+            self.seed,
+            self.today,
+        );
+        population.migrate(&geography, &moves);
+        self.columns = Columns::of(society);
+        let mut fallen = Vec::new();
+        for item in news {
+            let (kind, country) = (item.kind, item.country);
+            let event = item.write(&mut self.log, memory, self.today);
+            let Some(country) = country else { continue };
+            let nation = &mut economy.nations[country.index()];
+            // Who buys and who invests also watches the news.
+            let scare = match kind {
+                EventKind::ProtestsBegan => 25_000,
+                EventKind::StrikeBegan => 30_000,
+                EventKind::EpidemicBegan => 90_000,
+                EventKind::GovernmentFell => 60_000,
+                _ => 0,
+            };
+            nation.confidence = (nation.confidence - scare).max(600_000);
+            if kind == EventKind::GovernmentFell {
+                fallen.push((country, event));
+            }
+        }
+        let before = self.log.next();
+        for (country, event) in fallen {
+            let State { people, offices, .. } = &mut self.state;
+            let mut today = Today {
+                geography: &geography,
+                people,
+                log: &mut self.log,
+                seed: self.seed,
+                day: self.today,
+                approval: &|_| 450_000,
+                streets: &|_| None,
+            };
+            offices.fall(&mut today, country, event);
+        }
+        self.remember_from(before);
+    }
+
+    /// On the first day of its fiscal year, each government decides what to spend and what to charge, and each town what to repair.
+    fn decide_budgets(&mut self) {
+        let geography = self.geography.clone();
+        let deciding: Vec<CountryId> = geography
+            .country_ids()
+            .filter(|&id| geography.country(id).offices.fiscal.in_year(self.today.year()) == self.today)
+            .collect();
+        if deciding.is_empty() {
+            return;
+        }
+        let around = around(&geography, &self.derived, &self.state, self.seed);
+        for id in deciding {
+            let State { economy, society, people, offices, memory, .. } = &mut self.state;
+            let needs = needs(
+                society,
+                id,
+                offices
+                    .holder(&geography, Place::Country(id))
+                    .map(|(person, ..)| people.traits(&geography, self.seed, person).beliefs),
+            );
+            let parliament = geography.country(id).offices.legislature.vote.is_some();
+            if let Some(news) =
+                economy.budget(&geography, id, &around[id.index()], &needs, parliament, self.seed, self.today)
+            {
+                news.write(&mut self.log, memory, self.today);
+            }
+            let seed = self.seed;
+            society.decide_locally(&geography, id, |town| {
+                let place = Place::Municipality(MunicipalityId::from_index(town));
+                offices
+                    .holder(&geography, place)
+                    .map_or([50; Service::COUNT], |(person, ..)| cares(&people.traits(&geography, seed, person)))
+            });
+        }
+    }
+
+    /// Central banks need somebody to lead them, for five years or until death.
+    fn name_bankers(&mut self) {
+        for at in 0..self.state.economy.currencies.len() {
+            let State { economy, people, memory, .. } = &mut self.state;
+            let currency = &mut economy.currencies[at];
+            let Some(home) = currency.home.map(CountryId).filter(|home| economy.nations[home.index()].active) else {
+                continue;
+            };
+            let first = currency.banker.is_none();
+            if !first && self.today < currency.until && currency.banker.is_some_and(|person| people.is_alive(person)) {
+                continue;
+            }
+            let mut random = Random::new(self.seed, stream::MONEY, at as u32 | 1 << 29, self.today);
+            let origin = memory.of(Some(home), Topic::Government);
+            let person = people.invent(&self.geography, home, (44, 66), self.today, origin, &mut random);
+            let traits = people.traits(&self.geography, self.seed, person);
+            currency.banker = Some(person);
+            // The first ones are in the middle of their terms.
+            currency.until = self.today.plus_days(if first { 200 + random.below(1600) as i32 } else { 1826 });
+            // Cautious people who believe in the market are hard with prices.
+            currency.hardness = (i64::from(traits.nature[3]) + i64::from(traits.beliefs[0])) / 2;
+            if !first {
+                News::of(EventKind::BankerNamed, home)
+                    .because(Because::Of(Topic::Government))
+                    .because(Because::Of(Topic::Interest))
+                    .person(person)
+                    .with(EffectKind::Share, currency.hardness * 10_000)
+                    .write(&mut self.log, memory, self.today);
+            }
+        }
+    }
+
+    /// Writes the month down.
+    fn write_down(&mut self) {
+        let (geography, derived) = (&*self.geography, &*self.derived);
+        let State { population, economy, society, statistics, .. } = &mut self.state;
+        let countries: Vec<CountryId> = geography.country_ids().collect();
+        let lines: Vec<Line> = countries
+            .par_iter()
+            .map(|&id| indicators::line(geography, &derived.ground, population, society, economy, id))
+            .collect();
+        statistics.record(self.today, &lines);
     }
 
     fn record_death(&mut self, person: PersonId, age: i32) -> EventId {
@@ -162,7 +483,7 @@ impl World {
             kind: EventKind::PersonDied,
             place,
             people: vec![person],
-            // What brought this person to the record. Phase 4 adds the causes of death.
+            // What brought this person to the record.
             causes: vec![people.origin(person)],
             effects: vec![Effect { what: EffectKind::Age, amount: i64::from(age) }],
         })
@@ -190,6 +511,21 @@ impl World {
 
     pub fn log(&self) -> &EventLog {
         &self.log
+    }
+
+    pub fn links(&self) -> &Links {
+        &self.derived.links
+    }
+
+    pub fn ground(&self) -> &Ground {
+        &self.derived.ground
+    }
+
+    /// The social indicators of a place today.
+    pub fn social(&self, country: CountryId, towns: std::ops::Range<usize>) -> indicators::Social {
+        let State { population, society, .. } = &self.state;
+        let richer = indicators::richer(&self.geography, &self.state.economy, population, country);
+        indicators::social(&self.geography, &self.derived.ground, population, society, country, towns, richer)
     }
 
     pub fn spent(&self) -> Spent {
@@ -247,11 +583,25 @@ impl World {
         if !copy.state.offices.fits(&geography, copy.state.people.count(), copy.today, copy.next_event) {
             return Err(WorldError::Inconsistent("its offices"));
         }
-        if !copy.state.statistics.fits(&geography, copy.today) {
+        let countries = geography.countries.len();
+        if !copy.state.statistics.fits(countries, copy.today) {
             return Err(WorldError::Inconsistent("its statistics"));
+        }
+        if !copy.state.memory.fits(countries, copy.next_event) {
+            return Err(WorldError::Inconsistent("its memory"));
+        }
+        let known = |person: Option<PersonId>| person.is_none_or(|person| person.index() < copy.state.people.count());
+        let bankers = copy.state.economy.currencies.iter().all(|currency| known(currency.banker));
+        if !copy.state.economy.fits(&geography) || !bankers {
+            return Err(WorldError::Inconsistent("its economy"));
+        }
+        if !copy.state.society.fits(&geography) {
+            return Err(WorldError::Inconsistent("its society"));
         }
         copy.state.offices.link();
         Ok(Self {
+            derived: Arc::new(Derived::new(&geography)),
+            columns: Columns::of(&copy.state.society),
             geography,
             package,
             seed: copy.seed,
@@ -274,10 +624,11 @@ impl World {
             let towns = geography.municipalities_of(country);
             let first = geography.total(towns.clone(), Field::Population) as u64;
             let (births, deaths) = state.population.changes(country);
+            let (arrived, left) = state.population.moves(country);
             let now = state.population.of_towns(towns);
-            if first + births != now + deaths {
+            if first + births + arrived != now + deaths + left {
                 faults.push(format!(
-                    "{}: {first} people, {births} births and {deaths} deaths do not give {now}",
+                    "{}: {first} people, {births} births, {deaths} deaths, {arrived} who came and {left} who left do not give {now}",
                     self.name(country)
                 ));
             }
@@ -298,6 +649,14 @@ impl World {
                 faults.push(format!("{}: its places do not add up", geography.municipalities.names[town.index()]));
             }
         }
+        let (arrived, left) = geography
+            .country_ids()
+            .map(|id| state.population.moves(id))
+            .fold((0, 0), |sum, (arrived, left)| (sum.0 + arrived, sum.1 + left));
+        if arrived != left {
+            faults.push(format!("{left} people left their countries and {arrived} arrived in others"));
+        }
+        faults.extend(state.economy.verify(geography));
         for person in state.offices.holders().filter(|&person| !state.people.is_alive(person)) {
             faults.push(format!("{} died and still governs", state.people.name(geography, person)));
         }
@@ -307,6 +666,202 @@ impl World {
     fn name(&self, country: CountryId) -> &str {
         &self.geography.country(country).name
     }
+}
+
+/// What the economy needs to know of the people of each country.
+fn around(geography: &Geography, derived: &Derived, state: &State, seed: Seed) -> Vec<Around> {
+    let countries: Vec<CountryId> = geography.country_ids().collect();
+    let count = |&id: &CountryId| {
+        let climate = &state.society.climates[id.index()];
+        Around {
+            networks: state.society.networks(id),
+            schooling: climate.schooled,
+            approval: climate.approval,
+            ..people_of(geography, derived, &state.population, id)
+        }
+    };
+    let mut around: Vec<Around> = countries.par_iter().map(count).collect();
+    for (id, around) in countries.into_iter().zip(&mut around) {
+        around.market = belief(geography, &state.people, &state.offices, seed, id);
+    }
+    around
+}
+
+/// The same on the first day, when nothing has changed yet.
+fn people_of(geography: &Geography, derived: &Derived, population: &Population, id: CountryId) -> Around {
+    let mut ages = [0_i64; AGES];
+    for groups in population.groups_in(geography.municipalities_of(id)).as_chunks::<GROUPS>().0 {
+        for (age, counts) in groups.as_chunks::<{ GROUPS / AGES }>().0.iter().enumerate() {
+            ages[age] += counts.iter().map(|&count| i64::from(count)).sum::<i64>();
+        }
+    }
+    Around {
+        force: scale(ages[1..AGES - 1].iter().sum(), derived.willing[id.index()], ONE),
+        people: ages.iter().sum(),
+        old: ages[AGES - 1],
+        networks: ONE,
+        schooling: ONE,
+        approval: 450_000,
+        market: 50,
+    }
+}
+
+/// What who governs a country believes about the economy, from the state (0) to the market (100).
+fn belief(geography: &Geography, people: &People, offices: &Offices, seed: Seed, country: CountryId) -> i64 {
+    offices
+        .holder(geography, Place::Country(country))
+        .map_or(50, |(person, ..)| i64::from(people.traits(geography, seed, person).beliefs[0]))
+}
+
+/// The economy and the society of the first day.
+fn begin(
+    geography: &Geography,
+    derived: &Derived,
+    population: &Population,
+    people: &People,
+    offices: &Offices,
+    seed: Seed,
+    day: Date,
+) -> (Economy, Society) {
+    let mut first: Vec<Around> =
+        geography.country_ids().map(|id| people_of(geography, derived, population, id)).collect();
+    let mut employed = Vec::with_capacity(first.len());
+    for (id, around) in geography.country_ids().zip(&mut first) {
+        let at_work = population.at_work(geography.municipalities_of(id)) as i64;
+        // Everybody at work wants to work. The two counts come from different years.
+        around.force = around.force.max(at_work * 1000 / 995);
+        around.market = belief(geography, people, offices, seed, id);
+        employed.push(at_work);
+    }
+    let economy = Economy::new(geography, &derived.links, day, &first, &employed);
+    let conditions: Vec<Conditions> = geography
+        .country_ids()
+        .map(|id| Conditions {
+            growth: 14_000,
+            ..live_there(geography, &economy, population, people, offices, seed, id, day)
+        })
+        .collect();
+    let purses = Purses { regions: &economy.regions.spending, towns: &economy.towns.spending };
+    let society = Society::new(geography, &derived.ground, population, &conditions, &purses, seed, day);
+    (economy, society)
+}
+
+/// What the economy and the government of a country mean for its people today.
+#[expect(clippy::too_many_arguments, reason = "it is where the systems meet")]
+fn live_there(
+    geography: &Geography,
+    economy: &Economy,
+    population: &Population,
+    people: &People,
+    offices: &Offices,
+    seed: Seed,
+    id: CountryId,
+    day: Date,
+) -> Conditions {
+    let nation = &economy.nations[id.index()];
+    let towns = geography.municipalities_of(id);
+    let count = population.of_towns(towns.clone()) as i64;
+    let first_count = geography.total(towns.clone(), Field::Population).max(1);
+    if count == 0 {
+        return Conditions::default();
+    }
+    let each = nation.year() / count;
+    let first = (geography.total(towns.clone(), Field::Gdp) / first_count).max(1);
+    let adults: i64 = population
+        .groups_in(towns.clone())
+        .chunks(GROUPS)
+        .flat_map(|town| &town[GROUPS / AGES..GROUPS - GROUPS / AGES])
+        .map(|&count| i64::from(count))
+        .sum();
+    let jobs = nation.jobs();
+    let (months, charm) = offices.holder(geography, Place::Country(id)).map_or((24, 50), |(person, since, _)| {
+        (i64::from(day.days() - since.days()) / 30, i64::from(people.traits(geography, seed, person).nature[4]))
+    });
+    let area = |area: Area| nation.areas[area.index()];
+    Conditions {
+        people: count,
+        richer: ratio(each, first).clamp(ONE / 5, 12 * ONE),
+        each,
+        growth: 0,
+        inflation: nation.inflation(),
+        target: economy.currency_of(geography, id).target,
+        idle: nation.idle(),
+        idle_before: nation.past_idle[12],
+        usual_idle: nation.usual_idle,
+        without_work: ONE - ratio(population.at_work(towns) as i64, adults.max(1)),
+        taxes: 0,
+        pensions: 5_000,
+        areas: [area(Area::Health), area(Area::Education), area(Area::Infrastructure), area(Area::Safety)],
+        confidence: nation.confidence,
+        farmers: ratio(jobs[Sector::Farming.index()], nation.employed.max(1)),
+        servants: ratio(jobs[Sector::Public.index()], nation.employed.max(1)),
+        months_in_office: months,
+        charm,
+        recession: nation.going[sp_economy::nation::RECESSION],
+    }
+}
+
+/// The same, with what changed since the last year.
+fn conditions(geography: &Geography, state: &State, id: CountryId, seed: Seed, day: Date) -> Conditions {
+    let State { economy, population, people, offices, statistics, .. } = state;
+    let nation = &economy.nations[id.index()];
+    let mut now = live_there(geography, economy, population, people, offices, seed, id, day);
+    if now.people == 0 || !nation.active {
+        return now;
+    }
+    // Twelve months back, or as many as the game has.
+    let back = statistics.months().len().min(12) - 1;
+    let before = |series: Series| statistics.ago(series, id, back);
+    let yearly = |change: i64| if back == 0 { 0 } else { change * 12 / (back as i64 + 1) };
+    let income = |amount: i64, people: i64| scale(amount, 1_000_000, people.max(1));
+    let earned = income(nation.income, now.people);
+    let earned_before = income(before(Series::Income), before(Series::People)).max(1);
+    now.growth = if back < 3 { 14_000 } else { yearly(ratio(earned, earned_before) - ONE).clamp(-300_000, 300_000) };
+    if back >= 3 && before(Series::Revenue) > 0 {
+        let share = |revenue: i64, product: i64| ratio(revenue, product.max(1));
+        now.taxes = share(nation.revenue(), nation.months[0]) - share(before(Series::Revenue), before(Series::Product));
+        now.taxes = now.taxes.clamp(-60_000, 60_000);
+        now.pensions = yearly(ratio(nation.pension, before(Series::Pension).max(1)) - ONE).clamp(-100_000, 100_000);
+    }
+    now
+}
+
+/// How much worse than it could be each area is, in millionths, and what who governs cares about.
+fn needs(society: &Society, id: CountryId, beliefs: Option<[u8; 4]>) -> [i64; Area::COUNT] {
+    let climate = &society.climates[id.index()];
+    let offer = climate.average.offer.map(i64::from);
+    let mean = offer.iter().sum::<i64>() / Service::COUNT as i64;
+    let behind = |service: Service| (mean - offer[service.index()]) * 120;
+    let lean = |at: usize| beliefs.map_or(0, |beliefs| (i64::from(beliefs[at]) - 50) * 900);
+    let violence = scale(ONE, i64::from(climate.average.violence), i64::from(climate.past_violence[24].max(1))) - ONE;
+    let mut needs = [0; Area::COUNT];
+    needs[Area::Health.index()] = behind(Service::Health) + if climate.epidemic > 0 { 60_000 } else { 0 };
+    needs[Area::Education.index()] = behind(Service::Education);
+    needs[Area::Assistance.index()] = -lean(0) + if climate.mood[7] < 350 { 30_000 } else { 0 };
+    needs[Area::Infrastructure.index()] = (behind(Service::Transport) + behind(Service::Water)) / 2 + lean(0) / 2;
+    needs[Area::Defence.index()] = lean(1) - lean(3);
+    needs[Area::Safety.index()] = violence / 4 + lean(1) / 2;
+    needs[Area::Administration.index()] = -20_000;
+    needs[Area::Science.index()] = 10_000 + lean(2) / 3;
+    needs
+}
+
+/// What a mayor cares about, by service, from what they believe and know.
+fn cares(traits: &sp_people::Traits) -> [u8; Service::COUNT] {
+    let [market, tradition, nature, _] = traits.beliefs;
+    let mut cares = [50; Service::COUNT];
+    cares[Service::Transport.index()] = market;
+    cares[Service::Safety.index()] = tradition;
+    cares[Service::Water.index()] = nature;
+    cares[Service::Housing.index()] = 100 - market.min(100);
+    match traits.profession {
+        0 => cares[Service::Health.index()] = 90,
+        4 | 14 => cares[Service::Education.index()] = 90,
+        3 => cares[Service::Internet.index()] = 90,
+        1 => cares[Service::Energy.index()] = 80,
+        _ => {}
+    }
+    cares
 }
 
 /// Writes the same bytes as `Snapshot` without copying the world first.

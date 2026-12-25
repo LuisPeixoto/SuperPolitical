@@ -7,5 +7,5 @@ pub mod population;
 pub mod traits;
 
 pub use person::{Life, NewPlayer, People, Player, Sex};
-pub use population::{AGES, GROUPS, Group, Population};
+pub use population::{AGES, GROUPS, Group, INCOMES, Local, Moves, Population};
 pub use traits::{Looks, Traits};

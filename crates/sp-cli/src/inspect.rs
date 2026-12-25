@@ -196,7 +196,20 @@ fn describe(world: &World, event: &Event) -> String {
         EventKind::PersonDied => format!("{day} {who} died"),
         EventKind::FiscalYearBegan => format!("{day} a fiscal year began in {place}"),
         EventKind::LegislatureBegan => format!("{day} a new parliament began its work in {place}"),
+        other => format!("{day} {place}: {}", words(other)),
     }
+}
+
+/// `RecessionBegan` as “recession began”.
+fn words(kind: EventKind) -> String {
+    let mut text = String::new();
+    for letter in format!("{kind:?}").chars() {
+        if letter.is_uppercase() && !text.is_empty() {
+            text.push(' ');
+        }
+        text.extend(letter.to_lowercase());
+    }
+    text
 }
 
 fn value(field: Field, value: i64) -> String {
