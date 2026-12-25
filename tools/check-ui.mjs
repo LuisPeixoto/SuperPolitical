@@ -35,7 +35,8 @@ for (const path of walk(source)) {
   count += 1;
   const text = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
   const lineOf = (index) => text.slice(0, index).split("\n").length;
-  if (file.endsWith(".css")) checkStyle(file, text, 0);
+  // A font says there the weights it has, which is not a choice of style.
+  if (file.endsWith(".css")) checkStyle(file, text.replace(/@font-face\s*\{[^}]*\}/g, (block) => block.replace(/[^\n]/g, " ")), 0);
   if (file.endsWith(".svelte")) {
     for (const match of text.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)) checkStyle(file, match[1], lineOf(match.index) - 1);
     const markup = text.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>|<!--[\s\S]*?-->/g, (part) => part.replace(/[^\n]/g, " "));
