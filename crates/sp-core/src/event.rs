@@ -41,6 +41,66 @@ kinds! {
     FiscalYearBegan = 5,
     /// The members elected to a parliament began their work.
     LegislatureBegan = 6,
+    /// Production fell for half a year.
+    RecessionBegan = 7,
+    /// Production grew again for half a year.
+    RecessionEnded = 8,
+    /// Many more people are without work than a year ago.
+    UnemploymentSurged = 9,
+    /// Prices rise much faster than the central bank wants.
+    InflationSurged = 10,
+    /// Prices rise as the central bank wants again.
+    InflationTamed = 11,
+    /// A central bank changed its interest rate.
+    RateDecided = 12,
+    /// A currency lost a large part of its value in little time.
+    CurrencyFell = 13,
+    /// A currency lost three zeros.
+    CurrencyReformed = 14,
+    /// A government decided the budget of a year.
+    BudgetApproved = 15,
+    /// The parliament refused the changes a government wanted.
+    BudgetBlocked = 16,
+    /// The bonds of a country are seen as safer or riskier.
+    RatingChanged = 17,
+    /// A country did not pay a part of its debt.
+    DebtDefaulted = 18,
+    /// A government saved the banks of its country.
+    BanksRescued = 19,
+    /// A central bank got somebody new to lead it.
+    BankerNamed = 20,
+    /// A new company grew large enough to have a name.
+    CompanyFounded = 21,
+    /// A company with a name closed.
+    CompanyFailed = 22,
+    /// A company bought another one.
+    CompanyMerged = 23,
+    /// People went to the streets against their government.
+    ProtestsBegan = 24,
+    /// The streets are calm again.
+    ProtestsEnded = 25,
+    /// Workers of a whole country stopped.
+    StrikeBegan = 26,
+    /// Who governed a country had to leave before the end.
+    GovernmentFell = 27,
+    /// It rained too little for the crops of a country.
+    DroughtBegan = 28,
+    /// Fuel became scarce and expensive in the whole world.
+    EnergyCrisis = 29,
+    /// Food became scarce and expensive in the whole world.
+    FoodCrisis = 30,
+    /// Large reserves were found under a country.
+    MineralsFound = 31,
+    /// A disease spreads in a country.
+    EpidemicBegan = 32,
+    /// A disease was contained.
+    EpidemicEnded = 33,
+    /// Violence rose much above what it was.
+    CrimeSurged = 34,
+    /// Violence fell much below what it was.
+    CrimeFell = 35,
+    /// Many large countries are in recession at the same time.
+    WorldCrisis = 36,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -72,6 +132,170 @@ pub enum EffectKind {
     Tier = 4,
     /// How old the person was.
     Age = 5,
+    /// A rate after the event, in millionths.
+    Rate = 6,
+    /// How much something changed, in millionths.
+    Change = 7,
+    /// Money, in cents of a dollar of the first day of the data.
+    Cents = 8,
+    /// How many people.
+    People = 9,
+    /// A share of a whole, in millionths.
+    Share = 10,
+    /// The number of a company.
+    Company = 11,
+    /// What the company does.
+    Sector = 12,
+    /// Steps of a rating, from the safest.
+    Notch = 13,
+    /// What changed the most, when several things did.
+    Topic = 14,
+    /// How much more or less a country pays in taxes, in millionths of its production.
+    Taxes = 15,
+}
+
+/// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[repr(u8)]
+pub enum Topic {
+    Production,
+    Jobs,
+    Prices,
+    Interest,
+    Currency,
+    Budget,
+    Debt,
+    Banks,
+    Trade,
+    Companies,
+    Mood,
+    Government,
+    Crime,
+    Health,
+    Nature,
+}
+
+impl Topic {
+    pub const COUNT: usize = 15;
+}
+
+/// The last event of each topic in each country, and in the world as a whole in the last line.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Memory {
+    last: Vec<[EventId; Topic::COUNT]>,
+}
+
+impl Memory {
+    pub fn new(countries: usize, began: EventId) -> Self {
+        Self { last: vec![[began; Topic::COUNT]; countries + 1] }
+    }
+
+    fn line(&self, place: Option<CountryId>) -> usize {
+        place.map_or(self.last.len() - 1, CountryId::index)
+    }
+
+    /// The last event about a topic in a country. Without one, the beginning of the world.
+    pub fn of(&self, country: Option<CountryId>, topic: Topic) -> EventId {
+        self.last[self.line(country)][topic as usize]
+    }
+
+    pub fn note(&mut self, country: Option<CountryId>, topic: Topic, event: EventId) {
+        let line = self.line(country);
+        self.last[line][topic as usize] = event;
+    }
+
+    pub fn fits(&self, countries: usize, next: EventId) -> bool {
+        self.last.len() == countries + 1 && self.last.iter().flatten().all(|&event| event < next)
+    }
+}
+
+/// What a system wants to write down, before its number and its causes are known.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct News {
+    pub kind: EventKind,
+    /// `None` is the whole world.
+    pub country: Option<CountryId>,
+    pub place: Place,
+    pub people: Vec<PersonId>,
+    pub because: Vec<Because>,
+    /// What it changes from now on.
+    pub about: Vec<Topic>,
+    pub effects: Vec<Effect>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Because {
+    /// The last event of a topic in the same country.
+    Of(Topic),
+    /// The same in the world.
+    World(Topic),
+    /// In another country.
+    Abroad(CountryId, Topic),
+    Event(EventId),
+}
+
+impl News {
+    pub fn of(kind: EventKind, country: CountryId) -> Self {
+        Self {
+            kind,
+            country: Some(country),
+            place: Place::Country(country),
+            people: vec![],
+            because: vec![],
+            about: vec![],
+            effects: vec![],
+        }
+    }
+
+    pub fn world(kind: EventKind) -> Self {
+        Self { country: None, place: Place::World, ..Self::of(kind, CountryId(0)) }
+    }
+
+    pub fn because(mut self, why: Because) -> Self {
+        self.because.push(why);
+        self
+    }
+
+    pub fn about(mut self, topic: Topic) -> Self {
+        self.about.push(topic);
+        self
+    }
+
+    pub fn with(mut self, what: EffectKind, amount: i64) -> Self {
+        self.effects.push(Effect { what, amount });
+        self
+    }
+
+    pub fn person(mut self, person: PersonId) -> Self {
+        self.people.push(person);
+        self
+    }
+
+    /// Writes it in the record, with what the country remembers as its causes, and remembers it.
+    pub fn write(self, log: &mut EventLog, memory: &mut Memory, day: Date) -> EventId {
+        let mut causes: Vec<EventId> = Vec::with_capacity(self.because.len());
+        for why in &self.because {
+            let cause = match *why {
+                Because::Of(topic) => memory.of(self.country, topic),
+                Because::World(topic) => memory.of(None, topic),
+                Because::Abroad(country, topic) => memory.of(Some(country), topic),
+                Because::Event(event) => event,
+            };
+            if !causes.contains(&cause) {
+                causes.push(cause);
+            }
+        }
+        // What came from something that happened matters more than the beginning of everything.
+        if causes.len() > 1 {
+            causes.retain(|&cause| cause != EventId(0));
+        }
+        let Self { kind, place, people, effects, .. } = self;
+        let event = log.record(Event { day, kind, place, people, causes, effects });
+        for topic in self.about {
+            memory.note(self.country, topic, event);
+        }
+        event
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -219,11 +443,22 @@ impl Decode for EffectKind {
             3 => Self::Offices,
             4 => Self::Tier,
             5 => Self::Age,
+            6 => Self::Rate,
+            7 => Self::Change,
+            8 => Self::Cents,
+            9 => Self::People,
+            10 => Self::Share,
+            11 => Self::Company,
+            12 => Self::Sector,
+            13 => Self::Notch,
+            14 => Self::Topic,
+            15 => Self::Taxes,
             _ => return Err(DecodeError::Invalid("effect")),
         })
     }
 }
 
+codec!(Memory { last });
 codec!(Effect { what, amount });
 codec!(Event { day, kind, place, people, causes, effects });
 

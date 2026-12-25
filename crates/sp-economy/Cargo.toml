@@ -1,0 +1,18 @@
+[package]
+name = "sp-economy"
+description = "Accounts, companies, prices, budgets and trade of the Superpolitical world"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+rayon.workspace = true
+sp-core.workspace = true
+sp-geo.workspace = true
+
+
+[lints]
+workspace = true
