@@ -13,8 +13,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
-    "format": "prettier --write src tests scripts",
-    "format:check": "prettier --check src tests scripts",
+    "format": "prettier --write src scripts",
+    "format:check": "prettier --check src scripts",
     "test": "vitest run",
     "tauri": "tauri"
   },
