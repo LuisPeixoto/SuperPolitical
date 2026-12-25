@@ -126,7 +126,7 @@ Six screens of the reference were rebuilt with the kit and the same sample data 
 | World | Names of the decision cards are 14.5 px and not 14 | The same role has the same size in all screens |
 | Floor vote | The half circle and the cards below sit a few pixels away | The kit gives the free height to the cards, so the screen fits other windows |
 | Companies | The rectangles of the sectors have other proportions | In the reference they were placed by hand; here the area is exactly the value |
-| Profile | Cards are up to 6 px shorter | The kit has one spacing for all meters |
+| Profile | Some lists sit up to 3 px away | The kit has one spacing for all meters and rows |
 | Settings | The slider and the arrow of the selects are drawn by us | Each system would draw its own |
 | Screens with a date | A real minus sign (−) in place of a hyphen | It has the width of the plus sign |
 

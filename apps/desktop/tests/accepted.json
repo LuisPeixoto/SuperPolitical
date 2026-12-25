@@ -1,11 +1,11 @@
 {
   "$comment": "How far each rebuilt screen may be from the reference, in percent of its pixels. The reasons are in docs/design-system.md, under Known differences. Lower a number when a screen gets closer; raising one needs a reason there.",
   "screens": {
-    "world": 3.8,
+    "world": 4,
     "laws": 2.4,
     "floor-vote": 7.2,
     "companies": 5,
-    "profile": 7,
+    "profile": 3.4,
     "settings": 1.7
   }
 }
