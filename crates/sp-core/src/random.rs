@@ -64,6 +64,7 @@ pub mod stream {
     pub const ELECTIONS: u32 = 3;
     pub const SUCCESSION: u32 = 4;
     pub const BEGINNING: u32 = 5;
+    pub const TRAITS: u32 = 6;
 }
 
 /// SplitMix64: small, fast, good enough for a game, and the same on every processor.

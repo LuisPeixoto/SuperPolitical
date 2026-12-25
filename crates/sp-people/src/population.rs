@@ -98,12 +98,17 @@ impl Population {
         &self.groups[town.index() * GROUPS..][..GROUPS]
     }
 
+    /// The groups of several municipalities, 60 for each one.
+    pub fn groups_in(&self, towns: std::ops::Range<usize>) -> &[u32] {
+        &self.groups[towns.start * GROUPS..towns.end * GROUPS]
+    }
+
     pub fn of(&self, town: MunicipalityId) -> u64 {
         self.groups_of(town).iter().map(|&count| u64::from(count)).sum()
     }
 
     pub fn of_towns(&self, towns: std::ops::Range<usize>) -> u64 {
-        self.groups[towns.start * GROUPS..towns.end * GROUPS].iter().map(|&count| u64::from(count)).sum()
+        self.groups_in(towns).iter().map(|&count| u64::from(count)).sum()
     }
 
     /// Born and dead in a country since the first day.
