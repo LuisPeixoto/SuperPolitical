@@ -5,10 +5,10 @@
 **A living-world politics simulator for Windows, macOS and Linux.** Start as a councillor in a small city and reach the presidency, or build
 a company, lead a party, represent a country. Every country, city, company and person decides on their own, with or without you.
 
-![The world screen](design/screens/world.webp)
+![The world screen, from the design reference](design/screens/world.webp)
 
-> **Status: planning is done and development is starting.** There is nothing to install yet. The images here are the design reference, not the
-> running game.
+> **Status: phase 1 of 12 is done.** Version 0.1.0 has the design system of the game, in an app that opens on the three systems. The world
+> itself starts in phase 2, so there is nothing to play yet. Images marked as reference are drawings of what the game will look like.
 
 ## What it will be
 
@@ -26,7 +26,20 @@ a company, lead a party, represent a country. Every country, city, company and p
 | ![City up close](design/screens/city.webp) | ![Dossier](design/screens/dossier.webp) |
 | A city up close | Who a politician is, and what they want |
 
-All the pictures are in the [screen index](docs/screens.md).
+These are from the design reference. All of them are in the [screen index](docs/screens.md).
+
+## What works today
+
+| | |
+|---|---|
+| ![First screen](docs/images/first-screen.jpg) | ![Charts of the kit](docs/images/kit-charts.jpg) |
+| The first screen of version 0.1.0 | The charts, in the gallery of the design system |
+| ![Buttons and choices of the kit](docs/images/kit-actions.jpg) | ![Settings](docs/images/settings.jpg) |
+| Buttons, choices and menus | Language, text size, three palettes and reduced motion |
+
+Get the installers in the [releases](https://github.com/LuisPeixoto/SuperPolitical/releases). They are not signed yet, so Windows and macOS warn
+before opening them; [platforms](docs/platforms.md#installing-an-unsigned-version) says how to go on. To run from the code, see
+[CONTRIBUTING.md](CONTRIBUTING.md#setup).
 
 ## Roadmap
 
@@ -34,7 +47,7 @@ Twelve phases, each one a release that works on the three systems.
 
 | Phase | What you get |
 |---|---|
-| [1. Design system](docs/phases/01-design-system.md) | The visual language as code, in an app that opens on the three systems |
+| ✅ [1. Design system](docs/phases/01-design-system.md) | The visual language as code, in an app that opens on the three systems |
 | [2. World engine](docs/phases/02-world-engine.md) | The world runs 30 years alone, always the same for the same seed |
 | [3. Living map and observer](docs/phases/03-living-map.md) | Look at it: from the planet to the city, with news and history |
 | [4. Economy and society](docs/phases/04-economy-society.md) | Money and people behave, and you can see why |
