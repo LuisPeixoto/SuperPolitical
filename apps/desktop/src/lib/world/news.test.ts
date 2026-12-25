@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { EventInfo, PersonCard } from "../engine/types.ts";
 import { i18n } from "../i18n/index.svelte.ts";
-import { story } from "./news.ts";
+import { headlines, story, subjectOf } from "./news.ts";
 
 const person = (name: string, alive = true): PersonCard => ({
   id: 1,
@@ -61,5 +61,10 @@ describe("stories", () => {
     expect(took(null)).toBe("Brasil: Ana Farias começa outro mandato");
     expect(took(person("Rui Lima"))).toBe("Brasil: Ana Farias toma posse");
     expect(took(person("Rui Lima", false))).toBe("Brasil: Ana Farias assume o governo");
+  });
+  it("keep what happens everywhere on the same day out of the headlines", () => {
+    const isTold = (kind: number) => headlines.some((subject) => subject === subjectOf(kind));
+    expect([5, 12, 15].some(isTold)).toBe(false);
+    expect([2, 7, 16, 21, 24, 29].every(isTold)).toBe(true);
   });
 });

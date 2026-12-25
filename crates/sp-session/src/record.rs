@@ -52,7 +52,8 @@ fn subject(kind: EventKind) -> Option<Subject> {
         EventKind::ElectionHeld => Some(Subject::Elections),
         EventKind::TookOffice => Some(Subject::Offices),
         EventKind::PersonDied => Some(Subject::Deaths),
-        EventKind::FiscalYearBegan => Some(Subject::Years),
+        // A budget that passes is news only for who is looking for it: most countries have theirs on the same day.
+        EventKind::FiscalYearBegan | EventKind::BudgetApproved => Some(Subject::Years),
         EventKind::LegislatureBegan => Some(Subject::Parliaments),
         EventKind::RecessionBegan
         | EventKind::RecessionEnded
@@ -61,7 +62,6 @@ fn subject(kind: EventKind) -> Option<Subject> {
         | EventKind::InflationTamed
         | EventKind::CurrencyFell
         | EventKind::CurrencyReformed
-        | EventKind::BudgetApproved
         | EventKind::BudgetBlocked
         | EventKind::RatingChanged
         | EventKind::DebtDefaulted

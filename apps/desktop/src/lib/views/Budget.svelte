@@ -46,7 +46,7 @@
   $effect(() => {
     void game.month;
     const id = game.subject;
-    followDecisions(String(id), () => ask("events", { kind: "country", id, limit: 40, only: ["economy"] }));
+    followDecisions(String(id), () => ask("events", { kind: "country", id, limit: 40, only: ["economy", "years"] }));
   });
   const amount = (data: BudgetDetails, value: number) => format().money(value, data.money.code);
   const signed = (data: BudgetDetails, value: number) =>

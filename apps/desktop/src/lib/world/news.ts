@@ -119,6 +119,7 @@ export function subjectOf(kind: number): Subject | null {
     5: "years",
     6: "parliaments",
     12: "rates",
+    15: "years",
   };
   if (first[kind]) return first[kind];
   if (kind >= 21 && kind <= 23) return "companies";
