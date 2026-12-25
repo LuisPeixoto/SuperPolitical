@@ -83,8 +83,9 @@ a {
   color: var(--body);
 }
 
+/* The tabular figures of the font also widen commas and points ("4 , 2"), so columns align by their right edge instead. */
 .numbers {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: lining-nums;
 }
 
 .selectable {
