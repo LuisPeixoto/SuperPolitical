@@ -13,3 +13,4 @@ new page that names the old one.
 | [0006](0006-state-in-columns.md) | The state in columns, and systems that talk through events |
 | [0007](0007-saves.md) | A game is one SQLite file with full copies and the days between them |
 | [0008](0008-data-package.md) | Real data enters through one program, into one package |
+| [0009](0009-map.md) | The map is MapLibre, with the places in one draw |

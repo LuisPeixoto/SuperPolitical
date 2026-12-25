@@ -26,6 +26,7 @@
     "@tsconfig/svelte": "^5.0.9",
     "@types/node": "^26.6.12",
     "axe-core": "^4.14.1",
+    "maplibre-gl": "^6.23.1",
     "pixelmatch": "^8.0.0",
     "playwright-core": "^1.66.1",
     "pngjs": "^7.0.0",

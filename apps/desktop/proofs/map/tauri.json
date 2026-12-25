@@ -1,0 +1,14 @@
+{
+  "productName": "Superpolitical map proof",
+  "mainBinaryName": "superpolitical-map-proof",
+  "identifier": "dev.superpolitical.map-proof",
+  "build": {
+    "beforeBuildCommand": "npx vite build --config proofs/map/vite.config.ts",
+    "frontendDist": "../proofs/map/dist"
+  },
+  "app": {
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self' ipc: http://ipc.localhost"
+    }
+  }
+}
