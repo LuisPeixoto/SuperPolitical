@@ -1,0 +1,16 @@
+[package]
+name = "sp-geo"
+description = "Countries, regions, municipalities and localities of the Superpolitical world, and the package they come in"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sp-core.workspace = true
+zstd.workspace = true
+
+[lints]
+workspace = true

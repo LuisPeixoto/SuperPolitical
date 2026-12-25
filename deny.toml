@@ -21,6 +21,8 @@ ignore = true
 [bans]
 multiple-versions = "allow"
 wildcards = "deny"
+# The crates of this repository point to each other by path.
+allow-wildcard-paths = true
 
 [sources]
 unknown-registry = "deny"
