@@ -4,20 +4,20 @@ Superpolitical grows in twelve phases. Each one ends in a release that works on 
 screens it delivers, which requirements it meets and which content it must cover.
 
 <!-- plan:start -->
-| Phase | Release | New screens | Screens that grow | Requirements |
-|---|---|---|---|---|
-| [1. Design system](phases/01-design-system.md) | v0.1.0 | 2 | 0 | 4 |
-| [2. World engine](phases/02-world-engine.md) | v0.2.0 | 0 | 0 | 21 |
-| [3. Living map and observer](phases/03-living-map.md) | v0.3.0 | 14 | 1 | 22 |
-| [4. Economy and society](phases/04-economy-society.md) | v0.4.0 | 10 | 4 | 33 |
-| [5. Government and laws](phases/05-government-laws.md) | v0.5.0 | 12 | 2 | 24 |
-| [6. Parties and elections](phases/06-parties-elections.md) | v0.6.0 | 11 | 6 | 20 |
-| [7. Geopolitics and defence](phases/07-geopolitics-defense.md) | v0.7.0 | 7 | 5 | 25 |
-| [8. People, families and careers](phases/08-people-careers.md) | v0.8.0 | 2 | 4 | 8 |
-| [9. Justice, media and intelligence](phases/09-justice-media-intelligence.md) | v0.9.0 | 4 | 5 | 23 |
-| [10. Markets, science, climate and advisors](phases/10-markets-science-climate.md) | v0.10.0 | 6 | 4 | 17 |
-| [11. Immersion](phases/11-immersion.md) | v0.11.0 | 1 | 2 | 4 |
-| [12. Expansion](phases/12-expansion.md) | v1.0.0 | 2 | 1 | 3 |
+| Phase | Release | New screens | Screens that grow | Requirements | Progress |
+|---|---|---|---|---|---|
+| [1. Design system](phases/01-design-system.md) | v0.1.0 | 2 | 0 | 4 | [#3](https://github.com/LuisPeixoto/SuperPolitical/issues/3) |
+| [2. World engine](phases/02-world-engine.md) | v0.2.0 | 0 | 0 | 21 | [#4](https://github.com/LuisPeixoto/SuperPolitical/issues/4) |
+| [3. Living map and observer](phases/03-living-map.md) | v0.3.0 | 14 | 1 | 22 | [#5](https://github.com/LuisPeixoto/SuperPolitical/issues/5) |
+| [4. Economy and society](phases/04-economy-society.md) | v0.4.0 | 10 | 4 | 33 | [#6](https://github.com/LuisPeixoto/SuperPolitical/issues/6) |
+| [5. Government and laws](phases/05-government-laws.md) | v0.5.0 | 12 | 2 | 24 | [#7](https://github.com/LuisPeixoto/SuperPolitical/issues/7) |
+| [6. Parties and elections](phases/06-parties-elections.md) | v0.6.0 | 11 | 6 | 20 | [#8](https://github.com/LuisPeixoto/SuperPolitical/issues/8) |
+| [7. Geopolitics and defence](phases/07-geopolitics-defense.md) | v0.7.0 | 7 | 5 | 25 | [#9](https://github.com/LuisPeixoto/SuperPolitical/issues/9) |
+| [8. People, families and careers](phases/08-people-careers.md) | v0.8.0 | 2 | 4 | 8 | [#10](https://github.com/LuisPeixoto/SuperPolitical/issues/10) |
+| [9. Justice, media and intelligence](phases/09-justice-media-intelligence.md) | v0.9.0 | 4 | 5 | 23 | [#11](https://github.com/LuisPeixoto/SuperPolitical/issues/11) |
+| [10. Markets, science, climate and advisors](phases/10-markets-science-climate.md) | v0.10.0 | 6 | 4 | 17 | [#12](https://github.com/LuisPeixoto/SuperPolitical/issues/12) |
+| [11. Immersion](phases/11-immersion.md) | v0.11.0 | 1 | 2 | 4 | [#13](https://github.com/LuisPeixoto/SuperPolitical/issues/13) |
+| [12. Expansion](phases/12-expansion.md) | v1.0.0 | 2 | 1 | 3 | [#14](https://github.com/LuisPeixoto/SuperPolitical/issues/14) |
 <!-- plan:end -->
 
 **The first playable version (V1) is phase 6**: Brazil in detail inside a whole world simulated in aggregate, from councillor to president.

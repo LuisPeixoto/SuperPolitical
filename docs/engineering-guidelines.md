@@ -373,7 +373,7 @@ secure, complete, sustainable, and able to compete worldwide with the best solut
 
 | Gap | Section | Issue |
 |---|---|---|
-| The licence of the project is not decided | 1 | GAP_LICENSE |
-| The reference has no hover, focus, loading, empty or error states; phase 1 designs them | 4 | GAP_STATES |
-| The bundled font covers Latin only; phase 1 brings Latin Extended | 11 | GAP_FONT |
-| Links between the reference pages were checked by a script, not by a person clicking through them | 2 | GAP_LINKS |
+| The licence of the project is not decided | 1 | [#15](https://github.com/LuisPeixoto/SuperPolitical/issues/15) |
+| The reference has no hover, focus, loading, empty or error states; phase 1 designs them | 4 | [#16](https://github.com/LuisPeixoto/SuperPolitical/issues/16) |
+| The bundled font covers Latin only; phase 1 brings Latin Extended | 11 | [#17](https://github.com/LuisPeixoto/SuperPolitical/issues/17) |
+| Links between the reference pages were checked by a script, not by a person clicking through them | 2 | [#18](https://github.com/LuisPeixoto/SuperPolitical/issues/18) |
