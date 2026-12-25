@@ -80,6 +80,7 @@ export const en: Messages = {
   },
   gallery: {
     title: "Design system",
+    short: "Parts",
     sub: "The parts of every screen, in every state",
     open: "See the design system",
     parts: {

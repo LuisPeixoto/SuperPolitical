@@ -79,6 +79,7 @@ export const ptBR = {
   },
   gallery: {
     title: "Design system",
+    short: "Peças",
     sub: "As peças de todas as telas, em todos os estados",
     open: "Ver o design system",
     parts: {
