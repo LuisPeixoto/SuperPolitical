@@ -7,7 +7,7 @@ use sp_engine::{Series, World};
 
 /// What the median country of a world, or the world as a whole, does over the years. The ranges are around what was seen between 1995 and 2025,
 /// in the tables of the World Bank, wide enough for a lucky or an unlucky generation. In millionths.
-const RANGES: [(&str, i64, i64); 7] = [
+const RANGES: [(&str, i64, i64); 8] = [
     ("growth of the world a year", 12_000, 48_000),
     ("prices a year", 12_000, 75_000),
     ("unemployment", 20_000, 120_000),
@@ -15,6 +15,7 @@ const RANGES: [(&str, i64, i64); 7] = [
     ("investment over the production", 140_000, 330_000),
     ("up and down of the growth", 8_000, 60_000),
     ("months in recession", 20_000, 260_000),
+    ("months in recession in the first two years", 5_000, 260_000),
 ];
 
 pub fn live(mut world: World, years: i32) -> Result<String, String> {
@@ -24,6 +25,8 @@ pub fn live(mut world: World, years: i32) -> Result<String, String> {
     let mut faults: Vec<String> = Vec::new();
     let mut chain = Chain::default();
     let (mut sick, mut months) = (0, 0);
+    // The same in the first two years: a world that starts wrong falls at once.
+    let mut early = (0, 0);
     while world.today() < until {
         world.advance();
         for (id, event) in world.log().iter() {
@@ -33,6 +36,9 @@ pub fn live(mut world: World, years: i32) -> Result<String, String> {
         if world.today().parts().2 == 1 {
             months += ids.len();
             sick += ids.iter().filter(|id| world.state().economy.nations[id.index()].going[0]).count();
+            if months <= ids.len() * 24 {
+                early = (sick, months);
+            }
             for &id in &ids {
                 impossible(&world, id, &mut faults);
             }
@@ -42,6 +48,10 @@ pub fn live(mut world: World, years: i32) -> Result<String, String> {
         }
     }
     faults.extend(world.verify());
+    if world.today() < until {
+        // It stopped before the end, so there are no thirty years to measure.
+        return Err(faults.join("\n  "));
+    }
     let of = |series: Series, id: CountryId| world.state().statistics.of(series, Some(id));
     let average = |values: &[i64]| values.iter().sum::<i64>() / values.len().max(1) as i64;
     let median = |of: &dyn Fn(CountryId) -> i64| {
@@ -77,6 +87,7 @@ pub fn live(mut world: World, years: i32) -> Result<String, String> {
             average(&changes.iter().map(|&change| (change - mean).abs()).collect::<Vec<_>>())
         }),
         ratio(sick as i64, months as i64),
+        ratio(early.0 as i64, early.1 as i64),
     ];
     for ((name, least, most), value) in RANGES.into_iter().zip(found) {
         if !(least..=most).contains(&value) {

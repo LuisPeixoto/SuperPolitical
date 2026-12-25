@@ -3374,6 +3374,7 @@ version = "0.3.0"
 dependencies = [
  "clap",
  "sp-core",
+ "sp-economy",
  "sp-engine",
  "sp-geo",
  "sp-people",

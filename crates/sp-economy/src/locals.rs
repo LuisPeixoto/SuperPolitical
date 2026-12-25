@@ -4,6 +4,9 @@ use std::ops::Range;
 
 use sp_core::{ONE, apportion, codec, part, toward};
 
+/// More cents than any place can have or owe. Only a damaged file says more.
+const RICHEST: i64 = 1 << 52;
+
 /// One line for each place.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Locals {
@@ -63,7 +66,9 @@ impl Locals {
     }
 
     pub fn fits(&self, places: usize) -> bool {
-        [&self.cash, &self.debt, &self.revenue, &self.spending].iter().all(|column| column.len() == places)
+        [&self.cash, &self.debt, &self.revenue, &self.spending]
+            .iter()
+            .all(|column| column.len() == places && column.iter().all(|amount| amount.abs() <= RICHEST))
     }
 }
 

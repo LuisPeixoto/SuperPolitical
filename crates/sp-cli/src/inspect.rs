@@ -48,7 +48,7 @@ pub fn show(world: &World, game: Option<&Game>, path: &str) -> Result<(), String
     }
     if let Some(game) = game {
         println!("\nLatest events");
-        for (id, event) in game.events_at(place, 8).map_err(|why| why.to_string())? {
+        for (id, event) in game.events_at(place, 30).map_err(|why| why.to_string())? {
             println!("  {}", describe(world, &event));
             for cause in &event.causes {
                 if let Some(cause) = game.event(*cause).map_err(|why| why.to_string())? {

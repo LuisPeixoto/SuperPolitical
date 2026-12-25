@@ -131,3 +131,19 @@ fn a_number_is_the_sum_of_its_parts() {
         assert_eq!(nation.jobs().iter().sum::<i64>(), nation.employed);
     }
 }
+
+/// The first day is a photograph, and the second one is not a crash: people receive and spend as on the day before.
+#[test]
+fn the_world_does_not_begin_with_a_jump() {
+    let mut twin = Twin::new();
+    let begins: Vec<_> = twin.economy.nations.iter().map(|n| (n.income, n.demand)).collect();
+    twin.live(3, |_| {});
+    for (id, (nation, (income, demand))) in GEOGRAPHY.country_ids().zip(twin.economy.nations.iter().zip(begins)) {
+        let near = |now: i64, then: i64, room: i64| (ratio(now, then) - ONE).abs() < room;
+        let name = &GEOGRAPHY.country(id).name;
+        assert!(near(nation.income, income, 40_000), "{name} received {income} and now {}", nation.income);
+        assert!(near(nation.demand.consumption, demand.consumption, 30_000), "{name}: {demand:?} {:?}", nation.demand);
+        // Where prices run, money loses value between the day it arrives and the day it is spent.
+        assert!(near(nation.demand.public, demand.public, 60_000), "{name}: {demand:?} {:?}", nation.demand);
+    }
+}

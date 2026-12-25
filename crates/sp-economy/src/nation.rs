@@ -74,6 +74,8 @@ pub struct Nation {
     pub book: Book,
     /// A month of production with everybody comfortable.
     pub capacity: i64,
+    /// How much more it could produce last month, in billionths. Never less than nothing.
+    grows: i64,
     pub capital: i64,
     pub demand: Demand,
     pub output: [i64; Sector::COUNT],
@@ -178,6 +180,7 @@ codec!(Nation {
     active,
     book,
     capacity,
+    grows,
     capital,
     demand,
     output,
@@ -260,6 +263,11 @@ pub struct FirstTrade {
     pub imports: [i64; Product::COUNT],
 }
 
+/// What regions and towns pay for what they owe: a little more than the nation and the central bank.
+pub fn local_interest(debt_rate: i64, policy: i64) -> i64 {
+    debt_rate.max(policy) + 10_000
+}
+
 fn mix(shares: [i64; 4]) -> [i64; Product::COUNT] {
     let sum = shares.iter().map(|&s| s.max(0)).sum::<i64>().max(1);
     // What the source does not classify is counted with the manufactured goods.
@@ -300,6 +308,7 @@ impl Nation {
             active: false,
             book: Book::open(&nothing),
             capacity: 0,
+            grows: 0,
             capital: 0,
             demand: Demand::default(),
             output: [0; Sector::COUNT],
@@ -412,6 +421,7 @@ impl Nation {
         nation.exports = trade.exports;
         nation.imports = trade.imports;
         nation.capacity = output;
+        nation.grows = of(Measure::Growth).clamp(0, 60_000) * 1000 / MONTHS;
         nation.months = vec![output; 13];
         nation.force = from.around.force;
         nation.force_before = from.around.force;
@@ -453,16 +463,17 @@ impl Nation {
         (nation.by_regions, nation.by_towns) = (region_spending / MONTHS, town_spending / MONTHS);
         nation.set_areas(from, public_year, assistance);
         nation.pension = pensions / from.around.old.max(1);
-        let to_nation = collected - part(year, nation.local_tax);
-        // On the first day regions and towns receive what they spend.
-        nation.to_regions = ratio(region_spending, to_nation).clamp(0, 400_000);
-        nation.to_towns = ratio(town_spending - part(year, nation.local_tax), to_nation).clamp(0, 400_000);
-
         let credit = part(year, of(Measure::Credit).clamp(30_000, 1_900_000));
         let town_debt = from.town_debt.min(year / 5);
         let region_debt = if from.regions > 1 { year / 50 } else { 0 };
         let loans = [credit * 42 / 100, credit - credit * 42 / 100, region_debt, town_debt];
         let bonds = (debt - town_debt - region_debt).max(year / 100);
+        // On the first day regions and towns receive what they spend, with the interest of what they owe.
+        let to_nation = collected - part(year, nation.local_tax);
+        let owed = |debt| part(debt, local_interest(debt_rate, from.policy));
+        nation.to_regions = ratio(region_spending + owed(region_debt), to_nation).clamp(0, 400_000);
+        nation.to_towns =
+            ratio(town_spending + owed(town_debt) - part(year, nation.local_tax), to_nation).clamp(0, 400_000);
         let assets = loans.iter().sum::<i64>() + bonds * 6 / 10;
         nation.book = Book::open(&Opening {
             loans,
@@ -472,9 +483,7 @@ impl Nation {
             equity: assets / 10,
         });
         nation.support = ratio(imports - exports, output);
-        nation.income = nation.spendable(from.around.old, wages, from.policy);
         nation.consumption_share = ratio(consumption, output);
-        nation.usual_income = ratio(nation.income, output);
         nation.usual_wealth = ratio(nation.wealth(), year);
         nation.usual_rate = from.policy + nation.spread - nation.expected;
         nation.set_tastes(from.country, output);
@@ -483,6 +492,9 @@ impl Nation {
         nation.foreign_owned = part(year, nation.attracts * 8);
         nation.owned_abroad = part(year / 3, (each * 20).min(ONE));
         nation.pace = nation.expected;
+        // What families are used to is what a month like this one pays them, so that nobody gets poorer on the second day.
+        nation.income = nation.clone().pay(&from.around, from.policy, output, trade.imports, trade.exports);
+        nation.usual_income = ratio(nation.income, output);
         nation.credit = [
             ratio(nation.book.owed(Debtor::Families), nation.income * MONTHS),
             ratio(nation.book.owed(Debtor::Companies), nation.capital),
@@ -505,22 +517,22 @@ impl Nation {
         ];
         let known: i64 = weights.iter().sum();
         let whole = known.max(ONE);
-        let bases = [
-            self.wages + self.public_wages,
-            (self.demand.total() - self.wages - self.public_wages) * 6 / 10,
-            self.demand.consumption,
-            self.demand.imports,
-            self.wages,
-        ];
-        let mut rest = collected;
-        for (at, (weight, base)) in weights.into_iter().zip(bases).enumerate() {
-            let amount = scale(collected, weight, whole);
+        let amounts = weights.map(|weight| scale(collected, weight, whole));
+        let mut rest = collected - amounts.iter().sum::<i64>();
+        let bases = [self.wages + self.public_wages, 0, self.demand.consumption, self.demand.imports, self.wages];
+        for (at, (amount, base)) in
+            amounts.into_iter().zip(bases).enumerate().filter(|&(at, _)| at != Tax::Profit.index())
+        {
             self.taxes[at] = ratio(amount, base * MONTHS).clamp(0, 600_000);
-            rest -= part(base * MONTHS, self.taxes[at]);
+            rest += amount - part(base * MONTHS, self.taxes[at]);
         }
         let own = (from.town_spending / 3).min(year / 25).min(rest.max(0));
         self.local_tax = ratio(own, year);
         self.taxes[Tax::Other.index()] = ratio((rest - own).max(0), year).clamp(0, 500_000);
+        // What companies gain is what is left after everything else, as in every month.
+        let on_sales = collected - amounts[Tax::Income.index()] - amounts[Tax::Profit.index()];
+        let gained = year - (self.wages + self.public_wages) * MONTHS - on_sales - year / 40;
+        self.taxes[Tax::Profit.index()] = ratio(amounts[Tax::Profit.index()], gained.max(year / 20)).clamp(0, 600_000);
     }
 
     fn set_areas(&mut self, from: &Beginning<'_>, public_year: i64, assistance: i64) {
@@ -621,16 +633,6 @@ impl Nation {
         sectors
     }
 
-    /// Money families can spend in a month, after taxes.
-    fn spendable(&self, old: i64, wages: i64, policy: i64) -> i64 {
-        let gross = wages + self.public_wages;
-        let help = self.pension * old / MONTHS + self.areas[Area::Assistance.index()] / MONTHS;
-        let taxed = part(gross, self.taxes[Tax::Income.index()]);
-        let rents = (self.demand.total() - wages - self.public_wages) / 4;
-        let interest = part(self.book.cash(Holder::Families), policy * 6 / 10) / MONTHS;
-        gross + help + rents + interest - taxed + part(self.demand.total(), self.support)
-    }
-
     /// What families have less what they owe.
     pub fn wealth(&self) -> i64 {
         (self.book.cash(Holder::Families) + self.book.bonds_of_families() - self.book.owed(Debtor::Families)).max(0)
@@ -692,14 +694,17 @@ impl Nation {
         let saved = ((ratio(self.wealth(), self.year()) - self.usual_wealth) / 8).clamp(-150_000, 150_000);
         let usual = part(self.capacity, self.consumption_share);
         let goal = part(part(part(usual, ONE + earned + saved), mood), patience);
-        self.demand.consumption = toward(self.demand.consumption, goal, 5).max(self.capacity / 10);
+        // Everybody counts on the growth they are used to. Only what is out of the ordinary takes them time.
+        let with_growth = |amount: i64| amount + scale(amount, self.grows, 1_000_000_000);
+        let (consumption, investment) = (with_growth(self.demand.consumption), with_growth(self.demand.investment));
+        self.demand.consumption = toward(consumption, goal, 5).max(self.capacity / 10);
 
         let heat = self.heat() - ONE;
         let eager = (ONE + heat * 3 / 2 - (real - self.usual_rate).clamp(-60_000, 150_000) * 5 / 2
             + (self.confidence - ONE) * 6 / 10)
             .clamp(350_000, 1_700_000);
         let goal = part(part(self.capacity, self.investment_share), eager);
-        self.demand.investment = toward(self.demand.investment, goal, 8).max(self.capacity / 50);
+        self.demand.investment = toward(investment, goal, 8).max(self.capacity / 50);
         let public = self.public_spending().iter().sum();
         self.demand.public = public;
 
@@ -745,7 +750,9 @@ impl Nation {
         self.past_demand.insert(0, self.demand);
 
         self.hire(around);
-        self.pay(around, policy, output, bought, sold);
+        let income = self.pay(around, policy, output, bought, sold);
+        self.lend_and_lose(policy);
+        self.income = toward(self.income, income, 6);
         self.output = self.by_sector(output);
         self.grow(around);
     }
@@ -764,6 +771,7 @@ impl Nation {
         self.wage_share = (toward(self.wage_share, self.usual_wage_share, 48) + tight / 120).clamp(200_000, 700_000);
     }
 
+    /// Everybody pays what they owe. Returns what is left for the families to spend.
     fn pay(
         &mut self,
         around: &Around,
@@ -771,7 +779,7 @@ impl Nation {
         output: i64,
         bought: [i64; Product::COUNT],
         sold: [i64; Product::COUNT],
-    ) {
+    ) -> i64 {
         use Holder::{Companies, Families, Nation, Regions, Towns};
         let tax = |tax: Tax| self.taxes[tax.index()];
         let book = &mut self.book;
@@ -848,17 +856,14 @@ impl Nation {
         let enough = output * 3;
         let dividends = (kept * 9 / 10 + (book.cash(Companies) - enough) / 18).max(0);
         book.pay(Flow::Dividends, Companies, Families, dividends);
-        self.lend_and_lose(policy);
 
-        let book = &self.book;
-        let received = self.wages + payroll + pensions + assistance + dividends + held - book.flow(Flow::BankDividends)
-            + part(output, self.support)
+        let received = self.wages + payroll + pensions + assistance + dividends + held + part(output, self.support)
             - on_income
             - from_families
             - book.flow(Flow::DepositInterest) * 9 / 10;
         // The interest that only makes up for prices is not income.
         let eaten = part(book.cash(Families).max(0) + book.bonds_of_families(), self.pace.max(0)) / MONTHS;
-        self.income = toward(self.income, received - eaten, 6).max(output / 10);
+        (received - eaten).max(output / 10)
     }
 
     /// Banks lend, some never pay, and the banks keep what they need to be safe.
@@ -906,8 +911,11 @@ impl Nation {
         // Monthly, in billionths, so that small countries do not lose their growth to rounding.
         // Factories closed for long do not open again, and what is wanted for long is made.
         let slack = (self.heat() - ONE).clamp(-200_000, 30_000) / 10;
-        let growth = more * 1000 * 35 / 100 + people * 1000 * 65 / 100 + (learned + slack) * 1000 / MONTHS;
+        let growth = more.clamp(-50_000, 50_000) * 1000 * 35 / 100
+            + people * 1000 * 65 / 100
+            + (learned + slack) * 1000 / MONTHS;
         self.capacity += scale(self.capacity, growth, 1_000_000_000);
+        self.grows = growth.max(0);
         // What people are used to changes in years.
         let share = part(self.consumption_share, (ONE - self.heat()).clamp(-50_000, 100_000));
         self.consumption_share = (self.consumption_share + share / 60).clamp(150_000, 1_500_000);
@@ -1087,7 +1095,40 @@ impl Nation {
             && self.past_prices.iter().flatten().all(|&price| price > 0)
             && (0..=20).contains(&self.notch)
             && self.worth > 0
+            && self.rates().all(|rate| rate.abs() <= 100 * ONE)
             && (!self.active || self.is_right())
+    }
+
+    /// Everything that multiplies an amount. None of them is ever near a hundred times.
+    fn rates(&self) -> impl Iterator<Item = i64> {
+        let one = [
+            self.grows / 1000,
+            self.usual_idle,
+            self.progress,
+            self.wage_share,
+            self.usual_wage_share,
+            self.consumption_share,
+            self.usual_income,
+            self.usual_wealth,
+            self.support,
+            self.usual_rate,
+            self.investment_share,
+            self.import_share,
+            self.confidence,
+            self.expected,
+            self.worth,
+            self.debt_rate,
+            self.premium,
+            self.spread,
+            self.local_tax,
+            self.to_regions,
+            self.to_towns,
+            self.attracts,
+            self.first_growth,
+            self.pace,
+        ];
+        let many = [&self.import_mix[..], &self.tastes, &self.basket, &self.taxes, &self.credit, &self.unpaid];
+        one.into_iter().chain(many.concat()).chain(self.past_idle.clone())
     }
 
     /// Everything adds up.

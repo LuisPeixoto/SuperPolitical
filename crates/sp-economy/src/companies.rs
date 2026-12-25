@@ -19,6 +19,8 @@ const TURNOVER: i64 = 1_900_000;
 const CONCENTRATED: [i64; Sector::COUNT - 1] = [10, 100, 32, 100, 22, 9, 75, 38];
 /// All the companies with a name in a sector never have more than this part of it.
 const MOST: i64 = 650_000;
+/// More cents than any company can have. Only a damaged file says more.
+const RICHEST: i64 = 100_000_000_000_000_000;
 /// How a name is written: with the family, with the place, with the country and so on. The interface has the words.
 pub const STYLES: u8 = 6;
 
@@ -344,6 +346,14 @@ impl Companies {
                     && company.style < STYLES
                     && company.owner.is_none_or(|owner| owner.index() < people)
                     && company.buyer.is_none_or(|buyer| (buyer as usize) < self.list.len())
+                    && (0..=ONE).contains(&company.control)
+                    && (0..=ONE).contains(&company.share)
+                    && (0..=ONE).contains(&company.risk)
+                    && (0..=2_000).contains(&company.skill)
+                    && [company.revenue, company.debt, company.before, company.staff]
+                        .iter()
+                        .all(|amount| (0..=RICHEST).contains(amount))
+                    && company.profit.abs() <= RICHEST
             })
     }
 }
@@ -381,7 +391,7 @@ impl Company {
         // Who grows borrows to do it.
         self.debt += ((self.revenue - old) / 4).max(0);
         let owed = ratio(self.debt, self.revenue.max(1));
-        let worry = (owed - 450_000).max(0) / 3 + (-ratio(self.profit, self.revenue.max(1))).max(0);
+        let worry = (owed - 450_000).max(0) / 3 + (-ratio(self.profit, self.revenue.max(1)).max(-ONE)).max(0);
         self.risk = toward(self.risk, (4_000 + worry).min(700_000), 6);
         if random.chance(1, 12) {
             self.before = old;

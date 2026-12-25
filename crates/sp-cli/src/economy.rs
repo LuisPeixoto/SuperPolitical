@@ -37,6 +37,10 @@ pub fn show(world: &mut World, codes: &str, years: i32) -> Result<(), String> {
             }
         }
         world.forget_events();
+        let since = until.year() - years - world.today().year();
+        if world.today().parts().2 == 1 && since > -4 && world.today().parts().1 % 3 == 1 {
+            middle(world);
+        }
         if world.today().parts().1 == 1 && world.today().parts().2 == 1 {
             let year = until.year() - world.today().year();
             if years <= 12 || year % 5 == 0 {
@@ -50,6 +54,31 @@ pub fn show(world: &mut World, codes: &str, years: i32) -> Result<(), String> {
     println!("\nIn the world: {kinds:?}");
     let faults = world.verify();
     if faults.is_empty() { Ok(()) } else { Err(faults.join("\n")) }
+}
+
+/// The country in the middle of the world, for each number. A world that starts well has no jump here.
+fn middle(world: &World) {
+    let nations: Vec<_> = world.state().economy.nations.iter().filter(|nation| nation.active).collect();
+    let of = |value: &dyn Fn(&sp_economy::Nation) -> i64| {
+        let mut all: Vec<i64> = nations.iter().map(|nation| value(nation)).collect();
+        all.sort_unstable();
+        hundredths(all[all.len() / 2])
+    };
+    let share = |part: i64, nation: &sp_economy::Nation| ratio(part, nation.capacity);
+    println!(
+        "  middle of the world {}: growth {} heat {} prices {} idle {} income {} families {} companies {} state {} confidence {} in recession {}",
+        world.today(),
+        of(&|n| n.growth()),
+        of(&|n| n.heat()),
+        of(&|n| n.inflation()),
+        of(&|n| n.idle()),
+        of(&|n| share(n.income, n)),
+        of(&|n| share(n.demand.consumption, n)),
+        of(&|n| share(n.demand.investment, n)),
+        of(&|n| share(n.demand.public, n)),
+        of(&|n| n.confidence),
+        hundredths(ratio(nations.iter().filter(|nation| nation.going[0]).count() as i64, nations.len() as i64)),
+    );
 }
 
 fn lines(world: &World, ids: &[CountryId]) {

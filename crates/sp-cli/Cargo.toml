@@ -15,6 +15,7 @@ path = "src/main.rs"
 [dependencies]
 clap.workspace = true
 sp-core.workspace = true
+sp-economy.workspace = true
 sp-engine.workspace = true
 sp-geo.workspace = true
 sp-people.workspace = true

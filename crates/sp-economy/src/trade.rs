@@ -23,6 +23,9 @@ pub struct Trade {
 
 codec!(Trade { strength, prices, changes, scarce });
 
+/// The strength of who sells fits in 40 bits, so that what is multiplied by it fits in 64.
+const STRONGEST: i64 = 1 << 40;
+
 type Amounts = Vec<[i64; Product::COUNT]>;
 
 impl Trade {
@@ -108,8 +111,18 @@ impl Trade {
             )
     }
 
+    /// Only who is stronger than whom matters. When discoveries make somebody too strong for the numbers, everybody is written smaller.
+    fn keep_strength_small(&mut self) {
+        for product in 0..Product::COUNT {
+            while self.strength.iter().any(|strength| strength[product] > STRONGEST) {
+                self.strength.iter_mut().for_each(|strength| strength[product] = (strength[product] + 1) / 2);
+            }
+        }
+    }
+
     /// Prices of the world move with how much it wants, with luck and with crises.
     pub fn move_prices(&mut self, seed: Seed, day: Date, heat: i64) {
+        self.keep_strength_small();
         let mut random = Random::new(seed, stream::NATURE, u32::MAX, day);
         for product in 0..Product::COUNT {
             let wild = [16_000, 32_000, 26_000, 3_000, 2_000][product];

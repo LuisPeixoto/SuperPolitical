@@ -12,7 +12,7 @@ use crate::book::{Debtor, Flow, Holder};
 use crate::links::Links;
 use crate::locals::{Locals, Together};
 use crate::money::{Currency, Zone, reformed};
-use crate::nation::{Around, Beginning, FirstTrade, Nation, wanted_trade};
+use crate::nation::{Around, Beginning, FirstTrade, Nation, local_interest, wanted_trade};
 use crate::nation::{BANKS, BLOCKED, DEFAULT, IDLE, PRICES, RATING, RECESSION};
 use crate::sector::{Area, Product, Sector, Tax};
 use crate::trade::Trade;
@@ -372,9 +372,8 @@ impl Economy {
                     return Default::default();
                 }
                 let id = CountryId(country as u32);
-                let interest =
-                    nation.debt_rate.max(currencies[usize::from(geography.countries[country].currency)].policy)
-                        + 10_000;
+                let policy = currencies[usize::from(geography.countries[country].currency)].policy;
+                let interest = local_interest(nation.debt_rate, policy);
                 let book = &nation.book;
                 let needs = region_needs(geography, id);
                 let regions =
@@ -729,6 +728,9 @@ impl Economy {
         self.nations.len() == geography.countries.len()
             && self.currencies.len() == geography.currencies.len()
             && self.trade.strength.len() == geography.countries.len()
+            && self.trade.strength.iter().flatten().all(|&strength| (0..=1 << 41).contains(&strength))
+            && self.trade.prices.iter().all(|price| (1..=100 * ONE).contains(price))
+            && self.trade.changes.iter().all(|change| change.abs() <= 100 * ONE)
             && self.vigor.len() == towns
             && self.towns.fits(towns)
             && self.regions.fits(geography.regions.len())
@@ -736,9 +738,13 @@ impl Economy {
             && self.currencies.iter().all(|currency| {
                 currency.past.len() == 13
                     && currency.dollar > 0
+                    && [currency.policy, currency.target, currency.requirement, currency.slide, currency.neutral]
+                        .iter()
+                        .all(|rate| rate.abs() <= 100 * ONE)
                     && currency.past.iter().all(|&past| past > 0)
                     && currency.home.is_none_or(|home| (home as usize) < geography.countries.len())
             })
+            && self.verify(geography).is_empty()
     }
 }
 
