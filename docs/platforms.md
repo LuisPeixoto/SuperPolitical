@@ -29,7 +29,7 @@ Each release has a `SHA256SUMS` file to check what was downloaded.
 | Difference | Rule |
 |---|---|
 | Three webviews draw the interface | Only web features present in all three; sliders, switches and selects are drawn by the kit; pictures are compared on each system |
-| WebGL is slower on WebKitGTK | Measured in the map proof of phase 2, with drawing in Rust (wgpu) as the ready alternative |
+| WebGL is slower on WebKitGTK | Measured in [ADR 0009](adr/0009-map.md): without a graphics card the whole planet moves at 6 to 8 frames per second. A real Linux computer is measured in phase 3, before the interface depends on the map |
 | Floating point and threads | The engine uses integers and fixed point, and one random generator per system; the fingerprint of the state is compared between systems on every run |
 | Paths, case and line endings | Paths only through one function; no file names that differ by case; text files with LF in `.gitattributes` |
 | Data folder | One function returns it, and `SUPERPOLITICAL_HOME` replaces it for tests and demonstrations |
@@ -43,7 +43,7 @@ Each release has a `SHA256SUMS` file to check what was downloaded.
 
 - **Every push**: format, lint, tests, build, and the app opening on the three systems and measuring its own screens inside the real webview
   ([ADR 0004](adr/0004-the-app-measures-itself.md)).
-- **From phase 2**: the same seed gives the same fingerprint on Windows, macOS (ARM and Intel) and Linux.
+- The same seed gives the same fingerprint on Windows, macOS (ARM and Intel) and Linux.
 - **From phase 3**: an end-to-end run opens the app, creates a world, advances a year, saves, closes and opens it again.
 - **Before each release**: the installers of the three systems are installed and opened by hand, and what was not tried is said in the release notes.
 
