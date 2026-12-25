@@ -8,6 +8,7 @@ node_modules
 
 # Local games, data and tooling
 *.spgame
+*.world
 .superpolitical/
 .DS_Store
 .idea

@@ -4,13 +4,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-25
+
+The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.
+
+### Added
+
+- One map from the planet to each municipality, with regions, borders, relief, names by importance and six layers.
+- Observer mode, up to 200 days per second, with what is happening, the health of the world and its series.
+- A career: a character with name, face, trade, education, beliefs, strengths and goals, born in any city of the world.
+- A face for everyone, drawn from numbers, that grows old.
+- Panels of country, region and city with who governs, numbers with their origin, elections and history.
+- News from templates, each with the chain of causes that led to it.
+- The history of the world on any past day, and new games that start from one.
+- Search of countries, regions, cities and people. Pause, speeds, and time that stops at what matters to you.
+- Saved games with automatic saves, copies and verification.
+- The [player guide](docs/player-guide.md).
+
 ### Changed
 
 - The elections of the 40 countries with most people were checked against their laws and electoral authorities. Twelve of them had the default rule
   until now. Nigeria, Ethiopia, Japan, Spain and others vote on their real days.
 - `inspect` shows when a country votes, for which office, and where that was read.
 - A rule in which the winner would wait almost a year to take office is refused when the data is built.
-- The world after thirty years is another one, and games created with 0.2.0 do not open with these data.
+- The world after thirty years is another one, and games created with 0.2.0 do not open in this version.
 
 ## [0.2.0] - 2026-12-25
 
