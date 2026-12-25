@@ -1,0 +1,346 @@
+//! Offices, terms and elections, by the calendar of each country (SIM-04).
+
+use sp_core::codec::{Decode, DecodeError, Encode, Reader, Writer};
+use sp_core::random::stream;
+use sp_core::{
+    CountryId, Date, Effect, EffectKind, Event, EventId, EventKind, EventLog, MunicipalityId, OfficeRule, PersonId,
+    Place, Random, RegionId, Seed,
+};
+use sp_geo::{Field, Geography};
+use sp_people::People;
+
+/// In a hundred, how many of the ones who may run again win.
+const RETURNED: u32 = 60;
+const TOO_OLD_TO_RUN: i32 = 80;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Tier {
+    /// The head of the country.
+    Head,
+    /// The parliament. Its members do not have names yet.
+    Legislature,
+    Region,
+    Municipality,
+}
+
+impl Tier {
+    pub const ALL: [Self; 4] = [Self::Head, Self::Legislature, Self::Region, Self::Municipality];
+
+    pub fn rule(self, offices: &sp_geo::Offices) -> OfficeRule {
+        match self {
+            Self::Head => offices.head,
+            Self::Legislature => offices.legislature,
+            Self::Region => offices.region,
+            Self::Municipality => offices.municipality,
+        }
+    }
+
+    /// The youngest and the oldest a newcomer can be.
+    fn ages(self) -> (u32, u32) {
+        match self {
+            Self::Head | Self::Legislature => (40, 75),
+            Self::Region => (35, 72),
+            Self::Municipality => (25, 70),
+        }
+    }
+}
+
+/// One line for each office: first the countries, then the regions, then the municipalities. Where nobody lives, nobody governs.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Offices {
+    holders: Vec<Option<PersonId>>,
+    since: Vec<Date>,
+    /// Terms in a row of the holder. Zero for who is finishing the term of somebody else.
+    terms: Vec<u8>,
+    /// Who won and has not started yet.
+    elected: Vec<Option<PersonId>>,
+    /// The last election of each tier of each country in the record.
+    elections: Vec<Option<EventId>>,
+    /// The last fiscal year of each country in the record.
+    fiscal: Vec<Option<EventId>>,
+    /// The office of each person. It comes from `holders` and is not saved.
+    posts: Vec<Option<u32>>,
+}
+
+/// What offices need from the rest of the world for a day.
+pub struct Today<'a> {
+    pub geography: &'a Geography,
+    pub people: &'a mut People,
+    pub log: &'a mut EventLog,
+    pub seed: Seed,
+    pub day: Date,
+}
+
+impl Offices {
+    /// Fills every office with somebody whose term is already running.
+    pub fn new(today: &mut Today<'_>, began: EventId) -> Self {
+        let geography = today.geography;
+        let countries = geography.countries.len();
+        let count = countries + geography.regions.len() + geography.municipalities.names.len();
+        let mut offices = Self {
+            holders: vec![None; count],
+            since: vec![today.day; count],
+            terms: vec![0; count],
+            elected: vec![None; count],
+            elections: vec![None; countries * Tier::ALL.len()],
+            fiscal: vec![None; countries],
+            posts: Vec::new(),
+        };
+        for country in geography.country_ids() {
+            for tier in [Tier::Head, Tier::Region, Tier::Municipality] {
+                let rule = tier.rule(&geography.country(country).offices);
+                for office in range(geography, country, tier) {
+                    if geography.total(towns_of(geography, office), Field::Population) == 0 {
+                        continue;
+                    }
+                    let mut random = Random::new(today.seed, stream::BEGINNING, office as u32, today.day);
+                    let person = today.people.invent(geography, country, tier.ages(), today.day, began, &mut random);
+                    offices.since[office] =
+                        running_since(&rule, today.day).unwrap_or(today.day.plus_days(-(random.below(3650) as i32)));
+                    offices.terms[office] = 1 + random.below(u32::from(rule.limit).clamp(1, 3)) as u8;
+                    offices.holders[office] = Some(person);
+                    offices.seat(person, office);
+                }
+            }
+        }
+        offices
+    }
+
+    /// One day: the dead are replaced, the fiscal years begin, countries vote and winners take office.
+    pub fn advance(&mut self, today: &mut Today<'_>, began: EventId, deaths: &[(PersonId, EventId)]) {
+        for &(person, death) in deaths {
+            if let Some(office) = self.posts.get(person.index()).copied().flatten() {
+                self.succeed(today, office as usize, death);
+            }
+        }
+        for country in today.geography.country_ids() {
+            let rules = &today.geography.country(country).offices;
+            if rules.fiscal.in_year(today.day.year()) == today.day {
+                let cause = self.fiscal[country.index()].unwrap_or(began);
+                self.fiscal[country.index()] =
+                    Some(record(today, EventKind::FiscalYearBegan, Place::Country(country), None, cause, vec![]));
+            }
+            for tier in Tier::ALL {
+                let rule = tier.rule(rules);
+                let Some(vote) = rule.vote else { continue };
+                if vote.is_on(today.day) {
+                    self.vote(today, country, tier, &rule, began);
+                }
+                if vote.latest(today.day).is_some_and(|last| rule.starts_after(last) == today.day) {
+                    self.begin(today, country, tier, began);
+                }
+            }
+        }
+    }
+
+    fn vote(&mut self, today: &mut Today<'_>, country: CountryId, tier: Tier, rule: &OfficeRule, began: EventId) {
+        let last = country.index() * Tier::ALL.len() + tier as usize;
+        let disputed: Vec<usize> =
+            range(today.geography, country, tier).filter(|&office| self.holders[office].is_some()).collect();
+        if today.geography.total(today.geography.municipalities_of(country), Field::Population) == 0 {
+            return;
+        }
+        let mut effects = vec![Effect { what: EffectKind::Tier, amount: tier as i64 }];
+        if tier != Tier::Legislature {
+            effects.push(Effect { what: EffectKind::Offices, amount: disputed.len() as i64 });
+        }
+        let cause = self.elections[last].unwrap_or(began);
+        let election = record(today, EventKind::ElectionHeld, Place::Country(country), None, cause, effects);
+        self.elections[last] = Some(election);
+        for office in disputed {
+            let mut random = Random::new(today.seed, stream::ELECTIONS, office as u32, today.day);
+            let may_run = |person: &PersonId| {
+                (rule.limit == 0 || self.terms[office] < rule.limit)
+                    && today.people.age(*person, today.day) < TOO_OLD_TO_RUN
+            };
+            let returned = self.holders[office].filter(may_run).filter(|_| random.chance(RETURNED, 100));
+            self.elected[office] = Some(returned.unwrap_or_else(|| {
+                today.people.invent(today.geography, country, tier.ages(), today.day, election, &mut random)
+            }));
+        }
+    }
+
+    fn begin(&mut self, today: &mut Today<'_>, country: CountryId, tier: Tier, began: EventId) {
+        let election = self.elections[country.index() * Tier::ALL.len() + tier as usize].unwrap_or(began);
+        if tier == Tier::Legislature {
+            if election != began {
+                record(today, EventKind::LegislatureBegan, Place::Country(country), None, election, vec![]);
+            }
+            return;
+        }
+        for office in range(today.geography, country, tier) {
+            let Some(before) = self.holders[office] else { continue };
+            // Nobody was elected when the vote came before the first day of the game, or the winner died before starting.
+            let winner =
+                self.elected[office].take().filter(|&winner| today.people.is_alive(winner)).unwrap_or_else(|| {
+                    let mut random = Random::new(today.seed, stream::SUCCESSION, office as u32, today.day);
+                    today.people.invent(today.geography, country, tier.ages(), today.day, election, &mut random)
+                });
+            let terms = if winner == before { self.terms[office].saturating_add(1) } else { 1 };
+            self.take(today, office, winner, terms, election);
+        }
+    }
+
+    /// Somebody finishes the term of who died.
+    fn succeed(&mut self, today: &mut Today<'_>, office: usize, death: EventId) {
+        let (country, tier, _) = describe(today.geography, office);
+        let mut random = Random::new(today.seed, stream::SUCCESSION, office as u32, today.day);
+        let successor = today.people.invent(today.geography, country, tier.ages(), today.day, death, &mut random);
+        self.take(today, office, successor, 0, death);
+    }
+
+    fn take(&mut self, today: &mut Today<'_>, office: usize, person: PersonId, terms: u8, cause: EventId) {
+        let place = describe(today.geography, office).2;
+        let mut effects = vec![Effect { what: EffectKind::Holder, amount: i64::from(person.0) }];
+        if let Some(before) = self.holders[office].filter(|&before| before != person) {
+            effects.push(Effect { what: EffectKind::Vacancy, amount: i64::from(before.0) });
+            self.posts[before.index()] = None;
+        }
+        self.holders[office] = Some(person);
+        self.since[office] = today.day;
+        self.terms[office] = terms;
+        self.seat(person, office);
+        record(today, EventKind::TookOffice, place, Some(person), cause, effects);
+    }
+
+    fn seat(&mut self, person: PersonId, office: usize) {
+        if self.posts.len() <= person.index() {
+            self.posts.resize(person.index() + 1, None);
+        }
+        self.posts[person.index()] = Some(office as u32);
+    }
+
+    /// Who governs a place, since when, and for how many terms in a row.
+    pub fn holder(&self, geography: &Geography, place: Place) -> Option<(PersonId, Date, u8)> {
+        let regions = geography.countries.len();
+        let office = match place {
+            Place::Country(id) => id.index(),
+            Place::Region(id) => regions + id.index(),
+            Place::Municipality(id) => regions + geography.regions.len() + id.index(),
+            Place::World | Place::Locality(_) => return None,
+        };
+        Some((self.holders[office]?, self.since[office], self.terms[office]))
+    }
+
+    /// The place a person governs.
+    pub fn post(&self, geography: &Geography, person: PersonId) -> Option<Place> {
+        self.posts.get(person.index()).copied().flatten().map(|office| describe(geography, office as usize).2)
+    }
+
+    pub fn holders(&self) -> impl Iterator<Item = PersonId> {
+        self.holders.iter().flatten().copied()
+    }
+
+    /// Every column has its length and everyone named exists.
+    pub fn fits(&self, geography: &Geography, people: usize) -> bool {
+        let (countries, count) = (geography.countries.len(), self.holders.len());
+        count == countries + geography.regions.len() + geography.municipalities.names.len()
+            && [self.since.len(), self.terms.len(), self.elected.len()].iter().all(|&length| length == count)
+            && self.elections.len() == countries * Tier::ALL.len()
+            && self.fiscal.len() == countries
+            && self.holders.iter().chain(&self.elected).flatten().all(|person| person.index() < people)
+    }
+}
+
+fn record(
+    today: &mut Today<'_>,
+    kind: EventKind,
+    place: Place,
+    person: Option<PersonId>,
+    cause: EventId,
+    effects: Vec<Effect>,
+) -> EventId {
+    today.log.record(Event {
+        day: today.day,
+        kind,
+        place,
+        people: person.into_iter().collect(),
+        causes: vec![cause],
+        effects,
+    })
+}
+
+/// The offices of a tier in a country. The parliament has none with a name.
+fn range(geography: &Geography, country: CountryId, tier: Tier) -> std::ops::Range<usize> {
+    let regions = geography.countries.len();
+    let towns = regions + geography.regions.len();
+    let shift = |range: std::ops::Range<usize>, by: usize| range.start + by..range.end + by;
+    match tier {
+        Tier::Head => country.index()..country.index() + 1,
+        Tier::Legislature => 0..0,
+        Tier::Region => shift(geography.regions_of(country), regions),
+        Tier::Municipality => shift(geography.municipalities_of(country), towns),
+    }
+}
+
+fn describe(geography: &Geography, office: usize) -> (CountryId, Tier, Place) {
+    let regions = geography.countries.len();
+    let towns = regions + geography.regions.len();
+    if office < regions {
+        let id = CountryId::from_index(office);
+        (id, Tier::Head, Place::Country(id))
+    } else if office < towns {
+        let id = RegionId::from_index(office - regions);
+        (geography.regions[id.index()].country, Tier::Region, Place::Region(id))
+    } else {
+        let id = MunicipalityId::from_index(office - towns);
+        (geography.country_of(id), Tier::Municipality, Place::Municipality(id))
+    }
+}
+
+/// The municipalities an office governs.
+fn towns_of(geography: &Geography, office: usize) -> std::ops::Range<usize> {
+    match describe(geography, office).2 {
+        Place::Country(id) => geography.municipalities_of(id),
+        Place::Region(id) => geography.municipalities_of_region(id),
+        Place::Municipality(id) => id.index()..id.index() + 1,
+        Place::World | Place::Locality(_) => 0..0,
+    }
+}
+
+/// The first day of the term that is running, when there are votes.
+fn running_since(rule: &OfficeRule, today: Date) -> Option<Date> {
+    let vote = rule.vote?;
+    let last = vote.latest(today)?;
+    [Some(last), vote.latest(last.plus_days(-1))]
+        .into_iter()
+        .flatten()
+        .map(|vote| rule.starts_after(vote))
+        .find(|&start| start <= today)
+}
+
+impl Encode for Offices {
+    fn encode(&self, out: &mut Writer) {
+        self.holders.encode(out);
+        self.since.encode(out);
+        self.terms.encode(out);
+        self.elected.encode(out);
+        self.elections.encode(out);
+        self.fiscal.encode(out);
+    }
+}
+
+impl Decode for Offices {
+    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        let mut offices = Self {
+            holders: Decode::decode(from)?,
+            since: Decode::decode(from)?,
+            terms: Decode::decode(from)?,
+            elected: Decode::decode(from)?,
+            elections: Decode::decode(from)?,
+            fiscal: Decode::decode(from)?,
+            posts: Vec::new(),
+        };
+        // A person can only have been recorded once for each office filled so far, so a number much larger than the file is damage.
+        let largest = offices.holders.iter().flatten().map(|person| person.index()).max().unwrap_or(0);
+        if largest > 1 << 28 {
+            return Err(DecodeError::Invalid("person in an office"));
+        }
+        for (office, person) in offices.holders.clone().into_iter().enumerate() {
+            if let Some(person) = person {
+                offices.seat(person, office);
+            }
+        }
+        Ok(offices)
+    }
+}

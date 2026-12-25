@@ -13,8 +13,12 @@ publish = false
 
 [workspace.dependencies]
 sp-core = { path = "crates/sp-core" }
+sp-engine = { path = "crates/sp-engine" }
 sp-geo = { path = "crates/sp-geo" }
+sp-people = { path = "crates/sp-people" }
+sp-politics = { path = "crates/sp-politics" }
 dirs = "6"
+rayon = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.10"

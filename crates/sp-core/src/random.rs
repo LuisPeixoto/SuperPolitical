@@ -57,6 +57,15 @@ fn mix(mut z: u64) -> u64 {
     z ^ (z >> 31)
 }
 
+/// The number of each system that needs chance. Two systems with the same number would draw the same luck.
+pub mod stream {
+    pub const POPULATION: u32 = 1;
+    pub const LIFE: u32 = 2;
+    pub const ELECTIONS: u32 = 3;
+    pub const SUCCESSION: u32 = 4;
+    pub const BEGINNING: u32 = 5;
+}
+
 /// SplitMix64: small, fast, good enough for a game, and the same on every processor.
 #[derive(Clone, Debug)]
 pub struct Random(u64);

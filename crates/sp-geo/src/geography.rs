@@ -191,6 +191,7 @@ impl Geography {
             cultures,
         };
         for NewCountry { mut country, regions } in countries {
+            country.capital = None;
             let id = CountryId::from_index(world.countries.len());
             country.first_region = world.regions.len() as u32;
             for region in regions {
@@ -221,6 +222,50 @@ impl Geography {
             world.countries.push(country);
         }
         world.facts = Facts::new(world.municipalities.names.len());
+        world
+    }
+
+    /// The same world with only some countries, for tests and experiments. The values and their origins stay the same.
+    pub fn keep(&self, codes: &[&str]) -> Self {
+        let kept: Vec<CountryId> =
+            self.country_ids().filter(|&id| codes.contains(&self.country(id).code.as_str())).collect();
+        let municipality = |id: usize| {
+            let places = self.localities_of(MunicipalityId::from_index(id));
+            NewMunicipality {
+                name: self.municipalities.names[id].clone(),
+                code: self.municipalities.codes[id].clone(),
+                localities: places
+                    .map(|place| NewLocality {
+                        name: self.localities.names[place].clone(),
+                        latitude: self.localities.latitudes[place],
+                        longitude: self.localities.longitudes[place],
+                        population: self.localities.populations[place],
+                        capital: self
+                            .countries
+                            .iter()
+                            .any(|country| country.capital == Some(LocalityId::from_index(place))),
+                    })
+                    .collect(),
+            }
+        };
+        let region = |id: usize| NewRegion {
+            name: self.regions[id].name.clone(),
+            municipalities: self.municipalities_of_region(RegionId::from_index(id)).map(municipality).collect(),
+        };
+        let countries = kept
+            .iter()
+            .map(|&id| NewCountry {
+                country: self.country(id).clone(),
+                regions: self.regions_of(id).map(region).collect(),
+            })
+            .collect();
+        let mut world = Self::build(countries, self.areas.clone(), self.cultures.clone());
+        world.methods.clone_from(&self.methods);
+        for (new, old) in kept.iter().flat_map(|&id| self.municipalities_of(id)).enumerate() {
+            for &field in Field::ALL {
+                world.facts.set(new, field, self.facts.get(old, field));
+            }
+        }
         world
     }
 

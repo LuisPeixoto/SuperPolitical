@@ -1,0 +1,130 @@
+//! A few real countries, for years, from outside.
+
+use std::collections::BTreeMap;
+use std::sync::{Arc, LazyLock};
+
+use sp_core::codec::Fingerprint;
+use sp_core::{EventId, EventKind, Place, Seed};
+use sp_engine::{World, WorldError};
+use sp_geo::{Geography, package};
+
+static DATA: LazyLock<(Arc<Geography>, Fingerprint)> = LazyLock::new(|| {
+    let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
+    let (geography, _, fingerprint) = package::read(&bytes).unwrap();
+    // A big one, one with elections every two years, a monarchy, one with a week of 921 people and one where nobody lives.
+    (Arc::new(geography.keep(&["AQ", "AR", "PT", "SA", "UY", "VA"])), fingerprint)
+});
+
+fn world(seed: u64) -> World {
+    World::new(DATA.0.clone(), DATA.1, Seed(seed), "2026-01-01".parse().unwrap())
+}
+
+fn run(world: &mut World, days: u32) {
+    (0..days).for_each(|_| world.advance());
+}
+
+#[test]
+fn six_years_close_every_total_and_every_event_has_a_cause() {
+    let mut world = world(1);
+    run(&mut world, 6 * 365);
+    assert_eq!(world.verify(), Vec::<String>::new());
+    let events: Vec<_> = world.log().iter().collect();
+    assert!(
+        events
+            .iter()
+            .all(|(id, event)| event.kind == EventKind::WorldBegan || event.causes.iter().all(|cause| cause < id))
+    );
+    let mut kinds: BTreeMap<u16, usize> = BTreeMap::new();
+    events.iter().for_each(|(_, event)| *kinds.entry(event.kind as u16).or_default() += 1);
+    assert_eq!(kinds.len(), EventKind::ALL.len(), "everything that can happen has happened: {kinds:?}");
+}
+
+#[test]
+fn each_country_votes_on_its_own_day() {
+    let mut world = world(2);
+    run(&mut world, 3 * 365);
+    let geography = world.geography();
+    let days = |code: &str| -> Vec<String> {
+        let place = Place::Country(geography.country_by_code(code).unwrap());
+        world
+            .log()
+            .iter()
+            .filter(|(_, e)| e.kind == EventKind::ElectionHeld && e.place == place)
+            .map(|(_, e)| e.day.to_string())
+            .collect()
+    };
+    assert_eq!(
+        days("AR"),
+        ["2027-10-24"; 4],
+        "head, parliament, provinces and municipalities on the fourth Sunday of October"
+    );
+    assert_eq!(days("SA"), Vec::<String>::new());
+    assert_eq!(days("AQ"), Vec::<String>::new(), "nobody lives there");
+}
+
+#[test]
+fn whoever_governs_can_be_explained_back_to_the_first_day() {
+    let mut world = world(3);
+    run(&mut world, 5 * 365);
+    let argentina = world.geography().country_by_code("AR").unwrap();
+    let (head, since, _) = world.state().offices.holder(world.geography(), Place::Country(argentina)).unwrap();
+    assert!(since >= "2027-12-10".parse().unwrap() && world.state().people.is_alive(head));
+    let events: Vec<_> = world.log().iter().map(|(_, event)| event).collect();
+    let mut at = events.iter().rposition(|e| e.kind == EventKind::TookOffice && e.people == [head]).unwrap();
+    let mut chain = vec![events[at].kind];
+    while let Some(cause) = events[at].causes.first() {
+        at = cause.0 as usize;
+        chain.push(events[at].kind);
+    }
+    assert_eq!(chain.last(), Some(&EventKind::WorldBegan), "{chain:?}");
+}
+
+#[test]
+fn the_result_does_not_depend_on_threads_and_depends_on_the_seed() {
+    let with = |threads, seed| {
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
+        pool.install(|| {
+            let mut world = world(seed);
+            run(&mut world, 800);
+            world.fingerprint()
+        })
+    };
+    let one = with(1, 9);
+    assert_eq!(one, with(2, 9));
+    assert_eq!(one, with(16, 9));
+    assert_ne!(one, with(2, 10));
+}
+
+#[test]
+fn a_copy_goes_on_exactly_as_the_original() {
+    let mut original = world(4);
+    run(&mut original, 500);
+    let mut copy = World::restore(DATA.0.clone(), DATA.1, &original.snapshot()).unwrap();
+    assert_eq!(copy.fingerprint(), original.fingerprint());
+    run(&mut original, 500);
+    run(&mut copy, 500);
+    assert_eq!(copy.fingerprint(), original.fingerprint());
+    assert!(copy.log().next() > EventId(0) && copy.log().next() == original.log().next());
+}
+
+#[test]
+fn a_bad_copy_is_refused_and_never_crashes() {
+    let good = world(5).snapshot();
+    let open = |bytes: &[u8]| World::restore(DATA.0.clone(), DATA.1, bytes).map(|_| ());
+    assert_eq!(World::restore(DATA.0.clone(), Fingerprint([0; 32]), &good).map(|_| ()), Err(WorldError::OtherPackage));
+    for part in 0..64 {
+        assert!(open(&good[..good.len() * part / 64]).is_err());
+        let mut bad = good.clone();
+        let at = good.len() * part / 64;
+        bad[at] ^= 0xff;
+        let _ = open(&bad);
+    }
+    let whole =
+        sp_geo::package::read(&std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap())
+            .unwrap()
+            .0;
+    assert_eq!(
+        World::restore(Arc::new(whole), DATA.1, &good).map(|_| ()),
+        Err(WorldError::Inconsistent("its population"))
+    );
+}

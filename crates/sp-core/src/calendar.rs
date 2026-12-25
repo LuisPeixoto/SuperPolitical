@@ -92,6 +92,16 @@ impl Cycle {
         self.happens_in(year) && self.on.in_year(year) == day
     }
 
+    /// The last time up to a day, counting it.
+    pub fn latest(self, day: Date) -> Option<Date> {
+        let year = day.year();
+        (year - 2 * i32::from(self.every.max(1))..=year)
+            .rev()
+            .filter(|&y| self.happens_in(y))
+            .map(|y| self.on.in_year(y))
+            .find(|&date| date <= day)
+    }
+
     /// The first time strictly after a day.
     pub fn after(self, day: Date) -> Date {
         let year = day.year();
@@ -198,6 +208,8 @@ mod tests {
         assert_eq!(after("2026-01-01"), "2026-10-04");
         assert_eq!(after("2026-10-04"), "2030-10-06");
         assert_eq!(after("2027-05-05"), "2030-10-06");
+        let latest = |day: &str| cycle.latest(day.parse().unwrap()).unwrap().to_string();
+        assert_eq!((latest("2026-10-03"), latest("2026-10-04")), ("2022-10-02".into(), "2026-10-04".into()));
         assert!(cycle.is_on("2022-10-02".parse().unwrap()));
         assert!(!cycle.is_on("2024-10-06".parse().unwrap()));
     }
