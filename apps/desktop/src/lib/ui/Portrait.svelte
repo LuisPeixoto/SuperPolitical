@@ -1,9 +1,10 @@
 <script lang="ts">
   import { fill, i18n } from "../i18n/index.svelte.ts";
+  import { facePicture } from "./face.ts";
   import { portraits } from "./portraits.ts";
   import { tone as color, type Tone } from "./types.ts";
 
-  /** The face of a person. `person` is the name of the file. Someone without a picture yet gets the symbol of a seat, never a blank. */
+  /** The face of a person. `person` is what `faceKey` gives for someone of the world, or the name of a file of the design. Someone without a picture yet gets the symbol of a seat, never a blank. */
   interface Props {
     person: string;
     name: string;
@@ -15,7 +16,9 @@
     silent?: boolean;
   }
   let { person, name, shape = "face", size = 48, height, ring, silent = false }: Props = $props();
-  const src = $derived(portraits(person, shape, Math.max(size, height ?? 0)));
+  const src = $derived(
+    facePicture(person, Math.max(size, height ?? 0)) ?? portraits(person, shape, Math.max(size, height ?? 0)),
+  );
   let failed = $state(false);
   const alt = $derived(silent ? "" : fill(i18n.m.ui.portraitOf, { name }));
 </script>

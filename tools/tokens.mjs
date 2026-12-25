@@ -51,6 +51,8 @@ export const palettePreviews: Readonly<Record<PaletteName, readonly string[]>> =
   [["standard", {}], ...entries(tokens.palettes)].map(([name, changes]) => [name, ["you", "positive", "warning", "party-1"].map((color) => changes[color] ?? tokens.color[color].value)])))};
 /** Colours of people, used only by the portrait editor. */
 export const portraitColors = ${JSON.stringify({ skin: tokens.art.skin, hair: tokens.art.hair, clothes: tokens.art.clothes })} as const;
+/** Colours of the generator of faces. */
+export const faceColors = ${JSON.stringify(Object.fromEntries(entries(tokens.art.portrait).map(([name, value]) => [name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase()), value])))} as const;
 export const motion = ${JSON.stringify({ fast: tokens.motion.fast, base: tokens.motion.base, slow: tokens.motion.slow })} as const;
 `;
 
