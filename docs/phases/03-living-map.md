@@ -1,5 +1,18 @@
 # Phase 3: Living map and observer (v0.3.0)
 
+> **Done** on 25 December 2026. How to play is in the [player guide](../player-guide.md). What was delivered differently from the plan:
+>
+> - The map does not use PMTiles (ARQ-06): its shapes cross once, as numbers. See [ADR 0010](../adr/0010-map-shapes.md).
+> - Municipalities are points, because no source with their outlines was brought in. Districts, neighbourhoods, roads, railways, rivers, airports and
+>   military territories are not on the map. The infrastructure layer shows hospital beds, and the economic one GDP per person.
+> - The economy does not move, so the layers and panels show the values of the first day, and say so. Only people, offices and elections live.
+> - Parties, voting intention, companies and laws do not exist yet. Search finds places and people; the panels leave out what is missing. A person has
+>   no party, wealth or reputation, and family likeness comes with families, in phase 8.
+> - A character watches and grows old. Work, study and offices come with their systems.
+> - The six branches of screens were merged as one, because they share the map, the news and the panels.
+> - Frames per second on a Linux computer with a graphics card were not measured
+>   ([#22](https://github.com/LuisPeixoto/SuperPolitical/issues/22)).
+
 **Goal.** The world of phase 2 becomes something you can look at. You open the game, create a world and a character, move from
 the planet to one municipality without changing screen, and watch history happen in observer mode.
 
