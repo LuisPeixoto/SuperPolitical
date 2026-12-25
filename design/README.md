@@ -8,8 +8,9 @@ is in the [design system contract](../docs/design-system.md).
 | [`tokens.json`](tokens.json) | Every colour, text size, space, radius, size and duration, with its use |
 | [`screens/`](screens) | 70 screens of the game at 1920 × 1080 and the [screen map](screens/screen-map.webp), each as a picture (`.webp`) and as the page it came from (`.html`) |
 | [`screens.json`](screens.json) | The list of screens with their area, their requirements and what each one delivers in each phase |
-| [`boards/`](boards) | [Logo](boards/logo.webp), [colour and type](boards/color-and-type.webp), [symbol](boards/symbol.webp), [icons](boards/icons.webp) and [components](boards/components.webp) |
+| [`boards/`](boards) | [Logo](boards/logo.webp), [colour and type](boards/color-and-type.webp), [symbol](boards/symbol.webp), [icons](boards/icons.webp), [components](boards/components.webp) and [states](boards/states.webp) |
 | [`icons/`](icons) | The 31 icons, 24 × 24, drawn with `currentColor` and a dot that takes the accent |
+| `app-icon.png` | The icon of the program, drawn from the symbol |
 | `symbol.svg`, `symbol-small.svg` | The symbol with three rings, and with two for sizes below 32 px |
 | [`portraits/`](portraits) | The faces of the characters: full (398 × 478), `-face` (160 × 160) and `-large` (796 × 954) |
 | [`map/`](map) | Relief of the world and of Brazil used behind the maps |
@@ -29,7 +30,7 @@ inline on purpose, so that each page stands alone; the app uses the tokens and t
 - **The people are fictional**, as are parties and companies. Countries, cities and institutions are real.
 - **Dates differ between screens** on purpose: the same character is shown as councillor (2013), mayor (2017), president (2026) and in
   later years.
-- **States are missing**: hover, focus, loading, empty and error are designed in [phase 1](../docs/phases/01-design-system.md) and added here first.
+- **The screens show the resting state only.** Hover, focus, pressed, disabled, loading, empty, error and old data are in the [states board](boards/states.webp).
 
 ## Changing the reference
 
