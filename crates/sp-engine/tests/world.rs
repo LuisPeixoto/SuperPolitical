@@ -114,11 +114,21 @@ fn a_bad_copy_is_refused_and_never_crashes() {
     assert_eq!(World::restore(DATA.0.clone(), Fingerprint([0; 32]), &good).map(|_| ()), Err(WorldError::OtherPackage));
     for part in 0..64 {
         assert!(open(&good[..good.len() * part / 64]).is_err());
-        let mut bad = good.clone();
-        let at = good.len() * part / 64;
-        bad[at] ^= 0xff;
-        let _ = open(&bad);
     }
+    // One byte changed in many places: it is refused, or it opens and lives a year without stopping the program.
+    let mut accepted = 0;
+    for part in 0..400 {
+        let mut bad = good.clone();
+        let at = good.len() * part / 400;
+        bad[at] ^= 0xff;
+        if let Ok(mut world) = World::restore(DATA.0.clone(), DATA.1, &bad) {
+            accepted += 1;
+            if part % 10 == 0 {
+                run(&mut world, 365);
+            }
+        }
+    }
+    assert!((1..400).contains(&accepted), "{accepted} of 400 changed copies opened");
     let whole =
         sp_geo::package::read(&std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap())
             .unwrap()
