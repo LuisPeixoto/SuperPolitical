@@ -1,0 +1,37 @@
+# Windows, macOS and Linux
+
+The game must work the same on the three systems from the first release. This page says what that means and how it is checked.
+
+## What is supported
+
+| System | Minimum | Webview | Installers |
+|---|---|---|---|
+| Windows | 10 (22H2), x86-64 | WebView2 (Chromium) | `.msi`, `.exe` |
+| macOS | 13, Apple silicon and Intel | WKWebView (Safari) | `.dmg` for each processor |
+| Linux | Ubuntu 22.04 or equivalent, x86-64 | WebKitGTK 4.1 | `.AppImage`, `.deb`, `.rpm` |
+
+The minimums are proposals and are confirmed at the end of phase 1 with the results of the pipeline.
+
+## Where they differ, and the rule for each case
+
+| Difference | Rule |
+|---|---|
+| Three webviews draw the interface | Only web features present in all three; sliders, switches and selects are drawn by the kit; pictures are compared on each system |
+| WebGL is slower on WebKitGTK | Measured in the map proof of phase 2, with drawing in Rust (wgpu) as the ready alternative |
+| Floating point and threads | The engine uses integers and fixed point, and one random generator per system; the fingerprint of the state is compared between systems on every run |
+| Paths, case and line endings | Paths only through one function; no file names that differ by case; text files with LF in `.gitattributes` |
+| Data folder | One function returns it, and `SUPERPOLITICAL_HOME` replaces it for tests and demonstrations |
+| Keyboard | Shortcuts use Ctrl on Windows and Linux and ⌘ on macOS, through one table |
+| Window | Controls on the side each system expects; 100% to 200% scaling; more than one monitor |
+| Fonts | The font is in the package, so text has the same width everywhere |
+| Small stack of the main thread on Windows | Long work and large parsers run on threads with their own stack |
+| Files in use on Windows | Saves are written to a new file and swapped, with a retry; the same path is tested on the three |
+
+## How it is checked
+
+- **Every push**: format, lint, tests, build and the check that the app opens, on the three systems.
+- **From phase 2**: the same seed gives the same fingerprint on Windows, macOS (ARM and Intel) and Linux.
+- **From phase 3**: an end-to-end run opens the app, creates a world, advances a year, saves, closes and opens it again.
+- **Before each release**: the installers of the three systems are installed and opened by hand, and what was not tried is said in the release notes.
+
+A branch that fails on one system is not merged, even when the fault looks like a problem of that system.
