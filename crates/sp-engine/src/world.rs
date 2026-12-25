@@ -205,7 +205,7 @@ impl World {
 
     /// Opens a full copy. The bytes may come from anywhere, so nothing in them is trusted.
     pub fn restore(geography: Arc<Geography>, package: Fingerprint, bytes: &[u8]) -> Result<Self, WorldError> {
-        let copy: Snapshot = decode(bytes).map_err(WorldError::Damaged)?;
+        let mut copy: Snapshot = decode(bytes).map_err(WorldError::Damaged)?;
         if copy.package != package.0 {
             return Err(WorldError::OtherPackage);
         }
@@ -216,12 +216,13 @@ impl World {
         if !copy.state.population.fits(&geography) {
             return Err(WorldError::Inconsistent("its population"));
         }
-        if !copy.state.people.fits(&geography) {
+        if !copy.state.people.fits(&geography, copy.today, copy.next_event) {
             return Err(WorldError::Inconsistent("its people"));
         }
-        if !copy.state.offices.fits(&geography, copy.state.people.count()) {
+        if !copy.state.offices.fits(&geography, copy.state.people.count(), copy.today, copy.next_event) {
             return Err(WorldError::Inconsistent("its offices"));
         }
+        copy.state.offices.link();
         Ok(Self {
             geography,
             package,

@@ -213,6 +213,16 @@ impl Offices {
         self.posts[person.index()] = Some(office as u32);
     }
 
+    /// Finds the office of each person again, after the columns were read.
+    pub fn link(&mut self) {
+        self.posts.clear();
+        for office in 0..self.holders.len() {
+            if let Some(person) = self.holders[office] {
+                self.seat(person, office);
+            }
+        }
+    }
+
     /// Who governs a place, since when, and for how many terms in a row.
     pub fn holder(&self, geography: &Geography, place: Place) -> Option<(PersonId, Date, u8)> {
         let regions = geography.countries.len();
@@ -234,14 +244,16 @@ impl Offices {
         self.holders.iter().flatten().copied()
     }
 
-    /// Every column has its length and everyone named exists.
-    pub fn fits(&self, geography: &Geography, people: usize) -> bool {
+    /// Every column has its length, everyone named exists, and every event and day is in the past. Data from outside passes here first.
+    pub fn fits(&self, geography: &Geography, people: usize, today: Date, next: EventId) -> bool {
         let (countries, count) = (geography.countries.len(), self.holders.len());
         count == countries + geography.regions.len() + geography.municipalities.names.len()
             && [self.since.len(), self.terms.len(), self.elected.len()].iter().all(|&length| length == count)
             && self.elections.len() == countries * Tier::ALL.len()
             && self.fiscal.len() == countries
             && self.holders.iter().chain(&self.elected).flatten().all(|person| person.index() < people)
+            && self.elections.iter().chain(&self.fiscal).flatten().all(|&event| event < next)
+            && self.since.iter().all(|since| (today.days() - 366 * 200..=today.days()).contains(&since.days()))
     }
 }
 
@@ -324,8 +336,9 @@ impl Encode for Offices {
 }
 
 impl Decode for Offices {
+    /// `link` must be called after `fits` says that the people exist.
     fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
-        let mut offices = Self {
+        Ok(Self {
             holders: Decode::decode(from)?,
             since: Decode::decode(from)?,
             terms: Decode::decode(from)?,
@@ -333,17 +346,6 @@ impl Decode for Offices {
             elections: Decode::decode(from)?,
             fiscal: Decode::decode(from)?,
             posts: Vec::new(),
-        };
-        // A person can only have been recorded once for each office filled so far, so a number much larger than the file is damage.
-        let largest = offices.holders.iter().flatten().map(|person| person.index()).max().unwrap_or(0);
-        if largest > 1 << 28 {
-            return Err(DecodeError::Invalid("person in an office"));
-        }
-        for (office, person) in offices.holders.clone().into_iter().enumerate() {
-            if let Some(person) = person {
-                offices.seat(person, office);
-            }
-        }
-        Ok(offices)
+        })
     }
 }

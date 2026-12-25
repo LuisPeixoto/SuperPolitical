@@ -123,8 +123,8 @@ impl People {
         dead
     }
 
-    /// Every column has the same length and every number points to something that exists.
-    pub fn fits(&self, geography: &Geography) -> bool {
+    /// Every column has the same length, every number points to something that exists, and nobody comes from the future.
+    pub fn fits(&self, geography: &Geography, today: Date, next: EventId) -> bool {
         let count = self.count();
         let lengths = [
             self.countries.len(),
@@ -135,6 +135,13 @@ impl People {
             self.origins.len(),
         ];
         lengths.iter().all(|&length| length == count)
+            && self.origins.iter().all(|&event| event < next)
+            && self.births.iter().all(|birth| (today.days() - 366 * 1000..=today.days()).contains(&birth.days()))
+            && self
+                .deaths
+                .iter()
+                .zip(&self.births)
+                .all(|(death, birth)| death.is_none_or(|day| (*birth..=today).contains(&day)))
             && (0..count).all(|at| {
                 self.countries[at].index() < geography.countries.len() && {
                     let culture = &geography.cultures[usize::from(geography.country(self.countries[at]).culture)];
