@@ -1,0 +1,1022 @@
+[
+ {
+  "id": "MUN-01",
+  "phase": 3,
+  "text": "The world advances without any action from the player"
+ },
+ {
+  "id": "MUN-02",
+  "phase": 3,
+  "text": "The player pauses, picks the speed and advances by day, week, month or year"
+ },
+ {
+  "id": "MUN-03",
+  "phase": 3,
+  "text": "Fast-forward stops at the events the player marked as important"
+ },
+ {
+  "id": "MUN-04",
+  "phase": 4,
+  "text": "Crises, bankruptcies, protests, falls of government and discoveries arise from the state of the world"
+ },
+ {
+  "id": "MUN-05",
+  "phase": 10,
+  "text": "Natural disasters follow the risk of each region and cause economic and social damage"
+ },
+ {
+  "id": "MUN-06",
+  "phase": 7,
+  "text": "Borders, regimes and blocs can change during a game"
+ },
+ {
+  "id": "MUN-07",
+  "phase": 10,
+  "text": "Technologies appear, spread between countries and change the productivity of sectors"
+ },
+ {
+  "id": "PER-01",
+  "phase": 3,
+  "text": "The player creates a character with name, looks, nationality, profession, education, ideology and goals"
+ },
+ {
+  "id": "PER-02",
+  "phase": 3,
+  "text": "Characters have age, personality, ideology, skills, wealth, reputation, relationships and ambitions"
+ },
+ {
+  "id": "PER-03",
+  "phase": 3,
+  "text": "Characters are born, study, work, age, retire and die"
+ },
+ {
+  "id": "PER-04",
+  "phase": 8,
+  "text": "Every relevant character has a biography generated from what they lived in the game"
+ },
+ {
+  "id": "PER-05",
+  "phase": 8,
+  "text": "Families, heirs and successors exist and can form influential groups"
+ },
+ {
+  "id": "PER-06",
+  "phase": 6,
+  "text": "The 13 offices of the original idea are playable, four of them in V1, in no mandatory order: each country's eligibility rule applies"
+ },
+ {
+  "id": "PER-07",
+  "phase": 6,
+  "text": "Reputation and recognition vary by territory and by social group"
+ },
+ {
+  "id": "PER-08",
+  "phase": 8,
+  "text": "The job market has openings, résumé, interview, salary, promotion, dismissal and public service exams"
+ },
+ {
+  "id": "PER-09",
+  "phase": 6,
+  "text": "The player can lose the election or the office and keep playing"
+ },
+ {
+  "id": "PER-10",
+  "phase": 8,
+  "text": "When the character dies or retires, the player can go on as an heir, an ally or an observer"
+ },
+ {
+  "id": "PER-11",
+  "phase": 6,
+  "text": "The player takes part in social movements and political organizations before or outside an office"
+ },
+ {
+  "id": "PER-12",
+  "phase": 8,
+  "text": "Characters change profession, specialize and build a professional reputation"
+ },
+ {
+  "id": "ELE-01",
+  "phase": 5,
+  "text": "Parties have an acronym, symbol, ideology, leadership, members, funds, seats, alliances and history"
+ },
+ {
+  "id": "ELE-02",
+  "phase": 6,
+  "text": "The player joins or changes party, runs for its leadership or founds one, as local law allows"
+ },
+ {
+  "id": "ELE-03",
+  "phase": 5,
+  "text": "Ideology influences characters' choices but does not decide them alone"
+ },
+ {
+  "id": "ELE-04",
+  "phase": 6,
+  "text": "The vote results from each group's interests, income, region, education, history and perception"
+ },
+ {
+  "id": "ELE-05",
+  "phase": 6,
+  "text": "Polls are samples of the simulated electorate, with a margin of error and a possible pollster bias"
+ },
+ {
+  "id": "ELE-06",
+  "phase": 6,
+  "text": "A campaign includes a team, a running mate, a platform, a schedule of visits, advertising, debates and interviews"
+ },
+ {
+  "id": "ELE-07",
+  "phase": 6,
+  "text": "Campaign finance records donors, legal limits and accounts"
+ },
+ {
+  "id": "ELE-08",
+  "phase": 6,
+  "text": "The electoral engine supports majority and proportional systems, two rounds, quotas, coalitions and federations"
+ },
+ {
+  "id": "ELE-09",
+  "phase": 6,
+  "text": "The count advances by municipality, with abstentions, blank and null votes"
+ },
+ {
+  "id": "ELE-10",
+  "phase": 9,
+  "text": "Results can be contested, recounted or investigated for fraud"
+ },
+ {
+  "id": "ELE-11",
+  "phase": 6,
+  "text": "There is a transition between the outgoing and the incoming government"
+ },
+ {
+  "id": "ELE-12",
+  "phase": 6,
+  "text": "A campaign has a visual identity, a slogan and a digital strategy, with a different effect on each audience"
+ },
+ {
+  "id": "GOV-01",
+  "phase": 5,
+  "text": "Each office only offers the actions its legal powers allow"
+ },
+ {
+  "id": "GOV-02",
+  "phase": 5,
+  "text": "The head of the executive appoints, dismisses and shares responsibilities among ministers or secretaries"
+ },
+ {
+  "id": "GOV-03",
+  "phase": 5,
+  "text": "Appointments balance technical skill and political support, with an effect on how the body performs"
+ },
+ {
+  "id": "GOV-04",
+  "phase": 5,
+  "text": "Public bodies have their own budget, staff, goals and performance"
+ },
+ {
+  "id": "GOV-05",
+  "phase": 5,
+  "text": "Ministries can be created, merged or closed when the law allows"
+ },
+ {
+  "id": "GOV-06",
+  "phase": 5,
+  "text": "The parliamentary base is negotiated with offices, amendments, projects and affinity"
+ },
+ {
+  "id": "GOV-07",
+  "phase": 5,
+  "text": "Governors, mayors and the national government negotiate, cooperate or clash"
+ },
+ {
+  "id": "GOV-08",
+  "phase": 8,
+  "text": "Ministers and allies can disagree, leak information, break away or resign"
+ },
+ {
+  "id": "GOV-09",
+  "phase": 9,
+  "text": "State companies, autarchies and regulators work as institutions of their own"
+ },
+ {
+  "id": "GOV-10",
+  "phase": 5,
+  "text": "The opposition oversees, obstructs votes, negotiates and can cause institutional crises"
+ },
+ {
+  "id": "LEI-01",
+  "phase": 5,
+  "text": "A law is a set of parameters and rules that changes systems of the simulation"
+ },
+ {
+  "id": "LEI-02",
+  "phase": 5,
+  "text": "Types include constitution, amendment, ordinary law, complementary law, decree, provisional measure, regulation, ordinance, resolution and treaty"
+ },
+ {
+  "id": "LEI-03",
+  "phase": 5,
+  "text": "The process goes through proposal, analysis, committees, negotiation, vote, sanction or veto, and regulation"
+ },
+ {
+  "id": "LEI-04",
+  "phase": 5,
+  "text": "The starting catalogue covers the 12 legislative areas of the original idea, with at least three laws in each"
+ },
+ {
+  "id": "LEI-05",
+  "phase": 5,
+  "text": "Before the vote, the player sees the cost, who gains, who loses and the degree of uncertainty"
+ },
+ {
+  "id": "LEI-06",
+  "phase": 9,
+  "text": "Illegal acts, or acts beyond an office's powers, can be contested and annulled"
+ },
+ {
+  "id": "LEI-07",
+  "phase": 9,
+  "text": "Courts, prosecutors and the investigative police run investigations, cases, appeals and trials"
+ },
+ {
+  "id": "LEI-08",
+  "phase": 9,
+  "text": "Court precedents affect later decisions"
+ },
+ {
+  "id": "LEI-09",
+  "phase": 9,
+  "text": "Corruption includes embezzlement, overbilling, rigged tenders, nepotism, slush funds and buying support"
+ },
+ {
+  "id": "LEI-10",
+  "phase": 9,
+  "text": "Illegal acts leave evidence that the press, audit courts, inquiries and the police can find"
+ },
+ {
+  "id": "LEI-11",
+  "phase": 9,
+  "text": "Consequences include fines, loss of allies, removal, impeachment and prison"
+ },
+ {
+  "id": "LEI-12",
+  "phase": 5,
+  "text": "Laws can be created, changed, repealed and regulated, and their effects change with them"
+ },
+ {
+  "id": "LEI-13",
+  "phase": 9,
+  "text": "Corruption also includes money laundering, influence peddling, favouring companies, conflicts of interest and embezzlement in state companies"
+ },
+ {
+  "id": "LEI-14",
+  "phase": 9,
+  "text": "Scandals can lead to repayment, institutional crisis and international sanctions"
+ },
+ {
+  "id": "LEI-15",
+  "phase": 9,
+  "text": "The electoral, labour and criminal courts, public defenders and prisons have their own roles, and fundamental rights limit the government"
+ },
+ {
+  "id": "ECO-01",
+  "phase": 4,
+  "text": "Families, companies, banks, governments and the outside world trade goods, work and money in accounts that close"
+ },
+ {
+  "id": "ECO-02",
+  "phase": 4,
+  "text": "Governments have revenue by tax, mandatory and discretionary spending, deficit, debt and interest"
+ },
+ {
+  "id": "ECO-03",
+  "phase": 4,
+  "text": "The budget is seen and changed by sector, with a projection of cost and future effect"
+ },
+ {
+  "id": "ECO-04",
+  "phase": 4,
+  "text": "The central bank sets rates, reserve requirements and currency intervention according to its target and independence"
+ },
+ {
+  "id": "ECO-05",
+  "phase": 4,
+  "text": "Inflation, exchange rate and credit result from the simulation and respond to expectations"
+ },
+ {
+  "id": "ECO-06",
+  "phase": 4,
+  "text": "Companies have a sector, owners, staff, revenue, costs, debt, capacity and market share"
+ },
+ {
+  "id": "ECO-07",
+  "phase": 4,
+  "text": "Companies are born, invest, compete, merge and fail"
+ },
+ {
+  "id": "ECO-08",
+  "phase": 4,
+  "text": "International trade moves products by sector between countries"
+ },
+ {
+  "id": "ECO-09",
+  "phase": 4,
+  "text": "Sovereign debt has a rating and a cost linked to the fiscal and political situation"
+ },
+ {
+  "id": "ECO-10",
+  "phase": 10,
+  "text": "The banking system has deposits, credit, defaults and the risk of a crisis"
+ },
+ {
+  "id": "ECO-11",
+  "phase": 10,
+  "text": "The financial market includes shares, bonds, funds, real estate, commodities and cryptocurrencies"
+ },
+ {
+  "id": "ECO-12",
+  "phase": 10,
+  "text": "The player buys assets, opens companies and builds wealth"
+ },
+ {
+  "id": "ECO-13",
+  "phase": 4,
+  "text": "The 19 economic indicators of the original idea are calculated, never made up"
+ },
+ {
+  "id": "ECO-14",
+  "phase": 4,
+  "text": "Governments issue bonds, keep reserves and transfer money between union, states and municipalities"
+ },
+ {
+  "id": "SOC-01",
+  "phase": 4,
+  "text": "The population of each municipality is divided into groups with income, work, housing and access to services"
+ },
+ {
+  "id": "SOC-02",
+  "phase": 4,
+  "text": "Births, deaths, ageing and life expectancy change with local conditions"
+ },
+ {
+  "id": "SOC-03",
+  "phase": 4,
+  "text": "People migrate within and between countries for pay, safety, quality of life and stability"
+ },
+ {
+  "id": "SOC-04",
+  "phase": 4,
+  "text": "Each social group reacts differently to the same decision"
+ },
+ {
+  "id": "SOC-05",
+  "phase": 6,
+  "text": "Discontent can become a protest, a strike, a social movement or radicalization"
+ },
+ {
+  "id": "SOC-06",
+  "phase": 4,
+  "text": "Health has beds, professionals, queues, vaccination and diseases"
+ },
+ {
+  "id": "SOC-07",
+  "phase": 10,
+  "text": "Epidemics spread over the territory and demand a response from the government"
+ },
+ {
+  "id": "SOC-08",
+  "phase": 4,
+  "text": "Education has places, teachers, dropout and results, with a long-term effect on productivity"
+ },
+ {
+  "id": "SOC-09",
+  "phase": 4,
+  "text": "Crime depends on social, economic, territorial and institutional factors, not only on income"
+ },
+ {
+  "id": "SOC-10",
+  "phase": 5,
+  "text": "Public safety has staff, investigation, intelligence, prisons and prevention"
+ },
+ {
+  "id": "SOC-11",
+  "phase": 7,
+  "text": "Migration policy covers borders, refuge, naturalization and attracting professionals"
+ },
+ {
+  "id": "SOC-12",
+  "phase": 6,
+  "text": "Trust in institutions, polarization and turnout vary by group and territory"
+ },
+ {
+  "id": "SOC-13",
+  "phase": 4,
+  "text": "The 15 social indicators of the original idea are calculated for each municipality, from development to sanitation"
+ },
+ {
+  "id": "SOC-14",
+  "phase": 10,
+  "text": "Public and private health coexist, with health plans, medicines and research"
+ },
+ {
+  "id": "SOC-15",
+  "phase": 10,
+  "text": "Technical schools, universities, grants and research train professionals and create innovation"
+ },
+ {
+  "id": "SOC-16",
+  "phase": 7,
+  "text": "Rural exodus, urban growth, brain drain and refugee crises affect origin and destination"
+ },
+ {
+  "id": "INF-01",
+  "phase": 5,
+  "text": "Public works go through study, licence, budget, tender, construction, inspection and delivery"
+ },
+ {
+  "id": "INF-02",
+  "phase": 5,
+  "text": "Works can be late, cost more, stop and need maintenance"
+ },
+ {
+  "id": "INF-03",
+  "phase": 5,
+  "text": "The map shows the progress of every relevant work"
+ },
+ {
+  "id": "INF-04",
+  "phase": 4,
+  "text": "Transport, sanitation, energy and internet affect productivity and quality of life"
+ },
+ {
+  "id": "INF-05",
+  "phase": 7,
+  "text": "Natural resources have a location, reserves, an extraction cost and a price"
+ },
+ {
+  "id": "INF-06",
+  "phase": 7,
+  "text": "The energy mix combines sources with cost, capacity, emissions and the risk of shortage"
+ },
+ {
+  "id": "INF-07",
+  "phase": 10,
+  "text": "Deforestation, pollution and emissions respond to the economy and to public policy"
+ },
+ {
+  "id": "INF-08",
+  "phase": 10,
+  "text": "The climate changes the risk of drought, flood and fire over the decades"
+ },
+ {
+  "id": "INF-09",
+  "phase": 10,
+  "text": "Environmental policy includes licensing, preservation, reforestation, waste, a carbon market and energy transition"
+ },
+ {
+  "id": "GEO-01",
+  "phase": 7,
+  "text": "Every country has a government, interests, strategic goals and its own foreign policy"
+ },
+ {
+  "id": "GEO-02",
+  "phase": 7,
+  "text": "Bilateral relations keep history, trust, trade dependence and disputes"
+ },
+ {
+  "id": "GEO-03",
+  "phase": 7,
+  "text": "Trade, military, energy and technology treaties have clauses and effects"
+ },
+ {
+  "id": "GEO-04",
+  "phase": 7,
+  "text": "Countries apply sanctions, embargoes, expulsions and break relations"
+ },
+ {
+  "id": "GEO-05",
+  "phase": 7,
+  "text": "International organizations have members, voting rules, resources and limited power"
+ },
+ {
+  "id": "GEO-06",
+  "phase": 7,
+  "text": "Ambassadors, visits, summits, mediation and humanitarian aid are diplomatic actions"
+ },
+ {
+  "id": "GEO-07",
+  "phase": 7,
+  "text": "Territorial disputes and diplomatic recognition can be opened, negotiated and closed"
+ },
+ {
+  "id": "GEO-08",
+  "phase": 7,
+  "text": "Countries ask for help and grant loans, with conditions and an effect on the relationship"
+ },
+ {
+  "id": "DEF-01",
+  "phase": 7,
+  "text": "Armed forces have personnel, equipment, readiness, logistics, bases and a budget"
+ },
+ {
+  "id": "DEF-02",
+  "phase": 7,
+  "text": "Conflicts arise from accumulated disputes, never from an isolated draw"
+ },
+ {
+  "id": "DEF-03",
+  "phase": 7,
+  "text": "Types include conventional war, civil war, insurgency, coup, blockade and proxy conflict"
+ },
+ {
+  "id": "DEF-04",
+  "phase": 7,
+  "text": "Combat is resolved at the strategic level, by region, without tactical control of units"
+ },
+ {
+  "id": "DEF-05",
+  "phase": 7,
+  "text": "Wars calculate deaths, refugees, destruction, cost and political effect"
+ },
+ {
+  "id": "DEF-06",
+  "phase": 7,
+  "text": "Ceasefire, peace and reconstruction are negotiated"
+ },
+ {
+  "id": "DEF-07",
+  "phase": 9,
+  "text": "Intelligence services produce reports with a degree of confidence, which can be wrong"
+ },
+ {
+  "id": "DEF-08",
+  "phase": 7,
+  "text": "Conflicts also include terrorism, separatism, border disputes, trade wars and disputes over resources"
+ },
+ {
+  "id": "DEF-09",
+  "phase": 7,
+  "text": "Peace missions have a mandate, participating countries, a cost and a result"
+ },
+ {
+  "id": "DEF-10",
+  "phase": 7,
+  "text": "Military service, reservists, mobilization, the defence industry and critical infrastructure affect military capacity"
+ },
+ {
+  "id": "DEF-11",
+  "phase": 9,
+  "text": "Espionage abroad has a target, a cost, a chance of success and a diplomatic crisis if found"
+ },
+ {
+  "id": "DEF-12",
+  "phase": 9,
+  "text": "Counterintelligence protects information and can detect foreign agents and leaks"
+ },
+ {
+  "id": "DEF-13",
+  "phase": 9,
+  "text": "Cyber attacks and defences reach governments, companies and infrastructure, in an abstract form"
+ },
+ {
+  "id": "MID-01",
+  "phase": 3,
+  "text": "Every news story comes from an event in the simulation"
+ },
+ {
+  "id": "MID-02",
+  "phase": 9,
+  "text": "Outlets have an editorial line, audience, credibility and interests"
+ },
+ {
+  "id": "MID-03",
+  "phase": 9,
+  "text": "The same fact can be reported differently by different outlets"
+ },
+ {
+  "id": "MID-04",
+  "phase": 9,
+  "text": "Journalists investigate and can reveal scandals"
+ },
+ {
+  "id": "MID-05",
+  "phase": 9,
+  "text": "The social network allows posting, commenting, sharing, following, replying and going live"
+ },
+ {
+  "id": "MID-06",
+  "phase": 9,
+  "text": "Fictional users react to facts without depending on the player"
+ },
+ {
+  "id": "MID-07",
+  "phase": 9,
+  "text": "Repercussion in networks and press changes opinion, reputation and the political agenda"
+ },
+ {
+  "id": "MID-08",
+  "phase": 9,
+  "text": "Companies, unions, banks and organizations lobby for their own interests"
+ },
+ {
+  "id": "MID-09",
+  "phase": 9,
+  "text": "The social network has photos, videos, hashtags and trends created by the subjects of the game"
+ },
+ {
+  "id": "MAP-01",
+  "phase": 3,
+  "text": "The map is the main screen and goes from the planet to the municipality without changing screen"
+ },
+ {
+  "id": "MAP-02",
+  "phase": 3,
+  "text": "Clicking a territory opens a panel with government, economy, society and history"
+ },
+ {
+  "id": "MAP-03",
+  "phase": 3,
+  "text": "Layers can be turned on and off; V1 brings political, economic, demographic, electoral, social and infrastructure"
+ },
+ {
+  "id": "MAP-04",
+  "phase": 7,
+  "text": "The military, diplomatic, trade, energy, environmental, safety and logistics layers arrive with their systems"
+ },
+ {
+  "id": "MAP-05",
+  "phase": 6,
+  "text": "Heat maps, flows and change over time use the data of the game"
+ },
+ {
+  "id": "MAP-06",
+  "phase": 11,
+  "text": "The player switches between political, geographic, topographic and satellite views"
+ },
+ {
+  "id": "MAP-07",
+  "phase": 11,
+  "text": "The map tells apart rural areas, industrial regions, economic zones and military territories"
+ },
+ {
+  "id": "INT-01",
+  "phase": 3,
+  "text": "A dark, dense and readable interface, with the map taking most of the screen"
+ },
+ {
+  "id": "INT-02",
+  "phase": 5,
+  "text": "Navigation covers world, government, politics, economy, society, diplomacy, defence, business, news, character, statistics and settings"
+ },
+ {
+  "id": "INT-03",
+  "phase": 4,
+  "text": "Date, country, GDP, inflation, unemployment and popularity are always visible"
+ },
+ {
+  "id": "INT-04",
+  "phase": 3,
+  "text": "One search finds any city, person, company, party or law"
+ },
+ {
+  "id": "INT-05",
+  "phase": 4,
+  "text": "Every number shown can open its composition and its change over time"
+ },
+ {
+  "id": "REL-01",
+  "phase": 6,
+  "text": "There are economic, fiscal, political, electoral, demographic and social reports in V1"
+ },
+ {
+  "id": "REL-02",
+  "phase": 7,
+  "text": "Military, diplomatic, business, environmental and infrastructure reports arrive with their systems"
+ },
+ {
+  "id": "REL-03",
+  "phase": 6,
+  "text": "The player compares countries, governments, cities and periods"
+ },
+ {
+  "id": "REL-04",
+  "phase": 3,
+  "text": "History can show the state of the world on any date of the game"
+ },
+ {
+  "id": "REL-05",
+  "phase": 5,
+  "text": "Each decision shows the consequences observed after it"
+ },
+ {
+  "id": "REL-06",
+  "phase": 10,
+  "text": "Forecasts run copies of the simulation and show assumptions, scenarios and margin of uncertainty"
+ },
+ {
+  "id": "REL-07",
+  "phase": 6,
+  "text": "The player sees international rankings, correlation between indicators and trends"
+ },
+ {
+  "id": "IA-01",
+  "phase": 10,
+  "text": "Advisors answer questions using only data the player's government knows"
+ },
+ {
+  "id": "IA-02",
+  "phase": 10,
+  "text": "Every number an advisor quotes comes from a query to the game and can be checked"
+ },
+ {
+  "id": "IA-03",
+  "phase": 3,
+  "text": "The game works fully without generative AI, with template-based texts"
+ },
+ {
+  "id": "IA-04",
+  "phase": 10,
+  "text": "Text generated by AI never changes the state of the world without going through a valid action"
+ },
+ {
+  "id": "MOD-01",
+  "phase": 3,
+  "text": "Observer mode, also used to test the simulation"
+ },
+ {
+  "id": "MOD-02",
+  "phase": 6,
+  "text": "Career and president modes"
+ },
+ {
+  "id": "MOD-03",
+  "phase": 8,
+  "text": "Sandbox mode"
+ },
+ {
+  "id": "MOD-04",
+  "phase": 10,
+  "text": "Business and diplomat modes"
+ },
+ {
+  "id": "MOD-05",
+  "phase": 12,
+  "text": "Historical mode, with its own data for each starting date"
+ },
+ {
+  "id": "MOD-06",
+  "phase": 12,
+  "text": "Scenario editor with countries, characters, parties and starting conditions"
+ },
+ {
+  "id": "MOD-07",
+  "phase": 12,
+  "text": "Multiplayer, with each person in a country or office, on a persistent server"
+ },
+ {
+  "id": "EXT-01",
+  "phase": 11,
+  "text": "Complementary modules (tourism, sports, religion, culture, real estate, retail, telecommunications, patents) are accepted only when they change another system"
+ },
+ {
+  "id": "SIM-01",
+  "phase": 4,
+  "text": "Promoting a group to an individual, or the reverse, keeps the totals of population, income and votes"
+ },
+ {
+  "id": "SIM-02",
+  "phase": 4,
+  "text": "Detail grows when the player gets close to a territory, but looking at a place does not change its future"
+ },
+ {
+  "id": "SIM-03",
+  "phase": 4,
+  "text": "Every municipality has a mayor or administrator, a budget and decisions of its own, even at the group level"
+ },
+ {
+  "id": "SIM-04",
+  "phase": 2,
+  "text": "The calendar respects the terms, elections, fiscal years and legislatures of each country"
+ },
+ {
+  "id": "SIM-05",
+  "phase": 2,
+  "text": "The time of day shown in the interface is only visual in V1; no rule depends on less than a day"
+ },
+ {
+  "id": "SIM-06",
+  "phase": 5,
+  "text": "The player and the agents use the same actions and follow the same rules"
+ },
+ {
+  "id": "SIM-07",
+  "phase": 8,
+  "text": "No agent uses information it could not know"
+ },
+ {
+  "id": "SIM-08",
+  "phase": 2,
+  "text": "Every event keeps its date, place, people involved, causes and effects in a permanent record"
+ },
+ {
+  "id": "SIM-09",
+  "phase": 4,
+  "text": "Decisions can have immediate, medium and long-term effects, with a defined delay and strength"
+ },
+ {
+  "id": "SIM-10",
+  "phase": 4,
+  "text": "Continuous effects have a limit or diminishing returns, to avoid artificial spirals"
+ },
+ {
+  "id": "SIM-11",
+  "phase": 2,
+  "text": "The same seed with the same actions gives exactly the same game on every supported operating system"
+ },
+ {
+  "id": "SIM-12",
+  "phase": 4,
+  "text": "Money uses integers and double entry: every expense is someone's income"
+ },
+ {
+  "id": "SIM-13",
+  "phase": 2,
+  "text": "The result does not depend on the order in which parallel tasks finish; each system and entity has its own random generator"
+ },
+ {
+  "id": "SIM-14",
+  "phase": 2,
+  "text": "Systems talk through events and shared data, never by calling each other directly"
+ },
+ {
+  "id": "DAD-01",
+  "phase": 2,
+  "text": "The map includes every country, dependent territory, autonomous region, island and area of disputed status"
+ },
+ {
+  "id": "DAD-02",
+  "phase": 2,
+  "text": "The administrative hierarchy has variable depth and uses each country's names: state, province, department, municipality, district"
+ },
+ {
+  "id": "DAD-03",
+  "phase": 2,
+  "text": "Municipality and locality are different things: a municipality has a government and a budget, a locality is an inhabited place inside it"
+ },
+ {
+  "id": "DAD-04",
+  "phase": 2,
+  "text": "Every municipality has the data of the original idea: population, area, government, GDP, revenue, spending, debt, jobs, income, services, companies and electoral history"
+ },
+ {
+  "id": "DAD-05",
+  "phase": 2,
+  "text": "When official data is missing, the value is estimated from the level above; the sum of the cities always matches the state and the country"
+ },
+ {
+  "id": "DAD-06",
+  "phase": 2,
+  "text": "Every value keeps its source, period, method and confidence (official, estimated or generated), and the interface shows it"
+ },
+ {
+  "id": "DAD-07",
+  "phase": 3,
+  "text": "The player can go from the planet to any municipality and see its own simulation. Test case: Brazil, Rio de Janeiro, Campos dos Goytacazes"
+ },
+ {
+  "id": "DAD-08",
+  "phase": 11,
+  "text": "Districts and neighbourhoods come in where open data exists"
+ },
+ {
+  "id": "DAD-09",
+  "phase": 2,
+  "text": "One automated process imports, validates and versions the data; no value of the final package is edited by hand"
+ },
+ {
+  "id": "NF-01",
+  "phase": 2,
+  "text": "Speed: one simulated day in up to 100 ms, about 18 minutes for 30 years"
+ },
+ {
+  "id": "NF-02",
+  "phase": 3,
+  "text": "Fluidity: map at 60 frames per second; the simulation never freezes the interface"
+ },
+ {
+  "id": "NF-03",
+  "phase": 3,
+  "text": "Response: a territory panel opens in up to 150 ms"
+ },
+ {
+  "id": "NF-04",
+  "phase": 2,
+  "text": "Memory: up to 4 GB in total with the whole world loaded"
+ },
+ {
+  "id": "NF-05",
+  "phase": 3,
+  "text": "Saving: automatic, in the background, with no noticeable pause"
+ },
+ {
+  "id": "NF-06",
+  "phase": 4,
+  "text": "Size: a 30-year game in up to 500 MB"
+ },
+ {
+  "id": "NF-07",
+  "phase": 2,
+  "text": "Recovery: a crash loses at most one simulated month and never corrupts the game"
+ },
+ {
+  "id": "NF-08",
+  "phase": 2,
+  "text": "Repeatability: same result on Windows, macOS and Linux with the same seed"
+ },
+ {
+  "id": "NF-09",
+  "phase": 4,
+  "text": "Realism: a historical run reproduces real trends within ranges set for each indicator"
+ },
+ {
+  "id": "NF-10",
+  "phase": 4,
+  "text": "Stability: 100 seeds of 30 years with no impossible values and no open accounts"
+ },
+ {
+  "id": "NF-11",
+  "phase": 7,
+  "text": "Extension: a new country comes in through data and rules, without changing the engine"
+ },
+ {
+  "id": "NF-12",
+  "phase": 4,
+  "text": "Compatibility: old saves open in new versions of the same series"
+ },
+ {
+  "id": "NF-13",
+  "phase": 1,
+  "text": "Accessibility: keyboard, text scale and palettes safe for colour blindness"
+ },
+ {
+  "id": "NF-14",
+  "phase": 1,
+  "text": "Languages: Portuguese in V1, with texts ready for translation"
+ },
+ {
+  "id": "NF-15",
+  "phase": 1,
+  "text": "Offline: the solo game works fully without internet"
+ },
+ {
+  "id": "NF-16",
+  "phase": 1,
+  "text": "Privacy: no data leaves the computer without consent"
+ },
+ {
+  "id": "ARQ-01",
+  "phase": 2,
+  "text": "A Cargo workspace with one package per domain: time and events, geography, economy, society, politics, diplomacy, agents, persistence"
+ },
+ {
+  "id": "ARQ-02",
+  "phase": 2,
+  "text": "In-memory state in columns, with numeric identifiers"
+ },
+ {
+  "id": "ARQ-03",
+  "phase": 2,
+  "text": "Simulation on its own threads, parallel by country"
+ },
+ {
+  "id": "ARQ-04",
+  "phase": 3,
+  "text": "Tauri channels for the continuous stream; events only for small notices"
+ },
+ {
+  "id": "ARQ-05",
+  "phase": 3,
+  "text": "Binary responses for map layers and long series"
+ },
+ {
+  "id": "ARQ-06",
+  "phase": 3,
+  "text": "MapLibre GL JS with vector tiles in PMTiles"
+ },
+ {
+  "id": "ARQ-07",
+  "phase": 2,
+  "text": "SQLite for games, history and queries, plus periodic copies of the full state"
+ },
+ {
+  "id": "ARQ-08",
+  "phase": 5,
+  "text": "Laws, electoral systems and government structures defined in validated data files"
+ },
+ {
+  "id": "ARQ-09",
+  "phase": 10,
+  "text": "Generative AI behind a replaceable interface: none, a local model or an external service"
+ }
+]

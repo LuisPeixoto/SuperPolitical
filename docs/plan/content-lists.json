@@ -1,0 +1,1268 @@
+[
+ {
+  "section": "2. Political career",
+  "list": "Municipal offices",
+  "items": "Councillor, deputy mayor, mayor",
+  "requirements": [
+   "PER-06"
+  ]
+ },
+ {
+  "section": "2. Political career",
+  "list": "State offices",
+  "items": "State deputy, deputy governor, governor",
+  "requirements": [
+   "PER-06"
+  ]
+ },
+ {
+  "section": "2. Political career",
+  "list": "National offices",
+  "items": "Federal deputy, senator, minister, vice-president, president",
+  "requirements": [
+   "PER-06"
+  ]
+ },
+ {
+  "section": "2. Political career",
+  "list": "International offices",
+  "items": "Diplomatic representative, secretary of an international organization",
+  "requirements": [
+   "PER-06"
+  ]
+ },
+ {
+  "section": "2. Political career",
+  "list": "Building a career",
+  "items": "Leave anonymity, build reputation and recognition, join or create a party, take part in social movements, form alliances, build an electoral base",
+  "requirements": [
+   "PER-07",
+   "PER-11",
+   "ELE-02"
+  ]
+ },
+ {
+  "section": "2. Political career",
+  "list": "Running and governing",
+  "items": "Elections and re-elections, parliamentary support, debates and interviews, political crises",
+  "requirements": [
+   "ELE-06",
+   "GOV-06"
+  ]
+ },
+ {
+  "section": "2. Political career",
+  "list": "Falls and returns",
+  "items": "Investigations and cases, impeachment or removal, electoral defeat and return, retirement, international offices",
+  "requirements": [
+   "PER-09",
+   "PER-10",
+   "LEI-11"
+  ]
+ },
+ {
+  "section": "2. Political career",
+  "list": "Other paths",
+  "items": "A business person who becomes mayor, governor and president; an independent candidate where the law allows",
+  "requirements": [
+   "PER-06"
+  ]
+ },
+ {
+  "section": "3. Campaigns and elections",
+  "list": "Preparation",
+  "items": "Visual identity, slogan, proposals, platform, running mate, team, hiring professionals",
+  "requirements": [
+   "ELE-06",
+   "ELE-12"
+  ]
+ },
+ {
+  "section": "3. Campaigns and elections",
+  "list": "Activities",
+  "items": "Communication strategy, advertising, rallies, public events, debates, interviews, press conferences, visits to cities and regions, digital campaign",
+  "requirements": [
+   "ELE-06",
+   "ELE-12"
+  ]
+ },
+ {
+  "section": "3. Campaigns and elections",
+  "list": "Money and support",
+  "items": "Campaign finance; donations from people and companies; support from parties, unions and organizations; polls and voting intention",
+  "requirements": [
+   "ELE-05",
+   "ELE-07"
+  ]
+ },
+ {
+  "section": "3. Campaigns and elections",
+  "list": "Rules",
+  "items": "Municipal, state and national elections; proportional and majority systems; first and second rounds; coalitions and federations; electoral quota",
+  "requirements": [
+   "ELE-08"
+  ]
+ },
+ {
+  "section": "3. Campaigns and elections",
+  "list": "Vote and result",
+  "items": "Abstention, blank and null votes; live count; results by municipality, district and region",
+  "requirements": [
+   "ELE-09"
+  ]
+ },
+ {
+  "section": "3. Campaigns and elections",
+  "list": "Integrity",
+  "items": "Recount, contest, oversight, fraud, investigation, government transition",
+  "requirements": [
+   "ELE-10",
+   "ELE-11"
+  ]
+ },
+ {
+  "section": "3. Campaigns and elections",
+  "list": "Voter profile",
+  "items": "Preferences, interests, voting history, income, region, education, perception of candidates",
+  "requirements": [
+   "ELE-04"
+  ]
+ },
+ {
+  "section": "4. Public administration",
+  "list": "Executive",
+  "items": "Presidency or head of the executive, ministries and departments, governors and mayors, vice-presidency and deputy governors, advisors and chiefs of staff",
+  "requirements": [
+   "GOV-01",
+   "GOV-02"
+  ]
+ },
+ {
+  "section": "4. Public administration",
+  "list": "Bodies",
+  "items": "Regulators, state companies, autarchies, foundations, government agencies, security forces",
+  "requirements": [
+   "GOV-04",
+   "GOV-09"
+  ]
+ },
+ {
+  "section": "4. Public administration",
+  "list": "Other powers and control",
+  "items": "Legislature, judiciary, audit courts",
+  "requirements": [
+   "LEI-07",
+   "LEI-10"
+  ]
+ },
+ {
+  "section": "4. Public administration",
+  "list": "Running the team",
+  "items": "Appoint, choose by skill or influence, dismiss, share responsibilities, set budgets, follow performance, investigate irregularities, manage internal disputes, create, merge or close ministries",
+  "requirements": [
+   "GOV-02",
+   "GOV-03",
+   "GOV-04",
+   "GOV-05",
+   "GOV-08"
+  ]
+ },
+ {
+  "section": "4. Public administration",
+  "list": "Governability",
+  "items": "Negotiate with parties, build majorities and coalitions, distribute support, negotiate amendments and bills, manage the opposition, face obstruction, negotiate with governors and mayors, handle institutional crises",
+  "requirements": [
+   "GOV-06",
+   "GOV-07",
+   "GOV-10"
+  ]
+ },
+ {
+  "section": "5. Legislation",
+  "list": "Types",
+  "items": "Constitution, constitutional amendment, ordinary law, complementary law, decree, provisional measure, regulation, ordinance, resolution, international treaty",
+  "requirements": [
+   "LEI-02"
+  ]
+ },
+ {
+  "section": "5. Legislation",
+  "list": "Actions",
+  "items": "Create, change, repeal, regulate",
+  "requirements": [
+   "LEI-12"
+  ]
+ },
+ {
+  "section": "5. Legislation",
+  "list": "Process",
+  "items": "Identify the problem, draft, introduce, technical and legal analysis, committees, political negotiation, vote, approval or rejection, sanction or veto, regulation and oversight",
+  "requirements": [
+   "LEI-03"
+  ]
+ },
+ {
+  "section": "5. Legislation",
+  "list": "Effects",
+  "items": "Society, economic sectors, public accounts, government popularity",
+  "requirements": [
+   "LEI-01",
+   "LEI-05"
+  ]
+ },
+ {
+  "section": "5. Legislation",
+  "list": "The 12 areas",
+  "items": "Economy (taxes, tariffs, incentives); education (schools, universities, grants); health (public system, hospitals, medicines); safety (police, prisons); labour (minimum wage, hours, rights); environment (emissions, deforestation); infrastructure (roads, railways, energy); technology (AI, privacy, regulation); justice (penal code, procedure); housing (rents, social housing); agriculture (subsidies, exports); defence (military service, budget)",
+  "requirements": [
+   "LEI-04"
+  ]
+ },
+ {
+  "section": "6. Corruption and investigations",
+  "list": "Practices",
+  "items": "Embezzlement, overbilling, rigged tenders, nepotism, influence peddling, irregular campaign finance, money laundering, slush funds, buying political support, favouring companies, conflicts of interest, corruption in state companies",
+  "requirements": [
+   "LEI-09",
+   "LEI-13"
+  ]
+ },
+ {
+  "section": "6. Corruption and investigations",
+  "list": "Oversight",
+  "items": "Investigative police, prosecutors, judiciary, audit courts, comptrollers, investigative press, parliamentary inquiries",
+  "requirements": [
+   "LEI-07",
+   "LEI-10"
+  ]
+ },
+ {
+  "section": "6. Corruption and investigations",
+  "list": "Consequences",
+  "items": "Loss of popularity and allies, investigations, cases, fines and repayment, prison, removal, impeachment, institutional crisis, international sanctions",
+  "requirements": [
+   "LEI-11",
+   "LEI-14"
+  ]
+ },
+ {
+  "section": "6. Corruption and investigations",
+  "list": "The player's stance",
+  "items": "Ethical, negligent or corrupt, always with risks and consequences",
+  "requirements": [
+   "LEI-10",
+   "LEI-11"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "Public finance: revenue and spending",
+  "items": "Yearly budget, revenue and spending, collection, federal, state and municipal taxes, mandatory and discretionary spending, public investment, transfers, pensions, payroll",
+  "requirements": [
+   "ECO-02",
+   "ECO-03",
+   "ECO-14"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "Public finance: debt",
+  "items": "Domestic and foreign debt, interest, deficit and surplus, bond issues, reserves, borrowing capacity, sovereign rating",
+  "requirements": [
+   "ECO-02",
+   "ECO-09",
+   "ECO-14"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "Monetary policy",
+  "items": "Base rate, inflation, deflation, money issue and supply, credit, bank reserves, reserve requirements, currency intervention, central bank independence, inflation targets, market expectations, monetary stability",
+  "requirements": [
+   "ECO-04",
+   "ECO-05"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "Financial market",
+  "items": "Stock exchange, shares, bonds, investment funds, commercial and investment banks, insurers, pension funds, property, currency, commodities, cryptocurrencies, foreign investment",
+  "requirements": [
+   "ECO-10",
+   "ECO-11"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "Company data",
+  "items": "Name and identity, sector, owners, capital, staff, revenue, costs, profit or loss, debts, assets, branches, capacity, market share, exports and imports, investment, risk of failure",
+  "requirements": [
+   "ECO-06"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "Life of companies",
+  "items": "Born, grow, compete, merge, buy competitors, face regulators, fail",
+  "requirements": [
+   "ECO-07"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "The 19 indicators",
+  "items": "Nominal and real GDP, GDP per person, growth, inflation, unemployment, average income, minimum wage, purchasing power, productivity, trade balance, exports, imports, exchange rate, debt to GDP, foreign investment, household consumption, national savings, income inequality, business confidence",
+  "requirements": [
+   "ECO-13"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "Effects of budget decisions",
+  "items": "Future costs, multiplier effects, extra revenue, fiscal consequences",
+  "requirements": [
+   "ECO-03"
+  ]
+ },
+ {
+  "section": "7. Economy and finance",
+  "list": "Budget sectors, with the example values of the idea (R$ billions)",
+  "items": "Health 250, education 220, social assistance 180, infrastructure 120, defence 100, safety 85, administration 60, science and technology 35; the game adapts them to each economy",
+  "requirements": [
+   "ECO-03"
+  ]
+ },
+ {
+  "section": "8. Diplomacy",
+  "list": "Cooperation",
+  "items": "Friendship, military alliances, economic agreements, trade treaties, technology cooperation, energy agreements, defence treaties, multilateral talks",
+  "requirements": [
+   "GEO-02",
+   "GEO-03"
+  ]
+ },
+ {
+  "section": "8. Diplomacy",
+  "list": "Conflict",
+  "items": "Rivalry, economic sanctions, trade embargoes, territorial disputes, diplomatic recognition, breaking relations, expelling diplomats",
+  "requirements": [
+   "GEO-04",
+   "GEO-07"
+  ]
+ },
+ {
+  "section": "8. Diplomacy",
+  "list": "Organizations",
+  "items": "UN, NATO, European Union, Mercosur, BRICS, WTO, IMF, World Bank, OAS, African Union",
+  "requirements": [
+   "GEO-05"
+  ]
+ },
+ {
+  "section": "8. Diplomacy",
+  "list": "Actions",
+  "items": "Appoint ambassadors, official visits, summits, negotiate treaties, take part in organizations, mediate conflicts, build alliances, ask for help, grant loans, offer humanitarian aid, join peace missions",
+  "requirements": [
+   "GEO-06",
+   "GEO-08",
+   "DEF-09"
+  ]
+ },
+ {
+  "section": "9. Conflicts and armed forces",
+  "list": "Origins",
+  "items": "Territorial interests, economic disputes, political tension, natural resources, strategic differences, diplomatic crises",
+  "requirements": [
+   "DEF-02"
+  ]
+ },
+ {
+  "section": "9. Conflicts and armed forces",
+  "list": "Types",
+  "items": "Conventional war, civil war, separatism, border dispute, coup, insurgency, terrorism, economic blockade, conflict over resources, trade war, proxy conflict, peacekeeping",
+  "requirements": [
+   "DEF-03",
+   "DEF-08",
+   "DEF-09"
+  ]
+ },
+ {
+  "section": "9. Conflicts and armed forces",
+  "list": "Forces",
+  "items": "Army, navy, air force, special forces, military intelligence, logistics, defence industry, bases, equipment, personnel, reservists, military service",
+  "requirements": [
+   "DEF-01",
+   "DEF-10"
+  ]
+ },
+ {
+  "section": "9. Conflicts and armed forces",
+  "list": "Management",
+  "items": "Budget, modernization, mobilization, readiness, territorial defence, borders, critical infrastructure, supply chain, strategic planning",
+  "requirements": [
+   "DEF-01",
+   "DEF-10"
+  ]
+ },
+ {
+  "section": "9. Conflicts and armed forces",
+  "list": "Ending and impact",
+  "items": "Ceasefire, peace treaties, reconstruction; humanitarian, economic, political and demographic impact",
+  "requirements": [
+   "DEF-05",
+   "DEF-06"
+  ]
+ },
+ {
+  "section": "10. Society and demographics",
+  "list": "Population traits",
+  "items": "Age, income, education, occupation, location, family, work, consumption, access to health and education, housing",
+  "requirements": [
+   "SOC-01"
+  ]
+ },
+ {
+  "section": "10. Society and demographics",
+  "list": "The 15 social indicators",
+  "items": "Total population, births, deaths, life expectancy, migration, unemployment, poverty, inequality, literacy, schooling, food security, sanitation, access to health, human development, social mobility",
+  "requirements": [
+   "SOC-02",
+   "SOC-13"
+  ]
+ },
+ {
+  "section": "10. Society and demographics",
+  "list": "Behaviour",
+  "items": "Satisfaction, trust in institutions, polarization, protests, strikes, social movements, demonstrations, support or rejection of reforms, opinion on leaders, radicalization, turnout",
+  "requirements": [
+   "SOC-04",
+   "SOC-05",
+   "SOC-12"
+  ]
+ },
+ {
+  "section": "11. Media and social networks",
+  "list": "Press",
+  "items": "Newspapers, magazines, television, radio, portals, journalists, columnists, influencers, news agencies, independent outlets",
+  "requirements": [
+   "MID-02",
+   "MID-04"
+  ]
+ },
+ {
+  "section": "11. Media and social networks",
+  "list": "Outlet data",
+  "items": "Editorial line, audience, credibility, economic interests, political position",
+  "requirements": [
+   "MID-02",
+   "MID-03"
+  ]
+ },
+ {
+  "section": "11. Media and social networks",
+  "list": "Social network",
+  "items": "Post, send photos and videos, make statements, share news, comment, like, follow politicians, follow trends, create hashtags, receive criticism, answer opponents, go live",
+  "requirements": [
+   "MID-05",
+   "MID-09"
+  ]
+ },
+ {
+  "section": "11. Media and social networks",
+  "list": "Example reactions",
+  "items": "A tax rise causes protests online; a presidential statement echoes abroad; an accusation causes a political crisis",
+  "requirements": [
+   "MID-06",
+   "MID-07"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Scales",
+  "items": "Planet, continents, countries, states and provinces, administrative regions, municipalities, districts, neighbourhoods, rural areas, industrial regions, economic zones, military territories",
+  "requirements": [
+   "MAP-01",
+   "MAP-07",
+   "DAD-02",
+   "DAD-08"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Seen up close",
+  "items": "Cities, roads, rivers, borders, facilities, infrastructure",
+  "requirements": [
+   "MAP-01",
+   "INF-03"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Municipality panel: identity and government",
+  "items": "Name, population, area, mayor, ruling party, governor, parliamentary representation, voting intention, political history",
+  "requirements": [
+   "MAP-02",
+   "DAD-04"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Municipality panel: economy and services",
+  "items": "GDP, income per person, unemployment, development index, tax revenue, spending, debt, companies, infrastructure, schools, hospitals, crime",
+  "requirements": [
+   "MAP-02",
+   "DAD-04"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Special views",
+  "items": "Heat map, population density, income distribution, migration and trade flows, territorial change, electoral results, political influence, resources, urban growth, conflict areas, economic projections",
+  "requirements": [
+   "MAP-05"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Real geography",
+  "items": "Borders, administrative divisions, relief, mountains, rivers, lakes, oceans, roads, railways, airports, ports, large cities, natural resources",
+  "requirements": [
+   "DAD-01",
+   "INF-05"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Views",
+  "items": "Political, geographic, topographic, satellite",
+  "requirements": [
+   "MAP-06"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Layers of V1",
+  "items": "Political (countries, states, municipalities, borders); economic (GDP, income, wealth, output); demographic (density); electoral (results, intention); social (poverty, education, health); infrastructure (roads, railways, airports)",
+  "requirements": [
+   "MAP-03"
+  ]
+ },
+ {
+  "section": "12. World map",
+  "list": "Layers that come with their systems",
+  "items": "Military (bases, forces); diplomatic (alliances, relations); trade (routes, ports); energy (plants, grids, resources); environmental (forests, biomes, pollution); safety (crime, incidents); logistics (flow of goods, transport)",
+  "requirements": [
+   "MAP-04"
+  ]
+ },
+ {
+  "section": "13. Autonomous world",
+  "list": "What every country has",
+  "items": "Government, head of state, head of government, ministers, parliament, parties, opposition, central bank, armed forces, companies, population, budget, foreign policy, strategic goals",
+  "requirements": [
+   "GEO-01"
+  ]
+ },
+ {
+  "section": "13. Autonomous world",
+  "list": "Kinds of character",
+  "items": "Politicians, presidents, ministers, deputies, senators, governors, mayors, business people, executives, workers, journalists, diplomats, military, judges, scientists, teachers, activists, influencers, union leaders",
+  "requirements": [
+   "PER-02"
+  ]
+ },
+ {
+  "section": "13. Autonomous world",
+  "list": "Character data",
+  "items": "Identity, age, profession, education, personality, ideology, goals, relationships, work history, wealth, reputation, interests, skills, ambitions",
+  "requirements": [
+   "PER-02"
+  ]
+ },
+ {
+  "section": "13. Autonomous world",
+  "list": "Life of a character",
+  "items": "Be born, grow, study, work, get rich, lose wealth, enter politics, win offices, die",
+  "requirements": [
+   "PER-03"
+  ]
+ },
+ {
+  "section": "13. Autonomous world",
+  "list": "Test chain: political and economic crisis",
+  "items": "Economic crisis, unemployment, discontent, stronger opposition, opposition wins in the states, conflict with the federal government, tax reform blocked, investment falls, deeper recession",
+  "requirements": [
+   "MUN-04",
+   "SIM-08"
+  ]
+ },
+ {
+  "section": "13. Autonomous world",
+  "list": "Test chain: innovation",
+  "items": "New technology, productivity gain, competitors lose market, layoffs in the sector, pressure for regulation, new industry, more competitive country",
+  "requirements": [
+   "MUN-04",
+   "MUN-07"
+  ]
+ },
+ {
+  "section": "14. Work and professions",
+  "list": "Professions",
+  "items": "Medicine, engineering, law, technology, education, management, economics, agriculture, industry, commerce, communication, security, politics, diplomacy, research",
+  "requirements": [
+   "PER-01",
+   "PER-08"
+  ]
+ },
+ {
+  "section": "14. Work and professions",
+  "list": "Looking for a job",
+  "items": "Write a résumé, record experience, search openings, apply, interview, be hired, receive offers, negotiate pay, take public exams, work in the public sector",
+  "requirements": [
+   "PER-08"
+  ]
+ },
+ {
+  "section": "14. Work and professions",
+  "list": "Growing",
+  "items": "Resign, be dismissed, be promoted, change profession, specialize, open a company, build a professional reputation",
+  "requirements": [
+   "PER-08",
+   "PER-12",
+   "ECO-12"
+  ]
+ },
+ {
+  "section": "14. Work and professions",
+  "list": "Example path",
+  "items": "Parliamentary aide, city hall employee, municipal secretary, candidate",
+  "requirements": [
+   "PER-06"
+  ]
+ },
+ {
+  "section": "14. Work and professions",
+  "list": "What drives progress",
+  "items": "Skill, reputation, relationships, opportunity, political context",
+  "requirements": [
+   "PER-07",
+   "PER-12"
+  ]
+ },
+ {
+  "section": "15. Parties and ideologies",
+  "list": "Party data",
+  "items": "Name, acronym, symbol, founding, ideology, president, members, funding, seats, governments held, alliances, electoral history, popularity",
+  "requirements": [
+   "ELE-01"
+  ]
+ },
+ {
+  "section": "15. Parties and ideologies",
+  "list": "Spectrum",
+  "items": "Left, centre-left, centre, centre-right, right",
+  "requirements": [
+   "ELE-03"
+  ]
+ },
+ {
+  "section": "15. Parties and ideologies",
+  "list": "Currents",
+  "items": "Liberalism, conservatism, socialism, social democracy, libertarianism, nationalism, environmentalism, others",
+  "requirements": [
+   "ELE-03"
+  ]
+ },
+ {
+  "section": "16. Infrastructure",
+  "list": "Transport and logistics",
+  "items": "Roads, railways, metros, airports, ports, logistics centres, industrial centres",
+  "requirements": [
+   "INF-04"
+  ]
+ },
+ {
+  "section": "16. Infrastructure",
+  "list": "Services and networks",
+  "items": "Hospitals, schools, universities, housing, sanitation, water, electricity, telecommunications, internet",
+  "requirements": [
+   "INF-04",
+   "SOC-06",
+   "SOC-08"
+  ]
+ },
+ {
+  "section": "16. Infrastructure",
+  "list": "Stages of a work",
+  "items": "Project, feasibility study, licensing, budget, tender, contract, construction, inspection, delays, extra costs, maintenance, delivery and operation",
+  "requirements": [
+   "INF-01",
+   "INF-02"
+  ]
+ },
+ {
+  "section": "17. Energy, resources and environment",
+  "list": "Resources",
+  "items": "Oil, natural gas, coal, uranium, iron, gold, copper, lithium, rare earths, water, farmland, forests, fisheries",
+  "requirements": [
+   "INF-05"
+  ]
+ },
+ {
+  "section": "17. Energy, resources and environment",
+  "list": "Energy sources",
+  "items": "Hydro, solar, wind, nuclear, thermal, biomass, natural gas, coal",
+  "requirements": [
+   "INF-06"
+  ]
+ },
+ {
+  "section": "17. Energy, resources and environment",
+  "list": "Environmental policy",
+  "items": "Deforestation, reforestation, carbon emissions, pollution, preservation, climate change, licensing, energy transition, carbon market, waste",
+  "requirements": [
+   "INF-07",
+   "INF-08",
+   "INF-09"
+  ]
+ },
+ {
+  "section": "18. Justice and institutions",
+  "list": "Institutions",
+  "items": "Each country's constitution, separation of powers, courts, supreme court, electoral, labour and criminal courts, prosecutors, public defenders, investigative police, prisons",
+  "requirements": [
+   "LEI-07",
+   "LEI-15"
+  ]
+ },
+ {
+  "section": "18. Justice and institutions",
+  "list": "Procedures",
+  "items": "Cases, investigations, appeals, trials, precedents, fundamental rights",
+  "requirements": [
+   "LEI-07",
+   "LEI-08",
+   "LEI-15"
+  ]
+ },
+ {
+  "section": "18. Justice and institutions",
+  "list": "Limits of power",
+  "items": "Legality, institutional powers, the possibility of contesting",
+  "requirements": [
+   "GOV-01",
+   "LEI-06"
+  ]
+ },
+ {
+  "section": "19. Public safety",
+  "list": "Indicators",
+  "items": "Homicide, robbery, theft, financial crime, drug trafficking, organized crime, domestic violence, corruption, cybercrime, crime by territory",
+  "requirements": [
+   "SOC-09"
+  ]
+ },
+ {
+  "section": "19. Public safety",
+  "list": "Management",
+  "items": "Police budget, staff, equipment, investigation, intelligence, prisons, prevention, social policy, integration between institutions, borders",
+  "requirements": [
+   "SOC-10"
+  ]
+ },
+ {
+  "section": "20. Health and education",
+  "list": "Health: structure",
+  "items": "Public and private hospitals, clinics, health centres, doctors and staff, beds, medicines, health plans, research",
+  "requirements": [
+   "SOC-06",
+   "SOC-14"
+  ]
+ },
+ {
+  "section": "20. Health and education",
+  "list": "Health: results",
+  "items": "Queues, vaccination, diseases, epidemics and pandemics, infant mortality, life expectancy",
+  "requirements": [
+   "SOC-02",
+   "SOC-06",
+   "SOC-07"
+  ]
+ },
+ {
+  "section": "20. Health and education",
+  "list": "Education: structure",
+  "items": "Public and private schools, universities, technical institutes, teachers, students, vocational training, grants, university funding, research",
+  "requirements": [
+   "SOC-08",
+   "SOC-15"
+  ]
+ },
+ {
+  "section": "20. Health and education",
+  "list": "Education: results",
+  "items": "Dropout, literacy, performance",
+  "requirements": [
+   "SOC-08",
+   "SOC-13"
+  ]
+ },
+ {
+  "section": "21. Migration",
+  "list": "Movements",
+  "items": "Immigration, emigration, migration between states and cities, refugees, brain drain, humanitarian crises, urban growth, rural exodus",
+  "requirements": [
+   "SOC-03",
+   "SOC-16"
+  ]
+ },
+ {
+  "section": "21. Migration",
+  "list": "Policies",
+  "items": "Naturalization, border control, migration policy, attracting professionals",
+  "requirements": [
+   "SOC-11"
+  ]
+ },
+ {
+  "section": "21. Migration",
+  "list": "Reasons",
+  "items": "Opportunity, pay, safety, quality of life, stability",
+  "requirements": [
+   "SOC-03"
+  ]
+ },
+ {
+  "section": "22. Intelligence and espionage",
+  "list": "Analysis",
+  "items": "National services, threat analysis, risk monitoring, assessment of foreign governments, strategic reports, economic intelligence, political stability",
+  "requirements": [
+   "DEF-07"
+  ]
+ },
+ {
+  "section": "22. Intelligence and espionage",
+  "list": "Operations and protection",
+  "items": "Espionage abroad, counterintelligence, institutional security, protection of information, cyber security",
+  "requirements": [
+   "DEF-11",
+   "DEF-12",
+   "DEF-13"
+  ]
+ },
+ {
+  "section": "22. Intelligence and espionage",
+  "list": "Limited knowledge",
+  "items": "Reports with variable reliability; the government does not know everything that happens",
+  "requirements": [
+   "DEF-07",
+   "SIM-07"
+  ]
+ },
+ {
+  "section": "23. Events and crises",
+  "list": "Economic",
+  "items": "International crisis, failure of large companies, discovery of mineral reserves, energy and food crises",
+  "requirements": [
+   "MUN-04",
+   "INF-05",
+   "INF-06"
+  ]
+ },
+ {
+  "section": "23. Events and crises",
+  "list": "Natural and health",
+  "items": "Disasters, earthquakes, floods, droughts, forest fires, epidemics",
+  "requirements": [
+   "MUN-05",
+   "INF-08",
+   "SOC-07"
+  ]
+ },
+ {
+  "section": "23. Events and crises",
+  "list": "Political and social",
+  "items": "Protests, national strikes, diplomatic crises, scandals, snap elections, falls of government, revolutions",
+  "requirements": [
+   "MUN-04",
+   "MUN-06",
+   "SOC-05"
+  ]
+ },
+ {
+  "section": "23. Events and crises",
+  "list": "Science and technology",
+  "items": "Scientific discoveries, technological advances",
+  "requirements": [
+   "MUN-07"
+  ]
+ },
+ {
+  "section": "24. Time",
+  "list": "Controls",
+  "items": "Pause, normal speed, fast speed, advance by days, weeks, months and years",
+  "requirements": [
+   "MUN-02"
+  ]
+ },
+ {
+  "section": "24. Time",
+  "list": "Historical simulation",
+  "items": "Start in different periods; follow elections, governments, borders, economy, technology, demographics and society",
+  "requirements": [
+   "MOD-05",
+   "MUN-06",
+   "MUN-07"
+  ]
+ },
+ {
+  "section": "24. Time",
+  "list": "Calendar of each country",
+  "items": "Terms, elections, fiscal periods, legislatures",
+  "requirements": [
+   "SIM-04"
+  ]
+ },
+ {
+  "section": "25. Interface",
+  "list": "Main screen, top",
+  "items": "Name, state of the simulation, country and year, date and time, GDP, inflation, unemployment, popularity",
+  "requirements": [
+   "INT-03"
+  ]
+ },
+ {
+  "section": "25. Interface",
+  "list": "Main screen, centre",
+  "items": "Country map with shortcuts to politics, economy, elections, military, infrastructure and population",
+  "requirements": [
+   "MAP-01",
+   "MAP-03"
+  ]
+ },
+ {
+  "section": "25. Interface",
+  "list": "Main screen, news",
+  "items": "Latest events, such as votes in parliament, market highs and protests",
+  "requirements": [
+   "MID-01"
+  ]
+ },
+ {
+  "section": "25. Interface",
+  "list": "Visual guidelines",
+  "items": "Map on most of the screen, dark interface, contextual panels, interactive charts, modern type, consistent icons, smooth animation, live indicators, clear hierarchy, a lot of information without visual noise",
+  "requirements": [
+   "INT-01",
+   "INT-05"
+  ]
+ },
+ {
+  "section": "25. Interface",
+  "list": "Navigation",
+  "items": "World, government, politics, economy, society, diplomacy, defence, business, news, character, statistics, settings",
+  "requirements": [
+   "INT-02"
+  ]
+ },
+ {
+  "section": "26. Reports",
+  "list": "Reports",
+  "items": "Economic, fiscal, political, electoral, demographic, social; military, diplomatic, business, environmental, infrastructure",
+  "requirements": [
+   "REL-01",
+   "REL-02"
+  ]
+ },
+ {
+  "section": "26. Reports",
+  "list": "Comparisons",
+  "items": "Between countries, between governments, over time, charts, regional indicators",
+  "requirements": [
+   "REL-03"
+  ]
+ },
+ {
+  "section": "26. Reports",
+  "list": "Analysis",
+  "items": "Projections, international rankings, correlation between indicators, trends",
+  "requirements": [
+   "REL-06",
+   "REL-07"
+  ]
+ },
+ {
+  "section": "26. Reports",
+  "list": "History",
+  "items": "Decisions and consequences; everything that happened in the world",
+  "requirements": [
+   "REL-04",
+   "REL-05"
+  ]
+ },
+ {
+  "section": "27. Agents",
+  "list": "Agents",
+  "items": "Politician, voter, business person, worker, journalist, diplomat, military, government, central bank, institution: each with goals, limits, information, preferences and the power to decide",
+  "requirements": [
+   "PER-02",
+   "ELE-04",
+   "ECO-07",
+   "PER-08",
+   "MID-04",
+   "GEO-06",
+   "DEF-01",
+   "GEO-01",
+   "ECO-04",
+   "LEI-07"
+  ]
+ },
+ {
+  "section": "27. Agents",
+  "list": "Behaviours used as test cases",
+  "items": "A minister disagrees with the president; a mayor is pressed by local business; a deputy changes position; a business person invests abroad; a journalist investigates a scandal; a party replaces its leader; a president proposes an alliance; a voter changes their mind",
+  "requirements": [
+   "SIM-06",
+   "SIM-07"
+  ]
+ },
+ {
+  "section": "28. Personalization",
+  "list": "Character",
+  "items": "Name, looks, nationality, first profession, education, ideology, personal goals",
+  "requirements": [
+   "PER-01"
+  ]
+ },
+ {
+  "section": "28. Personalization",
+  "list": "What the player builds",
+  "items": "Party, companies, wealth, alliances, style of government, policies, their own scenarios",
+  "requirements": [
+   "ELE-02",
+   "ECO-12",
+   "GOV-02",
+   "LEI-12",
+   "MOD-06"
+  ]
+ },
+ {
+  "section": "29. Game modes",
+  "list": "Career and president",
+  "items": "Start as an ordinary person and build a path; or take over a country directly",
+  "requirements": [
+   "MOD-02"
+  ]
+ },
+ {
+  "section": "29. Game modes",
+  "list": "Business and diplomat",
+  "items": "Build companies in the world economy; or work in international relations",
+  "requirements": [
+   "MOD-04"
+  ]
+ },
+ {
+  "section": "29. Game modes",
+  "list": "Sandbox",
+  "items": "Control countries, governments, laws, economies and events",
+  "requirements": [
+   "MOD-03"
+  ]
+ },
+ {
+  "section": "29. Game modes",
+  "list": "Observer",
+  "items": "Follow the world without interfering",
+  "requirements": [
+   "MOD-01"
+  ]
+ },
+ {
+  "section": "29. Game modes",
+  "list": "Historical",
+  "items": "Start on a historical date",
+  "requirements": [
+   "MOD-05"
+  ]
+ },
+ {
+  "section": "29. Game modes",
+  "list": "Scenario editor",
+  "items": "Create countries, people, conflicts, parties and starting conditions",
+  "requirements": [
+   "MOD-06"
+  ]
+ },
+ {
+  "section": "30. Multiplayer",
+  "list": "What it allows",
+  "items": "Many players in the same world, each with a country or office; negotiation, alliances and treaties between people; economic competition; elections between players; players' companies; international organizations; persistent servers that keep going with everyone offline",
+  "requirements": [
+   "MOD-07"
+  ]
+ },
+ {
+  "section": "31. Technology and data",
+  "list": "Core of the engine",
+  "items": "Time, economy, population, agents, companies, governments, elections, institutions, diplomacy, conflicts, events, geography",
+  "requirements": [
+   "ARQ-01",
+   "SIM-14"
+  ]
+ },
+ {
+  "section": "31. Technology and data",
+  "list": "Scales",
+  "items": "Individual agents, population groups, statistical models, detail near the player, aggregation far away, updates by event and by interval",
+  "requirements": [
+   "SIM-01",
+   "SIM-02"
+  ]
+ },
+ {
+  "section": "31. Technology and data",
+  "list": "Performance",
+  "items": "Asynchronous processing, parallelism, selective updates, cache, event-driven simulation, optimized geographic queries, map streaming, geographic and visual level of detail, monitoring",
+  "requirements": [
+   "ARQ-03",
+   "ARQ-04",
+   "ARQ-05",
+   "ARQ-06",
+   "NF-01",
+   "NF-02",
+   "NF-03",
+   "NF-04"
+  ]
+ },
+ {
+  "section": "31. Technology and data",
+  "list": "Persistence",
+  "items": "Incremental writes, automatic saves, recovery, history over time",
+  "requirements": [
+   "ARQ-07",
+   "NF-05",
+   "NF-07",
+   "REL-04"
+  ]
+ },
+ {
+  "section": "33. What makes it different",
+  "list": "A history of its own until 2050",
+  "items": "Brazil as a power, a new economic bloc, a Brazilian company as world leader, regime changes, new borders, new technologies, new generations of politicians: examples of what can arise",
+  "requirements": [
+   "MUN-06",
+   "MUN-07",
+   "PER-05"
+  ]
+ },
+ {
+  "section": "33. What makes it different",
+  "list": "Biography",
+  "items": "Birth, education, family, work history, political career, wealth, relationships, achievements, scandals, investigations, terms, electoral history, legacy",
+  "requirements": [
+   "PER-04"
+  ]
+ },
+ {
+  "section": "33. What makes it different",
+  "list": "Genealogy",
+  "items": "Children, heirs, successors, influential families",
+  "requirements": [
+   "PER-05"
+  ]
+ },
+ {
+  "section": "33. What makes it different",
+  "list": "Lobby groups",
+  "items": "Companies, unions, trade associations, environmental organizations, banks, industries, farming, international organizations, pressure groups",
+  "requirements": [
+   "MID-08"
+  ]
+ },
+ {
+  "section": "33. What makes it different",
+  "list": "Requests to advisors",
+  "items": "Legal opinion, economic analysis, electoral strategy, intelligence report, diplomatic assessment, budget planning, popularity analysis",
+  "requirements": [
+   "IA-01",
+   "IA-02"
+  ]
+ },
+ {
+  "section": "33. What makes it different",
+  "list": "Questions forecasts must answer",
+  "items": "What happens if taxes go up; the impact of cutting rates; privatizing a state company; the cost of a railway; how a war would affect GDP; raising the minimum wage; how to cut unemployment; the effect of a pension reform",
+  "requirements": [
+   "REL-06"
+  ]
+ },
+ {
+  "section": "35. Extra modules",
+  "list": "Modules",
+  "items": "Religion and cultural institutions, tourism, sports, patents and discoveries, telecommunications, housing market, urban mobility, retail, property, culture",
+  "requirements": [
+   "EXT-01"
+  ]
+ },
+ {
+  "section": "35. Extra modules",
+  "list": "Modules that already have a home",
+  "items": "Technology by country, banking, natural disasters, supply chains, scientific development, pensions",
+  "requirements": [
+   "MUN-07",
+   "ECO-10",
+   "MUN-05",
+   "ECO-08",
+   "SOC-15",
+   "ECO-02"
+  ]
+ },
+ {
+  "section": "37. World coverage",
+  "list": "Territories",
+  "items": "Recognized countries and territories with special status, continents, states, provinces, departments, regions, districts, cities, capitals, subdivisions with available data, dependencies, autonomous regions, islands, overseas territories",
+  "requirements": [
+   "DAD-01",
+   "DAD-02",
+   "DAD-08"
+  ]
+ },
+ {
+  "section": "37. World coverage",
+  "list": "Municipality data",
+  "items": "Official name, country, state, population, area, density, mayor, ruling party, electoral history; GDP, revenue, spending, debt, collection, unemployment, income, companies, activities, industry and farming; development index, crime, infrastructure, schools, hospitals",
+  "requirements": [
+   "DAD-04"
+  ]
+ },
+ {
+  "section": "37. World coverage",
+  "list": "Interaction",
+  "items": "Click any city; see indicators, leaders, companies, economy and history; follow elections, works, population, investment, crises and local events; compare with other cities",
+  "requirements": [
+   "DAD-07",
+   "MAP-02",
+   "INF-03",
+   "REL-03",
+   "REL-04"
+  ]
+ },
+ {
+  "section": "37. World coverage",
+  "list": "City autonomy",
+  "items": "Administration, budget, revenue and spending, services, activity, jobs, population, local problems, urban development, representation",
+  "requirements": [
+   "SIM-03"
+  ]
+ },
+ {
+  "section": "37. World coverage",
+  "list": "Fundamental rule",
+  "items": "No region is left out for being small, sparsely populated or economically irrelevant",
+  "requirements": [
+   "DAD-01",
+   "DAD-05"
+  ]
+ }
+]
