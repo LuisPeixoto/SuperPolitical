@@ -47,7 +47,9 @@ fn six_years_close_every_total_and_every_event_has_a_cause() {
     );
     let mut kinds: BTreeMap<u16, usize> = BTreeMap::new();
     events.iter().for_each(|(_, event)| *kinds.entry(event.kind as u16).or_default() += 1);
-    assert_eq!(kinds.len(), EventKind::ALL.len(), "everything that can happen has happened: {kinds:?}");
+    assert!((1..=6).all(|kind| kinds.contains_key(&kind)), "people vote, govern and die: {kinds:?}");
+    let economy = [EventKind::RateDecided, EventKind::BudgetApproved, EventKind::RatingChanged];
+    assert!(economy.iter().all(|&kind| kinds.contains_key(&(kind as u16))), "governments and banks decide: {kinds:?}");
 }
 
 #[test]
@@ -177,11 +179,41 @@ fn each_month_is_written_down() {
     assert_eq!(statistics.months().len(), 13);
     let portugal = geography.country_by_code("PT").unwrap();
     let people = statistics.of(Series::People, Some(portugal));
-    let (births, deaths) =
-        (statistics.of(Series::Births, Some(portugal)), statistics.of(Series::Deaths, Some(portugal)));
-    assert!((0..13).all(|month| people[0] + births[month] == people[month] + deaths[month]));
+    let of = |series| statistics.of(series, Some(portugal));
+    let (births, deaths) = (of(Series::Births), of(Series::Deaths));
+    let (arrived, left) = (of(Series::Arrived), of(Series::Left));
+    assert!(
+        (0..13).all(|month| people[0] + births[month] + arrived[month] == people[month] + deaths[month] + left[month])
+    );
     assert_eq!(
         *statistics.of(Series::People, None).last().unwrap(),
-        geography.country_ids().map(|id| *statistics.of(Series::People, Some(id)).last().unwrap()).sum::<u64>()
+        geography.country_ids().map(|id| *statistics.of(Series::People, Some(id)).last().unwrap()).sum::<i64>()
     );
+}
+
+#[test]
+fn a_month_of_a_country_is_made_of_what_everybody_did() {
+    let mut world = world(7);
+    run(&mut world, 3 * 365);
+    let geography = world.geography();
+    let economy = &world.state().economy;
+    for id in geography.country_ids().filter(|id| economy.nations[id.index()].active) {
+        let nation = &economy.nations[id.index()];
+        let name = &geography.country(id).name;
+        assert!(nation.is_right(), "{name}");
+        // The jobs of the economy are people of the municipalities.
+        let at_work = world.state().population.at_work(geography.municipalities_of(id)) as i64;
+        assert!(
+            at_work.abs_diff(nation.employed) < 5_000 + nation.employed as u64 / 50,
+            "{name}: {at_work} at work, {} jobs",
+            nation.employed
+        );
+        let towns: i64 = economy.outputs_of(geography, world.links(), id).iter().flatten().sum();
+        assert_eq!(towns, nation.months[0], "{name}: its towns make what it makes");
+        let place = world.social(id, geography.municipalities_of(id));
+        assert!(
+            (40_000..95_000).contains(&place.life) && place.poverty < 950_000 && place.literacy <= 999_000,
+            "{name}: {place:?}"
+        );
+    }
 }

@@ -12,7 +12,7 @@ use sp_core::{
     Because, CountryId, Date, Effect, EffectKind, Event, EventId, EventKind, EventLog, LocalityId, Memory,
     MunicipalityId, News, ONE, PersonId, Place, Random, Seed, Topic, apportion, ratio, scale,
 };
-use sp_economy::{Area, Around, Economy, Links, Outside, Sector};
+use sp_economy::{Area, Around, Companies, Economy, Links, Outside, Sector};
 use sp_geo::{Field, Geography};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
@@ -35,13 +35,14 @@ pub struct State {
     pub people: People,
     pub offices: Offices,
     pub economy: Economy,
+    pub companies: Companies,
     pub society: Society,
     /// The last event of each topic in each country, where the next ones find their causes.
     pub memory: Memory,
     pub statistics: Statistics,
 }
 
-codec!(State { population, people, offices, economy, society, memory, statistics });
+codec!(State { population, people, offices, economy, companies, society, memory, statistics });
 
 /// What comes from the geography or from the state and would only take space in a game.
 struct Derived {
@@ -200,7 +201,12 @@ impl World {
         memory.note(None, Topic::Nature, BEGAN);
         let columns = Columns::of(&society);
         let statistics = Statistics::new(geography.countries.len());
-        let state = State { population, people, offices, economy, society, memory, statistics };
+        let companies =
+            Companies::new(&geography, &derived.links, &economy.nations, seed, start, &mut |country, random| {
+                let person = people.invent(&geography, country, (38, 78), start, BEGAN, random);
+                (person, people.name_parts(person).1)
+            });
+        let state = State { population, people, offices, economy, companies, society, memory, statistics };
         let mut world = Self {
             geography,
             package,
@@ -316,11 +322,14 @@ impl World {
     fn live_economy(&mut self) -> Vec<Conditions> {
         let (geography, derived) = (&*self.geography, &*self.derived);
         let around = around(geography, derived, &self.state, self.seed);
-        let State { economy, population, memory, .. } = &mut self.state;
+        let State { economy, memory, .. } = &mut self.state;
         let outside = Outside { around: &around, quality: &self.columns.quality };
         for news in economy.month(geography, &derived.links, self.seed, self.today, &outside) {
             news.write(&mut self.log, memory, self.today);
         }
+        self.compete();
+        let (geography, derived) = (&*self.geography, &*self.derived);
+        let State { economy, population, .. } = &mut self.state;
         let jobs: Vec<i64> = economy.nations.iter().map(|nation| nation.employed).collect();
         // Work is where towns do well.
         let pull: Vec<u16> = economy
@@ -336,6 +345,39 @@ impl World {
             .collect();
         population.employ(geography, &jobs, &pull);
         geography.country_ids().map(|id| conditions(geography, &self.state, id, self.seed, self.today)).collect()
+    }
+
+    /// A month of the companies with a name.
+    fn compete(&mut self) {
+        let geography = &*self.geography;
+        let State { economy, companies, people, memory, .. } = &mut self.state;
+        let (seed, today) = (self.seed, self.today);
+        // Somebody takes the place of an owner who died.
+        for company in companies.list.iter_mut().filter(|company| company.ended.is_none()) {
+            if company.owner.is_some_and(|owner| !people.is_alive(owner)) {
+                let origin = memory.of(Some(company.country), Topic::Companies);
+                let mut random = Random::new(seed, stream::COMPANIES, company.town.0 | 1 << 30, today);
+                company.owner = Some(people.invent(geography, company.country, (30, 60), today, origin, &mut random));
+            }
+        }
+        let rates: Vec<i64> = geography.country_ids().map(|id| economy.currency_of(geography, id).policy).collect();
+        let origins = memory.clone();
+        let news = companies.month(
+            geography,
+            &self.derived.links,
+            &mut economy.nations,
+            &rates,
+            seed,
+            today,
+            &mut |country, random| {
+                let origin = origins.of(Some(country), Topic::Production);
+                let person = people.invent(geography, country, (28, 60), today, origin, random);
+                (person, people.name_parts(person).1)
+            },
+        );
+        for item in news {
+            item.write(&mut self.log, memory, today);
+        }
     }
 
     /// A month of services, crime, mood, diseases and moves.
@@ -595,6 +637,9 @@ impl World {
         if !copy.state.economy.fits(&geography) || !bankers {
             return Err(WorldError::Inconsistent("its economy"));
         }
+        if !copy.state.companies.fits(&geography, copy.state.people.count()) {
+            return Err(WorldError::Inconsistent("its companies"));
+        }
         if !copy.state.society.fits(&geography) {
             return Err(WorldError::Inconsistent("its society"));
         }
@@ -657,6 +702,7 @@ impl World {
             faults.push(format!("{left} people left their countries and {arrived} arrived in others"));
         }
         faults.extend(state.economy.verify(geography));
+        faults.extend(state.companies.verify(geography, &state.economy.nations));
         for person in state.offices.holders().filter(|&person| !state.people.is_alive(person)) {
             faults.push(format!("{} died and still governs", state.people.name(geography, person)));
         }
@@ -812,7 +858,7 @@ fn conditions(geography: &Geography, state: &State, id: CountryId, seed: Seed, d
     // Twelve months back, or as many as the game has.
     let back = statistics.months().len().min(12) - 1;
     let before = |series: Series| statistics.ago(series, id, back);
-    let yearly = |change: i64| if back == 0 { 0 } else { change * 12 / (back as i64 + 1) };
+    let yearly = |change: i64| if back == 0 { 0 } else { change.clamp(-ONE, ONE) * 12 / (back as i64 + 1) };
     let income = |amount: i64, people: i64| scale(amount, 1_000_000, people.max(1));
     let earned = income(nation.income, now.people);
     let earned_before = income(before(Series::Income), before(Series::People)).max(1);

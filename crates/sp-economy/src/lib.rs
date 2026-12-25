@@ -3,6 +3,7 @@
 //! Shares, rates and indexes are counted in millionths. Nothing here uses floating point.
 
 pub mod book;
+pub mod companies;
 pub mod economy;
 pub mod links;
 pub mod locals;
@@ -12,6 +13,7 @@ pub mod sector;
 pub mod trade;
 
 pub use book::{Book, Debtor, Flow, Holder};
+pub use companies::{Companies, Company};
 pub use economy::{Economy, Outside};
 pub use links::Links;
 pub use locals::Locals;
