@@ -4,6 +4,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-25
+
+The world engine: the whole planet lives day by day, alone, from the command line. The app is the one of 0.1.0, because the map comes next.
+
+### Added
+
+- The real world in one file: 250 countries and territories, 3,826 regions, 100,904 municipalities and 237,904 places. Every value says its
+  source, year, method and confidence, and the parts always add up to the whole.
+- The 5,571 municipalities of Brazil with the population, area and production published by IBGE.
+- Everybody in 60 groups in each municipality, who are born, grow older, work and die, and people with a name in every office.
+- Elections, terms and fiscal years on the calendar of each country, and a permanent record where every event has a cause.
+- The same seed gives the same world on Windows, macOS and Linux, checked over thirty years at every push. A day takes about 4 ms.
+- Games in one file that survive being killed while saving, and that can show any day they have lived.
+- `superpolitical-cli`, to create worlds, live years, explain places, check games and measure speed.
+- Every place of the world drawn in the webview of the three systems, to choose how the map will be made.
+
 ## [0.1.0] - 2026-12-25
 
 The design system: the visual language of the game, in an app that opens on Windows, macOS and Linux. There is nothing to play yet.
