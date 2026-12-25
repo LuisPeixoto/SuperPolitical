@@ -94,6 +94,33 @@ jobs:
         if: runner.os == 'Windows'
         run: node apps/desktop/scripts/launch-check.mjs target/debug/superpolitical.exe
 
+  screens:
+    name: Screens in a browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Install the packages of the interface
+        working-directory: apps/desktop
+        run: npm ci
+      - name: Build the interface
+        working-directory: apps/desktop
+        run: npm run build
+      - name: Layout, access and likeness to the reference
+        working-directory: apps/desktop
+        run: npm run test:screens
+      - name: Keep the pictures when something differs
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: apps/desktop/tests/out
+
   dependencies:
     name: Dependencies
     runs-on: ubuntu-latest
