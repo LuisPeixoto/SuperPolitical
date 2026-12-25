@@ -4,6 +4,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The elections of the 40 countries with most people were checked against their laws and electoral authorities. Twelve of them had the default rule
+  until now. Nigeria, Ethiopia, Japan, Spain and others vote on their real days.
+- `inspect` shows when a country votes, for which office, and where that was read.
+- A rule in which the winner would wait almost a year to take office is refused when the data is built.
+- The world after thirty years is another one, and games created with 0.2.0 do not open with these data.
+
 ## [0.2.0] - 2026-12-25
 
 The world engine: the whole planet lives day by day, alone, from the command line. The app is the one of 0.1.0, because the map comes next.
