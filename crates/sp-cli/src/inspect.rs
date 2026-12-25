@@ -3,7 +3,7 @@
 use sp_core::{Date, Event, EventKind, Money, MunicipalityId, Place, RegionId};
 use sp_engine::World;
 use sp_geo::geography::Found;
-use sp_geo::{Confidence, Country, Field, Standing};
+use sp_geo::{Confidence, Country, Field, RuleOrigin, Standing};
 use sp_people::{AGES, Group, Sex};
 use sp_save::Game;
 
@@ -100,6 +100,18 @@ fn title(world: &World, found: Found) {
     }
 }
 
+fn known(origin: &RuleOrigin) {
+    let how = match origin.confidence {
+        Confidence::Official => "confirmed in",
+        Confidence::Estimated => "not confirmed, from",
+        Confidence::Generated => "nothing known, from the",
+    };
+    println!("        {how} {}", origin.source);
+    if !origin.note.is_empty() {
+        println!("        {}", origin.note);
+    }
+}
+
 /// When the country votes for each office, and how that is known.
 fn calendar(country: &Country, today: Date) {
     let offices = &country.offices;
@@ -113,8 +125,12 @@ fn calendar(country: &Country, today: Date) {
                 if rule.limit == 0 { "no limit of terms".into() } else { format!("{} in a row at most", rule.limit) };
             format!("every {} years, next {}, {limit}", vote.every, vote.after(today))
         });
-        println!("    {name:<15} {when}\n        {}: {} {}", origin.confidence.label(), origin.source, origin.note);
+        println!("    {name:<15} {when}");
+        known(origin);
     }
+    let (_, month, day) = offices.fiscal.in_year(today.year()).parts();
+    println!("    {:<15} begins on {day:02}/{month:02} (day/month)", "fiscal year");
+    offices.origins.last().iter().for_each(|origin| known(origin));
 }
 
 fn ages(world: &World, towns: std::ops::Range<usize>) {
