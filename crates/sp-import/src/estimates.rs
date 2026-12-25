@@ -7,7 +7,7 @@ use sp_core::number::{LOG_ONE, log2};
 use sp_core::{Rate, apportion};
 use sp_geo::{Confidence, Currency, Fact, Field, Geography, Measure, Method, MethodId, Vital};
 
-use crate::sources::{BrazilRow, CountryRow, Files, Indicator, Result, Row, indicator};
+use crate::sources::{BrazilRow, CountryRow, Files, Indicator, Result, Row, indicator, usual};
 
 /// Share of the revenue and of the spending of a country that goes through its municipalities, in percent.
 const LOCAL_BUDGET: i128 = 25;
@@ -68,7 +68,10 @@ impl Statistics {
         }
         let measures = Measure::ALL
             .iter()
-            .map(|measure| indicator(files, measure.code(), measure.places()))
+            .map(|measure| {
+                let read = if *measure == Measure::NetMigration { usual } else { indicator };
+                read(files, measure.code(), measure.places())
+            })
             .collect::<Result<Vec<_>>>()?;
         let mut middle = HashMap::new();
         for (&code, table) in &tables {
@@ -126,6 +129,15 @@ impl Statistics {
             .zip(&self.measures)
             .map(|(measure, table)| {
                 let code = measure.code();
+                if let Some(&(value, _)) = table.get(&country.code).filter(|_| *measure == Measure::NetMigration) {
+                    let method = methods.id(
+                        &format!("World Bank, {code}"),
+                        "2015–2025",
+                        "the year in the middle of the published ones, because a war makes one year unlike the others",
+                        Confidence::Estimated,
+                    );
+                    return Fact { value, method };
+                }
                 if let Some(&(value, year)) = table.get(&country.code) {
                     let method = methods.id(
                         &format!("World Bank, {code}"),
