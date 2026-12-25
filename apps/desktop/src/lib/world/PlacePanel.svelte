@@ -23,19 +23,21 @@
   const m = $derived(i18n.m.place);
   let tab = $state<Tab>("general");
   let details = $state.raw<PlaceDetails | null>(null);
-  let events = $state.raw<EventInfo[]>([]);
+  let happened = $state.raw<{ at: string; events: EventInfo[] } | null>(null);
 
-  const followPlace = follow<[Answers["place"], EventInfo[]]>(([found, happened]) => {
-    [details, events] = [found, happened];
-  });
+  // The numbers are ready at once and the events come from the disk, so the panel does not wait for both.
+  const followPlace = follow<Answers["place"]>((found) => (details = found));
+  const followEvents = follow<{ at: string; events: EventInfo[] }>((found) => (happened = found));
   $effect(() => {
     const { kind, id } = place;
     void [game.month, game.latest];
-    followPlace(`${kind} ${id}`, () =>
-      Promise.all([ask("place", { kind, id }), ask("events", { kind, id, limit: 40 })]),
-    );
+    followPlace(`${kind} ${id}`, () => ask("place", { kind, id }));
+    const at = `${kind} ${id}`;
+    followEvents(at, async () => ({ at, events: await ask("events", { kind, id, limit: 40 }) }));
   });
 
+  /** Nothing while the ones of this place have not arrived: the ones of another place would be a lie. */
+  const events = $derived(happened?.at === `${place.kind} ${place.id}` ? happened.events : null);
   const shown = $derived(details?.place.kind === place.kind && details.place.id === place.id ? details : null);
   const word = $derived(shown ? kindOf(shown.place, shown.country.id) : "");
   const under = $derived.by(() => {
@@ -149,6 +151,8 @@
       {:else if tab === "elections"}
         <Calendar calendar={shown.calendar} />
         <p class="t-caption muted">{m.noResults}</p>
+      {:else if !events}
+        <Loading lines={4} />
       {:else if events.length}
         <EventList {events} short />
       {:else}

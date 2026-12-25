@@ -10,8 +10,8 @@
 >   no party, wealth or reputation, and family likeness comes with families, in phase 8.
 > - A character watches and grows old. Work, study and offices come with their systems.
 > - The six branches of screens were merged as one, because they share the map, the news and the panels.
-> - Frames per second on a Linux computer with a graphics card were not measured
->   ([#22](https://github.com/LuisPeixoto/SuperPolitical/issues/22)).
+> - The map moves at 60 frames per second or more with a graphics card. The Linux of the pipeline has none and stays between 6 and 15. Frames per second on a Linux computer with a graphics card were not measured
+>   ([#25](https://github.com/LuisPeixoto/SuperPolitical/issues/25)).
 
 **Goal.** The world of phase 2 becomes something you can look at. You open the game, create a world and a character, move from
 the planet to one municipality without changing screen, and watch history happen in observer mode.
