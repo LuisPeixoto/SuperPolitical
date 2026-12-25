@@ -11,16 +11,18 @@ use lock::Lock;
 use rusqlite::{Connection, ErrorCode, OpenFlags, OptionalExtension, Row, Transaction, params};
 use sp_core::codec::{Fingerprint, decode, encode};
 use sp_core::{Date, Effect, Event, EventId, EventKind, PersonId, Place, Seed};
-use sp_engine::{Unsaved, World, WorldError};
+use sp_engine::{Unsaved, World, WorldError, before};
 use sp_geo::Geography;
 
 /// “SPOL”, which tells this file from any other SQLite file.
 const APPLICATION: i32 = 0x5350_4f4c;
-const FORMAT: i32 = 2;
-/// The copy of the largest world after 30 years has about 50 MB. More than this is damage or an attack.
+const FORMAT: i32 = 3;
+/// The format of version 0.3.0. Its games open and become games of this version.
+const OLD_FORMAT: i32 = 2;
+/// The copy of the largest world after 30 years has about 70 MB. More than this is damage or an attack.
 const LARGEST_COPY: u64 = 1 << 30;
 /// A copy of one year in every so many stays for good.
-const KEPT_YEARS: i32 = 2;
+const KEPT_YEARS: i32 = 3;
 
 const TABLES: &str = "
 CREATE TABLE game (id INTEGER PRIMARY KEY CHECK (id = 1), seed INTEGER NOT NULL, start INTEGER NOT NULL, package BLOB NOT NULL, countries TEXT, forward INTEGER NOT NULL, day INTEGER NOT NULL, about TEXT NOT NULL) STRICT;
@@ -122,6 +124,10 @@ pub struct Glance {
     /// What the interface wrote about it in the last save. The engine does not read it.
     pub about: String,
     pub package: Vec<u8>,
+    /// It was made by an older version and becomes one of this version when it opens.
+    pub old: bool,
+    /// The first day that can be seen again.
+    pub from: Date,
 }
 
 /// More than this is not a description.
@@ -157,8 +163,9 @@ impl Game {
     /// Reads the first page of a game, without its world. It is fast enough to list all of them.
     pub fn glance(path: &Path) -> Result<Glance> {
         let disk = guarded(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
-        check_kind(&disk)?;
-        let glance = disk.query_row("SELECT seed, start, day, forward, about, package FROM game", [], |row| {
+        let old = check_kind(&disk)? == OLD_FORMAT;
+        let question = "SELECT seed, start, day, forward, about, package, (SELECT min(day) FROM copies) FROM game";
+        let glance = disk.query_row(question, [], |row| {
             Ok(Glance {
                 seed: Seed(row.get::<_, i64>(0)?.cast_unsigned()),
                 start: Date::from_days(row.get(1)?),
@@ -166,6 +173,8 @@ impl Game {
                 forward: row.get(3)?,
                 about: row.get(4)?,
                 package: row.get(5)?,
+                old,
+                from: Date::from_days(row.get::<_, Option<i32>>(6)?.unwrap_or(row.get(2)?)),
             })
         })?;
         if glance.about.len() > LONGEST_ABOUT { Err(SaveError::NotAGame) } else { Ok(glance) }
@@ -178,13 +187,68 @@ impl Game {
     ) -> Result<(Self, World)> {
         let lock = Lock::take(path)?;
         let disk = connect(path, OpenFlags::empty())?;
-        check_kind(&disk)?;
+        let old = check_kind(&disk)? == OLD_FORMAT;
         let countries: Option<String> = disk.query_row("SELECT countries FROM game", [], |row| row.get(0))?;
         let (geography, package) = load(countries.as_deref());
         let mut game = Self { record: Record { disk }, geography, package, path: path.into(), _lock: lock };
+        if old {
+            let world = game.upgrade()?;
+            return Ok((game, world));
+        }
         let world = game.latest()?;
         game.forget_after(&world)?;
         Ok((game, world))
+    }
+
+    /// Makes a game of version 0.3.0 one of this version. The file it had stays beside it, in case somebody wants to go back.
+    fn upgrade(&mut self) -> Result<World> {
+        let mut query = self.disk.prepare("SELECT day FROM copies ORDER BY day DESC")?;
+        let days: Vec<i32> = query.query_map([], |row| row.get(0))?.collect::<rusqlite::Result<_>>()?;
+        drop(query);
+        let mut problem = SaveError::NotAGame;
+        let mut world = None;
+        for day in days {
+            match self.state_of(day).and_then(|snapshot| before::open(self.geography.clone(), self.package, &snapshot))
+            {
+                Ok(found) => {
+                    world = Some(found);
+                    break;
+                }
+                Err(why) => problem = SaveError::NothingToOpen(why),
+            }
+        }
+        let Some(mut world) = world else { return Err(problem) };
+        let mut kept = self.path.clone().into_os_string();
+        kept.push("-0.3.0");
+        if !Path::new(&kept).exists() {
+            self.disk.execute("VACUUM INTO ?1", [kept.to_string_lossy()])?;
+        }
+        self.forget_after(&world)?;
+        let about: String = self.disk.query_row("SELECT about FROM game", [], |row| row.get(0))?;
+        let unsaved = world.take_unsaved();
+        let state = zstd::encode_all(unsaved.snapshot.as_slice(), 1).map_err(SaveError::File)?;
+        let writing = self.record.disk.transaction()?;
+        for (id, event) in (unsaved.first.0..).zip(&unsaved.events) {
+            write_event(&writing, EventId(id), event)?;
+        }
+        // Days from before had other rules, so they cannot be lived again.
+        writing.execute("DELETE FROM copies", [])?;
+        writing.execute(
+            "INSERT INTO copies VALUES (?1, ?2, ?3, ?4)",
+            params![
+                unsaved.day.days(),
+                (unsaved.first.0 + unsaved.events.len() as u64).cast_signed(),
+                Fingerprint::of(&unsaved.snapshot).0,
+                state
+            ],
+        )?;
+        writing.execute(
+            "UPDATE game SET package = ?1, day = ?2, about = ?3",
+            params![self.package.0, unsaved.day.days(), about],
+        )?;
+        writing.pragma_update(None, "user_version", FORMAT)?;
+        writing.commit()?;
+        Ok(world)
     }
 
     /// The record of this game, to read it while the game is being saved.
@@ -315,6 +379,11 @@ impl Game {
     }
 
     fn copy(&self, day: i32) -> std::result::Result<World, WorldError> {
+        World::restore(self.geography.clone(), self.package, &self.state_of(day)?)
+    }
+
+    /// The bytes of a copy, if they are the ones that were written.
+    fn state_of(&self, day: i32) -> std::result::Result<Vec<u8>, WorldError> {
         let damaged = || WorldError::Inconsistent("the file is damaged");
         let (promised, state): (Vec<u8>, Vec<u8>) = self
             .disk
@@ -329,7 +398,7 @@ impl Game {
         if Fingerprint::of(&snapshot).0.as_slice() != promised {
             return Err(damaged());
         }
-        World::restore(self.geography.clone(), self.package, &snapshot)
+        Ok(snapshot)
     }
 
     /// When the latest copy was damaged and an older one was opened, what came after it will be lived again.
@@ -388,13 +457,13 @@ impl Record {
     }
 }
 
-fn check_kind(disk: &Connection) -> Result<()> {
+fn check_kind(disk: &Connection) -> Result<i32> {
     let application: i32 = disk.pragma_query_value(None, "application_id", |row| row.get(0))?;
     if application != APPLICATION {
         return Err(SaveError::NotAGame);
     }
     match disk.pragma_query_value(None, "user_version", |row| row.get(0))? {
-        FORMAT => Ok(()),
+        format @ (FORMAT | OLD_FORMAT) => Ok(format),
         format => Err(SaveError::OtherFormat(format)),
     }
 }

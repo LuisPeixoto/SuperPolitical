@@ -8,6 +8,8 @@ export interface HeaderFigure {
   trend: readonly number[];
   /** Always in sight, however narrow the window: GDP, inflation, unemployment and popularity. */
   essential?: boolean;
+  /** Opens the number. */
+  href?: string;
 }
 
 export interface Area {
@@ -21,3 +23,7 @@ export interface Section {
   label: string;
   href: string;
 }
+
+/** The areas of the rail that exist today. */
+export type AreaName =
+  "world" | "government" | "economy" | "society" | "business" | "news" | "character" | "statistics" | "settings";

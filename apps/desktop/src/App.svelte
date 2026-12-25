@@ -12,6 +12,8 @@
   import SettingsView from "$lib/views/SettingsView.svelte";
   import { parts, screenNames, type PartName } from "$lib/views/parts.ts";
   import { story } from "$lib/world/news.ts";
+  import { indicatorNames } from "$lib/engine/types.ts";
+  import type { AreaName } from "$lib/shell/types.ts";
 
   let { settings }: { settings: Settings } = $props();
   const m = $derived(i18n.m);
@@ -31,7 +33,10 @@
   /** The number after the name of a screen, such as the one of the city in `/city/9467`. */
   const id = $derived(second !== undefined && /^\d+$/.test(second) ? Number(second) : null);
   // These need a world. Without one, the address goes back to the menu.
-  const inGame = ["world", "country", "region", "city", "history", "news", "person", "me", "observer", "search"];
+  const inGame = [
+    ...["world", "country", "region", "city", "history", "news", "person", "me", "observer", "search"],
+    ...["economy", "bank", "trade", "budget", "companies", "society", "services", "safety", "migration", "indicator"],
+  ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
     if (lost) location.hash = "/";
@@ -42,6 +47,20 @@
     document.documentElement.dataset.ready = router.path;
   }
   const opened = (_: Element) => ready();
+
+  /** The screens about one country: where they are in the rail and what opens them. */
+  const about: Record<string, [AreaName, () => Promise<{ default: any }>]> = {
+    economy: ["economy", () => import("$lib/views/Economy.svelte")],
+    bank: ["economy", () => import("$lib/views/Bank.svelte")],
+    trade: ["economy", () => import("$lib/views/Trade.svelte")],
+    budget: ["government", () => import("$lib/views/Budget.svelte")],
+    companies: ["business", () => import("$lib/views/Companies.svelte")],
+    society: ["society", () => import("$lib/views/Society.svelte")],
+    services: ["society", () => import("$lib/views/Services.svelte")],
+    safety: ["society", () => import("$lib/views/Safety.svelte")],
+    migration: ["society", () => import("$lib/views/Migration.svelte")],
+  };
+  const indicator = $derived(indicatorNames.find((name) => name === second) ?? "inflation");
 
   // What stops the time goes to the engine when the player changes it, and when a game opens.
   $effect(() => {
@@ -78,12 +97,7 @@
   });
 </script>
 
-{#snippet framed(
-  name: "world" | "news" | "character" | "settings",
-  section: string,
-  load: () => Promise<{ default: any }>,
-  props: object,
-)}
+{#snippet framed(name: AreaName, section: string, load: () => Promise<{ default: any }>, props: object)}
   {#await import("$lib/views/Frame.svelte") then { default: Frame }}
     <Frame {settings} area={name} {section}>
       {#await load() then { default: View }}<div class="screen" {@attach opened}><View {...props} /></div>{/await}
@@ -94,7 +108,7 @@
   {#await load() then { default: View }}<div class="screen" {@attach opened}><View /></div>{/await}
 {/snippet}
 
-{#key area === "news" || area === "country" || area === "region" ? area.replace("region", "country") : router.path}
+{#key area === "news" || area === "indicator" || area === "country" || area === "region" ? area.replace("region", "country") : router.path}
   {#if demo}
     {#await import("$lib/demo/Demo.svelte") then { default: Demo }}<div class="screen" {@attach opened}>
         <Demo screen={demo} />
@@ -129,6 +143,10 @@
     {@render framed("world", `#/city/${id}`, () => import("$lib/views/City.svelte"), { town: id })}
   {:else if area === "history"}
     {@render framed("world", "#/history", () => import("$lib/views/History.svelte"), {})}
+  {:else if area && about[area]}
+    {@render framed(about[area][0], `#/${area}`, about[area][1], {})}
+  {:else if area === "indicator"}
+    {@render framed("statistics", "#/indicator", () => import("$lib/views/Indicator.svelte"), { name: indicator })}
   {:else if area === "news"}
     {@render framed("news", "#/news", () => import("$lib/views/News.svelte"), { event: id })}
   {:else if area === "person" && id !== null}

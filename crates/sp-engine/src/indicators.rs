@@ -129,8 +129,10 @@ pub fn social(
     // A place behind its country has less of a life than the average that was published.
     let behind = (average(development) - i64::from(whole.development)) * 12;
     place.life = (of(Measure::LifeExpectancy) / 10 + (1000 - average(deaths)) * 13 + behind).clamp(35_000, 95_000);
-    place.babies = part(of(Measure::InfantMortality) / 10, missing(Service::Health)).max(1_000);
-    let unread = part(ONE - of(Measure::Literacy).clamp(0, ONE), missing(Service::Education));
+    // Clean water, food and vaccines hold most of the result when hospitals get a little worse.
+    place.babies = part(of(Measure::InfantMortality) / 10, (missing(Service::Health) + ONE) / 2).max(1_000);
+    // Adults learned long ago. Better schools change them little by little, and `schooling` tells the rest.
+    let unread = part(ONE - of(Measure::Literacy).clamp(0, ONE), (missing(Service::Education) + 3 * ONE) / 4);
     place.literacy = (ONE
         - part(unread, ratio(1000 - average(development).min(990), 1000 - i64::from(whole.development).min(990))))
     .clamp(100_000, 999_000);

@@ -13,14 +13,14 @@
   import Portrait from "../ui/Portrait.svelte";
   import EventList from "../world/EventList.svelte";
   import LayerLegend from "../world/LayerLegend.svelte";
-  import { point, story } from "../world/news.ts";
+  import { headlines, point, story } from "../world/news.ts";
   import PlacePanel from "../world/PlacePanel.svelte";
   import { address, figure, people, portrait } from "../world/text.ts";
 
   /** The planet: the map takes most of the screen, and from it one reaches any city (MAP-01). */
   const m = $derived(i18n.m.world);
-  type View = LayerName | "politics";
-  const views: readonly View[] = ["politics", "economy", "demographics", "elections", "social", "infrastructure"];
+  const views = ["politics", "economy", "demographics", "elections", "social", "infrastructure"] as const;
+  type View = (typeof views)[number];
   let view = $state<View>("politics");
   let limits = $state<number[]>([]);
   let events = $state.raw<EventInfo[]>([]);
@@ -39,7 +39,7 @@
   $effect(() => {
     void game.latest;
     if (!game.open) return;
-    followEvents("events", () => ask("events", { limit: 24, only: ["elections", "offices", "deaths", "parliaments"] }));
+    followEvents("events", () => ask("events", { limit: 24, only: headlines }));
   });
   $effect(() => {
     void game.month;

@@ -22,6 +22,17 @@ const inGame = [
   "/observer",
   "/search",
   "/games",
+  "/economy",
+  "/bank",
+  "/trade",
+  "/budget",
+  "/companies",
+  "/society",
+  "/services",
+  "/safety",
+  "/migration",
+  "/indicator/inflation",
+  "/indicator/approval",
 ];
 
 /** Every address of the app and the sizes in which it must fit. The self check and the tests go through this list. */

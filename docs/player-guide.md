@@ -1,6 +1,7 @@
 # Player guide
 
-What you can do in version 0.3.0. There is no office to win yet: you watch a living world, or live in it as somebody without power.
+What you can do in version 0.4.0. Money and people move by themselves, and any number says why. There is no office to win yet: you watch the world, or
+live in it as somebody without power.
 
 ## Start
 
@@ -20,8 +21,8 @@ The world takes about a second to be created. It saves itself, once a month of t
 | 1×, 3×, 5× | Days per second. In observer mode, up to 200 |
 | The orange button | Advances a day, or the week, month or year chosen in *Settings* |
 
-In *Settings* you also say when time stops by itself: a national election, a new government, the death of who governs, or something about you. It can
-be only for your country.
+In *Settings* you also say when time stops by itself: a national election, a new government, the death of who governs, a crisis, or something about
+you. It can be only for your country.
 
 ## The map
 
@@ -29,8 +30,24 @@ be only for your country.
 - **Click** opens the panel of a place: who governs, numbers, people, elections and history.
 - **Layers** colour it: politics, economy, population density, months to the next election, development and hospital beds.
 
-Next to each number there is where it comes from: *official* was published for that place, *estimated* was worked out from the country, and
-*generated* was invented to fill a gap. The economy does not move yet, so those are the values of the first day.
+The numbers of a place are the ones of today, in dollars of the first day, so that countries can be compared. Next to each one there is where it started
+from: *official* was published for that place, *estimated* was worked out from the country, and *generated* fills a gap.
+
+## Money and people
+
+At the top there are always seven numbers of your country, or of the one you are looking at: production, inflation, unemployment, interest, the dollar,
+debt and popularity. **Click one to open it.** Every screen below has a list to choose another country.
+
+| Where | What is there |
+|---|---|
+| **Government** | *Budget*: what comes in, by tax, what goes out, by area, what the law obliges, the debt, its rating and the last decisions |
+| **Economy** | *Dashboard* with the 19 indicators, *Central bank* and *Foreign trade* |
+| **Society** | *Population* with the 15 social indicators and the mood of each group, *Health and education*, *Public safety* and *Migration* |
+| **Business** | *Companies*: the sectors, the largest ones, who owns them and how many open and close |
+| **Statistics** | *Indicator up close*: how a number moved, what it is made of, what happened to it, where it weighs more and where it came from |
+
+Amounts are in the currency of the country, at the prices of the day. Trade is in dollars. Some numbers are worked out by the game, because nobody
+publishes them, and the screen says which. The [economy guide](economy-guide.md) explains how one thing leads to another.
 
 ## News and history
 
@@ -52,7 +69,10 @@ They are files that end in `.world`, one for each game, in the folder of the app
 | macOS | `~/Library/Application Support/Superpolitical/games` |
 | Linux | `~/.local/share/Superpolitical/games` |
 
-Copy one to keep it safe. *Verify*, in *Saved games*, checks a whole game. Before version 1.0 a new version may refuse older games, and says so.
+Copy one to keep it safe. *Verify*, in *Saved games*, checks a whole game.
+
+A game of version 0.3.0 opens in this one. It becomes a game of 0.4.0 and goes on from the same day, now with an economy. The old file stays beside it,
+with `-0.3.0` at the end of the name. Games of 0.2.0 do not open.
 
 ## Without a mouse
 

@@ -15,7 +15,7 @@ repository and checks each one against `data/sources.json`. The second gives the
 | Source | What it gives | Licence |
 |---|---|---|
 | [GeoNames](https://www.geonames.org) | Countries, divisions and inhabited places | CC BY 4.0 |
-| [World Bank](https://data.worldbank.org) | Population, production, work, health, public budget and safety of each country | CC BY 4.0 |
+| [World Bank](https://data.worldbank.org) | Population, production, work, prices, trade, public budget, services and safety of each country, in 64 tables | CC BY 4.0 |
 | [Natural Earth](https://www.naturalearthdata.com) | Areas under dispute, names in Portuguese, production where the World Bank has none | Public domain |
 | [IBGE](https://www.ibge.gov.br) | Population, area and production of each municipality of Brazil | Open data, free to reuse with credit (Decree 8.777/2016). To be confirmed in writing before the game is sold |
 
@@ -30,6 +30,15 @@ A new source needs its licence in `data/sources.json` first.
 - **The rest** is shared out from the value of the country, by population, by production or by both. The parts always add up to the whole.
 - **Confidence.** *Official* was published for that very place, *estimated* was worked out from the level above, *generated* has nothing
   better to start from. `superpolitical-cli inspect` shows the source, the year and the method of each value.
+
+## What each country starts from
+
+- **54 measures** of the World Bank: accounts of the nation, taxes, debt, interest, trade by group of products, credit, reserves, schooling, health,
+  water, electricity, internet, poverty, inequality and hunger. Each one has its year, almost always the latest published.
+- **What a country does not publish** is the middle of the 15 countries with the closest production of a person. It is marked as generated.
+- **Migration** is the year in the middle of 2015 to 2025. The latest one alone says that Germany loses 334 thousand people a year, because of who goes
+  back to Ukraine, and the game would repeat it for ever.
+- **Currencies**: 154 of them, with the published rate of the largest country that uses each one.
 
 ## Rules written by hand
 
@@ -54,4 +63,6 @@ each border once, for both sides. The result is `data/shapes.pack`. Only the out
 - Who is appointed from above stays until death. Governments that change their governors come in phase 5.
 - A vote suspended by a war, as in Ukraine, keeps the rule of the law.
 - GeoNames does not say which city is the capital of Israel, of Palestine and of Western Sahara, and neither does the game.
+- Trade between two countries, crimes other than homicide, queues in hospitals and the quality of houses and roads have no table of all the countries.
+  The [economy guide](economy-guide.md#what-is-published-and-what-is-not) says how each one is worked out.
 - The share of the budget that goes through municipalities is the same in every country.

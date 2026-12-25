@@ -3370,10 +3370,11 @@ dependencies = [
 
 [[package]]
 name = "sp-cli"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "clap",
  "sp-core",
+ "sp-economy",
  "sp-engine",
  "sp-geo",
  "sp-people",
@@ -3383,14 +3384,14 @@ dependencies = [
 
 [[package]]
 name = "sp-core"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "sha2 0.10.9",
 ]
 
 [[package]]
 name = "sp-economy"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "sp-core",
@@ -3399,7 +3400,7 @@ dependencies = [
 
 [[package]]
 name = "sp-engine"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "sp-core",
@@ -3412,7 +3413,7 @@ dependencies = [
 
 [[package]]
 name = "sp-geo"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "sp-core",
  "zstd",
@@ -3420,7 +3421,7 @@ dependencies = [
 
 [[package]]
 name = "sp-import"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3432,7 +3433,7 @@ dependencies = [
 
 [[package]]
 name = "sp-people"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "sp-core",
@@ -3441,7 +3442,7 @@ dependencies = [
 
 [[package]]
 name = "sp-politics"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "sp-core",
  "sp-geo",
@@ -3450,7 +3451,7 @@ dependencies = [
 
 [[package]]
 name = "sp-save"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rusqlite",
  "sp-core",
@@ -3462,22 +3463,25 @@ dependencies = [
 
 [[package]]
 name = "sp-session"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
+ "rayon",
  "serde",
  "serde_json",
  "sp-core",
+ "sp-economy",
  "sp-engine",
  "sp-geo",
  "sp-people",
  "sp-politics",
  "sp-save",
+ "sp-society",
  "tempfile",
 ]
 
 [[package]]
 name = "sp-society"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "rayon",
  "sp-core",
@@ -3563,7 +3567,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "superpolitical-desktop"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "dirs 6.0.0",
  "serde",

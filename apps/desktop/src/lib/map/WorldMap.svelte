@@ -20,7 +20,7 @@
   import { game } from "../stores/game.svelte.ts";
   import Pin from "../ui/Pin.svelte";
   import type { Tone } from "../ui/types.ts";
-  import { limits, step, steps } from "./layers.ts";
+  import { limits, scaleOf, step, steps } from "./layers.ts";
   import { nearest, PlacesLayer, type Places } from "./places.ts";
   import { outlineOf, type Shapes } from "./shapes.ts";
 
@@ -33,6 +33,15 @@
     tone: Tone;
     label: string;
     onopen?: () => void;
+  }
+
+  /** From one point to another, in hundred-thousandths of a degree. `weight` goes from 0 to 1. */
+  export interface Arc {
+    from: readonly [number, number];
+    to: readonly [number, number];
+    tone: Tone;
+    weight: number;
+    label: string;
   }
 
   interface Props {
@@ -50,6 +59,12 @@
     /** A map that is only a picture: it does not move and has no names. */
     still?: boolean;
     past?: boolean;
+    /** Shows only this country, with the rest of the world in the dark. */
+    only?: number | null;
+    /** What to write over each region, such as its value. */
+    values?: ReadonlyMap<number, string>;
+    /** Lines between two points, such as who sells to whom. */
+    arcs?: readonly Arc[];
     onpick?: (place: PlaceId) => void;
     /** The limits between the steps of the layer, for the legend. */
     onlimits?: (limits: number[]) => void;
@@ -64,6 +79,9 @@
     marks = [],
     still = false,
     past = false,
+    only = null,
+    values,
+    arcs = [],
     onpick,
     onlimits,
   }: Props = $props();
@@ -131,6 +149,8 @@
         chosen: { type: "geojson", data: empty },
         labels: { type: "geojson", data: empty },
         towns: { type: "geojson", data: empty },
+        arcs: { type: "geojson", data: empty },
+        ends: { type: "geojson", data: empty },
       },
       layers: [
         { id: "sea", type: "background", paint: { "background-color": color("sea") } },
@@ -200,6 +220,17 @@
           layout: { "line-join": "round" },
           paint: { "line-color": color("ink"), "line-width": ["interpolate", ["linear"], ["zoom"], 1, 1.4, 6, 2.6] },
         },
+        {
+          id: "arcs",
+          type: "line",
+          source: "arcs",
+          layout: { "line-cap": "round", "line-join": "round" },
+          paint: {
+            "line-color": ["get", "color"],
+            "line-width": ["+", 1, ["*", 7, ["get", "weight"]]],
+            "line-opacity": 0.72,
+          },
+        },
         ...(still
           ? []
           : [
@@ -227,8 +258,23 @@
                 ["interpolate", ["linear"], ["zoom"], 3, 10.5, 6, 15],
                 "ink",
               ),
+              label("values", kind("value"), 0, 24, ["interpolate", ["linear"], ["zoom"], 2, 11, 5, 16], "ink"),
               label("region-codes", ["all", kind("region"), ["!=", ["get", "code"], ""]], 3.6, 5.2, 12, "ink"),
               label("regions", kind("region"), 5.2, 8.2, ["interpolate", ["linear"], ["zoom"], 5, 12, 8, 17], "ink"),
+              {
+                id: "ends",
+                type: "symbol",
+                source: "ends",
+                layout: {
+                  "text-field": ["get", "text"],
+                  "text-font": font,
+                  "text-size": 13,
+                  "text-offset": [0, -0.9],
+                  "symbol-sort-key": ["get", "order"],
+                  "text-allow-overlap": false,
+                },
+                paint: { "text-color": color("ink"), "text-halo-color": color("outline"), "text-halo-width": 1.6 },
+              },
               {
                 id: "towns",
                 type: "symbol",
@@ -335,6 +381,7 @@
 
   /** The names of the largest towns in sight. The engine knows them all; only these cross. */
   async function writeTowns(view: MapView) {
+    if (values || arcs.length) return;
     const zoom = view.getZoom();
     const source = view.getSource("towns") as GeoJSONSource | undefined;
     if (!source) return;
@@ -367,7 +414,7 @@
     (map.getSource("labels") as GeoJSONSource).setData({
       type: "FeatureCollection",
       features: [
-        ...info.countries.map((country) => ({
+        ...(values || arcs.length ? [] : info.countries).map((country) => ({
           type: "Feature" as const,
           properties: {
             kind: "country",
@@ -378,10 +425,13 @@
           geometry: at(...country.label),
         })),
         ...info.regions
-          .filter(([, , , , room]) => room > 0)
-          .map(([name, , x, y, room, code]) => ({
+          .map((region, id) => [region, id] as const)
+          .filter(([[, , , , room], id]) => room > 0 && (values ? values.has(id) : !arcs.length))
+          .map(([[name, , x, y, room, code], id]) => ({
             type: "Feature" as const,
-            properties: { kind: "region", text: name, code, room, order: -room },
+            properties: values
+              ? { kind: "value", text: `${code || name} ${values.get(id)}`, room, order: -room }
+              : { kind: "region", text: name, code, room, order: -room },
             geometry: at(x, y),
           })),
       ],
@@ -389,12 +439,45 @@
     map.setLayoutProperty("region-codes", "text-field", ["get", "code"]);
   });
 
+  // Lines from place to place, bent so that the ones of the same way do not hide each other.
+  $effect(() => {
+    if (!map) return;
+    const point = ([x, y]: readonly [number, number]) => [x / 1e5, y / 1e5] as const;
+    const bent = ({ from, to }: Arc) => {
+      const [[x, y], [far, high]] = [point(from), point(to)];
+      const reach = Math.hypot(far - x, high - y) * 0.18;
+      return Array.from({ length: 33 }, (_, i) => {
+        const [t, u] = [i / 32, 1 - i / 32];
+        const middle = [(x + far) / 2, Math.min(80, (y + high) / 2 + reach)] as const;
+        return [u * u * x + 2 * u * t * middle[0] + t * t * far, u * u * y + 2 * u * t * middle[1] + t * t * high];
+      });
+    };
+    (map.getSource("arcs") as GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features: arcs.map((arc) => ({
+        type: "Feature",
+        properties: { color: color(arc.tone), weight: arc.weight },
+        geometry: { type: "LineString", coordinates: bent(arc) },
+      })),
+    });
+    (map.getSource("ends") as GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features: arcs
+        .filter((arc) => arc.label)
+        .map((arc, order) => ({
+          type: "Feature",
+          properties: { text: arc.label, order },
+          geometry: { type: "Point", coordinates: [...point(arc.to)] },
+        })),
+    });
+  });
+
   // The colours of the territories.
   $effect(() => {
     const [view, info, outlines, name] = [map, game.info, shapes, layer];
-    void [game.month, i18n.language, past];
+    void [game.month, i18n.language, past, only, arcs.length];
     if (!view || !info || !outlines) return;
-    const now = level;
+    const now = only === null ? level : "region";
     let old = false;
     void (async () => {
       const paint = (region: number, tone: string, alpha: number) =>
@@ -408,24 +491,33 @@
         for (const { id } of outlines.regions.features) {
           const country = info.countries[info.regions[id as number]![1]]!;
           const own = info.regions[id as number]![1] === mine;
-          paint(id as number, own ? "you" : tints[country.color]!, own ? 0.75 : 0.5);
+          const hidden = only !== null && info.regions[id as number]![1] !== only;
+          paint(
+            id as number,
+            own ? "you" : tints[country.color]!,
+            hidden ? 0.08 : own ? 0.75 : arcs.length ? 0.22 : 0.5,
+          );
         }
         dots?.color(undefined);
         return onlimits?.([]);
       }
-      const [values, towns] = (
+      const [numbers, towns] = (
         await Promise.all([
           askNumbers("layer", { layer: name, level: now, past }),
           askNumbers("layer", { layer: name, level: "town", past }),
         ])
       ).map((buffer) => new Float32Array(buffer));
       if (old || !map) return;
-      const between = limits(values!);
+      // A map of one country is about the differences inside it.
+      const range = only === null ? undefined : info.countries[only]?.regions;
+      const between = limits(range && now === "region" ? numbers!.slice(...range) : numbers!);
       for (const { id } of outlines.regions.features) {
-        const at = step(values![now === "country" ? info.regions[id as number]![1] : (id as number)]!, between);
-        paint(id as number, at ? `scale-approval-${at}` : "off", at ? 0.78 : 0.35);
+        const at = step(numbers![now === "country" ? info.regions[id as number]![1] : (id as number)]!, between);
+        const hidden = only !== null && info.regions[id as number]![1] !== only;
+        paint(id as number, at ? `scale-${scaleOf(name)}-${at}` : "off", hidden ? 0.08 : at ? 0.78 : 0.35);
       }
-      dots?.color(steps(towns!, between));
+      // Where each region has its number, the dots of the towns would only hide it.
+      dots?.color(only === null ? steps(towns!, between) : undefined, only !== null);
       onlimits?.(between);
     })().catch(() => {
       // The game was closed while the map asked. The next one paints it again.

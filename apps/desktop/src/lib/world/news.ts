@@ -1,7 +1,8 @@
-import type { EventInfo } from "../engine/types.ts";
+import type { EventInfo, Subject } from "../engine/types.ts";
 import { fill, i18n } from "../i18n/index.svelte.ts";
 import { format, game } from "../stores/game.svelte.ts";
 import type { Tone } from "../ui/types.ts";
+import { companyName } from "./economy.ts";
 
 /** A story written from an event, with ready templates (IA-03). It says nothing that is not in the event. */
 export interface Story {
@@ -12,20 +13,78 @@ export interface Story {
 }
 
 export function story(event: EventInfo, cause?: EventInfo): Story {
-  const m = i18n.m.news;
+  const { lists, topics } = i18n.m;
   const [title, text, icon, tone] = pieces(event, cause);
+  const f = format();
+  const share = (value: number | null) => (value === null ? "" : f.percent(value, Math.abs(value) < 100 ? 1 : 0));
+  // A fall is told with its own word, so the number goes without the sign.
+  const size = (value: number | null) => share(value === null ? null : Math.abs(value));
+  const [company, other] = event.companies;
   const values = {
     place: event.place ? game.name(event.place) : i18n.m.world.title,
     person: event.person?.name ?? "",
     left: event.left?.name ?? "",
     age: event.age ?? "",
-    offices: format().number(event.offices ?? 0),
+    offices: f.number(event.offices ?? 0),
+    change: signless.has(event.kind) ? size(event.change) : `${f.signed(event.change ?? 0)}%`,
+    share: share(event.share),
+    rate: event.rate === null ? "" : f.percent(event.rate, 2),
+    taxes: `${f.signed(event.taxes ?? 0)}%`,
+    money: event.money === null ? "" : f.money(Math.abs(event.money), "USD"),
+    people: f.compact(event.people ?? 0),
+    rating: lists.ratings[event.notch ?? 0] ?? "",
+    why: topics[event.topic ?? 0] ?? "",
+    basket: lists.basket[event.topic ?? 0] ?? "",
+    group: lists.groups[event.topic ?? 0] ?? "",
+    cause: lists.causes[event.topic ?? 0] ?? "",
+    sector: lists.sectors[event.sector ?? 0] ?? "",
+    product: lists.products[event.sector ?? 0] ?? "",
+    company: company ? companyName(company) : "",
+    other: other ? companyName(other) : "",
   };
-  return { title: fill(title ?? m.began[0]!, values), text: fill(text ?? "", values), icon, tone };
+  return { title: fill(title ?? i18n.m.news.began[0]!, values), text: fill(text ?? "", values), icon, tone };
 }
+
+/** Recession, more people without work, a currency that falls and changes of violence say the direction in words. */
+const signless = new Set([7, 9, 13, 34, 35]);
+
+const looks: Record<number, [string, Tone]> = {
+  7: ["economy", "critical"],
+  8: ["economy", "positive"],
+  9: ["society", "critical"],
+  10: ["economy", "warning"],
+  11: ["economy", "positive"],
+  12: ["trade", "party-1"],
+  13: ["trade", "critical"],
+  14: ["trade", "warning"],
+  15: ["government", "party-1"],
+  16: ["laws", "warning"],
+  17: ["statistics", "party-2"],
+  18: ["statistics", "critical"],
+  19: ["business", "warning"],
+  20: ["character", "party-1"],
+  21: ["business", "positive"],
+  22: ["business", "critical"],
+  23: ["business", "party-2"],
+  24: ["alert", "critical"],
+  25: ["society", "positive"],
+  26: ["alert", "warning"],
+  27: ["government", "critical"],
+  28: ["environment", "warning"],
+  29: ["energy", "critical"],
+  30: ["environment", "critical"],
+  31: ["works", "positive"],
+  32: ["health", "critical"],
+  33: ["health", "positive"],
+  34: ["safety", "critical"],
+  35: ["safety", "positive"],
+  36: ["world", "critical"],
+};
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
   const m = i18n.m.news;
+  const look = looks[event.kind];
+  if (look) return [...pair(i18n.m.stories[event.kind as keyof typeof i18n.m.stories]), ...look];
   // Two ways to say the same, so a year of news does not read like a list. The number of the event chooses.
   const other = event.id % 2 === 1;
   switch (event.kind) {
@@ -50,6 +109,36 @@ function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, strin
 }
 
 const pair = (texts: readonly string[]): [string | undefined, string | undefined] => [texts[0], texts[1]];
+
+/** The subject of each kind of news, as the engine groups them. */
+export function subjectOf(kind: number): Subject | null {
+  const first: Record<number, Subject> = {
+    2: "elections",
+    3: "offices",
+    4: "deaths",
+    5: "years",
+    6: "parliaments",
+    12: "rates",
+    15: "years",
+  };
+  if (first[kind]) return first[kind];
+  if (kind >= 21 && kind <= 23) return "companies";
+  if (kind >= 28 && kind <= 31) return "nature";
+  if ((kind >= 7 && kind <= 20) || kind === 36) return "economy";
+  return kind >= 24 && kind <= 35 ? "society" : null;
+}
+
+/** What is worth telling without being asked. Fiscal years, interest and mayors would hide the rest. */
+export const headlines: Subject[] = [
+  "elections",
+  "offices",
+  "deaths",
+  "parliaments",
+  "economy",
+  "companies",
+  "society",
+  "nature",
+];
 
 /** Where to put the event on the map: the point of the name of its place. */
 export function point(event: EventInfo): [number, number] | undefined {

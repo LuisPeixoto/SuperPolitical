@@ -15,8 +15,8 @@
   /** A country with its regions, and the municipalities of the region that is open (MAP-03). */
   let { country, region = null }: { country: number; region?: number | null } = $props();
   const m = $derived(i18n.m);
-  type View = LayerName | "politics";
-  const views: readonly View[] = ["politics", "economy", "demographics", "elections", "social", "infrastructure"];
+  const views = ["politics", "economy", "demographics", "elections", "social", "infrastructure"] as const;
+  type View = (typeof views)[number];
   let view = $state<View>("economy");
   let limits = $state<number[]>([]);
   let found = $state.raw<{ count: number; rows: TownRow[] }>({ count: 0, rows: [] });

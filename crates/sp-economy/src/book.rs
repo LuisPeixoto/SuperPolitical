@@ -76,6 +76,8 @@ list!(
         Rescue,
         /// Money that families receive from abroad.
         Support,
+        /// Debts between countries that nobody expects to be paid.
+        Relief,
     }
 );
 
@@ -211,6 +213,14 @@ impl Book {
         self.flows[Flow::Erosion.index()] += banks;
     }
 
+    /// What was owed abroad will not be paid, or what was lent there will not come back when it is negative. The banks win or lose it.
+    pub fn forgive(&mut self, dollars: i64, here: i64) {
+        self.abroad += dollars;
+        self.foreign += here;
+        self.equity += here;
+        self.flows[Flow::Relief.index()] += here;
+    }
+
     /// What is abroad is worth another amount at home. `worth` is what a dollar of the world buys here, in millionths.
     pub fn revalue(&mut self, worth: i64) {
         let now = part(self.abroad, worth);
@@ -324,10 +334,11 @@ mod tests {
         book.sell_bonds(-5, 0);
         book.erode(123_457, (1, 6), (3, 8));
         book.revalue(1_377_777);
+        book.forgive(-9, -12);
         book.cut_bonds(ONE / 3);
         assert!(book.is_closed(), "{book:?}");
         assert_eq!(book.flow(Flow::Wages), 90);
-        assert_eq!(book.abroad(), 61);
+        assert_eq!(book.abroad(), 52);
         book.begin_month();
         assert_eq!(book.flow(Flow::Wages), 0);
     }

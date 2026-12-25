@@ -1,11 +1,14 @@
 //! What the map draws: outlines, places and the value of each territory. All of it goes as plain numbers.
 
+use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sp_core::{CountryId, MunicipalityId, RegionId};
 use sp_engine::World;
 use sp_geo::{Field, Geography};
+use sp_society::Service;
 
+use crate::figures::{self, Outputs, percent};
 use crate::{Data, Result, Session};
 
 fn put<T: Copy, const N: usize>(out: &mut Vec<u8>, values: impl IntoIterator<Item = T>, bytes: fn(T) -> [u8; N]) {
@@ -98,8 +101,20 @@ pub enum Layer {
     Elections,
     /// The development index, from 0 to 1000.
     Social,
-    /// Hospital beds for every ten thousand people.
+    /// Transport, water, energy and internet, from 0 to 100.
     Infrastructure,
+    /// In percent, like the next ones.
+    Poverty,
+    Inequality,
+    Idle,
+    Mood,
+    Housing,
+    Health,
+    Education,
+    /// Homicides a year for 100,000 people.
+    Violence,
+    /// People who came less people who left in the last year, for each thousand.
+    Moves,
 }
 
 #[derive(Deserialize)]
@@ -128,21 +143,28 @@ impl Session {
         let play = self.play()?;
         let answer = |world: &World| {
             let geography = world.geography();
+            // Only production needs what each town makes, and it is worked out country by country.
+            let ids: Vec<CountryId> = geography.country_ids().collect();
+            let parts: Vec<Vec<f32>> = ids
+                .into_par_iter()
+                .map(|id| {
+                    let outputs = if of.layer == Layer::Economy { figures::outputs(world, id) } else { Vec::new() };
+                    let value = |towns, tier| value(world, of.layer, id, towns, tier, &outputs);
+                    match of.level {
+                        Level::Country => vec![value(geography.municipalities_of(id), Tier::Country(id))],
+                        Level::Region => geography
+                            .regions_of(id)
+                            .map(RegionId::from_index)
+                            .map(|region| value(geography.municipalities_of_region(region), Tier::Region(region)))
+                            .collect(),
+                        Level::Town => {
+                            geography.municipalities_of(id).map(|at| value(at..at + 1, Tier::Town(at))).collect()
+                        }
+                    }
+                })
+                .collect();
             let mut out = Vec::new();
-            let mut each = |towns: std::ops::Range<usize>, tier: Tier| {
-                put(&mut out, [value(world, of.layer, towns, tier)], f32::to_le_bytes)
-            };
-            match of.level {
-                Level::Country => {
-                    geography.country_ids().for_each(|id| each(geography.municipalities_of(id), Tier::Country(id)))
-                }
-                Level::Region => (0..geography.regions.len())
-                    .map(RegionId::from_index)
-                    .for_each(|id| each(geography.municipalities_of_region(id), Tier::Region(id))),
-                Level::Town => {
-                    (0..geography.municipalities.names.len()).for_each(|at| each(at..at + 1, Tier::Town(at)))
-                }
-            }
+            put(&mut out, parts.into_iter().flatten(), f32::to_le_bytes);
             out
         };
         if of.past { play.look_back(answer) } else { play.look(answer) }
@@ -156,23 +178,69 @@ enum Tier {
     Town(usize),
 }
 
-fn value(world: &World, layer: Layer, towns: std::ops::Range<usize>, tier: Tier) -> f32 {
+fn value(
+    world: &World,
+    layer: Layer,
+    country: CountryId,
+    towns: std::ops::Range<usize>,
+    tier: Tier,
+    outputs: &Outputs,
+) -> f32 {
     let geography = world.geography();
     let people = world.state().population.of_towns(towns.clone());
-    let of = |field| geography.total(towns.clone(), field);
-    let for_each =
-        |total: i64, scale: f64| if people == 0 { NOTHING } else { (total as f64 * scale / people as f64) as f32 };
+    if people == 0 {
+        return NOTHING;
+    }
+    let social = || world.social(country, towns.clone());
+    let service = |service: Service| (social().offers[service.index()] as f64 / 10.0) as f32;
     match layer {
-        Layer::Economy => for_each(of(Field::Gdp), 0.01),
-        Layer::Demographics => match of(Field::Area) {
+        Layer::Economy => {
+            let first = geography.municipalities_of(country).start;
+            let made: i64 = outputs[towns.start - first..towns.end - first].iter().flatten().sum();
+            (made as f64 * 0.01 / people as f64) as f32
+        }
+        Layer::Demographics => match geography.total(towns, Field::Area) {
             0 => NOTHING,
             hectares => (people as f64 * 100.0 / hectares as f64) as f32,
         },
-        Layer::Social if people == 0 => NOTHING,
-        Layer::Social => of(Field::Development) as f32,
-        Layer::Infrastructure => for_each(of(Field::HospitalBeds), 10_000.0),
-        Layer::Elections => {
-            months_to_vote(world, geography, tier).filter(|_| people > 0).map_or(NOTHING, |months| months as f32)
+        Layer::Social => social().development as f32,
+        Layer::Infrastructure => {
+            let offers = social().offers;
+            let of = |service: Service| offers[service.index()] as f64;
+            ((of(Service::Transport) + of(Service::Water) + of(Service::Energy) + of(Service::Internet)) / 40.0) as f32
+        }
+        Layer::Elections => months_to_vote(world, geography, tier).map_or(NOTHING, |months| months as f32),
+        Layer::Poverty => percent(social().poverty) as f32,
+        Layer::Inequality => percent(social().inequality) as f32,
+        Layer::Idle => {
+            let social = social();
+            let force = sp_core::part(social.adults, world.willing(country)).max(social.at_work).max(1);
+            percent(sp_core::ratio(force - social.at_work, force)) as f32
+        }
+        Layer::Mood => (social().content as f64 / 10.0) as f32,
+        Layer::Violence => (social().violence as f64 / 100.0) as f32,
+        Layer::Housing => service(Service::Housing),
+        Layer::Health => service(Service::Health),
+        Layer::Education => service(Service::Education),
+        Layer::Moves => {
+            let passages = &world.state().society.passages;
+            let sum = |regions: std::ops::Range<usize>| {
+                regions
+                    .map(|region| {
+                        let [out, into, last_out, last_into] = passages[region];
+                        i64::from(into) + i64::from(last_into) - i64::from(out) - i64::from(last_out)
+                    })
+                    .sum::<i64>()
+            };
+            let net = match tier {
+                Tier::Country(id) => sum(geography.regions_of(id)),
+                Tier::Region(id) => sum(id.index()..id.index() + 1),
+                Tier::Town(at) => {
+                    sum(geography.municipalities.regions[at].index()..geography.municipalities.regions[at].index() + 1)
+                }
+            };
+            // Below nothing is a value here, so it goes from zero up: a hundred is as many who came as who left.
+            (100.0 + net as f64 * 1000.0 / people as f64).clamp(0.0, 200.0) as f32
         }
     }
 }

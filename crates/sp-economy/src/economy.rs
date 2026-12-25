@@ -12,7 +12,7 @@ use crate::book::{Debtor, Flow, Holder};
 use crate::links::Links;
 use crate::locals::{Locals, Together};
 use crate::money::{Currency, Zone, reformed};
-use crate::nation::{Around, Beginning, FirstTrade, Nation, wanted_trade};
+use crate::nation::{Around, Beginning, FirstTrade, Nation, local_interest, wanted_trade};
 use crate::nation::{BANKS, BLOCKED, DEFAULT, IDLE, PRICES, RATING, RECESSION};
 use crate::sector::{Area, Product, Sector, Tax};
 use crate::trade::Trade;
@@ -321,6 +321,14 @@ impl Economy {
             apportion(owes.iter().sum::<i64>() as u64, &lent)
         };
         let nobody = lent.iter().all(|&l| l == 0);
+        // A country that owes more than it makes in a year does not pay all of it. Who lent takes the loss.
+        let relief: Vec<i64> = self
+            .nations
+            .iter()
+            .map(|n| ((-n.book.abroad()).max(0) - scale(n.year(), ONE, worth(n))).max(0) / 18)
+            .collect();
+        let has_lenders = !nobody;
+        let lost = if nobody { Vec::new() } else { apportion(relief.iter().sum::<i64>() as u64, &lent) };
         // Money sent home and help: what some receive, others send.
         let supports: Vec<i64> =
             self.nations.iter().map(|n| part(scale(n.months[0], ONE, worth(n)), n.support)).collect();
@@ -329,6 +337,10 @@ impl Economy {
         let given = apportion(helped as u64, &givers);
         let has_givers = givers.iter().any(|&g| g > 0);
         for (at, nation) in self.nations.iter_mut().enumerate().filter(|(_, nation)| nation.active) {
+            if has_lenders {
+                let less = relief[at] - lost[at] as i64;
+                nation.book.forgive(less, part(less, nation.worth));
+            }
             let invested = arrives[at] - leaves[at] as i64;
             let income = returns[at] as i64 - earned[at] + if nobody { 0 } else { received[at] as i64 - owes[at] };
             let here = |dollars: i64| part(dollars, nation.worth);
@@ -360,9 +372,8 @@ impl Economy {
                     return Default::default();
                 }
                 let id = CountryId(country as u32);
-                let interest =
-                    nation.debt_rate.max(currencies[usize::from(geography.countries[country].currency)].policy)
-                        + 10_000;
+                let policy = currencies[usize::from(geography.countries[country].currency)].policy;
+                let interest = local_interest(nation.debt_rate, policy);
                 let book = &nation.book;
                 let needs = region_needs(geography, id);
                 let regions =
@@ -501,7 +512,8 @@ impl Economy {
 
         if nation.bank_capital() < 45_000 {
             let assets = nation.book.lent() + nation.debt() - nation.book.bonds_of_families();
-            let saved = part(assets, 80_000) - nation.book.equity();
+            // A government can only save as much as somebody lends to it.
+            let saved = (part(assets, 80_000) - nation.book.equity()).min(nation.year() / 12);
             nation.book.pay_banks(Flow::Rescue, Holder::Nation, saved);
             nation.confidence = (nation.confidence - 80_000).max(600_000);
             nation.finance(policy);
@@ -654,6 +666,7 @@ impl Economy {
                 .max(1) as u64
         });
         let areas = apportion(new.max(0) as u64, &weights);
+        nation.areas_before = nation.areas;
         nation.areas = std::array::from_fn(|area| areas[area] as i64);
         let revenue = nation.revenue() * 12;
         let more = ratio(charged, revenue.max(1)).clamp(-80_000, 120_000);
@@ -715,6 +728,9 @@ impl Economy {
         self.nations.len() == geography.countries.len()
             && self.currencies.len() == geography.currencies.len()
             && self.trade.strength.len() == geography.countries.len()
+            && self.trade.strength.iter().flatten().all(|&strength| (0..=1 << 41).contains(&strength))
+            && self.trade.prices.iter().all(|price| (1..=100 * ONE).contains(price))
+            && self.trade.changes.iter().all(|change| change.abs() <= 100 * ONE)
             && self.vigor.len() == towns
             && self.towns.fits(towns)
             && self.regions.fits(geography.regions.len())
@@ -722,9 +738,13 @@ impl Economy {
             && self.currencies.iter().all(|currency| {
                 currency.past.len() == 13
                     && currency.dollar > 0
+                    && [currency.policy, currency.target, currency.requirement, currency.slide, currency.neutral]
+                        .iter()
+                        .all(|rate| rate.abs() <= 100 * ONE)
                     && currency.past.iter().all(|&past| past > 0)
                     && currency.home.is_none_or(|home| (home as usize) < geography.countries.len())
             })
+            && self.verify(geography).is_empty()
     }
 }
 

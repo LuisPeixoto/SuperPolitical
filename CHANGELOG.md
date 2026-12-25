@@ -4,6 +4,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-25
+
+Economy and society: money and people behave, and any number opens to say why. There is no office to win yet.
+
+### Added
+
+- Accounts that close every month: families, companies, banks, governments and the world pay each other, and nothing comes from nowhere.
+- Prices, interest, credit, exchange rates and 154 currencies, with central banks that have a target and a banker with a name.
+- Budgets with taxes, areas, transfers, debt and a rating. Parliaments sometimes refuse them.
+- The largest companies of each country, with an owner. They grow, merge and close.
+- Trade of five groups of products between every pair of countries.
+- Services, violence, mood of eight groups, disease, protests, strikes and migration in every town, and mayors that choose where money goes.
+- Ten screens: economy, budget, central bank, foreign trade, companies, society, health and education, public safety, migration, and any indicator up
+  close with its parts, its history, its source and its causes.
+- Seven numbers of your country always at the top, new kinds of news, and time that stops at a crisis.
+- The [economy guide](docs/economy-guide.md), and a hundred worlds that live thirty years every night to look for impossible values.
+
+### Changed
+
+- Panels show the numbers of today, and the city shows its people, what it lives from and what reaches its houses.
+- Whoever governs well is chosen again more often, and a government without support can fall.
+- Games of 0.3.0 open, get an economy on the day they stopped, and keep their old file beside them.
+- Thirty years take about 360 MB on disk. A day takes about 5 ms.
+- The world after thirty years is another one.
+
 ## [0.3.0] - 2026-12-25
 
 The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.

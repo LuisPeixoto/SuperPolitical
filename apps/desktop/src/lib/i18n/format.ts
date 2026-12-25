@@ -30,8 +30,12 @@ export class Format {
     return Number(value.toFixed(digits)) > 0 ? `+${text}` : text.replace(/^−(?=[0.,]*$)/, "");
   }
 
-  money(value: number, currency: "BRL" | "USD", digits = 0): string {
-    const symbol = currency === "BRL" ? "R$" : "US$";
+  /** In any currency, with the symbol the language uses for it: "R$ 2.100", "US$ 12,4 bi", "€ 3,1 tri". */
+  money(value: number, currency: string, digits = 0): string {
+    const parts = new Intl.NumberFormat(this.language, { style: "currency", currency }).formatToParts(0);
+    const found = parts.find((part) => part.type === "currency")?.value ?? currency;
+    // English writes the dollar alone. A game with every currency has to say which one it is.
+    const symbol = found === "$" ? "US$" : found;
     const amount = Math.abs(value) >= 1e6 ? this.compact(Math.abs(value)) : this.number(Math.abs(value), digits);
     return `${value < 0 ? "−" : ""}${symbol}\u00a0${amount}`;
   }

@@ -16,14 +16,14 @@
   import Portrait from "../ui/Portrait.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import { tone } from "../ui/types.ts";
-  import { point, story } from "../world/news.ts";
+  import { headlines, point, story, subjectOf } from "../world/news.ts";
   import { address, ago, date, portrait } from "../world/text.ts";
 
   /** The news of the world. Each story is an event of the record, and opens the chain of what led to it (MID-01). */
   let { event: chosen = null }: { event?: number | null } = $props();
   const m = $derived(i18n.m.news);
   type Filter = Subject | "all";
-  const filters: readonly Filter[] = ["all", "elections", "offices", "deaths", "parliaments", "years"];
+  const filters: readonly Filter[] = ["all", ...headlines, "rates", "years"];
   let filter = $state<Filter>("all");
   let events = $state.raw<EventInfo[]>([]);
   let more = $state(false);
@@ -42,11 +42,9 @@
     const only = wanted(filter);
     followEvents(filter, () => ask("events", { limit: PAGE, only }));
   });
-  const kinds: Record<Subject, number> = { elections: 2, offices: 3, deaths: 4, years: 5, parliaments: 6 };
   // Two hundred countries close their accounts on the same day: that news has a page of its own.
-  const news: Subject[] = ["elections", "offices", "deaths", "parliaments"];
-  const wanted = (value: Filter): Subject[] => (value === "all" ? news : [value]);
-  const matches = (event: EventInfo) => wanted(filter).some((subject) => kinds[subject] === event.kind);
+  const wanted = (value: Filter): Subject[] => (value === "all" ? headlines : [value]);
+  const matches = (event: EventInfo) => wanted(filter).some((subject) => subject === subjectOf(event.kind));
 
   function change(value: Filter) {
     events = [];

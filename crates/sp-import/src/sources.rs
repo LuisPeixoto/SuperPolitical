@@ -189,10 +189,31 @@ pub fn places(files: &Files) -> Result<Vec<PlaceRow>> {
     Ok(rows)
 }
 
-/// The latest value of an indicator in each country, with its year, scaled to `places` digits after the point.
+/// A value of an indicator in each country, with its year.
 pub type Indicator = HashMap<String, (i64, u16)>;
 
+/// The latest value of an indicator in each country, scaled to `places` digits after the point.
 pub fn indicator(files: &Files, code: &str, places: i32) -> Result<Indicator> {
+    let newest = |mut years: Vec<(u16, i64)>| {
+        years.sort_unstable();
+        years.last().map(|&(year, value)| (value, year))
+    };
+    Ok(published(files, code, places)?.into_iter().filter_map(|(id, years)| Some((id, newest(years)?))).collect())
+}
+
+/// The value in the middle of all the published years, with the last of them. For what one war or one crisis makes unlike any other year.
+pub fn usual(files: &Files, code: &str, places: i32) -> Result<Indicator> {
+    let middle = |years: Vec<(u16, i64)>| {
+        let last = years.iter().map(|known| known.0).max()?;
+        let mut values: Vec<i64> = years.into_iter().map(|known| known.1).collect();
+        values.sort_unstable();
+        Some((values[values.len() / 2], last))
+    };
+    Ok(published(files, code, places)?.into_iter().filter_map(|(id, years)| Some((id, middle(years)?))).collect())
+}
+
+/// Every value of an indicator, by country.
+fn published(files: &Files, code: &str, places: i32) -> Result<BTreeMap<String, Vec<(u16, i64)>>> {
     #[derive(Deserialize)]
     struct Row<'a> {
         country: Id,
@@ -207,17 +228,14 @@ pub fn indicator(files: &Files, code: &str, places: i32) -> Result<Indicator> {
     let name = format!("worldbank-{code}.json");
     let (_, rows): (serde::de::IgnoredAny, Vec<Row<'_>>) =
         serde_json::from_slice(files.get(&name)?).map_err(|e| format!("{name}: {e}"))?;
-    let mut latest = Indicator::new();
+    let mut all: BTreeMap<String, Vec<(u16, i64)>> = BTreeMap::new();
     for row in rows {
         let Some(value) = row.value.filter(|value| value.get() != "null") else { continue };
         let value = decimal(value.get(), places).ok_or_else(|| format!("{name}: {} is not a number", value.get()))?;
         let year: u16 = row.date.parse().map_err(|_| format!("{name}: {} is not a year", row.date))?;
-        let known = latest.entry(row.country.id).or_insert((value, year));
-        if known.1 < year {
-            *known = (value, year);
-        }
+        all.entry(row.country.id).or_default().push((year, value));
     }
-    Ok(latest)
+    Ok(all)
 }
 
 pub struct BrazilRow {

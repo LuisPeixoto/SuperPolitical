@@ -17,6 +17,8 @@ The program is `target/release/superpolitical-cli`. On Windows it ends in `.exe`
 | `run my.world --years 30` | Lives thirty years, saving on the first day of each month |
 | `inspect "Brazil/Rio de Janeiro/Campos dos Goytacazes"` | Shows a place, with the source, the year and the method of each value |
 | `inspect Brazil --game my.world --day 2030-01-01` | The same in a game, on any day it has lived, with what happened and why |
+| `economy BR,US --years 10` | Shows money and people in some countries, year by year |
+| `seeds --count 3 --years 30` | Lives several worlds and refuses the ones that are impossible or look like no real one |
 | `verify my.world` | Checks that every total closes, every event has a cause and the file is whole |
 | `bench --years 1` | Lives in a new world without saving and says how long each part takes |
 | `world sources` | Lists the sources of the data and their licences |
@@ -31,6 +33,13 @@ The program is `target/release/superpolitical-cli`. On Windows it ends in `.exe`
 2. **People with a name** (`sp-people`): who dies today, by age.
 3. **Offices** (`sp-politics`): somebody replaces who died, fiscal years begin, countries vote and winners take office, each on its own calendar.
 
+4. **Economy** (`sp-economy`), on the first day of the month: production, work, taxes, credit, prices, trade, central banks and companies. Budgets are
+   decided on the first day of the fiscal year, and the numbers of the month are written down.
+5. **Society** (`sp-society`), on the second day: services, violence, mood, disease, protests and moves. Mayors decide two days after their fiscal
+   year begins.
+
+The [economy guide](economy-guide.md) says what each of them does.
+
 Countries are worked on at the same time by all the cores. The result never depends on that.
 
 ## The crates
@@ -42,6 +51,8 @@ Countries are worked on at the same time by all the cores. The result never depe
 | `sp-import` | The program that builds the package. The game does not use it |
 | `sp-people` | Population in groups and people with a name |
 | `sp-politics` | Offices, terms and elections |
+| `sp-economy` | Accounts, companies, prices, central banks, trade and budgets |
+| `sp-society` | Services, violence, mood, disease, protests and migration |
 | `sp-engine` | The world and the order of its days |
 | `sp-save` | Games on disk |
 | `sp-session` | The game that is open: its clock, its saves and the answers to every screen |
@@ -61,7 +72,9 @@ weighs nothing in a game and grows old by itself. The player is one more person,
 - **Never go through a `HashMap` to decide something.** Its order changes from one run to another. Use a column or a `BTreeMap`.
 - **What happens goes to the record**, with its cause. `EventLog::record` stops the program when there is none.
 - **The numbers of event kinds, effects and streams are saved.** Add new ones at the end and never use an old one for something else.
-- **A change in the state changes the format.** Increase `FORMAT` in `sp-save`. Before version 1.0 old games are refused with a clear message.
+- **A change in the state changes the format.** Increase `FORMAT` in `sp-save` and write how a game of the version before
+  becomes one of the new one, as in `crates/sp-engine/src/before.rs` ([ADR 0013](adr/0013-older-games.md)).
+- **What multiplies an amount is checked when a game opens.** A damaged file may say anything, and `fits` refuses what no world can have.
 
 When a change is meant to change the world, accept the new result and say why in the commit:
 
@@ -79,9 +92,12 @@ node tools/check-world.mjs --write
 | Killed a hundred times while it saves, a game always opens and loses at most one month | `crates/sp-cli/tests/cli.rs` |
 | Closed in the middle of an advance, a game goes on as if it had not been | `crates/sp-session/tests/session.rs` |
 | A panel opens in less than 150 ms while the years pass | `crates/sp-session/tests/speed.rs` |
+| A hundred worlds live thirty years with no open account or impossible value | The *Seeds* workflow, every night |
+| Interest and taxes spread in the order the guide says, and the first month has no jump | `crates/sp-economy/tests/shocks.rs` |
+| A game of the version before opens and goes on | `crates/sp-save/tests/game.rs` |
 | The data package is built again with the same bytes | The *World* job of the pipeline |
 
 ## What it does not do yet
 
-Money does not move, people do not change city or income, and nobody has a party. Births, deaths and work follow the rates each country has today.
-The values of a municipality, such as production and debt, are the ones of the first day. All of that comes with the systems of phases 4 to 6.
+Nobody has a party, and laws, ministers and courts do not exist: governments decide budgets by rules, and the player decides nothing. Roads, ports and
+power plants are a quality of each town, not things on the map. All of that comes with the next phases.

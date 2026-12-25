@@ -50,6 +50,8 @@ impl Town {
 pub struct Climate {
     /// Satisfaction of each `Crowd`, in thousandths.
     pub mood: [i64; Crowd::COUNT],
+    /// The same at the beginning of the last quarter.
+    pub mood_before: [i64; Crowd::COUNT],
     /// How many people of each one.
     pub sizes: [i64; Crowd::COUNT],
     /// How many approve who governs, in millionths.
@@ -85,6 +87,7 @@ pub struct Climate {
 
 codec!(Climate {
     mood,
+    mood_before,
     sizes,
     approval,
     trust,
@@ -253,6 +256,7 @@ impl Society {
             let satisfaction = mood::average(&mood, &sizes);
             society.climates.push(Climate {
                 mood,
+                mood_before: mood,
                 sizes,
                 approval: mood::approval(satisfaction, here.months_in_office, here.charm),
                 trust: satisfaction,
@@ -588,6 +592,11 @@ fn live(
     weight.map(|weight| (weight * i128::from(ONE) / all) as i64)
 }
 
+/// Many people are out of work who were not before.
+fn forces_out(here: &Conditions) -> bool {
+    here.idle > here.usual_idle + 8_000 || here.idle > here.idle_before + 8_000
+}
+
 impl Climate {
     fn month(&mut self, id: CountryId, here: &Conditions, seed: Seed, day: Date, sick: u32, news: &mut Vec<News>) {
         let mut random = Random::new(seed, stream::SOCIETY, id.0 | 1 << 29, day);
@@ -604,6 +613,9 @@ impl Climate {
             here.pensions - 5_000,
             here.growth / 2,
         ];
+        if matches!(day.parts(), (_, 1 | 4 | 7 | 10, _)) {
+            self.mood_before = self.mood;
+        }
         let goals = mood::goals(&forces);
         mood::feel(&mut self.mood, &goals);
         let noise = i64::from(random.below(25)) - 12;
@@ -697,7 +709,8 @@ impl Climate {
                 news.push(
                     News::of(EventKind::ProtestsBegan, id)
                         .because(Because::Of(why))
-                        .because(Because::Of(Topic::Mood))
+                        // Whatever people shout, who lost a job is there too.
+                        .because(Because::Of(if forces_out(here) { Topic::Jobs } else { Topic::Mood }))
                         .about(Topic::Mood)
                         .with(EffectKind::Topic, angriest as i64)
                         .with(EffectKind::Share, self.approval),

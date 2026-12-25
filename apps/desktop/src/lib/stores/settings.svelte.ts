@@ -16,19 +16,19 @@ export interface Choices {
   /** Stop only with what happens in the country of the player. */
   stopsHere: boolean;
 }
-export type StopName = "elections" | "leaders" | "deaths" | "mine";
+export type StopName = "elections" | "leaders" | "deaths" | "crises" | "mine";
 
 export const palettes: readonly PaletteName[] = ["standard", "safe", "contrast"];
 export const textSizes = { min: 90, max: 130, step: 5 } as const;
 export const steps: readonly Step[] = ["day", "week", "month", "year"];
-export const stopNames: readonly StopName[] = ["elections", "leaders", "deaths", "mine"];
+export const stopNames: readonly StopName[] = ["elections", "leaders", "deaths", "crises", "mine"];
 export const defaults: Choices = {
   language: "pt-BR",
   palette: "standard",
   textSize: 100,
   reduceMotion: false,
   advanceBy: "day",
-  stops: { elections: false, leaders: false, deaths: false, mine: true },
+  stops: { elections: false, leaders: false, deaths: false, crises: false, mine: true },
   stopsHere: true,
 };
 

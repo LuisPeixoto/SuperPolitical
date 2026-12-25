@@ -42,6 +42,8 @@
     if (current) void ask("copies", {}).then((days) => (copies = days));
     else copies = [];
   });
+  /** The first day that can be seen again. Of the open game, its first copy. */
+  const from = $derived((current && copies.length ? Math.min(...copies) : one?.from) ?? one?.start ?? 0);
   const day = $derived(back ?? one?.day ?? 0);
 
   async function attempt(work: () => Promise<unknown>, done?: string) {
@@ -175,16 +177,18 @@
       <div class="below">
         <Card>
           <CardTitle title={m.back} note={fill(m.backOf, { name: name(one) })} />
-          {#if one.forward}
+          {#if one.old}
+            <p class="t-base body">{fill(m.old, { version })}</p>
+          {:else if one.forward}
             <p class="t-base body">{i18n.m.history.noForward}</p>
           {:else}
             <Slider
               label={m.back}
-              min={one.start ?? 0}
+              min={from}
               max={one.day ?? 0}
               value={day}
               text={date(day)}
-              disabled={one.start === one.day}
+              disabled={from === one.day}
               oninput={(value) => (back = value)}
             />
             <p class="t-base body">{m.backNote}</p>
@@ -199,7 +203,7 @@
           <KeyValues
             rows={[
               { label: m.seed, value: one.about?.seedText ?? one.seed ?? "" },
-              { label: m.version, value: version },
+              { label: m.version, value: one.old ? "0.3.0" : version },
               ...(current
                 ? [
                     {

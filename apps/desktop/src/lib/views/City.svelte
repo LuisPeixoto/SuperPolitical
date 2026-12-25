@@ -7,10 +7,13 @@
   import { format, game } from "../stores/game.svelte.ts";
   import CardTitle from "../ui/CardTitle.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
+  import Meter from "../ui/Meter.svelte";
   import Loading from "../ui/Loading.svelte";
   import Panel from "../ui/Panel.svelte";
   import Table from "../ui/Table.svelte";
+  import Bars from "../world/Bars.svelte";
   import Calendar from "../world/Calendar.svelte";
+  import Life from "../world/Life.svelte";
   import EventList from "../world/EventList.svelte";
   import FigureGrid from "../world/FigureGrid.svelte";
   import LeaderCard from "../world/LeaderCard.svelte";
@@ -102,6 +105,55 @@
       />
     </section>
     <section>
+      <CardTitle title={m.lives} />
+      <Bars
+        tone="party-1"
+        rows={shown.makes
+          .map((value, at) => ({ label: i18n.m.lists.sectors[at]!, value, text: format().percent(value) }))
+          .sort((a, b) => b.value - a.value)
+          .slice(0, 5)}
+      />
+    </section>
+    <section>
+      <CardTitle title={i18n.m.nav.population} />
+      <div class="crowd">
+        <div>
+          {#each shown.people.ages as count, at (at)}
+            <Meter
+              small
+              label={m.agesAre[at]!}
+              value={(count * 100) / Math.max(1, shown.people.total)}
+              text={people(count)}
+              tone="party-1"
+            />
+          {/each}
+        </div>
+        <div>
+          {#each shown.people.incomes as count, at (at)}
+            <Meter
+              small
+              label={fill(m.incomeOf, { level: m.incomesAre[at]!.toLocaleLowerCase() })}
+              value={(count * 100) / Math.max(1, shown.people.total)}
+              text={people(count)}
+              tone={(["critical", "warning", "positive"] as const)[at]}
+            />
+          {/each}
+          <Meter
+            small
+            label={m.working}
+            value={shown.people.working ?? 0}
+            text={format().percent(shown.people.working ?? 0)}
+          />
+          <Meter
+            small
+            label={m.schooled}
+            value={shown.people.schooled ?? 0}
+            text={format().percent(shown.people.schooled ?? 0)}
+          />
+        </div>
+      </div>
+    </section>
+    <section>
       <CardTitle title={m.services} />
       <FigureGrid
         details={shown}
@@ -114,6 +166,7 @@
           "homicidesPerHundredThousand",
         ]}
       />
+      <Life details={shown} />
       <KeyValues
         rows={[
           { label: m.figures.population, value: people(shown.people.total) },
@@ -164,6 +217,18 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-10);
+  }
+
+  .crowd {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-20);
+  }
+
+  .crowd > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
   }
 
   .leaders {

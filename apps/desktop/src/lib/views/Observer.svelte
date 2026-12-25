@@ -14,7 +14,7 @@
   import type { Tone } from "../ui/types.ts";
   import EventList from "../world/EventList.svelte";
   import Heading from "../world/Heading.svelte";
-  import { point, story } from "../world/news.ts";
+  import { headlines, point, story } from "../world/news.ts";
   import { address, date, people } from "../world/text.ts";
 
   /** The world by itself: nobody plays, and everything can be watched (MOD-01). */
@@ -31,7 +31,7 @@
   $effect(() => {
     void game.latest;
     if (!game.open) return;
-    followEvents("events", () => ask("events", { limit: 24, only: ["elections", "offices", "deaths", "parliaments"] }));
+    followEvents("events", () => ask("events", { limit: 24, only: headlines }));
   });
   $effect(() => {
     void game.month;

@@ -177,7 +177,9 @@ impl Session {
                     Ok(glance) => {
                         let about = serde_json::from_str(&glance.about).unwrap_or_default();
                         fill(glance.seed, glance.start, glance.day, glance.forward, about);
-                        if glance.package != data.fingerprint.0 {
+                        game["from"] = json!(glance.from.days());
+                        game["old"] = json!(glance.old);
+                        if glance.package != data.fingerprint.0 && !glance.old {
                             game["problem"] = json!("This game was started with another version of the world data.");
                         }
                     }

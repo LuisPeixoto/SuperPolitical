@@ -132,6 +132,12 @@ impl Population {
         (self.births[country.index()], self.deaths[country.index()])
     }
 
+    /// The population of a version in which nobody moved.
+    pub fn from_before(groups: Vec<u32>, births: Vec<u64>, deaths: Vec<u64>) -> Self {
+        let none = vec![0; births.len()];
+        Self { groups, births, deaths, arrived: none.clone(), left: none }
+    }
+
     /// Came from other countries and went to them since the first day.
     pub fn moves(&self, country: CountryId) -> (u64, u64) {
         (self.arrived[country.index()], self.left[country.index()])

@@ -17,7 +17,7 @@ pub struct EventsOf {
     /// Only the ones before this number, to go on from where the last answer stopped.
     before: Option<u64>,
     limit: u32,
-    /// Only these kinds: elections, offices, deaths, years, parliaments.
+    /// Only these kinds.
     #[serde(default)]
     only: Vec<Subject>,
 }
@@ -30,11 +30,20 @@ enum Subject {
     Deaths,
     Years,
     Parliaments,
+    /// Recessions, prices, jobs, money, debts and budgets.
+    Economy,
+    Companies,
+    /// Protests, strikes, crime and diseases.
+    Society,
+    /// Droughts, crises of the world and what is found underground.
+    Nature,
+    /// Every change of an interest rate. There are too many of them to be with the rest.
+    Rates,
 }
 
 #[derive(Deserialize)]
 pub struct EventOf {
-    id: u64,
+    pub id: u64,
 }
 
 fn subject(kind: EventKind) -> Option<Subject> {
@@ -43,8 +52,35 @@ fn subject(kind: EventKind) -> Option<Subject> {
         EventKind::ElectionHeld => Some(Subject::Elections),
         EventKind::TookOffice => Some(Subject::Offices),
         EventKind::PersonDied => Some(Subject::Deaths),
-        EventKind::FiscalYearBegan => Some(Subject::Years),
+        // A budget that passes is news only for who is looking for it: most countries have theirs on the same day.
+        EventKind::FiscalYearBegan | EventKind::BudgetApproved => Some(Subject::Years),
         EventKind::LegislatureBegan => Some(Subject::Parliaments),
+        EventKind::RecessionBegan
+        | EventKind::RecessionEnded
+        | EventKind::UnemploymentSurged
+        | EventKind::InflationSurged
+        | EventKind::InflationTamed
+        | EventKind::CurrencyFell
+        | EventKind::CurrencyReformed
+        | EventKind::BudgetBlocked
+        | EventKind::RatingChanged
+        | EventKind::DebtDefaulted
+        | EventKind::BanksRescued
+        | EventKind::BankerNamed
+        | EventKind::WorldCrisis => Some(Subject::Economy),
+        EventKind::RateDecided => Some(Subject::Rates),
+        EventKind::CompanyFounded | EventKind::CompanyFailed | EventKind::CompanyMerged => Some(Subject::Companies),
+        EventKind::ProtestsBegan
+        | EventKind::ProtestsEnded
+        | EventKind::StrikeBegan
+        | EventKind::GovernmentFell
+        | EventKind::EpidemicBegan
+        | EventKind::EpidemicEnded
+        | EventKind::CrimeSurged
+        | EventKind::CrimeFell => Some(Subject::Society),
+        EventKind::DroughtBegan | EventKind::EnergyCrisis | EventKind::FoodCrisis | EventKind::MineralsFound => {
+            Some(Subject::Nature)
+        }
     }
 }
 
@@ -52,12 +88,37 @@ fn subject(kind: EventKind) -> Option<Subject> {
 pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
     let amount = |what: EffectKind| event.effects.iter().find(|effect| effect.what == what).map(|effect| effect.amount);
     let known = |person: PersonId| (person.index() < world.state().people.count()).then(|| card(world, person));
+    let share = |what: EffectKind| amount(what).map(|value| value as f64 / 10_000.0);
+    let companies: Vec<Value> = event
+        .effects
+        .iter()
+        .filter(|effect| effect.what == EffectKind::Company)
+        .filter_map(|effect| {
+            let at = usize::try_from(effect.amount).ok()?;
+            Some(crate::economy::company(world, at as u32, world.state().companies.list.get(at)?))
+        })
+        .collect();
     json!({
+        "change": share(EffectKind::Change), "rate": share(EffectKind::Rate), "share": share(EffectKind::Share), "taxes": share(EffectKind::Taxes),
+        "money": amount(EffectKind::Cents).map(|cents| cents as f64 / 100.0), "people": amount(EffectKind::People), "topic": amount(EffectKind::Topic),
+        "sector": amount(EffectKind::Sector), "notch": amount(EffectKind::Notch), "companies": companies,
         "id": id.0, "day": event.day.days(), "kind": event.kind as u16, "place": name(world.geography(), event.place),
         "person": event.people.first().copied().and_then(known), "tier": amount(EffectKind::Tier), "offices": amount(EffectKind::Offices),
         "age": amount(EffectKind::Age), "left": amount(EffectKind::Vacancy).and_then(|id| u32::try_from(id).ok()).map(PersonId).and_then(known),
         "causes": event.causes.iter().map(|cause| cause.0).collect::<Vec<_>>(),
     })
+}
+
+/// Fewer people than this make no news in the rest of the world, except when somebody new governs them.
+const FEW: u64 = 400_000;
+
+fn is_large(world: &World, event: &Event) -> bool {
+    let Place::Country(id) = event.place else { return true };
+    let everyday = matches!(
+        subject(event.kind),
+        Some(Subject::Economy | Subject::Companies | Subject::Society | Subject::Nature | Subject::Rates)
+    );
+    !everyday || world.state().population.of_towns(world.geography().municipalities_of(id)) >= FEW
 }
 
 impl Session {
@@ -82,6 +143,10 @@ impl Session {
             None => game.events_of_countries(before, wide),
         })?;
         found.retain(|(id, event)| passes(*id, event));
+        if at.is_none() {
+            // The news of the world is about places many people live in. A small island tells its own in its panel.
+            play.look(|world| found.retain(|(_, event)| is_large(world, event)))?;
+        }
         found.truncate(limit as usize);
         play.look(|world| json!(found.iter().map(|(id, event)| describe(world, *id, event)).collect::<Vec<_>>()))
     }

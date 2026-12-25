@@ -12,6 +12,9 @@
     height?: number;
   } = $props();
   let width = $state(600);
+  /** Ten letters wide in the text of the names, which grows with the size of the text the player chose. */
+  let ten = $state(145);
+  const scale = $derived(ten / 145);
   const placed = $derived(
     treemap(
       tiles.map((tile) => tile.value),
@@ -21,9 +24,11 @@
   );
 </script>
 
+<div class="t-row probe" bind:clientWidth={ten} aria-hidden="true"></div>
 <ul bind:clientWidth={width} style:height="{height}px" aria-label={label}>
   {#each placed as box (box.index)}
     {const tile = $derived(tiles[box.index]!)}
+    {const room = $derived((box.width - 26) / scale)}
     <li
       title="{tile.name}, {tile.text}"
       style:left="{box.x}px"
@@ -32,10 +37,10 @@
       style:height="{box.height - 3}px"
       style:background="var(--{tile.color})"
     >
-      <strong class={["t-row", { "hidden-text": box.width < 26 + tile.name.length * 8.6 || box.height < 34 }]}>
+      <strong class={["t-row", { "hidden-text": room < tile.name.length * 9.4 || box.height < 34 * scale }]}>
         {tile.name}
       </strong>
-      <span class={["t-detail", { "hidden-text": box.width < 26 + tile.text.length * 7.6 || box.height < 62 }]}>
+      <span class={["t-detail", { "hidden-text": room < tile.text.length * 7.6 || box.height < 62 * scale }]}>
         {tile.text}
       </span>
     </li>
@@ -43,6 +48,13 @@
 </ul>
 
 <style>
+  .probe {
+    position: absolute;
+    width: 10em;
+    height: 0;
+    visibility: hidden;
+  }
+
   ul {
     position: relative;
     width: 100%;

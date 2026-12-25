@@ -97,7 +97,27 @@ macro_rules! number {
         }
     )*};
 }
-number!(u8, u16, u32, u64, i32, i64);
+number!(u8, u16, u32, u64, i32);
+
+/// No amount of the game gets near it: it is more than a hundred times what the largest country makes in a year. A damaged or a dishonest file
+/// can say more, and the rules, which add and multiply these numbers, would not hold it.
+const FARTHEST: i64 = 1 << 58;
+
+impl Encode for i64 {
+    fn encode(&self, out: &mut Writer) {
+        debug_assert!(self.unsigned_abs() <= FARTHEST.unsigned_abs(), "{self} is too much for a file");
+        out.bytes(&self.to_le_bytes());
+    }
+}
+
+impl Decode for i64 {
+    const LEAST: usize = 8;
+
+    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        let value = u64::decode(from)?.cast_signed();
+        if value.unsigned_abs() <= FARTHEST.unsigned_abs() { Ok(value) } else { Err(DecodeError::Invalid("amount")) }
+    }
+}
 
 impl Encode for bool {
     fn encode(&self, out: &mut Writer) {
@@ -261,7 +281,7 @@ mod tests {
     codec!(Sample { name, numbers, maybe, yes });
 
     fn sample() -> Sample {
-        Sample { name: "Zabelê".into(), numbers: vec![-1, 0, i64::MAX], maybe: Some(7), yes: true }
+        Sample { name: "Zabelê".into(), numbers: vec![-1, 0, FARTHEST], maybe: Some(7), yes: true }
     }
 
     #[test]

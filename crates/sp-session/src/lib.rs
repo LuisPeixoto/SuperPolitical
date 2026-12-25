@@ -2,6 +2,9 @@
 //!
 //! The interface asks by name and gets JSON or, for what is long, plain numbers. It never calculates anything about the world.
 
+mod economy;
+mod figures;
+mod indicator;
 mod library;
 mod map;
 mod people;
@@ -9,6 +12,7 @@ mod places;
 mod play;
 mod record;
 mod search;
+mod society;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
@@ -24,7 +28,7 @@ pub use library::Creating;
 pub use play::Play;
 
 /// Goes up when the questions or the answers change, so an interface never talks to an engine it does not know.
-pub const CONTRACT: u32 = 1;
+pub const CONTRACT: u32 = 2;
 
 static WORLD: &[u8] = include_bytes!("../../../data/world.pack");
 static SHAPES: &[u8] = include_bytes!("../../../data/shapes.pack");
@@ -134,6 +138,16 @@ impl Session {
             "event" => self.event(read(arguments)?).and_then(json),
             "series" => self.series(read(arguments)?).and_then(json),
             "summary" => self.summary(read(arguments)?).and_then(json),
+            "economy" => self.economy(read(arguments)?).and_then(json),
+            "budget" => self.budget(read(arguments)?).and_then(json),
+            "bank" => self.bank(read(arguments)?).and_then(json),
+            "trade" => self.trade(read(arguments)?).and_then(json),
+            "companies" => self.companies(read(arguments)?).and_then(json),
+            "society" => self.society(read(arguments)?).and_then(json),
+            "services" => self.services(read(arguments)?).and_then(json),
+            "safety" => self.safety(read(arguments)?).and_then(json),
+            "migration" => self.migration(read(arguments)?).and_then(json),
+            "indicator" => self.indicator(read(arguments)?).and_then(json),
             "past" => self.past(read(arguments)?).and_then(json),
             "search" => self.search(read(arguments)?).and_then(json),
             _ => Err(format!("The engine does not know the question “{name}”.")),

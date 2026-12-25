@@ -14,14 +14,15 @@
   import Table from "../ui/Table.svelte";
   import Timeline from "../ui/Timeline.svelte";
   import { toasts } from "../ui/toasts.svelte.ts";
+  import { valueOf } from "../world/economy.ts";
   import EventList from "../world/EventList.svelte";
-  import { story } from "../world/news.ts";
+  import { headlines, story } from "../world/news.ts";
   import { date, people, summary } from "../world/text.ts";
 
   /** What happened in this game, and the world on any day it has lived (REL-04). */
   const m = $derived(i18n.m.history);
   type Filter = Subject | "all";
-  const filters: readonly Filter[] = ["all", "elections", "offices", "deaths", "parliaments"];
+  const filters: readonly Filter[] = ["all", ...headlines];
   let filter = $state<Filter>("all");
   let start = $state<Day>(0);
   let at = $state<Day | null>(null);
@@ -41,7 +42,7 @@
   });
   $effect(() => {
     void game.latest;
-    const only: Subject[] = filter === "all" ? ["elections", "offices", "deaths", "parliaments"] : [filter];
+    const only: Subject[] = filter === "all" ? headlines : [filter];
     const asked = { ...scope, limit: 60, only };
     followEvents(JSON.stringify(asked), () => ask("events", asked));
   });
@@ -77,21 +78,33 @@
       return { when: format().monthShort(asDate(event.day)), title, tone };
     });
   });
+  const ofPeople = ["people", "births", "deaths", "children", "old"] as const;
+  const ofEconomy = ["inflation", "idle", "debt", "poverty", "life"] as const;
+  type RowName = (typeof ofPeople)[number] | (typeof ofEconomy)[number];
   const rows = $derived(
     compared
-      ? (["people", "births", "deaths", "children", "old"] as const).map((name) => ({
-          name,
+      ? [...(compared.now.economy ? (["people", ...ofEconomy] as const) : ofPeople)].map((name) => ({
+          name: name as RowName,
           then: compared!.then,
           now: compared!.now,
         }))
       : [],
   );
-  const label = (name: (typeof rows)[number]["name"]) =>
-    name === "births" ? i18n.m.place.births : name === "deaths" ? i18n.m.place.deaths : i18n.m.summary[name];
-  const value = (name: (typeof rows)[number]["name"], side: Answers["compare"]["now"]) =>
-    name === "children" || name === "old"
-      ? summary(name, (side[name] * 100) / Math.max(1, side.people))
-      : people(side[name]);
+  const lived = (name: RowName): name is (typeof ofEconomy)[number] => ofEconomy.some((one) => one === name);
+  const label = (name: RowName) =>
+    lived(name)
+      ? i18n.m.indicator.names[name]
+      : name === "births"
+        ? i18n.m.place.births
+        : name === "deaths"
+          ? i18n.m.place.deaths
+          : i18n.m.summary[name];
+  const value = (name: RowName, side: Answers["compare"]["now"]) =>
+    lived(name)
+      ? valueOf(name, side.economy?.[name] ?? 0, "USD")
+      : name === "children" || name === "old"
+        ? summary(name, (side[name] * 100) / Math.max(1, side.people))
+        : people(side[name]);
 </script>
 
 <div class="page">

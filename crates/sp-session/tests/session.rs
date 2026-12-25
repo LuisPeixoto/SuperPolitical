@@ -67,6 +67,20 @@ fn a_game_is_created_lived_closed_and_opened_again() {
     assert_eq!(ask(&again, "check", json!({}))["faults"], json!([]));
 }
 
+/// A game of 0.3.0 says so in the list before anybody opens it (NF-12). What happens when it opens is tested where games are saved.
+#[test]
+fn a_game_of_the_version_before_is_listed() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    let fixture = concat!(env!("CARGO_MANIFEST_DIR"), "/../sp-save/tests/fixtures/game-0.3.0.world");
+    std::fs::copy(fixture, folder.path().join("game-1.world")).unwrap();
+    std::fs::copy(fixture, folder.path().join("game-1.world-0.3.0")).unwrap();
+    let listed = ask(&game, "games", json!({}));
+    assert_eq!(listed.as_array().unwrap().len(), 1, "the old file that is kept is not another game");
+    assert_eq!((&listed[0]["old"], &listed[0]["problem"]), (&json!(true), &Value::Null));
+    assert_eq!(listed[0]["day"], json!(day("2028-01-01")));
+}
+
 /// Closing the window in the middle of a year must not change what happens later.
 #[test]
 fn a_game_closed_in_the_middle_of_an_advance_goes_on_as_if_it_had_not() {
@@ -216,4 +230,113 @@ fn a_wrong_question_is_explained() {
     }
     assert!(ask(&game, "person", json!({ "id": 0 }))["name"].is_string());
     assert!(ask(&game, "search", json!({ "text": "", "limit": 5 }))["towns"]["rows"].as_array().unwrap().is_empty());
+}
+
+/// Every screen of the economy and of the society, for a large country, a small one and one where nobody lives.
+#[test]
+fn the_screens_of_phase_four_are_answered_with_numbers_that_agree() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    observer(&game);
+    ask(&game, "clock", json!({ "advance": "year" }));
+    wait(&game);
+    let country = |code: &str| {
+        let data = ask(&game, "data", json!({}));
+        data["countries"].as_array().unwrap().iter().position(|c| c["code"] == code).unwrap()
+    };
+    let near =
+        |a: &Value, b: f64| assert!((a.as_f64().unwrap() - b).abs() <= b.abs() / 1000.0 + 1e-6, "{a} is not {b}");
+    let sum =
+        |values: &Value, key: &str| values.as_array().unwrap().iter().map(|v| v[key].as_f64().unwrap()).sum::<f64>();
+    for code in ["BR", "TV", "DE"] {
+        let of = json!({ "country": country(code) });
+        let economy = ask(&game, "economy", of.clone());
+        assert_eq!(
+            economy["indicators"].as_object().unwrap().len(),
+            20,
+            "the 19 of the idea, with nominal and real production apart"
+        );
+        near(&json!(sum(&economy["sectors"], "share")), 100.0);
+        let budget = ask(&game, "budget", of.clone());
+        near(&json!(sum(&budget["taxes"], "amount")), budget["revenue"].as_f64().unwrap());
+        let paid = sum(&budget["areas"], "own")
+            + budget["mandatory"].as_object().unwrap().values().map(|v| v.as_f64().unwrap()).sum::<f64>();
+        near(&json!(paid), budget["spending"].as_f64().unwrap());
+        let trade = ask(&game, "trade", of.clone());
+        assert!(trade["partners"].as_array().unwrap().iter().all(|p| p["place"]["id"] != of["country"]));
+        let bank = ask(&game, "bank", of.clone());
+        near(
+            &json!(bank["parts"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).sum::<f64>()),
+            bank["inflation"].as_f64().unwrap(),
+        );
+        let society = ask(&game, "society", of.clone());
+        assert_eq!(society["groups"].as_array().unwrap().len(), 8);
+        near(&json!(sum(&ask(&game, "safety", of.clone())["causes"], "weight")), 100.0);
+        ask(&game, "services", of.clone());
+        ask(&game, "companies", of.clone());
+        let moves = ask(&game, "migration", of.clone());
+        assert!(moves["from"].as_array().unwrap().len() > 3 || code == "TV");
+        for name in [
+            "product",
+            "each",
+            "growth",
+            "inflation",
+            "idle",
+            "policy",
+            "dollar",
+            "debt",
+            "deficit",
+            "balance",
+            "income",
+            "confidence",
+            "approval",
+            "poverty",
+            "inequality",
+            "life",
+            "babies",
+            "literacy",
+            "schooling",
+            "hunger",
+            "sanitation",
+            "health",
+            "development",
+            "homicides",
+            "people",
+        ] {
+            let told = ask(&game, "indicator", json!({ "name": name, "country": of["country"] }));
+            assert!(told["value"].is_number() && told["origin"]["confidence"].is_string(), "{code} {name}: {told}");
+            assert_eq!(told["line"].as_array().unwrap().len(), 13);
+        }
+        let summary = ask(&game, "summary", of.clone());
+        near(&summary["inflation"]["value"], economy["indicators"]["inflation"]["value"].as_f64().unwrap());
+    }
+    assert!(game.ask("economy", json!({ "country": country("AQ") })).is_err(), "nobody works in Antarctica");
+
+    // The states together are the country.
+    let brazil = country("BR");
+    let whole = ask(&game, "place", json!({ "kind": "country", "id": brazil }));
+    let states = ask(&game, "towns", json!({ "kind": "country", "id": brazil, "limit": 100 }));
+    near(&json!(sum(&states["rows"], "gdp")), whole["figures"]["gdp"]["value"].as_f64().unwrap());
+    near(&json!(sum(&states["rows"], "people")), whole["people"]["total"].as_f64().unwrap());
+    for layer in [
+        "economy",
+        "social",
+        "infrastructure",
+        "poverty",
+        "inequality",
+        "idle",
+        "mood",
+        "housing",
+        "health",
+        "education",
+        "violence",
+        "moves",
+    ] {
+        let Ok(Answer::Numbers(bytes)) = game.ask("layer", json!({ "layer": layer, "level": "region" })) else {
+            panic!("{layer}")
+        };
+        assert_eq!(bytes.len(), 3826 * 4, "{layer}");
+        let values: Vec<f32> = bytes.as_chunks::<4>().0.iter().map(|b| f32::from_le_bytes(*b)).collect();
+        assert!(values.iter().all(|value| value.is_finite()), "{layer}");
+    }
 }

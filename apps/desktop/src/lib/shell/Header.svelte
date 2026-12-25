@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { i18n } from "../i18n/index.svelte.ts";
+  import { fill, i18n } from "../i18n/index.svelte.ts";
   import Sparkline from "../charts/Sparkline.svelte";
   import Button from "../ui/Button.svelte";
   import Portrait from "../ui/Portrait.svelte";
@@ -61,7 +61,12 @@
     <ul>
       {#each figures as figure (figure.label)}
         <li class={{ extra: !figure.essential }}>
-          <span class="words">
+          <svelte:element
+            this={figure.href ? "a" : "span"}
+            class="words"
+            href={figure.href}
+            title={figure.href ? fill(i18n.m.nav.openNumber, { name: figure.label }) : undefined}
+          >
             <span class="t-caption muted">{figure.label}</span>
             <span class="line numbers">
               <strong class="t-card-title-small">{figure.value}</strong><span
@@ -71,7 +76,7 @@
                 {figure.change ?? ""}
               </span>
             </span>
-          </span>
+          </svelte:element>
           <span class="trend"><Sparkline values={figure.trend} tone={figure.tone} /></span>
         </li>
       {/each}
@@ -127,6 +132,16 @@
     width: 1px;
     height: 36px;
     background: var(--line);
+  }
+
+  a.words {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.words:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .words {

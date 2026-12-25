@@ -15,6 +15,8 @@ class Game {
   selected = $state<PlaceId | null>(null);
   /** The country in the screen of the country. */
   country = $state<number | null>(null);
+  /** Where the player lives. */
+  home = $state<number | null>(null);
   region = $state<number | null>(null);
   town = $state<number | null>(null);
 
@@ -83,6 +85,12 @@ class Game {
   /** The name of a place in the language of the player. Only countries have more than one. */
   name(place: Pick<PlaceName, "name" | "namePt">): string {
     return i18n.language === "pt-BR" ? (place.namePt ?? place.name) : place.name;
+  }
+
+  /** The country the screens of the economy and of the society are about: the last one seen, the one of the player, or a large one. */
+  get subject(): number {
+    const large = i18n.language === "pt-BR" ? "BR" : "US";
+    return this.country ?? this.home ?? this.info?.countries.findIndex((country) => country.code === large) ?? 0;
   }
 
   countryName(id: number): string {
