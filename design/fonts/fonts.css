@@ -1,0 +1,7 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: block;
+  src: url("schibsted-grotesk-latin.woff2") format("woff2");
+}
