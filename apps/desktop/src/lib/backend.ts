@@ -4,14 +4,15 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 export interface Backend {
   loadSettings(): Promise<string | null>;
   saveSettings(text: string): Promise<void>;
-  selfCheckWanted(): Promise<boolean>;
+  /** How many years the self check lives in observer mode, or 0 when nobody asked for a check. */
+  selfCheckWanted(): Promise<number>;
   finishSelfCheck(passed: boolean, report: string): Promise<void>;
 }
 
 const shell: Backend = {
   loadSettings: () => invoke<string | null>("load_settings"),
   saveSettings: (text) => invoke("save_settings", { text }),
-  selfCheckWanted: () => invoke<boolean>("self_check_wanted"),
+  selfCheckWanted: () => invoke<number>("self_check_wanted"),
   finishSelfCheck: (passed, report) => invoke("finish_self_check", { passed, report }),
 };
 
@@ -19,7 +20,7 @@ const KEY = "superpolitical.settings";
 const page: Backend = {
   loadSettings: async () => localStorage.getItem(KEY),
   saveSettings: async (text) => localStorage.setItem(KEY, text),
-  selfCheckWanted: async () => false,
+  selfCheckWanted: async () => 0,
   finishSelfCheck: async () => {},
 };
 

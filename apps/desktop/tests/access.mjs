@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { open, start, together, views } from "./browser.mjs";
 
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const { browser, address, stop } = await start();
+const { browser, address, stop } = await start({ game: true });
 let failed = 0;
 const fail = (text) => ((failed += 1), console.log(`FAIL ${text}`));
 
@@ -108,7 +108,7 @@ const paths = {
       (await one.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--text-scale"))) !== "1.05"
     )
       return "the slider did not move one step";
-    await one.getByRole("switch").focus();
+    await one.getByRole("switch", { name: "Reduzir movimento" }).focus();
     await one.keyboard.press("Space");
     if ((await one.evaluate(() => document.documentElement.dataset.motion)) !== "reduced")
       return "the switch did not turn on";

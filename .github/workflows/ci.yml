@@ -134,11 +134,19 @@ jobs:
       - name: Install the packages of the interface
         working-directory: apps/desktop
         run: npm ci
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: screens
       - name: Build the interface
         working-directory: apps/desktop
         run: npm run build
+      - name: Build the engine that answers it
+        run: cargo build --release -p sp-session --example serve
       - name: Layout, access and likeness to the reference
         working-directory: apps/desktop
+        env:
+          SUPERPOLITICAL_SERVE: ${{ github.workspace }}/target/release/examples/serve
         run: npm run test:screens
       - name: Keep the pictures when something differs
         if: failure()

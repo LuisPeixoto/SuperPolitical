@@ -1,14 +1,14 @@
 // Every screen, at every size it must support, in each language, palette and text size: nothing cut, outside or scrolling by accident.
 import { measure, open, start, together, views } from "./browser.mjs";
 
-const { browser, address, stop } = await start();
+const { browser, address, stop } = await start({ game: true });
 const cases = [
   { name: "standard", settings: {} },
-  { name: "large text", settings: { textSize: 130 }, only: /^\/(settings)?$|^\/gallery\/(?!screens\/)/ },
+  { name: "large text", settings: { textSize: 130 }, only: /^(?!\/gallery\/screens\/)/ },
   {
     name: "small text, English, high contrast",
     settings: { textSize: 90, language: "en", palette: "contrast" },
-    only: /^\/(settings)?$|^\/gallery\/(?!screens\/)/,
+    only: /^(?!\/gallery\/screens\/)/,
   },
 ];
 let [checked, faults] = [0, 0];
