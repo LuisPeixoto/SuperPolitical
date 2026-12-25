@@ -7,6 +7,6 @@ pub mod package;
 
 pub use fact::{Confidence, Fact, Facts, Field, Method, MethodId};
 pub use geography::{
-    Country, Culture, Geography, Localities, Municipalities, Offices, Region, SpecialArea, Standing, Vital,
+    Country, Culture, Geography, Localities, Municipalities, Offices, Region, RuleOrigin, SpecialArea, Standing, Vital,
 };
 pub use package::{PackageError, Provenance, SourceNote};

@@ -39,7 +39,11 @@ from. Every person of the game is fictional.
 ## Known gaps
 
 - Outside Brazil the values of a municipality are estimates. The area is the weakest one: it is shared out by population, not measured.
-- The election days of about 60 countries were compiled from general knowledge and have not been checked against their laws. The other countries
-  have a default rule, and the game says so.
+- The calendars of the 40 countries with most people, 82% of the world, were checked on 25 December 2026: of 200 rules, 134 were confirmed in a law,
+  an electoral authority or the news of the day, and 66 were not, almost all about regions and municipalities. Another 29 countries were compiled
+  from general knowledge, and the rest have a default rule. `inspect` says which one it is, with the page where it was read.
+- Where regions or cities of a country vote on different days, all of them follow the rule of most people.
+- Who is appointed from above stays until death. Governments that change their governors come in phase 5.
+- A vote suspended by a war, as in Ukraine, keeps the rule of the law.
 - GeoNames does not say which city is the capital of Israel, of Palestine and of Western Sahara, and neither does the game.
 - The share of the budget that goes through municipalities is the same in every country.

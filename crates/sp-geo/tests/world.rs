@@ -47,6 +47,41 @@ fn brazil_is_the_one_of_ibge() {
     assert_eq!(world.facts.get(campos.index(), Field::Area).value, 403_249);
 }
 
+/// Days on which these countries really voted, or have announced that they will.
+#[test]
+fn countries_vote_on_their_real_days() {
+    let world = &WORLD.0;
+    let start = "2026-01-01".parse().unwrap();
+    for (code, tier, day) in [
+        ("BD", "legislature", "2026-02-12"),
+        ("BR", "head", "2026-10-04"),
+        ("BR", "municipality", "2028-10-01"),
+        ("CO", "head", "2026-05-31"),
+        ("DZ", "legislature", "2026-07-02"),
+        ("ES", "legislature", "2026-11-29"),
+        ("ET", "legislature", "2026-06-01"),
+        ("FR", "head", "2027-04-11"),
+        ("JP", "legislature", "2026-02-08"),
+        ("KR", "region", "2026-06-03"),
+        ("MX", "legislature", "2027-06-06"),
+        ("NG", "head", "2027-01-16"),
+        ("NG", "region", "2027-02-06"),
+        ("UG", "head", "2026-01-15"),
+        ("US", "legislature", "2026-11-03"),
+        ("VN", "legislature", "2026-03-15"),
+        ("ZA", "municipality", "2026-11-04"),
+    ] {
+        let offices = &world.country(world.country_by_code(code).unwrap()).offices;
+        let rule = match tier {
+            "head" => offices.head,
+            "legislature" => offices.legislature,
+            "region" => offices.region,
+            _ => offices.municipality,
+        };
+        assert_eq!(rule.vote.unwrap().after(start).to_string(), day, "{code}, {tier}");
+    }
+}
+
 #[test]
 fn the_parts_add_up_to_the_whole() {
     let world = &WORLD.0;

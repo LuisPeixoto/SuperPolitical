@@ -1,67 +1,460 @@
 {
-  "$comment": "When each country votes, when who won takes office, how many consecutive terms are allowed (0 is no limit) and when the fiscal year starts. Notation: `4@2026 oct sun1` is every four years counting from 2026, on the first Sunday of October; `jan 5 +1` is 5 January of the year after the vote. Without `vote`, nobody votes for the office. Compiled for this project from general knowledge; not yet checked against the law of each country (see the known gaps). A country that is not here gets the default, shifted to a year of its own, and the game shows it as generated.",
+  "$comment": "When each country votes, when who won takes office, how many consecutive terms are allowed (0 is no limit) and when the fiscal year starts. Notation: `4@2026 oct sun1` is every four years counting from 2026, on the first Sunday of October; `jan 5 +1` is 5 January of the year after the vote. Without `vote`, nobody votes for the office and it is filled from above. With `source`, the rule was checked there on 25 December 2026; where the law fixes no day, the day of the last or of the announced vote is used and the note says so. Without `source`, it was not confirmed. A vote suspended by a war keeps the rule of the law. A country that is not here gets the default, shifted to a year of its own, and the game shows it as generated.",
   "default": {
-    "fiscal": "jan 1",
-    "head": { "vote": "5@2026 oct sun2", "start": "dec 1", "limit": 2 },
-    "legislature": { "vote": "5@2026 oct sun2", "start": "dec 1", "limit": 0 },
-    "region": { "vote": "5@2027 may sun2", "start": "jul 1", "limit": 0 },
-    "municipality": { "vote": "5@2027 may sun2", "start": "jul 1", "limit": 0 }
+    "fiscal": {"start": "jan 1"},
+    "head": {"vote": "5@2026 oct sun2", "start": "dec 1", "limit": 2},
+    "legislature": {"vote": "5@2026 oct sun2", "start": "dec 1", "limit": 0},
+    "region": {"vote": "5@2027 may sun2", "start": "jul 1", "limit": 0},
+    "municipality": {"vote": "5@2027 may sun2", "start": "jul 1", "limit": 0}
   },
-  "AE": { "head": {}, "legislature": { "vote": "4@2027 oct sat1", "start": "nov 15" }, "region": {}, "municipality": {} },
-  "AO": { "head": { "vote": "5@2027 aug wed4", "start": "sep 15", "limit": 2 }, "legislature": { "vote": "5@2027 aug wed4", "start": "sep 28" }, "region": {}, "municipality": {} },
-  "AR": { "head": { "vote": "4@2027 oct sun4", "start": "dec 10", "limit": 2 }, "legislature": { "vote": "2@2027 oct sun4", "start": "dec 10" }, "region": { "vote": "4@2027 oct sun4", "start": "dec 10", "limit": 2 }, "municipality": { "vote": "4@2027 oct sun4", "start": "dec 10", "limit": 2 } },
-  "AT": { "head": { "vote": "5@2029 sep sun-1", "start": "dec 1" }, "legislature": { "vote": "5@2029 sep sun-1", "start": "oct 24" } },
-  "AU": { "fiscal": "jul 1", "head": { "vote": "3@2028 may sat3", "start": "jun 1" }, "legislature": { "vote": "3@2028 may sat3", "start": "jul 1" }, "region": { "vote": "4@2027 mar sat4", "start": "apr 5" }, "municipality": { "vote": "4@2028 sep sat2", "start": "oct 1" } },
-  "BD": { "fiscal": "jul 1", "head": { "vote": "5@2031 feb thu2", "start": "mar 1" }, "legislature": { "vote": "5@2031 feb thu2", "start": "mar 1" } },
-  "BE": { "head": { "vote": "5@2029 jun sun2", "start": "oct 1" }, "legislature": { "vote": "5@2029 jun sun2", "start": "jul 10" }, "region": { "vote": "5@2029 jun sun2", "start": "sep 1" }, "municipality": { "vote": "6@2024 oct sun2", "start": "dec 1" } },
-  "BN": { "fiscal": "apr 1", "head": {}, "legislature": {}, "region": {}, "municipality": {} },
-  "BO": { "head": { "vote": "5@2025 aug sun3", "start": "nov 8", "limit": 1 }, "legislature": { "vote": "5@2025 aug sun3", "start": "nov 8" }, "region": { "vote": "5@2026 mar sun3", "start": "may 3", "limit": 1 }, "municipality": { "vote": "5@2026 mar sun3", "start": "may 3", "limit": 1 } },
-  "BR": { "head": { "vote": "4@2026 oct sun1", "start": "jan 5 +1", "limit": 2 }, "legislature": { "vote": "4@2026 oct sun1", "start": "feb 1 +1" }, "region": { "vote": "4@2026 oct sun1", "start": "jan 6 +1", "limit": 2 }, "municipality": { "vote": "4@2024 oct sun1", "start": "jan 1 +1", "limit": 2 } },
-  "CA": { "fiscal": "apr 1", "head": { "vote": "4@2029 oct mon3", "start": "nov 4" }, "legislature": { "vote": "4@2029 oct mon3", "start": "nov 22" }, "region": { "vote": "4@2026 oct mon1", "start": "nov 1" }, "municipality": { "vote": "4@2026 oct mon4", "start": "nov 15" } },
-  "CH": { "head": { "vote": "4@2027 oct sun3", "start": "jan 1 +1" }, "legislature": { "vote": "4@2027 oct sun3", "start": "dec 4" } },
-  "CL": { "head": { "vote": "4@2029 nov sun3", "start": "mar 11 +1", "limit": 1 }, "legislature": { "vote": "4@2029 nov sun3", "start": "mar 11 +1" }, "region": { "vote": "4@2028 oct sun-1", "start": "jan 6 +1", "limit": 2 }, "municipality": { "vote": "4@2028 oct sun-1", "start": "dec 6", "limit": 3 } },
-  "CN": { "head": { "vote": "5@2028 mar 10", "start": "mar 11" }, "legislature": { "vote": "5@2028 jan 20", "start": "mar 5" }, "region": { "vote": "5@2028 jan 20", "start": "jan 28" }, "municipality": { "vote": "5@2027 jan 20", "start": "feb 10" } },
-  "CO": { "head": { "vote": "4@2026 may sun-1", "start": "aug 7", "limit": 1 }, "legislature": { "vote": "4@2026 mar sun2", "start": "jul 20" }, "region": { "vote": "4@2027 oct sun-1", "start": "jan 1 +1", "limit": 1 }, "municipality": { "vote": "4@2027 oct sun-1", "start": "jan 1 +1", "limit": 1 } },
-  "CZ": { "head": { "vote": "4@2029 oct sat1", "start": "dec 10" }, "legislature": { "vote": "4@2029 oct sat1", "start": "nov 3" }, "municipality": { "vote": "4@2026 oct sat2", "start": "nov 1" } },
-  "DE": { "head": { "vote": "4@2029 feb sun-1", "start": "may 6" }, "legislature": { "vote": "4@2029 feb sun-1", "start": "mar 25" }, "region": { "vote": "5@2027 mar sun3", "start": "may 1" }, "municipality": { "vote": "5@2029 jun sun2", "start": "jul 1" } },
-  "EC": { "head": { "vote": "4@2029 feb sun2", "start": "may 24", "limit": 2 }, "legislature": { "vote": "4@2029 feb sun2", "start": "may 14" }, "region": { "vote": "4@2027 feb sun1", "start": "may 14", "limit": 2 }, "municipality": { "vote": "4@2027 feb sun1", "start": "may 14", "limit": 2 } },
-  "EG": { "fiscal": "jul 1", "head": { "vote": "6@2029 dec 10", "start": "apr 2 +1", "limit": 2 }, "legislature": { "vote": "5@2025 nov 10", "start": "jan 12 +1" }, "region": {}, "municipality": {} },
-  "ES": { "head": { "vote": "4@2027 jul sun4", "start": "nov 17" }, "legislature": { "vote": "4@2027 jul sun4", "start": "aug 17" }, "region": { "vote": "4@2027 may sun4", "start": "jul 1" }, "municipality": { "vote": "4@2027 may sun4", "start": "jun 17" } },
-  "ET": { "fiscal": "jul 8", "head": { "vote": "5@2026 jun 21", "start": "oct 5" }, "legislature": { "vote": "5@2026 jun 21", "start": "oct 5" } },
-  "FI": { "head": { "vote": "4@2027 apr sun3", "start": "jun 15" }, "legislature": { "vote": "4@2027 apr sun3", "start": "apr 28" }, "municipality": { "vote": "4@2025 apr sun2", "start": "jun 1" } },
-  "FR": { "head": { "vote": "5@2027 apr sun2", "start": "may 13", "limit": 2 }, "legislature": { "vote": "5@2029 jun sun3", "start": "jul 8" }, "region": { "vote": "6@2028 mar sun2", "start": "apr 1" }, "municipality": { "vote": "6@2026 mar sun3", "start": "apr 1" } },
-  "GB": { "fiscal": "apr 1", "head": { "vote": "5@2029 jul thu1", "start": "jul 9" }, "legislature": { "vote": "5@2029 jul thu1", "start": "jul 9" }, "region": { "vote": "5@2026 may thu1", "start": "may 20" }, "municipality": { "vote": "4@2027 may thu1", "start": "may 15" } },
-  "HU": { "head": { "vote": "4@2026 apr sun2", "start": "may 9" }, "legislature": { "vote": "4@2026 apr sun2", "start": "may 9" }, "municipality": { "vote": "5@2029 jun sun2", "start": "oct 1" } },
-  "ID": { "head": { "vote": "5@2029 feb wed2", "start": "oct 20", "limit": 2 }, "legislature": { "vote": "5@2029 feb wed2", "start": "oct 1" }, "region": { "vote": "5@2029 nov wed4", "start": "feb 20 +1", "limit": 2 }, "municipality": { "vote": "5@2029 nov wed4", "start": "feb 20 +1", "limit": 2 } },
-  "IL": { "head": { "vote": "4@2026 oct tue4", "start": "dec 1" }, "legislature": { "vote": "4@2026 oct tue4", "start": "nov 10" }, "municipality": { "vote": "5@2028 oct tue4", "start": "nov 15" } },
-  "IN": { "fiscal": "apr 1", "head": { "vote": "5@2029 may 15", "start": "jun 9" }, "legislature": { "vote": "5@2029 may 15", "start": "jun 24" }, "region": { "vote": "5@2027 feb 20", "start": "mar 25" }, "municipality": { "vote": "5@2027 apr 15", "start": "may 20" } },
-  "IR": { "fiscal": "mar 21", "head": { "vote": "4@2028 jun fri3", "start": "aug 5", "limit": 2 }, "legislature": { "vote": "4@2028 mar fri1", "start": "may 27" }, "region": {}, "municipality": { "vote": "4@2026 may fri1", "start": "aug 5" } },
-  "IT": { "head": { "vote": "5@2027 sep sun4", "start": "oct 22" }, "legislature": { "vote": "5@2027 sep sun4", "start": "oct 13" }, "region": { "vote": "5@2025 nov sun4", "start": "dec 20", "limit": 2 }, "municipality": { "vote": "5@2027 jun sun2", "start": "jun 28", "limit": 2 } },
-  "JP": { "fiscal": "apr 1", "head": { "vote": "4@2030 feb sun2", "start": "feb 20" }, "legislature": { "vote": "4@2030 feb sun2", "start": "feb 20" }, "region": { "vote": "4@2027 apr sun2", "start": "apr 27" }, "municipality": { "vote": "4@2027 apr sun4", "start": "may 1" } },
-  "KE": { "fiscal": "jul 1", "head": { "vote": "5@2027 aug tue2", "start": "sep 13", "limit": 2 }, "legislature": { "vote": "5@2027 aug tue2", "start": "sep 8" }, "region": { "vote": "5@2027 aug tue2", "start": "aug 25", "limit": 2 }, "municipality": { "vote": "5@2027 aug tue2", "start": "aug 25", "limit": 2 } },
-  "KR": { "head": { "vote": "5@2030 apr wed3", "start": "jun 4", "limit": 1 }, "legislature": { "vote": "4@2028 apr wed2", "start": "may 30" }, "region": { "vote": "4@2026 jun wed1", "start": "jul 1", "limit": 3 }, "municipality": { "vote": "4@2026 jun wed1", "start": "jul 1", "limit": 3 } },
-  "MX": { "head": { "vote": "6@2030 jun sun1", "start": "oct 1", "limit": 1 }, "legislature": { "vote": "3@2027 jun sun1", "start": "sep 1" }, "region": { "vote": "6@2027 jun sun1", "start": "oct 1", "limit": 1 }, "municipality": { "vote": "3@2027 jun sun1", "start": "oct 1", "limit": 2 } },
-  "MZ": { "head": { "vote": "5@2029 oct wed2", "start": "jan 15 +1", "limit": 2 }, "legislature": { "vote": "5@2029 oct wed2", "start": "jan 13 +1" }, "region": { "vote": "5@2029 oct wed2", "start": "jan 20 +1", "limit": 2 }, "municipality": { "vote": "5@2028 oct wed2", "start": "feb 7 +1", "limit": 2 } },
-  "NG": { "head": { "vote": "4@2027 feb sat3", "start": "may 29", "limit": 2 }, "legislature": { "vote": "4@2027 feb sat3", "start": "jun 13" }, "region": { "vote": "4@2027 mar sat1", "start": "may 29", "limit": 2 }, "municipality": { "vote": "4@2027 jul sat2", "start": "aug 1", "limit": 2 } },
-  "NL": { "head": { "vote": "4@2029 oct wed4", "start": "jan 20 +1" }, "legislature": { "vote": "4@2029 oct wed4", "start": "nov 12" }, "region": { "vote": "4@2027 mar wed3", "start": "mar 29" }, "municipality": { "vote": "4@2026 mar wed3", "start": "apr 1" } },
-  "NO": { "head": { "vote": "4@2029 sep mon2", "start": "oct 14" }, "legislature": { "vote": "4@2029 sep mon2", "start": "oct 1" }, "region": { "vote": "4@2027 sep mon2", "start": "oct 20" }, "municipality": { "vote": "4@2027 sep mon2", "start": "oct 20" } },
-  "NZ": { "fiscal": "jul 1", "head": { "vote": "3@2026 nov sat1", "start": "nov 27" }, "legislature": { "vote": "3@2026 nov sat1", "start": "dec 5" }, "region": { "vote": "3@2028 oct sat2", "start": "oct 28" }, "municipality": { "vote": "3@2028 oct sat2", "start": "oct 28" } },
-  "OM": { "head": {}, "legislature": { "vote": "4@2027 oct sun4", "start": "nov 12" }, "region": {}, "municipality": {} },
-  "PE": { "head": { "vote": "5@2026 apr sun2", "start": "jul 28", "limit": 1 }, "legislature": { "vote": "5@2026 apr sun2", "start": "jul 26" }, "region": { "vote": "4@2026 oct sun1", "start": "jan 1 +1", "limit": 1 }, "municipality": { "vote": "4@2026 oct sun1", "start": "jan 1 +1", "limit": 1 } },
-  "PH": { "head": { "vote": "6@2028 may mon2", "start": "jun 30", "limit": 1 }, "legislature": { "vote": "3@2028 may mon2", "start": "jun 30", "limit": 3 }, "region": {}, "municipality": { "vote": "3@2028 may mon2", "start": "jun 30", "limit": 3 } },
-  "PK": { "fiscal": "jul 1", "head": { "vote": "5@2029 feb 8", "start": "mar 4" }, "legislature": { "vote": "5@2029 feb 8", "start": "feb 29" }, "region": { "vote": "5@2029 feb 8", "start": "feb 26" } },
-  "PL": { "head": { "vote": "4@2027 oct sun3", "start": "dec 13" }, "legislature": { "vote": "4@2027 oct sun3", "start": "nov 13" }, "region": { "vote": "5@2029 apr sun2", "start": "may 7" }, "municipality": { "vote": "5@2029 apr sun2", "start": "may 7", "limit": 2 } },
-  "PT": { "head": { "vote": "4@2029 may sun3", "start": "jun 5" }, "legislature": { "vote": "4@2029 may sun3", "start": "jun 3" }, "region": {}, "municipality": { "vote": "4@2025 oct sun2", "start": "nov 1", "limit": 3 } },
-  "PY": { "head": { "vote": "5@2028 apr sun-1", "start": "aug 15", "limit": 1 }, "legislature": { "vote": "5@2028 apr sun-1", "start": "jul 1" }, "region": { "vote": "5@2028 apr sun-1", "start": "aug 15", "limit": 1 }, "municipality": { "vote": "5@2026 oct sun1", "start": "nov 9", "limit": 2 } },
-  "QA": { "head": {}, "legislature": {}, "region": {}, "municipality": {} },
-  "RU": { "head": { "vote": "6@2030 mar sun3", "start": "may 7", "limit": 2 }, "legislature": { "vote": "5@2026 sep sun3", "start": "oct 5" }, "region": { "vote": "5@2028 sep sun2", "start": "sep 25" }, "municipality": { "vote": "5@2029 sep sun2", "start": "sep 25" } },
-  "SA": { "head": {}, "legislature": {}, "region": {}, "municipality": {} },
-  "SE": { "head": { "vote": "4@2026 sep sun2", "start": "oct 18" }, "legislature": { "vote": "4@2026 sep sun2", "start": "sep 28" }, "region": { "vote": "4@2026 sep sun2", "start": "oct 15" }, "municipality": { "vote": "4@2026 sep sun2", "start": "oct 15" } },
-  "SZ": { "fiscal": "apr 1", "head": {}, "legislature": { "vote": "5@2028 sep fri4", "start": "oct 20" }, "region": {}, "municipality": {} },
-  "TR": { "head": { "vote": "5@2028 may sun2", "start": "jun 3", "limit": 2 }, "legislature": { "vote": "5@2028 may sun2", "start": "jun 2" }, "region": {}, "municipality": { "vote": "5@2029 mar sun-1", "start": "apr 5" } },
-  "US": { "fiscal": "oct 1", "head": { "vote": "4@2024 nov tue1>1", "start": "jan 20 +1", "limit": 2 }, "legislature": { "vote": "2@2026 nov tue1>1", "start": "jan 3 +1" }, "region": { "vote": "4@2026 nov tue1>1", "start": "jan 5 +1", "limit": 2 }, "municipality": { "vote": "4@2026 nov tue1>1", "start": "jan 1 +1" } },
-  "UY": { "head": { "vote": "5@2029 oct sun-1", "start": "mar 1 +1", "limit": 1 }, "legislature": { "vote": "5@2029 oct sun-1", "start": "feb 15 +1" }, "region": { "vote": "5@2025 may sun2", "start": "jul 10", "limit": 2 }, "municipality": { "vote": "5@2025 may sun2", "start": "jul 10", "limit": 2 } },
-  "VA": { "head": {}, "legislature": {}, "region": {}, "municipality": {} },
-  "VE": { "head": { "vote": "6@2024 jul sun-1", "start": "jan 10 +1" }, "legislature": { "vote": "5@2025 may sun4", "start": "jan 5 +1" }, "region": { "vote": "4@2025 may sun4", "start": "jun 5" }, "municipality": { "vote": "4@2025 jul sun4", "start": "aug 10" } },
-  "ZA": { "fiscal": "apr 1", "head": { "vote": "5@2029 may wed4", "start": "jun 19", "limit": 2 }, "legislature": { "vote": "5@2029 may wed4", "start": "jun 14" }, "region": { "vote": "5@2029 may wed4", "start": "jun 14", "limit": 2 }, "municipality": { "vote": "5@2026 nov wed1", "start": "nov 20" } }
+  "AE": {
+    "head": {},
+    "legislature": {"vote": "4@2027 oct sat1", "start": "nov 15"},
+    "region": {},
+    "municipality": {}
+  },
+  "AF": {
+    "fiscal": {"start": "mar 21", "source": "https://www.ecoi.net/en/document/2100816.html"},
+    "head": {"source": "https://www.aljazeera.com/news/2021/12/25/taliban-dissolves-afghanistan-election-commission", "note": "Taliban rule; election commission dissolved Dec 2021; officials appointed by the supreme leader; no elections."},
+    "legislature": {"source": "https://www.aljazeera.com/news/2021/12/25/taliban-dissolves-afghanistan-election-commission", "note": "Taliban rule; election commission dissolved Dec 2021; officials appointed by the supreme leader; no elections."},
+    "region": {"source": "https://www.aljazeera.com/news/2021/12/25/taliban-dissolves-afghanistan-election-commission", "note": "Taliban rule; election commission dissolved Dec 2021; officials appointed by the supreme leader; no elections."},
+    "municipality": {"source": "https://www.aljazeera.com/news/2021/12/25/taliban-dissolves-afghanistan-election-commission", "note": "Taliban rule; election commission dissolved Dec 2021; officials appointed by the supreme leader; no elections."}
+  },
+  "AO": {
+    "fiscal": {"start": "jan 1", "source": "https://www.pwc.pt/en/pwcinforfisco/flash/angola/angola-2026-general-state-budget-approved.html"},
+    "head": {"vote": "5@2027 aug wed4", "start": "sep 15", "limit": 2, "source": "https://lex.ao/docs/assembleia-nacional/2021/lei-n-o-18-21-de-16-de-agosto/", "note": "Head of the winning list is president. Art. 112 (2021 revision): second half of August (window; 24 Aug 2022). Two terms (art. 113). Sworn 15 Sep 2022."},
+    "legislature": {"vote": "5@2027 aug wed4", "start": "sep 16", "limit": 0, "source": "https://www.rtp.pt/noticias/mundo/deputados-tomam-posse-a-16-de-setembro_n1432547", "note": "Same ballot; deputies sworn 16 Sep 2022. Window date."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Angola_2010?lang=en", "note": "Provincial governors are appointed by the President."},
+    "municipality": {"source": "https://expansao.co.ao/angola/detalhe/futuro-das-autarquias-continua-pendurado-nas-comissoes-de-especialidade-73988.html", "note": "Local authorities (autarquias, art. 242) never instituted; no election date."}
+  },
+  "AR": {
+    "fiscal": {"start": "jan 1", "source": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/0-4999/554/texact.htm", "note": "Law 24156 art. 10."},
+    "head": {"vote": "4@2027 oct sun4", "start": "dec 10", "limit": 2, "source": "https://www.constituteproject.org/constitution/Argentina_1994", "note": "Electoral Code art. 53 (fourth Sunday of October); Const. art. 90 one consecutive re-election. PASO primaries suspended for 2027."},
+    "legislature": {"vote": "2@2027 oct sun4", "start": "dec 10", "limit": 0, "source": "https://servicios.infoleg.gob.ar/infolegInternet/anexos/15000-19999/19442/texact.htm", "note": "Electoral Code art. 53; half of the deputies every two years. Dec 10 is the customary date of the oath."},
+    "region": {"vote": "4@2027 oct sun4", "start": "dec 10", "limit": 2, "note": "Provincial law; many provinces vote on other 2027 dates (Tucumán May 9). Buenos Aires Province date, start and limit not verified. Read, but not enough to confirm: https://chequeado.com/el-explicador/elecciones-2027-en-argentina-cuando-se-vota-para-presidente-y-que-provincias-ya-confirmaron-que-desdoblaran-los-comicios/"},
+    "municipality": {"vote": "4@2027 oct sun4", "start": "dec 10", "limit": 2, "note": "Buenos Aires Province (Law 14836): one consecutive re-election, repeal bill stalled. Other provinces differ; 2027 date and start not verified. Read, but not enough to confirm: https://chequeado.com/el-explicador/elecciones-2027-6-de-cada-10-intendentes-bonaerenses-no-podran-reelegirse-y-2-proyectos-buscan-eliminar-el-limite-de-mandatos/"}
+  },
+  "AT": {
+    "head": {"vote": "5@2029 sep sun-1", "start": "dec 1"},
+    "legislature": {"vote": "5@2029 sep sun-1", "start": "oct 24"}
+  },
+  "AU": {
+    "fiscal": {"start": "jul 1"},
+    "head": {"vote": "3@2028 may sat3", "start": "jun 1"},
+    "legislature": {"vote": "3@2028 may sat3", "start": "jul 1"},
+    "region": {"vote": "4@2027 mar sat4", "start": "apr 5"},
+    "municipality": {"vote": "4@2028 sep sat2", "start": "oct 1"}
+  },
+  "BD": {
+    "fiscal": {"start": "jul 1", "source": "https://www.constituteproject.org/constitution/Bangladesh_2014?lang=en", "note": "Constitution art. 152."},
+    "head": {"vote": "5@2026 feb thu2", "start": "feb 17", "limit": 0, "note": "Election 2026-02-12, PM sworn Feb 17. Art. 123: vote within 90 days before expiry, window. July Charter referendum foresees a 10-year PM cap; found no enacted amendment (unverified). Read, but not enough to confirm: https://www.dawn.com/news/1973874"},
+    "legislature": {"vote": "5@2026 feb thu2", "start": "feb 17", "limit": 0, "source": "https://www.constituteproject.org/constitution/Bangladesh_2014?lang=en", "note": "Art. 72 and 123: 5 years from first sitting; window. MPs sworn Feb 17."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Bangladesh_2014?lang=en", "note": "Divisions have no elected executive (appointed commissioners; art. 59 local bodies are below)."},
+    "municipality": {"vote": "5@2027 jan 21", "start": "mar 1", "limit": 0, "note": "Union parishad chairs (rural majority): five phases 2027-01-21 to 05-27. 5-year term and start date not verified. City corporation mayors have no election date. Read, but not enough to confirm: https://www.thedailystar.net/news/politics/election/news/ec-unveils-schedule-polls-first-phase-january-21-4357476"}
+  },
+  "BE": {
+    "head": {"vote": "5@2029 jun sun2", "start": "oct 1"},
+    "legislature": {"vote": "5@2029 jun sun2", "start": "jul 10"},
+    "region": {"vote": "5@2029 jun sun2", "start": "sep 1"},
+    "municipality": {"vote": "6@2024 oct sun2", "start": "dec 1"}
+  },
+  "BN": {
+    "fiscal": {"start": "apr 1"},
+    "head": {},
+    "legislature": {},
+    "region": {},
+    "municipality": {}
+  },
+  "BO": {
+    "head": {"vote": "5@2025 aug sun3", "start": "nov 8", "limit": 1},
+    "legislature": {"vote": "5@2025 aug sun3", "start": "nov 8"},
+    "region": {"vote": "5@2026 mar sun3", "start": "may 3", "limit": 1},
+    "municipality": {"vote": "5@2026 mar sun3", "start": "may 3", "limit": 1}
+  },
+  "BR": {
+    "fiscal": {"start": "jan 1", "source": "https://www.planalto.gov.br/ccivil_03/leis/l4320.htm", "note": "Law 4320/1964 art. 34."},
+    "head": {"vote": "4@2026 oct sun1", "start": "jan 5 +1", "limit": 2, "source": "https://planalto.gov.br/ccivil_03/constituicao/Emendas/Emc/emc111.htm", "note": "Const. art. 77, 82 (EC 111/2021: Jan 5 from the 2026 vote); art. 14 §5 one re-election. Runoff last Sunday of October."},
+    "legislature": {"vote": "4@2026 oct sun1", "start": "feb 1 +1", "limit": 0, "source": "https://www.constituteproject.org/constitution/Brazil_2017", "note": "Chamber preparatory sessions start Feb 1 (art. 57); general election with the president."},
+    "region": {"vote": "4@2026 oct sun1", "start": "jan 6 +1", "limit": 2, "source": "https://planalto.gov.br/ccivil_03/constituicao/Emendas/Emc/emc111.htm", "note": "Art. 28 as amended by EC 111 (Jan 6); art. 14 §5."},
+    "municipality": {"vote": "4@2024 oct sun1", "start": "jan 1 +1", "limit": 2, "source": "https://www.constituteproject.org/constitution/Brazil_2017", "note": "Art. 29 I-III; art. 14 §5."}
+  },
+  "CA": {
+    "fiscal": {"start": "apr 1", "source": "https://laws-lois.justice.gc.ca/eng/acts/F-11/section-2.html", "note": "FAA s. 2; seen through search excerpt, site blocks direct fetch."},
+    "head": {"vote": "4@2029 oct mon3", "start": "nov 4", "limit": 0, "note": "Canada Elections Act s. 56.1: third Monday of October, 4th year after last vote (Oct 15 2029). Statute not opened; PM start date has no legal rule."},
+    "legislature": {"vote": "4@2029 oct mon3", "start": "nov 22", "limit": 0, "note": "Same rule; first sitting date is not fixed by law."},
+    "region": {"vote": "4@2026 oct mon1", "start": "nov 1", "limit": 0, "note": "Quebec rule (voted Oct 5 2026). Ontario, the largest province, repealed fixed dates in 2025 (https://www.ontario.ca/laws/statute/s25015), so no single rule covers most people. Start date and limit not verified. Read, but not enough to confirm: https://www.quebec.ca/en/news/actualites/detail/2026-provincial-election-polling-day-is-october-5-72332"},
+    "municipality": {"vote": "4@2026 oct mon4", "start": "nov 15", "limit": 0, "source": "https://www.ontario.ca/page/municipal-elections", "note": "Ontario: vote Oct 26 2026, term from Nov 15; other provinces differ. No term limit found (not stated by the source)."}
+  },
+  "CD": {
+    "fiscal": {"start": "jan 1", "note": "Calendar year assumed; public finance law 11/011 not opened. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Democratic_Republic_of_the_Congo_2011?lang=en"},
+    "head": {"vote": "5@2023 dec 20", "start": "jan 20 +1", "limit": 2, "source": "https://www.constituteproject.org/constitution/Democratic_Republic_of_the_Congo_2011?lang=en", "note": "Art. 70: 5 years, renewable once; next due Dec 2028 (date set by CENI, window). Sworn 20 Jan 2024. Referendum law of 9 Nov 2026 opens a path to a new constitution; postponement of 2028 has been floated."},
+    "legislature": {"vote": "5@2023 dec 20", "start": "jan 29 +1", "limit": 0, "source": "https://www.constituteproject.org/constitution/Democratic_Republic_of_the_Congo_2011?lang=en", "note": "Art. 103: 5 years. Inaugural session 29 Jan 2024 (secondary report). Window date."},
+    "region": {"vote": "5@2023 dec 20", "start": "jun 8 +1", "limit": 2, "source": "https://actualite.cd/2024/06/22/rdc-le-gouvernement-informe-de-la-notification-de-15-gouverneurs-elus-et-investis-pour", "note": "Art. 198: governor elected by the provincial assembly, renewable once. Assemblies voted 20 Dec 2023; governors elected 29 Apr 2024, invested from early June (to late July)."},
+    "municipality": {"source": "https://fr.allafrica.com/stories/202611200645.html", "note": "Law provides indirect election of burgomasters/mayors by councillors, but it has never been held; incumbents are appointed. The 2025 CENI dates lapsed and no new date is set."}
+  },
+  "CH": {
+    "head": {"vote": "4@2027 oct sun3", "start": "jan 1 +1"},
+    "legislature": {"vote": "4@2027 oct sun3", "start": "dec 4"}
+  },
+  "CL": {
+    "head": {"vote": "4@2029 nov sun3", "start": "mar 11 +1", "limit": 1},
+    "legislature": {"vote": "4@2029 nov sun3", "start": "mar 11 +1"},
+    "region": {"vote": "4@2028 oct sun-1", "start": "jan 6 +1", "limit": 2},
+    "municipality": {"vote": "4@2028 oct sun-1", "start": "dec 6", "limit": 3}
+  },
+  "CN": {
+    "fiscal": {"start": "jan 1", "note": "Budget Law art. 18. Read, but not enough to confirm: https://en.wikisource.org/wiki/Budget_Law_of_the_People%27s_Republic_of_China_(2018)"},
+    "head": {"vote": "5@2028 mar 10", "start": "mar 11", "limit": 0, "source": "https://www.constituteproject.org/constitution/China_2018?lang=en", "note": "Const. art. 59, 60, 62: the National People's Congress is renewed every five years and picks the president and the premier in March. The day changes. Chosen by an assembly, not by popular vote; the game keeps the term."},
+    "legislature": {"vote": "5@2028 jan 20", "start": "mar 5", "limit": 0, "source": "https://www.constituteproject.org/constitution/China_2018?lang=en", "note": "Const. art. 59, 60, 97: five years, elected by the provincial congresses, which finish by early 2028. The day changes. Chosen by an assembly, not by popular vote; the game keeps the term."},
+    "region": {"vote": "5@2028 jan 20", "start": "jan 28", "limit": 0, "source": "https://www.constituteproject.org/constitution/China_2018?lang=en", "note": "Const. art. 97, 98, 101: provincial congresses serve five years and pick the governors. The day changes. Chosen by an assembly, not by popular vote; the game keeps the term."},
+    "municipality": {"vote": "5@2026 nov 15", "start": "jan 15 +1", "limit": 0, "note": "County/township congresses are directly elected (art. 97) in a rolling 2026-2027 round and then elect the heads (art. 101); term 5 years. Window: no national day; Nov date and January start are estimates. Candidacy is Party-controlled. Read, but not enough to confirm: http://en.people.cn/n3/2026/0910/c90000-20498065.html"}
+  },
+  "CO": {
+    "fiscal": {"start": "jan 1", "source": "https://www.funcionpublica.gov.co/eva/gestornormativo/norma.php?i=5306", "note": "Decree 111/1996 art. 14."},
+    "head": {"vote": "4@2026 may sun-1", "start": "aug 7", "limit": 1, "note": "Art. 190 (runoff 3 weeks later), art. 197 (no re-election ever). 2026: May 31 and June 21, inauguration Aug 7. Legal text fixing the May Sunday and Aug 7 not opened; only news reports. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Colombia_2015"},
+    "legislature": {"vote": "4@2026 mar sun2", "start": "jul 20", "limit": 0, "source": "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_registraduria_2581_2025.htm", "note": "Electoral Code (Decree 2241/1986) art. 207; Const. art. 132."},
+    "region": {"vote": "4@2027 oct sun-1", "start": "jan 1 +1", "limit": 1, "source": "http://www.secretariasenado.gov.co/senado/basedoc/ley_0163_1994.html", "note": "Law 163/1994 art. 1; Const. art. 303. Next vote Oct 31 2027."},
+    "municipality": {"vote": "4@2027 oct sun-1", "start": "jan 1 +1", "limit": 1, "source": "http://www.secretariasenado.gov.co/senado/basedoc/ley_0163_1994.html", "note": "Law 163/1994 art. 1; Const. art. 314."}
+  },
+  "CZ": {
+    "head": {"vote": "4@2029 oct sat1", "start": "dec 10"},
+    "legislature": {"vote": "4@2029 oct sat1", "start": "nov 3"},
+    "municipality": {"vote": "4@2026 oct sat2", "start": "nov 1"}
+  },
+  "DE": {
+    "fiscal": {"start": "jan 1", "source": "https://www.gesetze-im-internet.de/bho/__4.html", "note": "BHO §4."},
+    "head": {"vote": "4@2029 feb sun-1", "start": "may 6", "limit": 0, "note": "Chancellor elected by the Bundestag (art. 63). Window Jan 26 to Mar 25 2029, day not set. May 6 is the 2025 election of the chancellor, not a legal date. Read, but not enough to confirm: https://www.gesetze-im-internet.de/gg/art_39.html"},
+    "legislature": {"vote": "4@2029 feb sun-1", "start": "mar 25", "limit": 0, "source": "https://bundeswahlleiterin.de/en/bundestagswahlen/2029.html", "note": "GG art. 39: 46 to 48 months after the term began (window); meets within 30 days."},
+    "region": {"vote": "5@2027 apr sun-1", "start": "jun 28", "limit": 0, "note": "North Rhine-Westphalia (most people): April 25 2027. Premier elected by the Landtag; start date (June 28 2022 last time) and no limit not verified. Other states vote in other years. Read, but not enough to confirm: https://www.land.nrw/pressemitteilung/kabinett-setzt-landtagswahl-2027-auf-den-25-april-fest"},
+    "municipality": {"vote": "5@2025 sep sun2", "start": "nov 1", "limit": 0, "note": "NRW: voted Sep 14 2025, five-year period, mayors directly elected with the council (GO §65). Start and no limit not confirmed in an official text. Bavaria: 6 years, March 2026. Read, but not enough to confirm: https://lexmea.de/de/gesetz/kwahlg-nrw/14"}
+  },
+  "DZ": {
+    "fiscal": {"start": "jan 1", "source": "https://www.algeriainvest.com/en/premium-news/loi-de-finances-2026-tout-ce-qui-change-a-partir-du-1er-janvier"},
+    "head": {"vote": "5@2024 sep 7", "start": "sep 17", "limit": 2, "source": "https://www.africanews.com/2024/09/17/abdelmajid-tebboune-sworn-in-for-a-second-term-as-algerias-president-after-court-confirmed/", "note": "Const. art. 92: 5 years, max two terms. Last vote 7 Sep 2024 was an early one (window); sworn 17 Sep. PM is appointed; president leads."},
+    "legislature": {"vote": "5@2026 jul 2", "start": "jul 28", "limit": 0, "source": "https://news.radioalgerie.dz/fr/node/91342", "note": "Art. 127: 5 years. Vote 2 Jul 2026 (window); new Assembly elected its president 28 Jul 2026."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Algeria_2020?lang=en", "note": "Art. 92 (appointments): walis are appointed by the President. The elected wilaya assembly (APW) does not head the executive."},
+    "municipality": {"vote": "5@2026 nov 28", "start": "dec 15", "limit": 0, "note": "Communal assemblies elected 28 Nov 2026 (window; previous Nov 2021); assembly picks the APC president. Start day is an estimate from the legal deadlines and absence of a term limit not verified. Read, but not enough to confirm: https://algerie-eco.com/2026/11/28/elections-locales-plus-de-24-millions-dalgeriens-appeles-aux-urnes-pour-elire-les-membres-des-apc-et-des-apw/"}
+  },
+  "EC": {
+    "head": {"vote": "4@2029 feb sun2", "start": "may 24", "limit": 2},
+    "legislature": {"vote": "4@2029 feb sun2", "start": "may 14"},
+    "region": {"vote": "4@2027 feb sun1", "start": "may 14", "limit": 2},
+    "municipality": {"vote": "4@2027 feb sun1", "start": "may 14", "limit": 2}
+  },
+  "EG": {
+    "fiscal": {"start": "jul 1", "source": "https://www.egypttoday.com/Article/3/51536/A-look-at-2016-2017-Budget-in-Parliament"},
+    "head": {"vote": "6@2023 dec 10", "start": "apr 2 +1", "limit": 2, "source": "https://www.constituteproject.org/constitution/Egypt_2019?lang=en", "note": "Art. 140: 6 years, max two consecutive terms (transitional clause lets Sisi serve to 2030). Window: law fixes no day; last vote 10-12 Dec 2023, sworn 2 Apr 2024."},
+    "legislature": {"vote": "5@2025 nov 10", "start": "jan 12 +1", "limit": 0, "source": "https://www.constituteproject.org/constitution/Egypt_2019?lang=en", "note": "Art. 106: 5 years from first session, elected within the 60 days before term ends. Window: 2025 voting ran Nov 2025 to Jan 2026 with reruns; new House first sat 12 Jan 2026."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Egypt_2019?lang=en", "note": "Art. 179 leaves selection to law; governors are appointed by the president (new ones sworn Feb 2026)."},
+    "municipality": {"source": "https://constitutionnet.org/news/egyptian-parliament-considers-draft-local-administration-law-may-provide-opportunity", "note": "Local heads are appointed; elected local councils suspended since 2011 with no date; new local administration law pending."}
+  },
+  "ES": {
+    "fiscal": {"start": "jan 1", "source": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-21614"},
+    "head": {"vote": "4@2026 nov sun-1", "start": "jan 15 +1", "limit": 0, "note": "Snap general election held 29 Nov 2026. PM invested by Congress (Const. art. 99); no investiture date yet, so start is an estimate. No term limit. Read, but not enough to confirm: https://www.lamoncloa.gob.es/lang/en/presidente/news/Paginas/2026/20261005-institutional-statement.aspx"},
+    "legislature": {"vote": "4@2026 nov sun-1", "start": "dec 23", "limit": 0, "source": "https://www.constituteproject.org/constitution/Spain_2011?lang=en", "note": "Art. 68: 4 years or until dissolution; vote date set by decree. Parliament dissolved 5 Oct 2026, voted 29 Nov, new Cortes sat 23 Dec."},
+    "region": {"vote": "4@2027 may sun4", "start": "jul 1", "limit": 0, "note": "LOREG art. 42.3: fourth Sunday of May for most regions; president elected by the assembly. Several regions vote on their own dates. Start varies by region; limits in some regional laws not checked. Read, but not enough to confirm: https://www.boe.es/buscar/act.php?id=BOE-A-1985-11672"},
+    "municipality": {"vote": "4@2027 may sun4", "start": "jun 12", "limit": 0, "source": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-11672", "note": "LOREG art. 42.3 (date) and art. 195 (councils constituted, mayor elected, 20th day after; 40th if contested). No limit."}
+  },
+  "ET": {
+    "fiscal": {"start": "jul 8", "source": "https://negarit-gazette.web.app/proclamations/1996/57", "note": "Hamle 1 (Proclamation 57/1996, unofficial copy); recent budgets run 8 Jul-7 Jul."},
+    "head": {"vote": "5@2026 jun 1", "start": "oct 5", "limit": 0, "source": "https://www.africanews.com/2026/10/05/ethiopia-abiy-ahmed-takes-oath-of-office-as-prime-minister/", "note": "PM chosen by the House (const. art. 73). Vote 1 Jun 2026 (window: concluded one month before term ends, art. 58); PM sworn 5 Oct 2026. No PM term limit. Tigray did not vote."},
+    "legislature": {"vote": "5@2026 jun 1", "start": "oct 5", "limit": 0, "source": "https://www.constituteproject.org/constitution/Ethiopia_1994?lang=en", "note": "Art. 54 and 58: 5 years; session opens Monday of last week of Meskerem; new House seated 5 Oct 2026. Window date."},
+    "region": {"vote": "5@2026 jun 1", "start": "oct 5", "limit": 0, "note": "State Council elected by the people picks the regional chief executive (indirect). Councils voted with the federal election (not Tigray). Start date of chief administrators and absence of a term limit not verified (set by regional constitutions). Read, but not enough to confirm: https://www.constituteproject.org/constitution/Ethiopia_1994?lang=en"},
+    "municipality": {"vote": "5@2026 jun 1", "start": "sep 30", "limit": 0, "note": "Addis Ababa used as example: city council reappointed the mayor about 30 Sep 2026. Local (woreda/town) election calendar, start and limit not verified. Read, but not enough to confirm: https://allafrica.com/stories/202610010631.html"}
+  },
+  "FI": {
+    "head": {"vote": "4@2027 apr sun3", "start": "jun 15"},
+    "legislature": {"vote": "4@2027 apr sun3", "start": "apr 28"},
+    "municipality": {"vote": "4@2025 apr sun2", "start": "jun 1"}
+  },
+  "FR": {
+    "fiscal": {"start": "jan 1", "source": "https://www.vie-publique.fr/fiches/21823-quels-sont-les-grands-principes-budgetaires", "note": "LOLF art. 1."},
+    "head": {"vote": "5@2027 apr sun2", "start": "may 14", "limit": 2, "source": "https://www.elysee.fr/emmanuel-macron/2026/12/23/communique-de-presse-1", "note": "Presidency, 23 Dec 2026: 11 and 25 April 2027. Const. art. 6: two consecutive terms. The current term ends on 13 May."},
+    "legislature": {"vote": "5@2029 jun sun-1", "start": "jul 8", "limit": 0, "note": "Window; early vote of June 30/July 7 2024. Electoral Code LO121 (term ends third Tuesday of June) and the 2029 day not verified. Read, but not enough to confirm: https://www.constituteproject.org/constitution/France_2008"},
+    "region": {"vote": "6@2028 mar sun2", "start": "apr 1", "limit": 0, "note": "Six years, next in March 2028; exact day not set, start and no limit not verified. Read, but not enough to confirm: https://www.service-public.gouv.fr/particuliers/vosdroits/F1958"},
+    "municipality": {"vote": "6@2026 mar sun3", "start": "mar 27", "limit": 0, "note": "Voted March 15 and 22 2026 (sun3 = first round; runoff a week later). Mayor elected by council. Next term may run 7 years (to 2033). Start and no limit not verified. Read, but not enough to confirm: https://www.vie-publique.fr/elections-municipales-et-communautaires-des-15-et-22-mars-2026"}
+  },
+  "GB": {
+    "fiscal": {"start": "apr 1", "source": "https://www.gov.uk/government/publications/hm-treasury-annual-report-and-accounts-2025-to-2026/annual-report-and-accounts-of-hm-treasury-year-to-the-31-march-2026"},
+    "head": {"vote": "5@2029 jul thu1", "start": "jul 8", "limit": 0, "source": "https://commonslibrary.parliament.uk/research-briefings/sn04512", "note": "Window: no fixed day; Parliament dissolves by July 9 2029 and vote is no later than Aug 15 2029. Date follows last vote (July 4 2024); PM appointed the next day."},
+    "legislature": {"vote": "5@2029 jul thu1", "start": "jul 9", "limit": 0, "source": "https://commonslibrary.parliament.uk/research-briefings/sn04512", "note": "Dissolution and Calling of Parliament Act 2022; window, see head. July 9 is the 2024 first meeting."},
+    "region": {"vote": "5@2026 may thu1", "start": "may 20", "limit": 0, "note": "Scotland and Wales voted on 7 May 2026 and their parliaments pick the first minister. England has no government of its own, which the game does not know yet. Read, but not enough to confirm: https://commonslibrary.parliament.uk/research-briefings/sn04512"},
+    "municipality": {"vote": "4@2027 may thu1", "start": "may 10", "limit": 0, "note": "RPA 1983 s. 37: first Thursday of May. Leader chosen by council; cycles differ (some by thirds, reorganisation in England). Start day not verified. Read, but not enough to confirm: https://www.legislation.gov.uk/ukpga/1983/2/section/37"}
+  },
+  "HU": {
+    "head": {"vote": "4@2026 apr sun2", "start": "may 9"},
+    "legislature": {"vote": "4@2026 apr sun2", "start": "may 9"},
+    "municipality": {"vote": "5@2029 jun sun2", "start": "oct 1"}
+  },
+  "ID": {
+    "fiscal": {"start": "jan 1", "note": "Law 17/2003 on State Finances; checked only through secondary sources."},
+    "head": {"vote": "5@2029 feb wed2", "start": "oct 20", "limit": 2, "source": "https://www.constituteproject.org/constitution/Indonesia_2002?lang=en", "note": "Art. 7: 5 years, one re-election; art. 22E. Voting day is set by the election commission (2024: Feb 14), window. Election-law revision still in draft."},
+    "legislature": {"vote": "5@2029 feb wed2", "start": "oct 1", "limit": 0, "source": "https://setkab.go.id/en/president-jokowi-attends-inauguration-of-house-members-2024-2029/", "note": "DPR sworn Oct 1; art. 19, 22E. Day set by commission."},
+    "region": {"vote": "5@2029 nov wed4", "start": "feb 20 +1", "limit": 2, "note": "Last vote 27 Nov 2024, sworn 20 Feb 2025. The Constitutional Court (135/PUU-XXII/2024) moves the next one to about 2031, but no law sets it yet, so the five years of the old rule stay. Read, but not enough to confirm: https://en.mkri.id/news/details/2025-07-17/Election_and_Regional_Head_Election_Gap_Eases_Burden_on_Organizers"},
+    "municipality": {"vote": "5@2029 nov wed4", "start": "feb 20 +1", "limit": 2, "note": "Last vote 27 Nov 2024, sworn 20 Feb 2025. The Constitutional Court (135/PUU-XXII/2024) moves the next one to about 2031, but no law sets it yet, so the five years of the old rule stay. Read, but not enough to confirm: https://en.mkri.id/news/details/2025-07-17/Election_and_Regional_Head_Election_Gap_Eases_Burden_on_Organizers"}
+  },
+  "IL": {
+    "head": {"vote": "4@2026 oct tue4", "start": "dec 1"},
+    "legislature": {"vote": "4@2026 oct tue4", "start": "nov 10"},
+    "municipality": {"vote": "5@2028 oct tue4", "start": "nov 15"}
+  },
+  "IN": {
+    "fiscal": {"start": "apr 1", "source": "https://www.indiacode.nic.in/bitstream/123456789/2328/1/A1897-10.pdf", "note": "General Clauses Act 1897 s.3(21); wording confirmed from secondary copies."},
+    "head": {"vote": "5@2029 may 15", "start": "jun 9", "limit": 0, "source": "https://www.constituteproject.org/constitution/India_2016?lang=en", "note": "PM follows Lok Sabha; art. 75 and 83(2), no term limit. Day is a window: ECI sets polling in phases (2024: Apr 19-Jun 1). 2024 oath date (Jun 9) from known record, not re-opened."},
+    "legislature": {"vote": "5@2029 may 15", "start": "jun 24", "limit": 0, "source": "https://www.newsonair.gov.in/18th-lok-sabhas-first-session-set-for-june-24-parliament-to-focus-on-oaths-speaker-election-national-address", "note": "Art. 83(2): 5 years from first sitting (2024: Jun 24). Polling window, phased."},
+    "region": {"vote": "5@2027 feb 20", "start": "mar 25", "limit": 0, "source": "https://www.udayavani.com/english-news/yogi-adityanath-takes-oath-as-uttar-pradesh-chief-minister-for-second-term", "note": "Most populous state (Uttar Pradesh); states vote on different days (e.g. several in Apr-May 2026). CM follows assembly, art. 164 and 172. Window; 2027 schedule not yet announced; start from 2022 oath (Mar 25)."},
+    "municipality": {"vote": "5@2027 apr 15", "start": "may 20", "limit": 0, "note": "Rural UP panchayats (art. 243E, 5 years; last 2021). 2026 vote postponed by ordinance until after the 2027 assembly poll; no date announced, High Court litigation pending. Date and start are placeholders. Urban mayors follow a different cycle (2023). Read, but not enough to confirm: https://www.indiatvnews.com/uttar-pradesh/up-panchayat-elections-postponed-for-6-months-to-be-held-after-assembly-elections-next-year-2026-11-18-1059761"}
+  },
+  "IQ": {
+    "fiscal": {"start": "jan 1", "source": "https://www.cia.gov/the-world-factbook/about/archives/2022/field/fiscal-year"},
+    "head": {"vote": "4@2025 nov 11", "start": "may 14 +1", "limit": 0, "source": "https://www.aljazeera.com/news/2026/5/14/iraqs-parliament-approves-new-ali-al-zaidi-government", "note": "PM follows parliament (Const. art. 76). Al-Zaidi government approved 14 May 2026. No PM term limit found."},
+    "legislature": {"vote": "4@2025 nov 11", "start": "dec 29", "limit": 0, "source": "https://www.constituteproject.org/constitution/Iraq_2005?lang=en", "note": "Art. 56: 4 years from first session, elect 45 days before end. Window: voted 11 Nov 2025, first sat 29 Dec 2025."},
+    "region": {"vote": "4@2023 dec 18", "start": "feb 5 +1", "limit": 0, "note": "Art. 122: governor elected by the elected governorate council. Last vote 18 Dec 2023; next expected about 2027 but no date set. Start and limit not verified. Kurdistan Region votes separately. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Iraq_2005?lang=en"},
+    "municipality": {"note": "District councils dissolved in 2019 and apparently not restored; mayors/district heads appear appointed. Sources conflict. Read, but not enough to confirm: https://mei.edu/publications/decentralization-and-its-discontents-iraq"}
+  },
+  "IR": {
+    "fiscal": {"start": "mar 21", "source": "https://jcfa.org/irans-1405-budget-prioritizes-regime-institutions-as-economic-pressures-mount/"},
+    "head": {"vote": "4@2028 jun fri3", "start": "jul 30", "limit": 2, "note": "Art. 114: 4 years, one successive re-election. Real power is the unelected Supreme Leader. 2028 day not set; a proposal would merge it with the Majlis vote (May 2028). Start is the 30 Jul 2024 oath after the snap election. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Iran_1989?lang=en"},
+    "legislature": {"vote": "4@2028 mar fri1", "start": "may 27", "limit": 0, "source": "https://www.constituteproject.org/constitution/Iran_1989?lang=en", "note": "Art. 63: 4 years, elect before term ends. Window: last first round 1 Mar 2024; Parliament opened 27 May 2024. Possible merger with the 2028 presidential vote."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Iran_1989?lang=en", "note": "Provincial governors are appointed by the government; not re-verified beyond the constitution's council-only election clause (art. 100)."},
+    "municipality": {"vote": "4@2026 may fri1", "start": "aug 5", "limit": 0, "note": "Mayors are picked by elected city councils. The vote of 1 May 2026 was postponed by the war, with no date. The game keeps the four years of the law. Read, but not enough to confirm: https://iranwire.com/en/news/156791-irans-supreme-national-security-council-retains-final-say-on-local-elections/"}
+  },
+  "IT": {
+    "fiscal": {"start": "jan 1", "source": "https://documenti.camera.it/leg17/dossier/pdf/BI0338b.pdf", "note": "Law 196/2009 art. 20; seen in search excerpt of Chamber documents."},
+    "head": {"vote": "5@2027 sep sun4", "start": "oct 22", "limit": 0, "note": "Follows parliament. 2027 date not set; an early spring vote is being discussed. Oct 22 (2022 government) not verified. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Italy_2020"},
+    "legislature": {"vote": "5@2027 sep sun4", "start": "oct 13", "limit": 0, "note": "Art. 60-61: five years, vote within 70 days of the end (window); date of last vote Sep 25 2022. Oct 13 not verified. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Italy_2020"},
+    "region": {"vote": "5@2025 nov sun4", "start": "dec 20", "limit": 2, "note": "Regions vote in different years; Law 165/2004 limit of two consecutive terms upheld by the Court. 2025 date and start not verified. Read, but not enough to confirm: https://www.cortecostituzionale.it/scheda-pronuncia/2025/211"},
+    "municipality": {"vote": "5@2027 jun sun2", "start": "jun 28", "limit": 2, "note": "Window April 15 to June 15 (Law 182/1991); 2027 day not set. Limit: 2 above 15,000 inhabitants, 3 for 5,001-15,000, none below. Start not verified. Read, but not enough to confirm: https://www.cortecostituzionale.it/scheda-pronuncia/2024/196"}
+  },
+  "JP": {
+    "fiscal": {"start": "apr 1", "note": "Public Finance Act art. 11; text not actually opened. Read, but not enough to confirm: https://jahis.law.nagoya-u.ac.jp/lawdb/l/322a0011en"},
+    "head": {"vote": "4@2026 feb sun2", "start": "feb 18", "limit": 0, "source": "https://www.nippon.com/hk/news/yjj2026021800654/", "note": "PM follows lower house (art. 67). Snap vote 2026-02-08, PM designated Feb 18. Next regular by about Feb 2030; window."},
+    "legislature": {"vote": "4@2026 feb sun2", "start": "feb 18", "limit": 0, "source": "https://www.constituteproject.org/constitution/Japan_1946?lang=en", "note": "Art. 45: 4 years unless dissolved. Term counts from election day (election law; not re-opened). 2026 was a snap election."},
+    "region": {"vote": "4@2027 apr sun2", "start": "apr 23", "limit": 0, "note": "Unified local elections 2027-04-11 (special law). Only some governorships are on this cycle; others vote on their own days. No term limit. Start date not verified. Read, but not enough to confirm: https://www.jiji.com/jc/article?k=2026111100534&g=pol"},
+    "municipality": {"vote": "4@2027 apr sun4", "start": "may 1", "limit": 0, "note": "2027-04-25; many mayors are off-cycle. Start date not verified. Read, but not enough to confirm: https://www.jimin.jp/news/information/214343.html"}
+  },
+  "KE": {
+    "fiscal": {"start": "jul 1", "source": "https://www.constituteproject.org/constitution/Kenya_2010?lang=en", "note": "Art. 260: year ends 30 June."},
+    "head": {"vote": "5@2027 aug tue2", "start": "sep 13", "limit": 2, "source": "https://www.constituteproject.org/constitution/Kenya_2010?lang=en", "note": "Art. 136: second Tuesday of August (10 Aug 2027). Art. 141: sworn first Tuesday after 14th day, or 7th day after court ruling; 13 Sep in 2022, about 31 Aug if no petition. Art. 142: two terms."},
+    "legislature": {"vote": "5@2027 aug tue2", "start": "sep 8", "limit": 0, "note": "Art. 101. Start = first sitting in 2022 (8 Sep), from the game data, not re-verified. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Kenya_2010?lang=en"},
+    "region": {"vote": "5@2027 aug tue2", "start": "aug 25", "limit": 2, "source": "https://www.constituteproject.org/constitution/Kenya_2010?lang=en", "note": "Art. 180: county governor, max two terms. Assumes office first Thursday after the 10th day following declaration (Assumption of Office of Governor Act 2019, press summary); 25 Aug 2022."},
+    "municipality": {"note": "Urban Areas and Cities Act: municipalities have appointed boards and managers, no elected mayor. (Ward members of county assemblies are elected but are not an executive.) Act text only partly seen. Read, but not enough to confirm: https://leap.unep.org/akn/ke/act/2011/13/eng@2022-12-31"}
+  },
+  "KR": {
+    "fiscal": {"start": "jan 1", "source": "https://www.law.go.kr/LSW/eng/engLsInfoR.do?lsiSeq=257977"},
+    "head": {"vote": "5@2030 mar wed-1", "start": "jun 4", "limit": 1, "source": "https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=64713", "note": "Const. art. 70: 5 years, no re-election. Election Act art. 34: first Wednesday from the 70th day before term expiry (3 Jun 2030) = 27 Mar 2030 (computed). Art. 14: term began 4 Jun 2025 after the snap election."},
+    "legislature": {"vote": "4@2028 apr wed2", "start": "may 30", "limit": 0, "source": "https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=64713", "note": "Art. 34: first Wednesday from the 50th day before term expiry = 12 Apr 2028. Term from 30 May."},
+    "region": {"vote": "4@2026 jun wed1", "start": "jul 1", "limit": 3, "source": "https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=64713", "note": "Art. 34: first Wednesday from 30th day before expiry (3 Jun 2026). Three consecutive terms max (Local Autonomy Act; korea.net)."},
+    "municipality": {"vote": "4@2026 jun wed1", "start": "jul 1", "limit": 3, "source": "https://elaw.klri.re.kr/eng_service/lawViewContent.do?hseq=64713", "note": "Same day and limit as provincial heads."}
+  },
+  "MM": {
+    "fiscal": {"start": "apr 1", "source": "https://www.dfdl.com/insights/legal-and-tax-updates/myanmar-key-changes-under-myanmars-2026-union-tax-law/", "note": "FY 2026-27 runs Apr 1 to Mar 31."},
+    "head": {"vote": "5@2025 dec 28", "start": "apr 10 +1", "limit": 2, "source": "https://www.constituteproject.org/constitution/Myanmar_2008?lang=en", "note": "President chosen by parliament's electoral college (art. 60-61, max two terms; 25% of seats military). Elected 2026-04-03, in office Apr 10. Vote in three phases 2025-12-28 to 2026-01-25; no legal fixed day."},
+    "legislature": {"vote": "5@2025 dec 28", "start": "mar 16 +1", "limit": 0, "source": "https://www.aljazeera.com/amp/news/2026/3/16/myanmar-parliament-dominated-by-pro-military-party-convenes-after-5-years", "note": "5-year term from first session (art. 119); sat 2026-03-16. Partial, contested vote during civil war; many townships did not vote."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Myanmar_2008?lang=en", "note": "Chief ministers are picked by the President from regional assembly members, with assembly approval (art. 261, not re-opened); in office 2026-04-10."},
+    "municipality": {"note": "Township administrators are understood to be appointed civil servants (General Administration Department); not verified. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Myanmar_2008?lang=en"}
+  },
+  "MX": {
+    "fiscal": {"start": "jan 1", "note": "Official site did not answer; value not verified. Read, but not enough to confirm: https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPRH.pdf"},
+    "head": {"vote": "6@2030 jun sun1", "start": "oct 1", "limit": 1, "source": "https://www.constituteproject.org/constitution/Mexico_2015", "note": "Art. 83: starts Oct 1, never again. Last vote June 2024."},
+    "legislature": {"vote": "3@2027 jun sun1", "start": "sep 1", "limit": 0, "source": "https://www.te.gob.mx/RepoJED/Calendarios/Calendario_Electoral_Federal.pdf", "note": "Vote June 6 2027 (INE calendar); Congress meets Sep 1 (art. 65). Immediate re-election of deputies ends from 2030 (DOF 2025-04-01)."},
+    "region": {"vote": "6@2027 jun sun1", "start": "oct 1", "limit": 1, "note": "17 governorships on June 6 2027, others on other years; no re-election. Start date varies by state and was not verified. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Mexico_2015"},
+    "municipality": {"vote": "3@2027 jun sun1", "start": "oct 1", "limit": 2, "note": "Art. 115: one consecutive re-election still allowed in 2027; banned from the 2030 elections (limit becomes 1). Start date varies by state (Nuevo León Sep 30), not verified. Read, but not enough to confirm: https://sidof.segob.gob.mx/notas/docFuente/5753798"}
+  },
+  "MZ": {
+    "head": {"vote": "5@2029 oct wed2", "start": "jan 15 +1", "limit": 2},
+    "legislature": {"vote": "5@2029 oct wed2", "start": "jan 13 +1"},
+    "region": {"vote": "5@2029 oct wed2", "start": "jan 20 +1", "limit": 2},
+    "municipality": {"vote": "5@2028 oct wed2", "start": "feb 7 +1", "limit": 2}
+  },
+  "NG": {
+    "fiscal": {"start": "jan 1", "source": "https://www.constituteproject.org/constitution/Nigeria_2011?lang=en", "note": "Const. s.318: calendar year unless the National Assembly sets another."},
+    "head": {"vote": "4@2027 jan sat3", "start": "may 29", "limit": 2, "source": "https://www.thisdaylive.com/2026/02/27/inec-fixes-january-16-for-presidential-nassembly-elections-governorship-assembly-february-6", "note": "INEC timetable under Electoral Act 2026 moved the vote to Sat 16 Jan 2027; the date is set by INEC (window in const. s.132). Inauguration 29 May (4-year term, s.135). 2023 vote was in February."},
+    "legislature": {"vote": "4@2027 jan sat3", "start": "jun 13", "limit": 0, "note": "Same day as president (16 Jan 2027). Start = first sitting date of the current Assembly (13 Jun 2023), taken from the game data, not re-verified. No term limit. Read, but not enough to confirm: https://www.thisdaylive.com/2026/02/27/inec-fixes-january-16-for-presidential-nassembly-elections-governorship-assembly-february-6"},
+    "region": {"vote": "4@2027 feb sat1", "start": "may 29", "limit": 2, "source": "https://www.thisdaylive.com/2026/02/27/inec-fixes-january-16-for-presidential-nassembly-elections-governorship-assembly-february-6", "note": "Governorship moved to 6 Feb 2027 (a few states vote off-cycle). Two terms, s.182."},
+    "municipality": {"vote": "4@2025 jul sat2", "start": "jul 27", "limit": 2, "note": "Each state sets its own LG poll date and tenure; no national rule. Lagos used as example: vote 12 Jul 2025, sworn 27 Jul, 4-year term; two-term cap from press reports on Lagos law. Read, but not enough to confirm: https://www.thecable.ng/sanwo-olu-swears-in-57-council-heads-warns-against-misuse-of-lg-funds"}
+  },
+  "NL": {
+    "head": {"vote": "4@2029 oct wed4", "start": "jan 20 +1"},
+    "legislature": {"vote": "4@2029 oct wed4", "start": "nov 12"},
+    "region": {"vote": "4@2027 mar wed3", "start": "mar 29"},
+    "municipality": {"vote": "4@2026 mar wed3", "start": "apr 1"}
+  },
+  "NO": {
+    "head": {"vote": "4@2029 sep mon2", "start": "oct 14"},
+    "legislature": {"vote": "4@2029 sep mon2", "start": "oct 1"},
+    "region": {"vote": "4@2027 sep mon2", "start": "oct 20"},
+    "municipality": {"vote": "4@2027 sep mon2", "start": "oct 20"}
+  },
+  "NZ": {
+    "fiscal": {"start": "jul 1"},
+    "head": {"vote": "3@2026 nov sat1", "start": "nov 27"},
+    "legislature": {"vote": "3@2026 nov sat1", "start": "dec 5"},
+    "region": {"vote": "3@2028 oct sat2", "start": "oct 28"},
+    "municipality": {"vote": "3@2028 oct sat2", "start": "oct 28"}
+  },
+  "OM": {
+    "head": {},
+    "legislature": {"vote": "4@2027 oct sun4", "start": "nov 12"},
+    "region": {},
+    "municipality": {}
+  },
+  "PE": {
+    "head": {"vote": "5@2026 apr sun2", "start": "jul 28", "limit": 1},
+    "legislature": {"vote": "5@2026 apr sun2", "start": "jul 26"},
+    "region": {"vote": "4@2026 oct sun1", "start": "jan 1 +1", "limit": 1},
+    "municipality": {"vote": "4@2026 oct sun1", "start": "jan 1 +1", "limit": 1}
+  },
+  "PH": {
+    "fiscal": {"start": "jan 1", "note": "Calendar year; only Wikipedia opened."},
+    "head": {"vote": "6@2028 may mon2", "start": "jun 30", "limit": 1, "source": "https://www.constituteproject.org/constitution/Philippines_1987?lang=en", "note": "Art. VII s.4: 6 years, no re-election at all."},
+    "legislature": {"vote": "3@2028 may mon2", "start": "jun 30", "limit": 3, "source": "https://www.constituteproject.org/constitution/Philippines_1987?lang=en", "note": "Art. VI s.7-8."},
+    "region": {"vote": "3@2028 may mon2", "start": "jun 30", "limit": 3, "source": "https://www.constituteproject.org/constitution/Philippines_1987?lang=en", "note": "Provincial governors: art. X s.8 (3 years, 3 terms); synchronized with national midterm and general votes. BARMM has its own parliament (first vote set 2026-09-14)."},
+    "municipality": {"vote": "3@2028 may mon2", "start": "jun 30", "limit": 3, "source": "https://www.constituteproject.org/constitution/Philippines_1987?lang=en", "note": "Mayors: art. X s.8."}
+  },
+  "PK": {
+    "fiscal": {"start": "jul 1", "source": "https://www.constituteproject.org/constitution/Pakistan_2018?lang=en", "note": "Constitution art. 260."},
+    "head": {"vote": "5@2029 feb 8", "start": "mar 4", "limit": 0, "source": "https://www.constituteproject.org/constitution/Pakistan_2018?lang=en", "note": "PM follows National Assembly; art. 52, 91, 224 (vote within 60 days after term ends, about Mar-Apr 2029 if not dissolved). Window; date keeps the 2024 day."},
+    "legislature": {"vote": "5@2029 feb 8", "start": "feb 29", "limit": 0, "source": "https://www.constituteproject.org/constitution/Pakistan_2018?lang=en", "note": "Art. 52 and 224: 5 years from first sitting (2024-02-29); window."},
+    "region": {"vote": "5@2029 feb 8", "start": "feb 26", "limit": 0, "source": "https://www.constituteproject.org/constitution/Pakistan_2018?lang=en", "note": "Chief Minister elected by Provincial Assembly (art. 107, 130, 224). Window; start approximate from 2024 (Punjab)."},
+    "municipality": {"vote": "5@2027 feb 7", "start": "may 1", "limit": 0, "note": "Punjab: first phase 2027-02-07 (21 districts), rest to be scheduled; union council chairs elected indirectly; 5-year term per news on the 2025 Act. Start date is a guess; other provinces differ. Read, but not enough to confirm: https://www.app.com.pk/national/ecp-announces-feb-7-polling-for-local-government-elections-in-21-punjab-districts/"}
+  },
+  "PL": {
+    "head": {"vote": "4@2027 oct sun3", "start": "dec 13"},
+    "legislature": {"vote": "4@2027 oct sun3", "start": "nov 13"},
+    "region": {"vote": "5@2029 apr sun2", "start": "may 7"},
+    "municipality": {"vote": "5@2029 apr sun2", "start": "may 7", "limit": 2}
+  },
+  "PT": {
+    "head": {"vote": "4@2029 may sun3", "start": "jun 5"},
+    "legislature": {"vote": "4@2029 may sun3", "start": "jun 3"},
+    "region": {},
+    "municipality": {"vote": "4@2025 oct sun2", "start": "nov 1", "limit": 3}
+  },
+  "PY": {
+    "head": {"vote": "5@2028 apr sun-1", "start": "aug 15", "limit": 1},
+    "legislature": {"vote": "5@2028 apr sun-1", "start": "jul 1"},
+    "region": {"vote": "5@2028 apr sun-1", "start": "aug 15", "limit": 1},
+    "municipality": {"vote": "5@2026 oct sun1", "start": "nov 9", "limit": 2}
+  },
+  "QA": {
+    "head": {},
+    "legislature": {},
+    "region": {},
+    "municipality": {}
+  },
+  "RU": {
+    "fiscal": {"start": "jan 1", "source": "https://www.zakonrf.info/budjetniy-kodeks/12/"},
+    "head": {"vote": "6@2030 mar sun3", "start": "may 7", "limit": 2, "note": "Const. art. 81: 6 years, two terms (2020 amendment reset Putin's earlier count; not re-checked). Law 19-FZ art. 5 says SECOND Sunday of March, moved by holiday rules; 2018 and 2024 votes were on the third. 2030 date not set. Start May 7 is the last inauguration, not re-checked. Read, but not enough to confirm: https://www.consultant.ru/document/cons_doc_LAW_40445/c3b8b1b1845f4b4bcb6bfc2a1514d8cc0baccc74/"},
+    "legislature": {"vote": "5@2026 sep sun3", "start": "sep 30", "limit": 0, "source": "https://www.consultant.ru/document/cons_doc_LAW_159349/59e57ebdaabb89ca39f6ec710b5e37e2bc114686/", "note": "Law 20-FZ art. 5: third Sunday of September. 2026 vote was 18-20 Sep; Duma first sat 30 Sep by presidential decree (Const. art. 99 default is the 30th day after election)."},
+    "region": {"vote": "5@2028 sep sun2", "start": "sep 25", "limit": 0, "note": "Law 67-FZ art. 10: second Sunday of September (Duma day in Duma years). 5-year terms (414-FZ); about 70% of regions dropped the two-term cap (pravo.ru). Governor votes are staggered, so 2028 is one cohort; some regions elect by legislature. Start date not fixed by federal law and not verified. Read, but not enough to confirm: https://www.consultant.ru/document/cons_doc_LAW_37119/4ed60f93b9093dfbed92243006f587921ca67bba/"},
+    "municipality": {"vote": "5@2029 sep sun2", "start": "sep 25", "limit": 0, "note": "Law 33-FZ (2025): municipal heads are mostly chosen by the elected council from candidates proposed by the governor, direct elections largely abolished. Kept as council-following; could be modelled as appointed (null). Year, start and limit not verified. Read, but not enough to confirm: https://rosstat.gov.ru/storage/mediabank/FZ_33-20032025.pdf"}
+  },
+  "SA": {
+    "head": {},
+    "legislature": {},
+    "region": {},
+    "municipality": {}
+  },
+  "SD": {
+    "fiscal": {"start": "jan 1", "source": "https://allafrica.com/stories/202512310086.html", "note": "Budget approved for fiscal year 2026 at end of 2025."},
+    "head": {"source": "https://www.constituteproject.org/constitution/Sudan_2019?lang=en", "note": "War since 2023; military-led council and appointed prime minister; no election date."},
+    "legislature": {"source": "https://saudigazette.com.sa/article/663786/world/sudan-pm-says-national-dialogue-to-begin-soon-ahead-of-free-elections", "note": "No sitting elected parliament; elections only promised after a national dialogue."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Sudan_2019?lang=en", "note": "State governors are appointed; no elections scheduled."},
+    "municipality": {"source": "https://www.constituteproject.org/constitution/Sudan_2019?lang=en", "note": "No local elections; appointed administration."}
+  },
+  "SE": {
+    "head": {"vote": "4@2026 sep sun2", "start": "oct 18"},
+    "legislature": {"vote": "4@2026 sep sun2", "start": "sep 28"},
+    "region": {"vote": "4@2026 sep sun2", "start": "oct 15"},
+    "municipality": {"vote": "4@2026 sep sun2", "start": "oct 15"}
+  },
+  "SZ": {
+    "fiscal": {"start": "apr 1"},
+    "head": {},
+    "legislature": {"vote": "5@2028 sep fri4", "start": "oct 20"},
+    "region": {},
+    "municipality": {}
+  },
+  "TH": {
+    "fiscal": {"start": "oct 1", "note": "Only Wikipedia opened."},
+    "head": {"vote": "4@2026 feb sun2", "start": "mar 19", "limit": 2, "source": "https://www.constituteproject.org/constitution/Thailand_2017?lang=en", "note": "Art. 158: PM max 8 years in total, even non-consecutive (entered as 2 terms). Vote 2026-02-08, PM elected Mar 19. New constitution process approved by referendum."},
+    "legislature": {"vote": "4@2026 feb sun2", "start": "mar 15", "limit": 0, "source": "https://www.constituteproject.org/constitution/Thailand_2017?lang=en", "note": "Art. 102-103: 4 years from election day, so next by early 2030; first sitting 2026-03-15."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Thailand_2017?lang=en", "note": "Provincial governors are appointed by the Interior Ministry (not re-opened from a ministry source). Exception: Bangkok governor elected, 2026-06-28, 4 years."},
+    "municipality": {"vote": "4@2026 jan sun2", "start": "jan 15", "limit": 0, "note": "Subdistrict (SAO) chiefs voted 2026-01-11; municipalities voted 2025-05-11 (different cycle). Two-term limit abolished by four acts in force 2026-08-29 (limit was 2 at game start). Start = election day, approximate. Read, but not enough to confirm: https://www.thaipost.net/politics-news/1059909/"}
+  },
+  "TR": {
+    "fiscal": {"start": "jan 1", "source": "https://www.cia.gov/the-world-factbook/about/archives/2022/field/fiscal-year"},
+    "head": {"vote": "5@2028 may sun1", "start": "jun 3", "limit": 2, "source": "https://www.lexpera.com.tr/mevzuat/kanunlar/cumhurbaskani-secimi-kanunu-6271", "note": "Law 6271 art. 3: last Sunday before the term expires, counted from previous joint vote (14 May 2023) = 7 May 2028. Const. art. 101 and 116: two terms, a third if Parliament calls early elections in the second. Early vote (Mar/Apr 2028) openly discussed. Start: 3 Jun 2023 oath."},
+    "legislature": {"vote": "5@2028 may sun1", "start": "jun 2", "limit": 0, "source": "https://www.constituteproject.org/constitution/Turkey_2017?lang=en", "note": "Art. 77: same day as president, every 5 years. Same date rule as head. Start: 2 Jun 2023 oath."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Turkey_2017?lang=en", "note": "Art. 126: provinces run by the central administration; governors appointed."},
+    "municipality": {"vote": "5@2029 mar sun-1", "start": "apr 5", "limit": 0, "note": "Const. art. 127 and Law 2972 art. 8: every 5 years, last Sunday of March (verified). Start date and no-limit rule not verified. Read, but not enough to confirm: https://www.lexpera.com.tr/mevzuat/kanunlar/mahalli-idareler-ile-mahalle-muhtarliklari-ve-ihtiyar-heyetleri-secimi-hakkinda-kanun-2972"}
+  },
+  "TZ": {
+    "fiscal": {"start": "jul 1", "source": "https://www.mof.go.tz/uploads/documents/en-1646215515-Audited%20Consolidated%20Financial%20Statements%20for%20the%20year%20ended%2030th%20June,%202019%20(2).pdf"},
+    "head": {"vote": "5@2025 oct 29", "start": "nov 3", "limit": 2, "source": "https://www.constituteproject.org/constitution/Tanzania_2005?lang=en", "note": "Art. 42: 5 years, assumes office within 7 days of declaration; art. 40: max two elections. Date set by electoral commission (window). Sworn 3 Nov 2025 after a violently disputed vote with main opposition barred."},
+    "legislature": {"vote": "5@2025 oct 29", "start": "nov 11", "limit": 0, "source": "https://thecitizen.co.tz/tanzania/news/national/house-clerk-parliament-to-open-on-november-11-5255272", "note": "First sitting 11 Nov 2025. Window date."},
+    "region": {"source": "https://www.constituteproject.org/constitution/Tanzania_2005?lang=en", "note": "Art. 61: Regional Commissioners are appointed by the President."},
+    "municipality": {"vote": "5@2025 oct 29", "start": "dec 4", "limit": 0, "note": "Mayor/council chair elected by councillors, who were elected with the general election; e.g. Bukoba early Dec 2025. Exact day and absence of a term limit not verified. Read, but not enough to confirm: https://allafrica.com/stories/202512050332.html"}
+  },
+  "UA": {
+    "fiscal": {"start": "jan 1", "source": "https://www.constituteproject.org/constitution/Ukraine_2019?lang=en"},
+    "head": {"vote": "5@2029 mar sun-1", "start": "may 20", "limit": 2, "note": "Const. art. 103: five years, last Sunday of March. Suspended by martial law, with no date. The game keeps the rule of the law. Read, but not enough to confirm: https://censor.net/en/news/4030460/ukraine-s-martial-law-and-mobilization-extended-into-january-2027"},
+    "legislature": {"vote": "5@2028 oct sun-1", "start": "nov 29", "limit": 0, "note": "Const. art. 77: last Sunday of October of the fifth year. Suspended by martial law, with no date. The game keeps the rule of the law. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Ukraine_2019?lang=en"},
+    "region": {"source": "https://www.constituteproject.org/constitution/Ukraine_2019?lang=en", "note": "Oblast heads are appointed by the president (art. 118, not re-opened)."},
+    "municipality": {"vote": "5@2030 oct sun-1", "start": "nov 25", "limit": 0, "note": "Const. art. 141: five years, last Sunday of October. Suspended by martial law, with no date. The game keeps the rule of the law. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Ukraine_2019?lang=en"}
+  },
+  "UG": {
+    "fiscal": {"start": "jul 1", "source": "https://www.constituteproject.org/constitution/Uganda_2017?lang=en", "note": "Const. art. 257: year ends 30 June."},
+    "head": {"vote": "5@2026 jan 15", "start": "may 12", "limit": 0, "source": "https://www.constituteproject.org/constitution/Uganda_2017?lang=en", "note": "Art. 61(2): window before term expiry; vote 15 Jan 2026. Sworn 12 May 2026. No term limit: the 2017 restoration (still printed in art. 105 copy) was struck down in 2018 (Mabirizi)."},
+    "legislature": {"vote": "5@2026 jan 15", "start": "may 13", "limit": 0, "source": "https://www.parliament.go.ug/news/4422/12th-parliament-opens-anita-alupo-nabbanja-moses-ali-sworn-highlights", "note": "12th Parliament sworn 13-15 May 2026. Window date; 7-year extension was struck down."},
+    "region": {"vote": "5@2026 jan 22", "start": "may 20", "limit": 0, "note": "District chairperson directly elected (art. 183); vote 22 Jan 2026 (window). Swearing-in about 20 May and absence of a term limit not verified (Local Governments Act not opened). Read, but not enough to confirm: https://ec.or.ug/sites/default/files/press/Press%20Release%20Appointment%20of%20Polling%20Dates%20for%202026%20General%20Elections%20%28Revised.7.1.26%29.pdf"},
+    "municipality": {"vote": "5@2026 jan 22", "start": "may 20", "limit": 0, "note": "City/municipal mayors elected same day; Kampala Lord Mayor took office 20 May 2026. Term limit not verified. Read, but not enough to confirm: https://kcca.go.ug/news/1133"}
+  },
+  "US": {
+    "fiscal": {"start": "oct 1", "source": "https://www.law.cornell.edu/uscode/text/31/1102"},
+    "head": {"vote": "4@2024 nov tue1>1", "start": "jan 20 +1", "limit": 2, "source": "https://www.law.cornell.edu/constitution/amendmentxx", "note": "Term starts Jan 20 (20th Amdt); two elections at most (22nd Amdt). The limit is total, not only consecutive."},
+    "legislature": {"vote": "2@2026 nov tue1>1", "start": "jan 3 +1", "limit": 0, "source": "https://www.law.cornell.edu/uscode/text/2/7", "note": "2 USC 7; 20th Amdt."},
+    "region": {"vote": "4@2026 nov tue1>1", "start": "jan mon1>1 +1", "limit": 2, "note": "State law. Most governors vote in midterm years; start dates differ (CT Jan 6, GA Jan 12 2027; VA votes in odd years). Start shown is the California-style first Monday after Jan 1, not verified. Limit 2 is verified for California only (lifetime there). Read, but not enough to confirm: https://law.justia.com/constitution/california/article-v/section-2/"},
+    "municipality": {"vote": "4@2027 nov tue1>1", "start": "jan 1 +1", "limit": 0, "note": "No national rule. About 57% of large cities vote off the federal cycle, but month and year vary by city; odd-year November, start and no limit are a simplification, not verified. Read, but not enough to confirm: https://www.sightline.org/2024/06/10/when-do-cities-hold-elections/"}
+  },
+  "UY": {
+    "head": {"vote": "5@2029 oct sun-1", "start": "mar 1 +1", "limit": 1},
+    "legislature": {"vote": "5@2029 oct sun-1", "start": "feb 15 +1"},
+    "region": {"vote": "5@2025 may sun2", "start": "jul 10", "limit": 2},
+    "municipality": {"vote": "5@2025 may sun2", "start": "jul 10", "limit": 2}
+  },
+  "VA": {
+    "head": {},
+    "legislature": {},
+    "region": {},
+    "municipality": {}
+  },
+  "VE": {
+    "head": {"vote": "6@2024 jul sun-1", "start": "jan 10 +1"},
+    "legislature": {"vote": "5@2025 may sun4", "start": "jan 5 +1"},
+    "region": {"vote": "4@2025 may sun4", "start": "jun 5"},
+    "municipality": {"vote": "4@2025 jul sun4", "start": "aug 10"}
+  },
+  "VN": {
+    "fiscal": {"start": "jan 1", "source": "https://thuvienphapluat.vn/van-ban/Tai-chinh-nha-nuoc/Law-89-2025-QH15-State-Budget-667902.aspx", "note": "State Budget Law 89/2025."},
+    "head": {"vote": "5@2026 mar sun3", "start": "apr 7", "limit": 0, "source": "https://e.vnexpress.net/news/news/politics/le-minh-hung-ex-central-bank-governor-elected-vietnam-s-prime-minister-5059596.html", "note": "PM elected by the directly elected National Assembly (art. 98) on 2026-04-07. Vote 2026-03-15, date set by resolution (window, earlier cycles in May). One-party; real power is the Party General Secretary."},
+    "legislature": {"vote": "5@2026 mar sun3", "start": "apr 6", "limit": 0, "source": "https://data.ipu.org/parliament/VN/VN-LC01/election/VN-LC01-E20260315/", "note": "Art. 71: 5-year term. First session Apr 6 (one source says Apr 8). Window."},
+    "region": {"vote": "5@2026 mar sun3", "start": "apr 1", "limit": 0, "note": "Province People's Committee elected by People's Council (art. 114), councils voted 2026-03-15. Start date not verified. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Socialist_Republic_of_Vietnam_2013?lang=en"},
+    "municipality": {"vote": "5@2026 mar sun3", "start": "apr 1", "limit": 0, "note": "Commune level, same rule (district level abolished 2025). Start date not verified. Read, but not enough to confirm: https://www.constituteproject.org/constitution/Socialist_Republic_of_Vietnam_2013?lang=en"}
+  },
+  "YE": {
+    "fiscal": {"start": "jan 1", "source": "https://www.mohamah.net/law/?p=63768"},
+    "head": {"source": "https://www.aljazeera.com/news/2026/2/6/new-yemen-government-formed-with-shaya-mohsin-al-zindani-as-prime-minister", "note": "Appointed Presidential Leadership Council and PM; no presidential vote since 2012 and none scheduled. Houthis hold much of the country."},
+    "legislature": {"source": "https://mei.edu/ar/publication/yemen-postpones-its-april-2009-parliamentary-elections/", "note": "Last elected 2003; 2009 vote postponed and term later extended with no date."},
+    "region": {"source": "https://www.presidentalalimi.net/en/news1654.html", "note": "Governors appointed by presidential decree."},
+    "municipality": {"note": "District councils last elected 2006, renewal never held; current appointment of district directors not verified. Read, but not enough to confirm: https://www.ifes.org/sites/default/files/migrate/final_eng_ifes_report_on_2006_elections.pdf"}
+  },
+  "ZA": {
+    "fiscal": {"start": "apr 1", "source": "https://www.cia.gov/the-world-factbook/about/archives/2022/field/fiscal-year", "note": "National government 1 April (municipalities use 1 July)."},
+    "head": {"vote": "5@2029 may wed-1", "start": "jun 19", "limit": 2, "source": "https://www.constituteproject.org/constitution/South_Africa_2012?lang=en", "note": "President elected by the National Assembly (art. 86), sworn within 5 days; max two terms (art. 88). Election date is a window (art. 49); latest was Wed 29 May 2024, president sworn 19 Jun."},
+    "legislature": {"vote": "5@2029 may wed-1", "start": "jun 14", "limit": 0, "source": "https://www.constituteproject.org/constitution/South_Africa_2012?lang=en", "note": "5 years; first sitting within 14 days of results (art. 49, 51); 14 Jun 2024. Window date."},
+    "region": {"vote": "5@2029 may wed-1", "start": "jun 14", "limit": 2, "source": "https://www.constituteproject.org/constitution/South_Africa_2012?lang=en", "note": "Premier elected by provincial legislature at first sitting; max two terms (art. 128, 130)."},
+    "municipality": {"vote": "5@2026 nov wed1", "start": "nov 23", "limit": 2, "source": "https://www.gov.za/sites/default/files/gcis_document/201409/a1-03.pdf", "note": "Vote held 4 Nov 2026 (window). Councils first sat about 23 Nov and elected mayors (some later). Two consecutive terms for (executive) mayors: Municipal Structures Amendment Act 1 of 2003."}
+  }
 }

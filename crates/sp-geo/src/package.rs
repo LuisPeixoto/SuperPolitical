@@ -9,7 +9,7 @@ use sp_core::codec::{DecodeError, Fingerprint, decode, encode};
 use crate::geography::Geography;
 
 const MAGIC: &[u8; 8] = b"SPWORLD\n";
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 /// The real package has about 40 MB inside. More than this is a damaged or hostile file.
 const LARGEST: u64 = 512 * 1024 * 1024;
 

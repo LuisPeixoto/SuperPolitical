@@ -6,7 +6,7 @@ use sp_core::codec;
 use sp_core::codec::{Decode, DecodeError, Encode, Reader, Writer};
 use sp_core::{CountryId, LocalityId, Moment, MunicipalityId, OfficeRule, Rate, RegionId};
 
-use crate::fact::{Facts, Field, Method};
+use crate::fact::{Confidence, Facts, Field, Method};
 
 /// How a country stands in the world.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,6 +33,15 @@ pub struct Vital {
     pub working: u32,
 }
 
+/// Where a rule of the calendar came from. *Official* was confirmed in the page of `source`: a law, an electoral
+/// authority or, for announced days, the news. *Estimated* was not confirmed, and *generated* is the default rule.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct RuleOrigin {
+    pub confidence: Confidence,
+    pub source: String,
+    pub note: String,
+}
+
 /// Who governs, for how long, and when the fiscal year starts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Offices {
@@ -41,8 +50,8 @@ pub struct Offices {
     pub region: OfficeRule,
     pub municipality: OfficeRule,
     pub fiscal: Moment,
-    /// Which of them are the default ones, because nobody compiled the rules of this country.
-    pub generated: Vec<String>,
+    /// Where each rule came from, in the order of the fields above.
+    pub origins: Vec<RuleOrigin>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -398,6 +407,7 @@ impl Geography {
                 && c.capital.is_none_or(|id| id.index() < localities)
                 && c.vital.deaths.len() == c.vital.ages.len()
                 && !c.vital.ages.is_empty()
+                && c.offices.origins.len() == 5
         });
         let names = self.cultures.iter().all(|c| !c.female.is_empty() && !c.male.is_empty() && !c.family.is_empty());
         if countries && names { Ok(()) } else { Err("country") }
@@ -466,7 +476,8 @@ impl Decode for Standing {
 }
 
 codec!(Vital { births, deaths, ages, schooled, working });
-codec!(Offices { head, legislature, region, municipality, fiscal, generated });
+codec!(RuleOrigin { confidence, source, note });
+codec!(Offices { head, legislature, region, municipality, fiscal, origins });
 codec!(Country {
     code,
     name,

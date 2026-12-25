@@ -6,8 +6,8 @@ use std::path::Path;
 
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use sp_core::{Moment, OfficeRule};
-use sp_geo::{Culture, Offices, Standing};
+use sp_core::{Date, Moment, OfficeRule};
+use sp_geo::{Confidence, Culture, Offices, RuleOrigin, Standing};
 
 use crate::sources::{Result, json};
 
@@ -44,7 +44,7 @@ enum LevelText {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct OfficesRule {
-    fiscal: Option<String>,
+    fiscal: Option<FiscalText>,
     head: Option<OfficeText>,
     legislature: Option<OfficeText>,
     region: Option<OfficeText>,
@@ -58,6 +58,19 @@ struct OfficeText {
     start: Option<String>,
     #[serde(default)]
     limit: u8,
+    /// Only for what was checked: the page where it was read.
+    source: Option<String>,
+    #[serde(default)]
+    note: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FiscalText {
+    start: String,
+    source: Option<String>,
+    #[serde(default)]
+    note: String,
 }
 
 #[derive(Deserialize)]
@@ -158,13 +171,14 @@ impl Rules {
     pub fn offices(&self, country: &str, position: usize) -> Result<Offices> {
         let default = self.offices.get("default").ok_or("offices.json has no default")?;
         let own = self.offices.get(country);
-        let mut generated = Vec::new();
+        let mut origins = Vec::new();
         let mut office = |name: &str, of: fn(&OfficesRule) -> &Option<OfficeText>| {
             let fail = |e: String| format!("offices.json, {country}, {name}: {e}");
             if let Some(text) = own.and_then(|own| of(own).as_ref()) {
+                origins.push(origin(text.source.as_deref(), &text.note));
                 return office_rule(text).map_err(fail);
             }
-            generated.push(name.to_string());
+            origins.push(by_default());
             let mut rule = office_rule(of(default).as_ref().ok_or_else(|| fail("no default".into()))?).map_err(fail)?;
             if let Some(vote) = &mut rule.vote {
                 vote.from += (position % usize::from(vote.every)) as i32;
@@ -175,11 +189,17 @@ impl Rules {
         let legislature = office("legislature", |r| &r.legislature)?;
         let region = office("region", |r| &r.region)?;
         let municipality = office("municipality", |r| &r.municipality)?;
-        let fiscal = own
-            .and_then(|own| own.fiscal.as_ref())
-            .or(default.fiscal.as_ref())
-            .ok_or("offices.json has no default fiscal year")?;
-        Ok(Offices { head, legislature, region, municipality, fiscal: fiscal.parse()?, generated })
+        let fiscal = match own.and_then(|own| own.fiscal.as_ref()) {
+            Some(text) => {
+                origins.push(origin(text.source.as_deref(), &text.note));
+                text
+            }
+            None => {
+                origins.push(by_default());
+                default.fiscal.as_ref().ok_or("offices.json has no default fiscal year")?
+            }
+        };
+        Ok(Offices { head, legislature, region, municipality, fiscal: fiscal.start.parse()?, origins })
     }
 
     /// The cultures and, for a country, the position of its own.
@@ -204,6 +224,16 @@ impl Rules {
     }
 }
 
+fn origin(source: Option<&str>, note: &str) -> RuleOrigin {
+    let confidence = if source.is_some() { Confidence::Official } else { Confidence::Estimated };
+    let source = source.unwrap_or("general knowledge");
+    RuleOrigin { confidence, source: source.into(), note: note.into() }
+}
+
+fn by_default() -> RuleOrigin {
+    RuleOrigin { confidence: Confidence::Generated, source: "default rule".into(), note: String::new() }
+}
+
 /// `jan 5 +1` is 5 January of the year after the vote.
 fn office_rule(text: &OfficeText) -> Result<OfficeRule> {
     let start = text.start.as_deref().unwrap_or("jan 1");
@@ -211,10 +241,50 @@ fn office_rule(text: &OfficeText) -> Result<OfficeRule> {
         Some((start, years)) => (start, years.parse().map_err(|_| format!("“{start} +{years}” is not a day"))?),
         None => (start, 0),
     };
-    Ok(OfficeRule {
+    let rule = OfficeRule {
         vote: text.vote.as_deref().map(str::parse).transpose()?,
         start: start.parse::<Moment>()?,
         start_years,
         limit: text.limit,
-    })
+    };
+    check_terms(&rule)?;
+    Ok(rule)
+}
+
+/// Who wins takes office within nine months, in every election for forty years. A start on the day of the vote or before it would wait for the
+/// next year without anybody noticing.
+fn check_terms(rule: &OfficeRule) -> Result<()> {
+    let Some(cycle) = rule.vote else { return Ok(()) };
+    let mut vote = cycle.after(Date::new(2020, 1, 1).ok_or("the first day is wrong")?);
+    while vote.year() < 2060 {
+        let start = rule.starts_after(vote);
+        if start.days() - vote.days() > 270 {
+            return Err(format!("the winner of {vote} would only start on {start}"));
+        }
+        vote = cycle.after(vote);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rule(vote: &str, start: &str) -> Result<OfficeRule> {
+        office_rule(&OfficeText {
+            vote: Some(vote.into()),
+            start: Some(start.into()),
+            limit: 0,
+            source: None,
+            note: String::new(),
+        })
+    }
+
+    #[test]
+    fn a_winner_who_would_wait_a_year_is_a_mistake_in_the_rule() {
+        assert!(rule("4@2026 oct sun1", "jan 5 +1").is_ok());
+        // The second Sunday of February goes from the 8th to the 14th: it works in 2026 and fails in other years.
+        assert!(rule("4@2026 feb sun2", "feb 12").unwrap_err().contains("would only start"));
+        assert!(rule("4@2026 feb sun2", "feb 15").is_ok());
+    }
 }

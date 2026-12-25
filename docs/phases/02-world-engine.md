@@ -3,8 +3,8 @@
 > **Done** on 25 December 2026. How to use it is in the [engine guide](../engine-guide.md). What was delivered differently from the plan:
 >
 > - The world has 250 countries and territories, 100,904 municipalities and 237,904 places, more than the 185,000 expected.
-> - The calendar comes from rules compiled for 57 countries. The others have a default one, and the game says it is generated
->   ([#24](https://github.com/LuisPeixoto/SuperPolitical/issues/24)).
+> - The calendar comes from rules written for 69 countries, 40 of them checked against their sources. The others have a default one, and the game
+>   says it is generated ([#24](https://github.com/LuisPeixoto/SuperPolitical/issues/24)).
 > - Of the municipality data (DAD-04), what depends on parties is missing: ruling party, voting intention and electoral history from before the
 >   game. It comes in phase 6, with the parties. Infrastructure and activities come with the economy, in phase 4.
 > - The values of a municipality are the ones of the first day. Only the population, the people with a name and the offices live in this phase.
