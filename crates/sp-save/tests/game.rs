@@ -71,7 +71,7 @@ fn any_day_can_be_seen_again_and_few_copies_are_kept() {
     live(&mut game, &mut world, date("2032-04-01"));
     assert_eq!(game.at(date("2027-05-17")).unwrap().fingerprint(), expected);
     let copies: Vec<String> = game.copies().unwrap().iter().map(Date::to_string).collect();
-    assert_eq!(copies, ["2026-01-01", "2028-01-01", "2030-01-01", "2032-01-01", "2032-03-01", "2032-04-01"]);
+    assert_eq!(copies, ["2026-01-01", "2028-01-01", "2031-01-01", "2032-03-01", "2032-04-01"]);
     for never in ["2025-12-31", "2032-04-02"] {
         assert!(matches!(game.at(date(never)), Err(SaveError::NotLivedYet(_))));
     }

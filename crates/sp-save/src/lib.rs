@@ -19,10 +19,10 @@ const APPLICATION: i32 = 0x5350_4f4c;
 const FORMAT: i32 = 3;
 /// The format of version 0.3.0. Its games open and become games of this version.
 const OLD_FORMAT: i32 = 2;
-/// The copy of the largest world after 30 years has about 50 MB. More than this is damage or an attack.
+/// The copy of the largest world after 30 years has about 70 MB. More than this is damage or an attack.
 const LARGEST_COPY: u64 = 1 << 30;
 /// A copy of one year in every so many stays for good.
-const KEPT_YEARS: i32 = 2;
+const KEPT_YEARS: i32 = 3;
 
 const TABLES: &str = "
 CREATE TABLE game (id INTEGER PRIMARY KEY CHECK (id = 1), seed INTEGER NOT NULL, start INTEGER NOT NULL, package BLOB NOT NULL, countries TEXT, forward INTEGER NOT NULL, day INTEGER NOT NULL, about TEXT NOT NULL) STRICT;
