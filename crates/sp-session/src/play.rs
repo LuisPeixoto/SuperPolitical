@@ -11,7 +11,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use sp_core::{Cadence, Date, Effect, EffectKind, Event, EventId, EventKind, Place};
 use sp_engine::{Unsaved, World};
-use sp_save::Game;
+use sp_save::{Game, Record};
 
 use crate::Result;
 
@@ -86,6 +86,8 @@ struct Shared {
     clock: Mutex<Clock>,
     wake: Condvar,
     pulse: Mutex<Pulse>,
+    /// The same file by another way, so nobody who reads waits for a save. It is closed before the game.
+    record: Mutex<Record>,
     disk: Mutex<Game>,
     /// What was taken from the world and is still on its way to the disk. The record can always be read.
     writing: Mutex<VecDeque<Arc<Unsaved>>>,
@@ -111,7 +113,8 @@ fn hold<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 impl Play {
-    pub fn start(id: String, path: PathBuf, about: Value, forward: bool, game: Game, world: World) -> Self {
+    pub fn start(id: String, path: PathBuf, about: Value, forward: bool, game: Game, world: World) -> Result<Self> {
+        let record = game.reader().map_err(|why| why.to_string())?;
         let today = world.today();
         let news = game.events_of_countries(EventId(i64::MAX as u64), NEWS as u32).unwrap_or_default();
         let shared = Arc::new(Shared {
@@ -125,6 +128,7 @@ impl Play {
                 saved: Some(today),
                 ..Pulse::default()
             }),
+            record: Mutex::new(record),
             disk: Mutex::new(game),
             writing: Mutex::default(),
             written: Condvar::new(),
@@ -137,7 +141,7 @@ impl Play {
         };
         let days = std::thread::Builder::new().name("days".into()).stack_size(16 << 20).spawn(move || shared.live());
         hold(&play.threads).extend([writer, days].into_iter().flatten());
-        play
+        Ok(play)
     }
 
     /// Looks at the world between two days.
@@ -184,6 +188,10 @@ impl Play {
         hold(&self.shared.disk)
     }
 
+    pub fn record(&self) -> MutexGuard<'_, Record> {
+        hold(&self.shared.record)
+    }
+
     /// An event of the record, wherever it is now: in the world, on its way to the disk or on it.
     pub fn event(&self, id: EventId) -> Result<Option<Event>> {
         if let Some(event) =
@@ -196,7 +204,7 @@ impl Play {
                 return Ok(Some(event.clone()));
             }
         }
-        self.disk().event(id).map_err(|why| why.to_string())
+        self.record().event(id).map_err(|why| why.to_string())
     }
 
     /// The latest events that pass, the newest first. `saved` asks the disk for the ones it has.
@@ -204,7 +212,7 @@ impl Play {
         &self,
         limit: usize,
         passes: impl Fn(EventId, &Event) -> bool,
-        saved: impl FnOnce(&Game) -> std::result::Result<Vec<(EventId, Event)>, sp_save::SaveError>,
+        saved: impl FnOnce(&Record) -> std::result::Result<Vec<(EventId, Event)>, sp_save::SaveError>,
     ) -> Result<Vec<(EventId, Event)>> {
         let mut found = self.look(|world| {
             world
@@ -220,7 +228,7 @@ impl Play {
             found.extend(events.filter(|(id, event)| passes(*id, event)).map(|(id, event)| (id, event.clone())));
         }
         if found.len() < limit {
-            found.extend(saved(&self.disk()).map_err(|why| why.to_string())?);
+            found.extend(saved(&self.record()).map_err(|why| why.to_string())?);
         }
         found.sort_by_key(|(id, _)| std::cmp::Reverse(*id));
         found.dedup_by_key(|(id, _)| *id);

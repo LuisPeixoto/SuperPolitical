@@ -30,7 +30,7 @@ fn a_panel_opens_in_less_than_150_ms_while_the_years_pass() {
         let begin = Instant::now();
         ask(&game, "place", json!({ "kind": "town", "id": campos + round }));
         slowest = slowest.max(begin.elapsed());
-        // The events wait for the disk, which is busy with the saves of a month in each tenth of a second.
+        // The events are read beside the saves, which come one after another at this speed. A slow disk still counts.
         let begin = Instant::now();
         ask(&game, "events", json!({ "limit": 5 }));
         slowest_events = slowest_events.max(begin.elapsed());

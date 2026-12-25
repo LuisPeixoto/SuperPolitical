@@ -1,10 +1,13 @@
 //! A game on disk: one SQLite file with the record of events and full copies of the world (ADR 0007).
 
+mod lock;
+
 use std::fmt;
 use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
+use lock::Lock;
 use rusqlite::{Connection, ErrorCode, OpenFlags, OptionalExtension, Row, Transaction, params};
 use sp_core::codec::{Fingerprint, decode, encode};
 use sp_core::{Date, Effect, Event, EventId, EventKind, PersonId, Place, Seed};
@@ -77,10 +80,27 @@ impl From<rusqlite::Error> for SaveError {
 
 type Result<T> = std::result::Result<T, SaveError>;
 
+/// The game that is open, to live it and save it.
 pub struct Game {
-    disk: Connection,
+    record: Record,
     geography: Arc<Geography>,
     package: Fingerprint,
+    path: PathBuf,
+    /// The last one, because it is let go after the file is closed.
+    _lock: Lock,
+}
+
+/// What happened in a game. It is another way into the same file, so reading never waits for a save.
+pub struct Record {
+    disk: Connection,
+}
+
+impl std::ops::Deref for Game {
+    type Target = Record;
+
+    fn deref(&self) -> &Record {
+        &self.record
+    }
 }
 
 /// How a game begins.
@@ -120,6 +140,7 @@ impl Game {
         if path.exists() {
             return Err(SaveError::AlreadyExists);
         }
+        let lock = Lock::take(path)?;
         let disk = connect(path, OpenFlags::SQLITE_OPEN_CREATE)?;
         disk.pragma_update(None, "application_id", APPLICATION)?;
         disk.pragma_update(None, "user_version", FORMAT)?;
@@ -128,17 +149,14 @@ impl Game {
             "INSERT INTO game VALUES (1, ?1, ?2, ?3, ?4, ?5, ?2, '')",
             params![world.seed().0.cast_signed(), world.start().days(), package.0, rules.countries, rules.forward],
         )?;
-        let mut game = Self { disk, geography, package };
+        let mut game = Self { record: Record { disk }, geography, package, path: path.into(), _lock: lock };
         game.write(&world.take_unsaved(), about)?;
         Ok(game)
     }
 
     /// Reads the first page of a game, without its world. It is fast enough to list all of them.
     pub fn glance(path: &Path) -> Result<Glance> {
-        let disk =
-            Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
-        disk.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true)?;
-        disk.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_TRUSTED_SCHEMA, false)?;
+        let disk = guarded(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
         check_kind(&disk)?;
         let glance = disk.query_row("SELECT seed, start, day, forward, about, package FROM game", [], |row| {
             Ok(Glance {
@@ -158,21 +176,46 @@ impl Game {
         path: &Path,
         load: impl FnOnce(Option<&str>) -> (Arc<Geography>, Fingerprint),
     ) -> Result<(Self, World)> {
+        let lock = Lock::take(path)?;
         let disk = connect(path, OpenFlags::empty())?;
         check_kind(&disk)?;
         let countries: Option<String> = disk.query_row("SELECT countries FROM game", [], |row| row.get(0))?;
         let (geography, package) = load(countries.as_deref());
-        let mut game = Self { disk, geography, package };
+        let mut game = Self { record: Record { disk }, geography, package, path: path.into(), _lock: lock };
         let world = game.latest()?;
         game.forget_after(&world)?;
         Ok((game, world))
+    }
+
+    /// The record of this game, to read it while the game is being saved.
+    pub fn reader(&self) -> Result<Record> {
+        let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX;
+        let disk = guarded(&self.path, flags)?;
+        disk.pragma_update(None, "query_only", true)?;
+        Ok(Record { disk })
+    }
+
+    /// Deletes a game, if it is one and nobody has it open.
+    pub fn delete(path: &Path) -> Result<()> {
+        let _lock = Lock::take(path)?;
+        match Self::glance(path) {
+            Ok(_) | Err(SaveError::OtherFormat(_)) => {}
+            Err(why) => return Err(why),
+        }
+        std::fs::remove_file(path).map_err(SaveError::File)?;
+        for extra in ["-wal", "-shm"] {
+            let mut name = path.as_os_str().to_owned();
+            name.push(extra);
+            let _ = std::fs::remove_file(PathBuf::from(name));
+        }
+        Ok(())
     }
 
     /// Writes the new events and a full copy, all or nothing. `about` is what the interface wants to remember about the game.
     pub fn write(&mut self, unsaved: &Unsaved, about: &str) -> Result<()> {
         let state = zstd::encode_all(unsaved.snapshot.as_slice(), 1).map_err(SaveError::File)?;
         let next = unsaved.first.0 + unsaved.events.len() as u64;
-        let writing = self.disk.transaction()?;
+        let writing = self.record.disk.transaction()?;
         for (id, event) in (unsaved.first.0..).zip(&unsaved.events) {
             write_event(&writing, EventId(id), event)?;
         }
@@ -191,23 +234,21 @@ impl Game {
             return Err(SaveError::AlreadyExists);
         }
         let mut world = self.at(day)?;
+        let lock = Lock::take(path)?;
         self.disk.execute("VACUUM INTO ?1", [path.to_string_lossy()])?;
         let disk = connect(path, OpenFlags::empty())?;
         disk.pragma_update(None, "application_id", APPLICATION)?;
         disk.pragma_update(None, "user_version", FORMAT)?;
-        let mut other = Self { disk, geography: self.geography.clone(), package: self.package };
+        let mut other = Self {
+            record: Record { disk },
+            geography: self.geography.clone(),
+            package: self.package,
+            path: path.into(),
+            _lock: lock,
+        };
         other.forget_after(&world)?;
         world.forget_events();
         other.write(&world.take_unsaved(), about)
-    }
-
-    /// The latest events about whole countries, the newest first, before a number.
-    pub fn events_of_countries(&self, before: EventId, limit: u32) -> Result<Vec<(EventId, Event)>> {
-        let mut query = self.disk.prepare_cached(
-            "SELECT id, day, kind, place, details FROM events WHERE place < 8589934592 AND id < ?1 ORDER BY id DESC LIMIT ?2",
-        )?;
-        let events = query.query_map(params![before.0.cast_signed(), limit], read_event)?;
-        Ok(events.collect::<rusqlite::Result<_>>()?)
     }
 
     /// The world as it was on a day: the nearest copy before it, and the days since then lived again.
@@ -228,40 +269,6 @@ impl Game {
             world.forget_events();
         }
         Ok(world)
-    }
-
-    /// The days that have a full copy.
-    pub fn copies(&self) -> Result<Vec<Date>> {
-        let mut query = self.disk.prepare("SELECT day FROM copies ORDER BY day")?;
-        let days = query.query_map([], |row| row.get(0).map(Date::from_days))?;
-        Ok(days.collect::<rusqlite::Result<_>>()?)
-    }
-
-    pub fn event(&self, id: EventId) -> Result<Option<Event>> {
-        let mut query = self.disk.prepare_cached("SELECT id, day, kind, place, details FROM events WHERE id = ?1")?;
-        Ok(query.query_row([id.0.cast_signed()], read_event).optional()?.map(|(_, event)| event))
-    }
-
-    /// The latest events of a place, the newest first.
-    pub fn events_at(&self, place: Place, limit: u32) -> Result<Vec<(EventId, Event)>> {
-        let mut query = self.disk.prepare_cached(
-            "SELECT id, day, kind, place, details FROM events WHERE place = ?1 ORDER BY id DESC LIMIT ?2",
-        )?;
-        let events = query.query_map(params![place_key(place), limit], read_event)?;
-        Ok(events.collect::<rusqlite::Result<_>>()?)
-    }
-
-    /// The latest events of a person, the newest first.
-    pub fn events_of(&self, person: PersonId, limit: u32) -> Result<Vec<(EventId, Event)>> {
-        let mut query = self.disk.prepare_cached(
-            "SELECT id, day, kind, place, details FROM event_people JOIN events ON events.id = event WHERE person = ?1 ORDER BY event DESC LIMIT ?2",
-        )?;
-        let events = query.query_map(params![person.0, limit], read_event)?;
-        Ok(events.collect::<rusqlite::Result<_>>()?)
-    }
-
-    pub fn count_events(&self) -> Result<u64> {
-        Ok(self.disk.query_row("SELECT count(*) FROM events", [], |row| row.get::<_, i64>(0))?.cast_unsigned())
     }
 
     /// What must be true in a file, besides what the world checks about itself. Returns every fault, in words.
@@ -328,11 +335,56 @@ impl Game {
     /// When the latest copy was damaged and an older one was opened, what came after it will be lived again.
     fn forget_after(&mut self, world: &World) -> Result<()> {
         let next = world.log().next().0.cast_signed();
-        let writing = self.disk.transaction()?;
+        let writing = self.record.disk.transaction()?;
         writing.execute("DELETE FROM event_people WHERE event >= ?1", [next])?;
         writing.execute("DELETE FROM events WHERE id >= ?1", [next])?;
         writing.execute("DELETE FROM copies WHERE day > ?1", [world.today().days()])?;
         Ok(writing.commit()?)
+    }
+}
+
+impl Record {
+    /// The days that have a full copy.
+    pub fn copies(&self) -> Result<Vec<Date>> {
+        let mut query = self.disk.prepare("SELECT day FROM copies ORDER BY day")?;
+        let days = query.query_map([], |row| row.get(0).map(Date::from_days))?;
+        Ok(days.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn event(&self, id: EventId) -> Result<Option<Event>> {
+        let mut query = self.disk.prepare_cached("SELECT id, day, kind, place, details FROM events WHERE id = ?1")?;
+        Ok(query.query_row([id.0.cast_signed()], read_event).optional()?.map(|(_, event)| event))
+    }
+
+    /// The latest events of a place, the newest first.
+    pub fn events_at(&self, place: Place, limit: u32) -> Result<Vec<(EventId, Event)>> {
+        let mut query = self.disk.prepare_cached(
+            "SELECT id, day, kind, place, details FROM events WHERE place = ?1 ORDER BY id DESC LIMIT ?2",
+        )?;
+        let events = query.query_map(params![place_key(place), limit], read_event)?;
+        Ok(events.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The latest events about whole countries, the newest first, before a number.
+    pub fn events_of_countries(&self, before: EventId, limit: u32) -> Result<Vec<(EventId, Event)>> {
+        let mut query = self.disk.prepare_cached(
+            "SELECT id, day, kind, place, details FROM events WHERE place < 8589934592 AND id < ?1 ORDER BY id DESC LIMIT ?2",
+        )?;
+        let events = query.query_map(params![before.0.cast_signed(), limit], read_event)?;
+        Ok(events.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// The latest events of a person, the newest first.
+    pub fn events_of(&self, person: PersonId, limit: u32) -> Result<Vec<(EventId, Event)>> {
+        let mut query = self.disk.prepare_cached(
+            "SELECT id, day, kind, place, details FROM event_people JOIN events ON events.id = event WHERE person = ?1 ORDER BY event DESC LIMIT ?2",
+        )?;
+        let events = query.query_map(params![person.0, limit], read_event)?;
+        Ok(events.collect::<rusqlite::Result<_>>()?)
+    }
+
+    pub fn count_events(&self) -> Result<u64> {
+        Ok(self.disk.query_row("SELECT count(*) FROM events", [], |row| row.get::<_, i64>(0))?.cast_unsigned())
     }
 }
 
@@ -347,13 +399,17 @@ fn check_kind(disk: &Connection) -> Result<()> {
     }
 }
 
-/// Opens the file for one program only, ready to survive a loss of power, and without trusting what is inside.
-fn connect(path: &Path, extra: OpenFlags) -> Result<Connection> {
-    let flags = OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX | extra;
+/// Opens the file without trusting what is inside.
+fn guarded(path: &Path, flags: OpenFlags) -> Result<Connection> {
     let disk = Connection::open_with_flags(path, flags)?;
     disk.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true)?;
     disk.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_TRUSTED_SCHEMA, false)?;
-    disk.pragma_update(None, "locking_mode", "EXCLUSIVE")?;
+    Ok(disk)
+}
+
+/// Opens the file to write in it, ready to survive a loss of power. Who calls has the lock.
+fn connect(path: &Path, extra: OpenFlags) -> Result<Connection> {
+    let disk = guarded(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX | extra)?;
     disk.pragma_update(None, "journal_mode", "WAL")?;
     disk.pragma_update(None, "synchronous", "FULL")?;
     Ok(disk)
