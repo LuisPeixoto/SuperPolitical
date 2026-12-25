@@ -1,0 +1,131 @@
+//! The world buys from itself (ECO-08): what one country imports, others export, to the last cent.
+
+use rayon::prelude::*;
+use sp_core::random::stream;
+use sp_core::{Date, ONE, Random, Seed, apportion, codec, part, scale, toward};
+
+use crate::links::Links;
+use crate::nation::{FirstTrade, Nation};
+use crate::sector::Product;
+
+/// What the world remembers of its trade.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Trade {
+    /// How strong each country is in selling each product, one line for each country.
+    pub strength: Vec<[i64; Product::COUNT]>,
+    /// Prices of the world against the first day.
+    pub prices: [i64; Product::COUNT],
+    /// How much each one changed in the last month.
+    pub changes: [i64; Product::COUNT],
+    /// Months left of a world without enough food and of one without enough fuel.
+    pub scarce: [u8; 2],
+}
+
+codec!(Trade { strength, prices, changes, scarce });
+
+type Amounts = Vec<[i64; Product::COUNT]>;
+
+impl Trade {
+    /// Finds how strong each country has to be to sell what it sold, given who it is close to.
+    pub fn new(links: &Links, first: &[FirstTrade]) -> (Self, Amounts, Amounts) {
+        let bought: Amounts = first.iter().map(|trade| trade.imports).collect();
+        let mut trade = Self {
+            strength: first.iter().map(|trade| trade.exports).collect(),
+            prices: [ONE; Product::COUNT],
+            changes: [0; Product::COUNT],
+            scarce: [0; 2],
+        };
+        let all_bought: [i64; Product::COUNT] = std::array::from_fn(|p| bought.iter().map(|b| b[p]).sum());
+        let all_sold: [i64; Product::COUNT] = std::array::from_fn(|p| first.iter().map(|f| f.exports[p]).sum());
+        for _ in 0..24 {
+            let sold = trade.sell(links, &bought, None);
+            for (country, strength) in trade.strength.iter_mut().enumerate() {
+                for product in 0..Product::COUNT {
+                    // The world of the statistics sells a little more or less than what it buys. Here both are the same.
+                    let goal = scale(first[country].exports[product], all_bought[product], all_sold[product]);
+                    let factor = scale(goal, ONE, sold[country][product].max(1)).clamp(ONE / 4, 4 * ONE);
+                    strength[product] = part(strength[product], factor).clamp(i64::from(goal > 0), i64::MAX >> 24);
+                }
+            }
+        }
+        let sold = trade.sell(links, &bought, None);
+        (trade, bought, sold)
+    }
+
+    /// Who sells to one buyer, by country.
+    pub fn sellers(
+        &self,
+        links: &Links,
+        buyer: usize,
+        product: usize,
+        amount: i64,
+        nations: Option<&[Nation]>,
+    ) -> Vec<u64> {
+        let near = links.sellers_to(buyer);
+        let weights: Vec<u64> = near
+            .iter()
+            .enumerate()
+            .map(|(seller, &near)| {
+                if near == 0 {
+                    return 0;
+                }
+                let strength = self.strength[seller][product].max(0) as u64;
+                // Strength is kept below 40 bits and closeness below 12.
+                let cheap = nations.map_or(1000, |nations| nations[seller].appeal() as u64);
+                (strength >> 4).max(u64::from(strength > 0)) * u64::from(near) / 16 * cheap / 1000
+            })
+            .collect();
+        apportion(amount.max(0) as u64, &weights)
+    }
+
+    /// What each country sells when each one buys these amounts, in dollars.
+    pub fn sell(&self, links: &Links, bought: &Amounts, nations: Option<&[Nation]>) -> Amounts {
+        (0..bought.len() * Product::COUNT)
+            .into_par_iter()
+            .fold(
+                || vec![[0; Product::COUNT]; bought.len()],
+                |mut sold, at| {
+                    let (buyer, product) = (at / Product::COUNT, at % Product::COUNT);
+                    let amount = bought[buyer][product];
+                    if amount > 0 {
+                        for (seller, part) in
+                            self.sellers(links, buyer, product, amount, nations).into_iter().enumerate()
+                        {
+                            sold[seller][product] += part as i64;
+                        }
+                    }
+                    sold
+                },
+            )
+            .reduce(
+                || vec![[0; Product::COUNT]; bought.len()],
+                |mut one, other| {
+                    for (one, other) in one.iter_mut().zip(other) {
+                        one.iter_mut().zip(other).for_each(|(a, b)| *a += b);
+                    }
+                    one
+                },
+            )
+    }
+
+    /// Prices of the world move with how much it wants, with luck and with crises.
+    pub fn move_prices(&mut self, seed: Seed, day: Date, heat: i64) {
+        let mut random = Random::new(seed, stream::NATURE, u32::MAX, day);
+        for product in 0..Product::COUNT {
+            let wild = [16_000, 32_000, 26_000, 3_000, 2_000][product];
+            let luck = i64::from(random.below(2 * wild + 1)) - i64::from(wild);
+            let scarce = match product {
+                0 if self.scarce[0] > 0 => 450_000,
+                1 if self.scarce[1] > 0 => 800_000,
+                _ => 0,
+            };
+            let pull = [1, 3, 3, 0, 0][product];
+            let goal = ONE + scarce + (heat - ONE).clamp(-80_000, 60_000) * pull;
+            let before = self.prices[product];
+            let now = toward(before, goal, if scarce > 0 { 5 } else { 14 }) + part(before, luck);
+            self.prices[product] = now.clamp(350_000, 3_500_000);
+            self.changes[product] = scale(self.prices[product], ONE, before) - ONE;
+        }
+        self.scarce = self.scarce.map(|months| months.saturating_sub(1));
+    }
+}

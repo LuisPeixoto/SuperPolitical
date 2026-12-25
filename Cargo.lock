@@ -3389,6 +3389,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-economy"
+version = "0.3.0"
+dependencies = [
+ "rayon",
+ "sp-core",
+ "sp-geo",
+]
+
+[[package]]
 name = "sp-engine"
 version = "0.3.0"
 dependencies = [

@@ -13,6 +13,7 @@ publish = false
 
 [workspace.dependencies]
 sp-core = { path = "crates/sp-core" }
+sp-economy = { path = "crates/sp-economy" }
 sp-engine = { path = "crates/sp-engine" }
 sp-geo = { path = "crates/sp-geo" }
 sp-people = { path = "crates/sp-people" }
