@@ -3450,6 +3450,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-session"
+version = "0.2.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-engine",
+ "sp-geo",
+ "sp-people",
+ "sp-politics",
+ "sp-save",
+ "tempfile",
+]
+
+[[package]]
 name = "sqlite-wasm-rs"
 version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3532,6 +3547,7 @@ dependencies = [
  "dirs 6.0.0",
  "serde",
  "serde_json",
+ "sp-session",
  "tauri",
  "tauri-build",
  "tempfile",

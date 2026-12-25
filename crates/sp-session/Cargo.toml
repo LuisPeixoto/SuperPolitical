@@ -1,0 +1,25 @@
+[package]
+name = "sp-session"
+description = "The game that is open: the clock, the saves and the answers to the screens of Superpolitical"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sp-core.workspace = true
+sp-engine.workspace = true
+sp-geo.workspace = true
+sp-people.workspace = true
+sp-politics.workspace = true
+sp-save.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

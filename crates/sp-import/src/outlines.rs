@@ -365,6 +365,8 @@ fn labels(world: &Geography, rows: &[Row], owners: &[u32], countries: &[Row], ou
             || largest_place(world.municipalities_of(id)),
             |row| (number(row, "LABEL_X"), number(row, "LABEL_Y")),
         );
+        let color = row.and_then(|row| row.get("MAPCOLOR7")).and_then(|text| text.parse().ok()).unwrap_or(0);
+        out.country_colors.push(color);
         out.country_labels.extend([at.0, at.1]);
         out.country_room.push(world.regions_of(id).map(|region| room[region]).sum());
     }

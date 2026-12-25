@@ -9,7 +9,7 @@ use crate::geography::Geography;
 use crate::package::PackageError;
 
 const MAGIC: &[u8; 8] = b"SPSHAPES";
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 const LARGEST: u64 = 256 * 1024 * 1024;
 
 /// What a line of the map separates.
@@ -35,6 +35,8 @@ pub struct Shapes {
     pub region_room: Vec<u32>,
     pub country_labels: Vec<i32>,
     pub country_room: Vec<u32>,
+    /// From 1 to 7, so that neighbours never have the same colour. Zero is not known.
+    pub country_colors: Vec<u8>,
     /// The short name of each region where the country uses one, such as RJ.
     pub region_codes: Vec<String>,
 }
@@ -50,6 +52,7 @@ codec!(Shapes {
     region_room,
     country_labels,
     country_room,
+    country_colors,
     region_codes
 });
 
@@ -69,6 +72,7 @@ impl Shapes {
             && self.region_codes.len() == regions
             && self.country_labels.len() == countries * 2
             && self.country_room.len() == countries
+            && self.country_colors.len() == countries
     }
 }
 

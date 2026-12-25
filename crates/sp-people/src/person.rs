@@ -172,6 +172,11 @@ impl People {
         if culture.family_first { format!("{family} {given}") } else { format!("{given} {family}") }
     }
 
+    /// The positions of the name in the lists of the culture, to search among everybody. The player has a name of their own.
+    pub fn name_parts(&self, person: PersonId) -> (u16, u16) {
+        (self.given[person.index()], self.family[person.index()])
+    }
+
     pub fn sex(&self, person: PersonId) -> Sex {
         self.sexes[person.index()]
     }
