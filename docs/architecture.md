@@ -11,6 +11,7 @@ and shows what it answers. The same engine runs in the command line, in the test
 crates/
   sp-core        time, events, identifiers, random streams, fixed-point numbers
   sp-geo         countries, regions, municipalities, localities, the data package
+  sp-import      builds the data package from its sources
   sp-people      characters, groups, families, careers
   sp-economy     ledger, companies, government finance, money, trade
   sp-society     health, education, crime, opinion, migration
@@ -58,6 +59,9 @@ can be consulted and a full copy of the state from time to time. Going back to a
 | Engine | Rust, edition 2024 | Requirements |
 | Shell | Tauri 2 | Requirements |
 | Interface | Svelte 5, TypeScript, Vite | [ADR 0001](adr/0001-interface-stack.md) |
-| Map | MapLibre GL JS with PMTiles, or wgpu | Measured in phase 2 |
-| Saves | SQLite | ADR in phase 2 |
+| Map | MapLibre GL JS | [ADR 0009](adr/0009-map.md) |
+| Numbers, chance and results | Whole numbers, one generator per system, entity and day | [ADR 0005](adr/0005-same-world-everywhere.md) |
+| State | Columns in memory | [ADR 0006](adr/0006-state-in-columns.md) |
+| Saves | One SQLite file per game | [ADR 0007](adr/0007-saves.md) |
+| Real data | One package, built by one program | [ADR 0008](adr/0008-data-package.md) |
 | Advisors' text | Templates; optional local model or the player's own key | ADR in phase 10 |
