@@ -7,23 +7,24 @@ use std::sync::Arc;
 
 use rusqlite::{Connection, ErrorCode, OpenFlags, OptionalExtension, Row, Transaction, params};
 use sp_core::codec::{Fingerprint, decode, encode};
-use sp_core::{Date, Effect, Event, EventId, EventKind, PersonId, Place};
-use sp_engine::{World, WorldError};
+use sp_core::{Date, Effect, Event, EventId, EventKind, PersonId, Place, Seed};
+use sp_engine::{Unsaved, World, WorldError};
 use sp_geo::Geography;
 
 /// “SPOL”, which tells this file from any other SQLite file.
 const APPLICATION: i32 = 0x5350_4f4c;
-const FORMAT: i32 = 1;
+const FORMAT: i32 = 2;
 /// The copy of the largest world after 30 years has about 50 MB. More than this is damage or an attack.
 const LARGEST_COPY: u64 = 1 << 30;
 /// A copy of one year in every so many stays for good.
-const KEPT_YEARS: i32 = 5;
+const KEPT_YEARS: i32 = 2;
 
 const TABLES: &str = "
-CREATE TABLE game (id INTEGER PRIMARY KEY CHECK (id = 1), seed INTEGER NOT NULL, start INTEGER NOT NULL, package BLOB NOT NULL, countries TEXT) STRICT;
+CREATE TABLE game (id INTEGER PRIMARY KEY CHECK (id = 1), seed INTEGER NOT NULL, start INTEGER NOT NULL, package BLOB NOT NULL, countries TEXT, forward INTEGER NOT NULL, day INTEGER NOT NULL, about TEXT NOT NULL) STRICT;
 CREATE TABLE copies (day INTEGER PRIMARY KEY, next_event INTEGER NOT NULL, fingerprint BLOB NOT NULL, state BLOB NOT NULL) STRICT;
 CREATE TABLE events (id INTEGER PRIMARY KEY, day INTEGER NOT NULL, kind INTEGER NOT NULL, place INTEGER NOT NULL, details BLOB NOT NULL) STRICT;
 CREATE INDEX events_by_place ON events (place, id);
+CREATE INDEX events_of_countries ON events (id) WHERE place < 8589934592;
 CREATE TABLE event_people (person INTEGER NOT NULL, event INTEGER NOT NULL, PRIMARY KEY (person, event)) STRICT, WITHOUT ROWID;
 ";
 
@@ -82,14 +83,39 @@ pub struct Game {
     package: Fingerprint,
 }
 
+/// How a game begins.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Rules<'a> {
+    /// Which countries it has, when it does not have them all.
+    pub countries: Option<&'a str>,
+    /// Nobody can go back in time and play again from there.
+    pub forward: bool,
+}
+
+/// What can be said about a game without opening its world.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Glance {
+    pub seed: Seed,
+    pub start: Date,
+    pub day: Date,
+    pub forward: bool,
+    /// What the interface wrote about it in the last save. The engine does not read it.
+    pub about: String,
+    pub package: Vec<u8>,
+}
+
+/// More than this is not a description.
+const LONGEST_ABOUT: usize = 16 * 1024;
+
 impl Game {
-    /// Starts a file for a world and saves it. `countries` says which ones it has, when it does not have them all.
+    /// Starts a file for a world and saves it.
     pub fn create(
         path: &Path,
         world: &mut World,
         geography: Arc<Geography>,
         package: Fingerprint,
-        countries: Option<&str>,
+        rules: Rules<'_>,
+        about: &str,
     ) -> Result<Self> {
         if path.exists() {
             return Err(SaveError::AlreadyExists);
@@ -99,12 +125,32 @@ impl Game {
         disk.pragma_update(None, "user_version", FORMAT)?;
         disk.execute_batch(TABLES)?;
         disk.execute(
-            "INSERT INTO game VALUES (1, ?1, ?2, ?3, ?4)",
-            params![world.seed().0.cast_signed(), world.start().days(), package.0, countries],
+            "INSERT INTO game VALUES (1, ?1, ?2, ?3, ?4, ?5, ?2, '')",
+            params![world.seed().0.cast_signed(), world.start().days(), package.0, rules.countries, rules.forward],
         )?;
         let mut game = Self { disk, geography, package };
-        game.save(world)?;
+        game.write(&world.take_unsaved(), about)?;
         Ok(game)
+    }
+
+    /// Reads the first page of a game, without its world. It is fast enough to list all of them.
+    pub fn glance(path: &Path) -> Result<Glance> {
+        let disk =
+            Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
+        disk.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_DEFENSIVE, true)?;
+        disk.set_db_config(rusqlite::config::DbConfig::SQLITE_DBCONFIG_TRUSTED_SCHEMA, false)?;
+        check_kind(&disk)?;
+        let glance = disk.query_row("SELECT seed, start, day, forward, about, package FROM game", [], |row| {
+            Ok(Glance {
+                seed: Seed(row.get::<_, i64>(0)?.cast_unsigned()),
+                start: Date::from_days(row.get(1)?),
+                day: Date::from_days(row.get(2)?),
+                forward: row.get(3)?,
+                about: row.get(4)?,
+                package: row.get(5)?,
+            })
+        })?;
+        if glance.about.len() > LONGEST_ABOUT { Err(SaveError::NotAGame) } else { Ok(glance) }
     }
 
     /// Opens a game in its latest copy that is whole. `load` receives the countries of the game and returns its geography.
@@ -113,14 +159,7 @@ impl Game {
         load: impl FnOnce(Option<&str>) -> (Arc<Geography>, Fingerprint),
     ) -> Result<(Self, World)> {
         let disk = connect(path, OpenFlags::empty())?;
-        let application: i32 = disk.pragma_query_value(None, "application_id", |row| row.get(0))?;
-        if application != APPLICATION {
-            return Err(SaveError::NotAGame);
-        }
-        let format: i32 = disk.pragma_query_value(None, "user_version", |row| row.get(0))?;
-        if format != FORMAT {
-            return Err(SaveError::OtherFormat(format));
-        }
+        check_kind(&disk)?;
         let countries: Option<String> = disk.query_row("SELECT countries FROM game", [], |row| row.get(0))?;
         let (geography, package) = load(countries.as_deref());
         let mut game = Self { disk, geography, package };
@@ -129,22 +168,46 @@ impl Game {
         Ok((game, world))
     }
 
-    /// Writes the new events and a full copy, all or nothing. After this, the world no longer needs to remember them.
-    pub fn save(&mut self, world: &mut World) -> Result<()> {
-        let snapshot = world.snapshot();
-        let state = zstd::encode_all(snapshot.as_slice(), 1).map_err(SaveError::File)?;
+    /// Writes the new events and a full copy, all or nothing. `about` is what the interface wants to remember about the game.
+    pub fn write(&mut self, unsaved: &Unsaved, about: &str) -> Result<()> {
+        let state = zstd::encode_all(unsaved.snapshot.as_slice(), 1).map_err(SaveError::File)?;
+        let next = unsaved.first.0 + unsaved.events.len() as u64;
         let writing = self.disk.transaction()?;
-        for (id, event) in world.log().iter() {
-            write_event(&writing, id, event)?;
+        for (id, event) in (unsaved.first.0..).zip(&unsaved.events) {
+            write_event(&writing, EventId(id), event)?;
         }
         writing.execute(
             "INSERT OR REPLACE INTO copies VALUES (?1, ?2, ?3, ?4)",
-            params![world.today().days(), world.log().next().0.cast_signed(), Fingerprint::of(&snapshot).0, state],
+            params![unsaved.day.days(), next.cast_signed(), Fingerprint::of(&unsaved.snapshot).0, state],
         )?;
+        writing.execute("UPDATE game SET day = ?1, about = ?2", params![unsaved.day.days(), about])?;
         forget_old_copies(&writing)?;
-        writing.commit()?;
-        world.drop_saved_events();
-        Ok(())
+        Ok(writing.commit()?)
+    }
+
+    /// Makes another game out of this one, as it was on a day. This one stays as it is.
+    pub fn branch(&self, path: &Path, day: Date, about: &str) -> Result<()> {
+        if path.exists() {
+            return Err(SaveError::AlreadyExists);
+        }
+        let mut world = self.at(day)?;
+        self.disk.execute("VACUUM INTO ?1", [path.to_string_lossy()])?;
+        let disk = connect(path, OpenFlags::empty())?;
+        disk.pragma_update(None, "application_id", APPLICATION)?;
+        disk.pragma_update(None, "user_version", FORMAT)?;
+        let mut other = Self { disk, geography: self.geography.clone(), package: self.package };
+        other.forget_after(&world)?;
+        world.forget_events();
+        other.write(&world.take_unsaved(), about)
+    }
+
+    /// The latest events about whole countries, the newest first, before a number.
+    pub fn events_of_countries(&self, before: EventId, limit: u32) -> Result<Vec<(EventId, Event)>> {
+        let mut query = self.disk.prepare_cached(
+            "SELECT id, day, kind, place, details FROM events WHERE place < 8589934592 AND id < ?1 ORDER BY id DESC LIMIT ?2",
+        )?;
+        let events = query.query_map(params![before.0.cast_signed(), limit], read_event)?;
+        Ok(events.collect::<rusqlite::Result<_>>()?)
     }
 
     /// The world as it was on a day: the nearest copy before it, and the days since then lived again.
@@ -162,6 +225,7 @@ impl Game {
         let mut world = world.ok_or(SaveError::NotLivedYet(day))?;
         while world.today() < day {
             world.advance();
+            world.forget_events();
         }
         Ok(world)
     }
@@ -269,6 +333,17 @@ impl Game {
         writing.execute("DELETE FROM events WHERE id >= ?1", [next])?;
         writing.execute("DELETE FROM copies WHERE day > ?1", [world.today().days()])?;
         Ok(writing.commit()?)
+    }
+}
+
+fn check_kind(disk: &Connection) -> Result<()> {
+    let application: i32 = disk.pragma_query_value(None, "application_id", |row| row.get(0))?;
+    if application != APPLICATION {
+        return Err(SaveError::NotAGame);
+    }
+    match disk.pragma_query_value(None, "user_version", |row| row.get(0))? {
+        FORMAT => Ok(()),
+        format => Err(SaveError::OtherFormat(format)),
     }
 }
 

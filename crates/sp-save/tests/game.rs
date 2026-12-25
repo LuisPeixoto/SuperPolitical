@@ -5,10 +5,12 @@ use std::path::Path;
 use std::sync::{Arc, LazyLock};
 
 use sp_core::codec::Fingerprint;
-use sp_core::{Date, EventKind, Place, Seed};
+use sp_core::{Date, EventId, EventKind, Place, Seed};
 use sp_engine::World;
 use sp_geo::{Geography, package};
-use sp_save::{Game, SaveError};
+use sp_save::{Game, Rules, SaveError};
+
+const RULES: Rules<'static> = Rules { countries: Some("PT,UY"), forward: false };
 
 static DATA: LazyLock<(Arc<Geography>, Fingerprint)> = LazyLock::new(|| {
     let bytes = fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
@@ -21,8 +23,8 @@ fn date(text: &str) -> Date {
 }
 
 fn create(path: &Path) -> (Game, World) {
-    let mut world = World::new(DATA.0.clone(), DATA.1, Seed(1), date("2026-01-01"));
-    let game = Game::create(path, &mut world, DATA.0.clone(), DATA.1, Some("PT,UY")).unwrap();
+    let mut world = World::new(DATA.0.clone(), DATA.1, Seed(1), date("2026-01-01"), None);
+    let game = Game::create(path, &mut world, DATA.0.clone(), DATA.1, RULES, "about").unwrap();
     (game, world)
 }
 
@@ -38,7 +40,7 @@ fn live(game: &mut Game, world: &mut World, until: Date) {
     while world.today() < until {
         world.advance();
         if world.today().is_due(sp_core::Cadence::Monthly) {
-            game.save(world).unwrap();
+            game.write(&world.take_unsaved(), "about").unwrap();
         }
     }
 }
@@ -69,7 +71,7 @@ fn any_day_can_be_seen_again_and_few_copies_are_kept() {
     live(&mut game, &mut world, date("2032-04-01"));
     assert_eq!(game.at(date("2027-05-17")).unwrap().fingerprint(), expected);
     let copies: Vec<String> = game.copies().unwrap().iter().map(Date::to_string).collect();
-    assert_eq!(copies, ["2026-01-01", "2030-01-01", "2032-03-01", "2032-04-01"]);
+    assert_eq!(copies, ["2026-01-01", "2028-01-01", "2030-01-01", "2032-01-01", "2032-03-01", "2032-04-01"]);
     for never in ["2025-12-31", "2032-04-02"] {
         assert!(matches!(game.at(date(never)), Err(SaveError::NotLivedYet(_))));
     }
@@ -125,13 +127,33 @@ fn what_is_not_a_game_is_refused_with_a_reason() {
     assert!(matches!(
         Game::create(
             &path,
-            &mut World::new(DATA.0.clone(), DATA.1, Seed(1), date("2026-01-01")),
+            &mut World::new(DATA.0.clone(), DATA.1, Seed(1), date("2026-01-01"), None),
             DATA.0.clone(),
             DATA.1,
-            None
+            RULES,
+            "",
         ),
         Err(SaveError::AlreadyExists)
     ));
     rusqlite::Connection::open(&path).unwrap().pragma_update(None, "user_version", 9).unwrap();
     assert!(matches!(open(&path), Err(SaveError::OtherFormat(9))));
+}
+
+#[test]
+fn another_game_can_start_from_a_past_day_and_the_first_stays() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("a.world");
+    let (mut game, mut world) = create(&path);
+    live(&mut game, &mut world, date("2028-01-01"));
+    let other = folder.path().join("b.world");
+    game.branch(&other, date("2027-03-10"), "again").unwrap();
+    let glance = Game::glance(&other).unwrap();
+    assert_eq!((glance.day, glance.about.as_str(), glance.seed), (date("2027-03-10"), "again", Seed(1)));
+    let (mut second, mut again) = open(&other).unwrap();
+    live(&mut second, &mut again, date("2028-01-01"));
+    assert_eq!(again.fingerprint(), world.fingerprint());
+    assert_eq!(second.verify().unwrap(), Vec::<String>::new());
+    assert_eq!(game.verify().unwrap(), Vec::<String>::new());
+    let latest = second.events_of_countries(EventId(u64::MAX >> 1), 3).unwrap();
+    assert!(latest.len() == 3 && latest.windows(2).all(|pair| pair[0].0 > pair[1].0));
 }

@@ -12,7 +12,7 @@ use sp_core::codec::Fingerprint;
 use sp_core::{Cadence, Date, Seed};
 use sp_engine::World;
 use sp_geo::{Geography, Provenance, package};
-use sp_save::Game;
+use sp_save::{Game, Rules};
 
 /// The real world the program comes with.
 static PACKAGE: &[u8] = include_bytes!("../../../data/world.pack");
@@ -143,7 +143,7 @@ fn new_world(options: &NewWorld) -> Result<(World, Arc<Geography>, Fingerprint),
     }
     let (geography, _, package) = load(options.only.as_deref())?;
     let seed: Seed = options.seed.parse().unwrap_or_else(|never| match never {});
-    Ok((World::new(geography.clone(), package, seed, options.start), geography, package))
+    Ok((World::new(geography.clone(), package, seed, options.start, None), geography, package))
 }
 
 fn open(path: &Path) -> Result<(Game, World), String> {
@@ -165,7 +165,15 @@ fn open(path: &Path) -> Result<(Game, World), String> {
 
 fn create(path: &Path, options: &NewWorld) -> Outcome {
     let (mut world, geography, package) = new_world(options)?;
-    Game::create(path, &mut world, geography, package, options.only.as_deref()).map_err(|why| why.to_string())?;
+    Game::create(
+        path,
+        &mut world,
+        geography,
+        package,
+        Rules { countries: options.only.as_deref(), forward: false },
+        "",
+    )
+    .map_err(|why| why.to_string())?;
     println!("{} created. Seed {}, first day {}.", path.display(), world.seed(), world.today());
     Ok(())
 }
@@ -180,7 +188,7 @@ fn live(path: &Path, years: i32, days: i32, until: Option<Date>, progress: bool)
     while world.today() < until {
         world.advance();
         if world.today().is_due(Cadence::Monthly) || world.today() == until {
-            game.save(&mut world).map_err(|why| why.to_string())?;
+            game.write(&world.take_unsaved(), "").map_err(|why| why.to_string())?;
             if progress {
                 println!("{}", world.today());
             }
@@ -223,7 +231,7 @@ fn bench(years: i32, options: &NewWorld) -> Outcome {
     let until = world.today().plus_years(years.clamp(1, 500));
     while world.today() < until {
         world.advance();
-        world.drop_saved_events();
+        world.forget_events();
     }
     let spent = world.spent();
     let each = |total: std::time::Duration| total.as_secs_f64() * 1000.0 / f64::from(spent.days.max(1));
