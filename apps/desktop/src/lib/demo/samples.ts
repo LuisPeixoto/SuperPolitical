@@ -60,6 +60,12 @@ export const sample = {
   long: "Em 2040, onze países formam uma união com moeda única. Metade da população é contra.",
   find: "Cidade, pessoa, empresa ou lei",
   regime: "Regime",
+  faces: [
+    { name: "Rosto 1", looks: [2, 1, 1, 50, 50, 1, 0, 0, 1, 2], female: true, age: 24, seed: 7 },
+    { name: "Rosto 2", looks: [2, 1, 1, 50, 50, 1, 0, 0, 1, 2], female: true, age: 68, seed: 7 },
+    { name: "Rosto 3", looks: [5, 0, 0, 70, 40, 0, 1, 2, 0, 1], female: false, age: 41, seed: 12 },
+    { name: "Rosto 4", looks: [0, 3, 7, 30, 60, 2, 0, 0, 0, 3], female: true, age: 35, seed: 3 },
+  ],
   regimes: [
     { value: "a", label: "República presidencialista" },
     { value: "b", label: "República parlamentarista" },

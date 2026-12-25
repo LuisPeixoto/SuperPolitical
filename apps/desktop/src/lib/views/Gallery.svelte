@@ -16,7 +16,7 @@
   import { screens, route } from "../demo/data.ts";
   import { i18n } from "../i18n/index.svelte.ts";
   import Board from "../shell/Board.svelte";
-  import { colorNames, scaleSteps, textRoles, type ScaleName } from "../tokens.ts";
+  import { faceColors, colorNames, scaleSteps, textRoles, type ScaleName } from "../tokens.ts";
   import Button from "../ui/Button.svelte";
   import CauseChain from "../ui/CauseChain.svelte";
   import ChipSet from "../ui/ChipSet.svelte";
@@ -57,12 +57,14 @@
   import Steps from "../ui/Steps.svelte";
   import Switch from "../ui/Switch.svelte";
   import Symbol from "../ui/Symbol.svelte";
+  import Swatches from "../ui/Swatches.svelte";
   import Table from "../ui/Table.svelte";
   import Tag from "../ui/Tag.svelte";
   import TextField from "../ui/TextField.svelte";
   import Timeline from "../ui/Timeline.svelte";
   import Toaster from "../ui/Toaster.svelte";
   import Tooltip from "../ui/Tooltip.svelte";
+  import { faceKey } from "../ui/face.ts";
   import { iconNames } from "../ui/icons.ts";
   import { people } from "../ui/portraits.ts";
   import { toasts } from "../ui/toasts.svelte.ts";
@@ -83,6 +85,7 @@
   let step = $state(14);
   let on = $state(true);
   let answer = $state(0);
+  let skin = $state(2);
   let dialog = $state<"dialog" | "sheet" | null>(null);
   let layers = $state<string[]>(["diplomacy"]);
   const scales = Object.entries(scaleSteps) as [ScaleName, number][];
@@ -375,6 +378,20 @@
             size={64}
           /><Portrait person="olga" name="Olga Faria" shape="photo" size={120} height={140} />
         </div>
+      </Sample>
+      <Sample name="Portrait (generated)">
+        <div class="line">
+          {#each s.faces as { name, ...one } (name)}<Portrait person={faceKey(one)} {name} size={92} />{/each}
+        </div>
+      </Sample>
+      <Sample name="Swatches">
+        <Swatches
+          label={m.character.skin}
+          option={m.character.option}
+          colors={faceColors.skin.map(([tone]) => tone)}
+          value={skin}
+          onchange={(value) => (skin = value)}
+        />
       </Sample>
       <Sample name="PortraitCard" wide>
         <div class="cards">
