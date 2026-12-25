@@ -71,9 +71,10 @@ impl Date {
 
     /// Year, month and day.
     pub fn parts(self) -> (i32, u8, u8) {
-        let z = self.0 + 719_468;
-        let era = z.div_euclid(146_097);
-        let of_era = z.rem_euclid(146_097);
+        // A damaged file can have any number here, so the sum needs room.
+        let z = i64::from(self.0) + 719_468;
+        let era = z.div_euclid(146_097) as i32;
+        let of_era = z.rem_euclid(146_097) as i32;
         let year_of_era = (of_era - of_era / 1_460 + of_era / 36_524 - of_era / 146_096) / 365;
         let of_year = of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
         let shifted = (5 * of_year + 2) / 153;
@@ -162,6 +163,12 @@ mod tests {
 
     fn date(text: &str) -> Date {
         text.parse().unwrap()
+    }
+
+    #[test]
+    fn the_days_of_a_damaged_file_do_not_stop_the_program() {
+        assert!(Date::from_days(i32::MAX).year() > 9000);
+        assert!(Date::from_days(i32::MIN).year() < 0);
     }
 
     #[test]
