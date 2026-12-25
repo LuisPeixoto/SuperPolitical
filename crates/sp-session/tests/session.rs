@@ -197,34 +197,6 @@ fn the_past_opens_and_another_game_starts_there() {
     }
 }
 
-/// NF-02 and NF-03: the screens are answered while the world lives as fast as it can.
-#[test]
-fn a_panel_opens_in_less_than_150_ms_while_the_years_pass() {
-    let folder = tempfile::tempdir().unwrap();
-    let game = session(folder.path());
-    observer(&game);
-    let campos = town(&game, "campos dos goytacazes");
-    ask(&game, "clock", json!({ "speed": 1000 }));
-    let (mut slowest, mut slowest_events) = (Duration::ZERO, Duration::ZERO);
-    for round in 0..60 {
-        let begin = Instant::now();
-        ask(&game, "place", json!({ "kind": "town", "id": campos + round }));
-        slowest = slowest.max(begin.elapsed());
-        // The events wait for the disk, which is busy with the saves of a month in each tenth of a second.
-        let begin = Instant::now();
-        ask(&game, "events", json!({ "limit": 5 }));
-        slowest_events = slowest_events.max(begin.elapsed());
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    assert!(
-        ask(&game, "pulse", json!({}))["day"].as_i64().unwrap() > i64::from(day("2026-02-01")),
-        "the days passed meanwhile"
-    );
-    println!("slowest panel: {slowest:?}, slowest events: {slowest_events:?}");
-    assert!(slowest < Duration::from_millis(150), "the slowest panel took {slowest:?}");
-    assert!(slowest_events < Duration::from_secs(1), "the slowest events took {slowest_events:?}");
-}
-
 #[test]
 fn a_wrong_question_is_explained() {
     let folder = tempfile::tempdir().unwrap();

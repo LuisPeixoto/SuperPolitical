@@ -78,7 +78,7 @@ node tools/check-world.mjs --write
 | A copy goes on exactly as the original, and a damaged one is refused | `crates/sp-engine/tests/world.rs` |
 | Killed a hundred times while it saves, a game always opens and loses at most one month | `crates/sp-cli/tests/cli.rs` |
 | Closed in the middle of an advance, a game goes on as if it had not been | `crates/sp-session/tests/session.rs` |
-| A panel opens in less than 150 ms while the years pass | `crates/sp-session/tests/session.rs` |
+| A panel opens in less than 150 ms while the years pass | `crates/sp-session/tests/speed.rs` |
 | The data package is built again with the same bytes | The *World* job of the pipeline |
 
 ## What it does not do yet
