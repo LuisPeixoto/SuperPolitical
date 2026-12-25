@@ -136,6 +136,17 @@ pub fn figures(world: &World, country: CountryId, towns: Range<usize>) -> Map<St
     out
 }
 
+/// How much of what a place makes comes from each sector, in percent.
+pub fn makes(world: &World, country: CountryId, towns: Range<usize>) -> [f64; Sector::COUNT] {
+    let first = world.geography().municipalities_of(country).start;
+    let mut sectors = [0; Sector::COUNT];
+    for town in &outputs(world, country)[towns.start - first..towns.end - first] {
+        sectors.iter_mut().zip(town).for_each(|(sum, &made)| *sum += made);
+    }
+    let whole: i64 = sectors.iter().sum::<i64>().max(1);
+    sectors.map(|made| percent(ratio(made, whole)))
+}
+
 /// The services and the social indicators of a place, ready to be read.
 pub fn social(social: &Social) -> Value {
     json!({

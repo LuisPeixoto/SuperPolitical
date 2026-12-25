@@ -24,9 +24,14 @@ const TREND: usize = 24;
 pub struct Months<'a> {
     pub world: &'a World,
     pub country: CountryId,
+    purse: Purse,
 }
 
-impl Months<'_> {
+impl<'a> Months<'a> {
+    pub fn new(world: &'a World, country: CountryId) -> Self {
+        Self { world, country, purse: Purse::of(world, country) }
+    }
+
     pub fn all(&self, series: Series) -> Vec<i64> {
         self.world.state().statistics.of(series, Some(self.country))
     }
@@ -57,9 +62,13 @@ impl Months<'_> {
         told
     }
 
-    /// Money of a month as if it lasted a year, in dollars of the first day.
+    /// Money of a month as if it lasted a year, in the money of the country at the prices of today: what changes is not the prices.
     pub fn year(&self, series: Series, ago: usize) -> f64 {
-        dollars(self.ago(series, ago)) * 12.0
+        self.here(self.ago(series, ago)) * 12.0
+    }
+
+    pub fn here(&self, cents: i64) -> f64 {
+        self.purse.here(cents)
     }
 
     pub fn share(&self, part: Series, whole: Series, ago: usize) -> f64 {
@@ -108,11 +117,30 @@ pub fn alive(world: &World, id: u32) -> Result<CountryId> {
     Ok(CountryId(id))
 }
 
+/// The money of a country. Without a published exchange rate its amounts stay in dollars.
 pub fn money_of(world: &World, country: CountryId) -> Value {
-    let geography = world.geography();
-    let at = usize::from(geography.country(country).currency);
-    let currency = &geography.currencies[at];
-    json!({ "code": currency.code, "known": geography.methods[usize::from(currency.rate.method.0)].confidence.label() })
+    json!({ "code": Purse::of(world, country).code })
+}
+
+/// Turns amounts of the simulation, which are dollars of the first day by what they buy, into the money of a country at the prices of today.
+pub struct Purse {
+    code: String,
+    each: f64,
+}
+
+impl Purse {
+    pub fn of(world: &World, country: CountryId) -> Self {
+        let geography = world.geography();
+        let currency = &geography.currencies[usize::from(geography.country(country).currency)];
+        let known = geography.methods[usize::from(currency.rate.method.0)].confidence != sp_geo::Confidence::Generated;
+        let level = world.state().economy.nations[country.index()].level as f64 / 1e6;
+        let rate = if known { currency.rate.value as f64 / 1e6 } else { 1.0 };
+        Self { code: if known { currency.code.clone() } else { "USD".into() }, each: level * rate / 100.0 }
+    }
+
+    pub fn here(&self, cents: i64) -> f64 {
+        cents as f64 * self.each
+    }
 }
 
 /// Where the public debt goes in ten years with the budget of today, and with one point of the production more or less each year.
@@ -133,14 +161,14 @@ fn debt_paths(nation: &Nation, policy: i64) -> Value {
     json!({ "base": path(0), "tighter": path(-10_000), "looser": path(10_000) })
 }
 
-fn sectors(nation: &Nation) -> Vec<Value> {
+fn sectors(nation: &Nation, purse: &Purse) -> Vec<Value> {
     let jobs = nation.jobs();
     Sector::ALL
         .iter()
         .map(|&sector| {
             let at = sector.index();
             json!({
-                "sector": at, "output": dollars(nation.output[at] * 12), "share": percent(ratio(nation.output[at], nation.months[0])),
+                "sector": at, "output": purse.here(nation.output[at] * 12), "share": percent(ratio(nation.output[at], nation.months[0])),
                 "jobs": jobs[at],
             })
         })
@@ -192,13 +220,14 @@ fn partner_rows(world: &World, country: CountryId, limit: usize) -> Vec<Value> {
 
 pub fn company(world: &World, at: u32, company: &Company) -> Value {
     let geography = world.geography();
+    let purse = Purse::of(world, company.country);
     let culture = &geography.cultures[usize::from(geography.country(company.country).culture)];
     json!({
         "id": at, "family": culture.family.get(usize::from(company.family)), "style": company.style, "sector": company.sector,
         "place": name(geography, Place::Municipality(company.town)), "country": name(geography, Place::Country(company.country)),
         "owner": company.owner.map(|owner| card(world, owner)), "control": percent(company.control), "founded": company.founded.days(),
-        "ended": company.ended.map(sp_core::Date::days), "share": percent(company.share), "staff": company.staff, "revenue": dollars(company.revenue),
-        "profit": dollars(company.profit), "debt": dollars(company.debt), "risk": percent(company.risk), "growth": percent(company.growth()),
+        "ended": company.ended.map(sp_core::Date::days), "share": percent(company.share), "staff": company.staff, "revenue": purse.here(company.revenue),
+        "profit": purse.here(company.profit), "debt": purse.here(company.debt), "risk": percent(company.risk), "growth": percent(company.growth()),
     })
 }
 
@@ -223,7 +252,7 @@ impl Session {
     pub(crate) fn economy(&self, of: OfCountry) -> Result<Value> {
         self.play()?.look(|world| {
             let country = alive(world, of.country)?;
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             let nation = months.nation();
             let currency = world.state().economy.currency_of(world.geography(), country);
             let people = |ago: usize| months.ago(Series::People, ago).max(1) as f64;
@@ -236,14 +265,14 @@ impl Session {
             Ok(json!({
                 "place": name(world.geography(), Place::Country(country)), "money": money_of(world, country),
                 "indicators": {
-                    "nominal": months.told_in_percent(|ago| months.year(Series::Product, ago) * level(ago)),
+                    "nominal": months.told_in_percent(|ago| months.year(Series::Product, ago) * level(ago) / level(0)),
                     "product": months.told_in_percent(|ago| months.year(Series::Product, ago)),
                     "each": months.told_in_percent(|ago| months.year(Series::Product, ago) / people(ago)),
                     "growth": months.told(|ago| months.growth(ago)),
                     "inflation": months.told(|ago| percent(months.ago(Series::Inflation, ago))),
                     "idle": months.told(|ago| months.idle(ago)),
                     "income": months.told_in_percent(|ago| months.year(Series::Income, ago) / people(ago)),
-                    "leastWage": months.told_in_percent(|ago| dollars(months.ago(Series::LeastWage, ago)) / 12.0),
+                    "leastWage": months.told_in_percent(|ago| months.here(months.ago(Series::LeastWage, ago)) / 12.0),
                     "power": months.told_in_percent(|ago| wage(ago) / 12.0),
                     "productivity": months.told_in_percent(|ago| {
                         months.year(Series::Product, ago) / months.ago(Series::Employed, ago).max(1) as f64
@@ -260,7 +289,7 @@ impl Session {
                     "confidence": months.told(|ago| percent(months.ago(Series::Confidence, ago))),
                 },
                 "policy": percent(currency.policy), "target": percent(currency.target), "debtPaths": debt_paths(nation, currency.policy),
-                "sectors": sectors(nation), "areas": nation.spent_by_area().map(dollars), "partners": partner_rows(world, country, 8),
+                "sectors": sectors(nation, &Purse::of(world, country)), "areas": nation.spent_by_area().map(|cents| months.here(cents)), "partners": partner_rows(world, country, 8),
                 "companies": largest(world, country, 6), "count": world.state().companies.crowds[country.index()].count, "banker": banker(world, country),
                 "inRecession": nation.going[0],
             }))
@@ -272,36 +301,36 @@ impl Session {
         self.play()?.look(|world| {
             let country = alive(world, of.country)?;
             let (geography, state) = (world.geography(), world.state());
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             let nation = months.nation();
             let currency = state.economy.currency_of(geography, country);
-            let year = |flow: Flow| dollars(nation.book.flow(flow) * 12);
+            let year = |flow: Flow| months.here(nation.book.flow(flow) * 12);
             let [_, by_regions, by_towns] = nation.public_spending();
             let area = |area: usize| {
                 let own = nation.areas[area];
                 json!({
-                    "area": area, "own": dollars(own), "before": dollars(nation.areas_before[area]),
-                    "regions": dollars(scale(by_regions * 12, REGION_SPENDING[area], 1000)), "towns": dollars(scale(by_towns * 12, TOWN_SPENDING[area], 1000)),
+                    "area": area, "own": months.here(own), "before": months.here(nation.areas_before[area]),
+                    "regions": months.here(scale(by_regions * 12, REGION_SPENDING[area], 1000)), "towns": months.here(scale(by_towns * 12, TOWN_SPENDING[area], 1000)),
                 })
             };
             let taxes = [Flow::IncomeTax, Flow::ProfitTax, Flow::ConsumptionTax, Flow::TradeTax, Flow::Contributions, Flow::OtherRevenue];
             let product = nation.year().max(1);
             Ok(json!({
                 "place": name(geography, Place::Country(country)), "year": world.today().year(), "money": money_of(world, country),
-                "level": nation.level as f64 / 1e6, "product": dollars(product),
-                "revenue": dollars(nation.revenue() * 12), "spending": dollars((nation.nation_spending() + nation.interest()) * 12),
-                "deficit": dollars(nation.deficit()), "deficitShare": percent(ratio(nation.deficit(), product)),
+                "level": nation.level as f64 / 1e6, "product": months.here(product),
+                "revenue": months.here(nation.revenue() * 12), "spending": months.here((nation.nation_spending() + nation.interest()) * 12),
+                "deficit": months.here(nation.deficit()), "deficitShare": percent(ratio(nation.deficit(), product)),
                 "taxes": taxes.iter().zip(nation.taxes).map(|(&flow, rate)| json!({ "amount": year(flow), "rate": percent(rate) })).collect::<Vec<_>>(),
                 "areas": (0..Area::COUNT).map(area).collect::<Vec<_>>(),
                 "mandatory": {
                     "pensions": year(Flow::Pensions), "interest": year(Flow::BondInterest),
                     "regions": year(Flow::RegionTransfers), "towns": year(Flow::TownTransfers),
                 },
-                "local": { "regions": dollars(by_regions * 12), "towns": dollars(by_towns * 12), "own": year(Flow::LocalTax) },
+                "local": { "regions": months.here(by_regions * 12), "towns": months.here(by_towns * 12), "own": year(Flow::LocalTax) },
                 "debt": {
-                    "total": dollars(nation.debt()), "share": percent(nation.debt_share()), "rate": percent(nation.debt_rate), "premium": percent(nation.premium),
-                    "notch": nation.notch, "families": dollars(nation.book.bonds_of_families()), "abroad": dollars(-nation.book.foreign()),
-                    "reserves": dollars(currency.reserves), "sold": dollars((nation.book.flow(Flow::BondsSold) - nation.book.flow(Flow::BondsBought)) * 12),
+                    "total": months.here(nation.debt()), "share": percent(nation.debt_share()), "rate": percent(nation.debt_rate), "premium": percent(nation.premium),
+                    "notch": nation.notch, "families": months.here(nation.book.bonds_of_families()), "abroad": months.here(-nation.book.foreign()),
+                    "reserves": dollars(currency.reserves), "sold": months.here((nation.book.flow(Flow::BondsSold) - nation.book.flow(Flow::BondsBought)) * 12),
                     "paths": debt_paths(nation, currency.policy),
                 },
                 "result": months.all(Series::Revenue).iter().zip(months.all(Series::Spending)).zip(months.all(Series::Product)).skip(1)
@@ -317,7 +346,7 @@ impl Session {
         self.play()?.look(|world| {
             let country = alive(world, of.country)?;
             let (geography, state) = (world.geography(), world.state());
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             let nation = months.nation();
             let at = usize::from(geography.country(country).currency);
             let currency = &state.economy.currencies[at];
@@ -361,7 +390,7 @@ impl Session {
         self.play()?.look(|world| {
             let country = alive(world, of.country)?;
             let economy = &world.state().economy;
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             let nation = months.nation();
             let year = |amounts: &[i64; Product::COUNT]| amounts.map(|amount| dollars(scale(amount, ONE, nation.worth) * 12));
             let partners = partners(world, country);
@@ -389,9 +418,10 @@ impl Session {
         self.play()?.look(|world| {
             let country = alive(world, of.country)?;
             let state = world.state();
+            let months = Months::new(world, country);
             let nation = &state.economy.nations[country.index()];
             let crowd = &state.companies.crowds[country.index()];
-            let mut parts = sectors(nation);
+            let mut parts = sectors(nation, &Purse::of(world, country));
             // Growth of a sector against a year ago comes from the demand it lives from.
             for told in &mut parts {
                 let at = told["sector"].as_u64().unwrap_or(0) as usize;
@@ -399,9 +429,9 @@ impl Session {
                 told["named"] = json!(percent(named));
             }
             Ok(json!({
-                "place": name(world.geography(), Place::Country(country)), "count": crowd.count, "opened": crowd.opened, "closed": crowd.closed, "merged": crowd.merged,
+                "money": money_of(world, country), "place": name(world.geography(), Place::Country(country)), "count": crowd.count, "opened": crowd.opened, "closed": crowd.closed, "merged": crowd.merged,
                 "sectors": parts, "companies": largest(world, country, 60), "employed": nation.employed, "growth": percent(nation.growth()),
-                "profits": dollars(nation.profits * 12), "unpaid": percent(nation.unpaid[1]),
+                "profits": months.here(nation.profits * 12), "unpaid": percent(nation.unpaid[1]),
             }))
         })?
     }

@@ -109,6 +109,18 @@ pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
     })
 }
 
+/// Fewer people than this make no news in the rest of the world, except when somebody new governs them.
+const FEW: u64 = 400_000;
+
+fn is_large(world: &World, event: &Event) -> bool {
+    let Place::Country(id) = event.place else { return true };
+    let everyday = matches!(
+        subject(event.kind),
+        Some(Subject::Economy | Subject::Companies | Subject::Society | Subject::Nature | Subject::Rates)
+    );
+    !everyday || world.state().population.of_towns(world.geography().municipalities_of(id)) >= FEW
+}
+
 impl Session {
     pub(crate) fn events(&self, of: EventsOf) -> Result<Value> {
         let play = self.play()?;
@@ -131,6 +143,10 @@ impl Session {
             None => game.events_of_countries(before, wide),
         })?;
         found.retain(|(id, event)| passes(*id, event));
+        if at.is_none() {
+            // The news of the world is about places many people live in. A small island tells its own in its panel.
+            play.look(|world| found.retain(|(_, event)| is_large(world, event)))?;
+        }
         found.truncate(limit as usize);
         play.look(|world| json!(found.iter().map(|(id, event)| describe(world, *id, event)).collect::<Vec<_>>()))
     }

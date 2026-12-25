@@ -39,7 +39,7 @@ impl Session {
         self.play()?.look(|world| {
             let country = alive(world, of.country)?;
             let geography = world.geography();
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             let climate = &world.state().society.climates[country.index()];
             let whole = world.social(country, geography.municipalities_of(country));
             let share = |series| move |ago: usize| percent(world.state().statistics.ago(series, country, ago));
@@ -105,7 +105,7 @@ impl Session {
             // Out of a hundred who begin, how many reach the end of each stage.
             let leaving = (1000 - school) * 6 / 10;
             let stages = [1000, 1000 - leaving / 6, 1000 - leaving / 2, (1000 - leaving) * 9 / 10, (1000 - leaving) * school / 1000 * 45 / 100];
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             let rows: Vec<Value> = regions(world, country)
                 .into_iter()
                 .map(|(id, _)| {
@@ -133,7 +133,7 @@ impl Session {
             let country = alive(world, of.country)?;
             let (geography, state) = (world.geography(), world.state());
             let climate = &state.society.climates[country.index()];
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             let whole = world.social(country, geography.municipalities_of(country));
             let safety = whole.offers[Service::Safety.index()];
             let rows: Vec<Value> = regions(world, country)
@@ -210,7 +210,7 @@ impl Session {
             let row = |&(growth, town, people): &(f64, usize, u64)| {
                 json!({ "place": name(geography, Place::Municipality(MunicipalityId::from_index(town))), "growth": growth, "people": people })
             };
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             Ok(json!({
                 "place": name(geography, Place::Country(country)), "arrived": arrived, "left": left, "wholeYear": old,
                 "from": top(&|other| table[other * count + at]), "to": top(&|other| table[at * count + other]),

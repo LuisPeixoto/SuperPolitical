@@ -8,8 +8,8 @@ use sp_engine::{Series, World};
 use sp_geo::Measure;
 use sp_society::Service;
 
-use crate::economy::{Months, alive, money_of};
-use crate::figures::{self, dollars, percent};
+use crate::economy::{Months, Purse, alive, money_of};
+use crate::figures::{self, percent};
 use crate::places::name;
 use crate::{Result, Session};
 
@@ -256,19 +256,26 @@ fn parts(world: &World, country: CountryId, of: Name) -> Value {
 }
 
 /// The value of a region, for the numbers that are not the same in a whole country.
-fn of_region(world: &World, country: CountryId, region: RegionId, of: Name, outputs: &figures::Outputs) -> Option<f64> {
+fn of_region(
+    world: &World,
+    country: CountryId,
+    region: RegionId,
+    of: Name,
+    outputs: &figures::Outputs,
+    purse: &Purse,
+) -> Option<f64> {
     let towns = world.geography().municipalities_of_region(region);
     let now = || figures::now(world, country, towns.clone(), outputs);
     let social = || world.social(country, towns.clone());
     Some(match of {
-        Name::Product => dollars(now().product),
+        Name::Product => purse.here(now().product),
         Name::Each => {
             let now = now();
-            dollars(now.product) / now.social.people.max(1) as f64
+            purse.here(now.product) / now.social.people.max(1) as f64
         }
         Name::Income => {
             let now = now();
-            dollars(now.income) / now.social.people.max(1) as f64
+            purse.here(now.income) / now.social.people.max(1) as f64
         }
         Name::Idle => {
             let now = now();
@@ -297,25 +304,26 @@ impl Session {
         let (mut told, topics) = play.look(|world| {
             let country = alive(world, of.country)?;
             let geography = world.geography();
-            let months = Months { world, country };
+            let months = Months::new(world, country);
             let count = months.count();
             let line = |id: CountryId| {
-                let months = Months { world, country: id };
+                let months = Months::new(world, id);
                 (0..count).rev().map(|ago| of.name.of(&months, ago)).collect::<Vec<f64>>()
             };
             // The country in the middle of the world, today and a year ago, to know what is a lot.
             let middle = |ago: usize| {
                 let mut all: Vec<f64> = geography.country_ids().filter(|id| world.state().economy.nations[id.index()].active)
-                    .map(|id| of.name.of(&Months { world, country: id }, ago)).collect();
+                    .map(|id| of.name.of(&Months::new(world, id), ago)).collect();
                 all.sort_by(f64::total_cmp);
                 all[all.len() / 2]
             };
             let step = (count / 30).max(1);
             let world_line: Vec<Value> = (0..count).rev().step_by(step).map(|ago| json!([count - 1 - ago, middle(ago)])).collect();
             let outputs = figures::outputs(world, country);
+            let purse = Purse::of(world, country);
             let mut rows: Vec<(f64, Value)> = geography.regions_of(country).map(RegionId::from_index)
                 .filter(|&id| world.state().population.of_towns(geography.municipalities_of_region(id)) > 0)
-                .filter_map(|id| of_region(world, country, id, of.name, &outputs).map(|value| (value, name(geography, Place::Region(id)))))
+                .filter_map(|id| of_region(world, country, id, of.name, &outputs, &purse).map(|value| (value, name(geography, Place::Region(id)))))
                 .collect();
             rows.sort_by(|a, b| b.0.total_cmp(&a.0));
             let origin = match (of.name.field(), of.name.measure()) {

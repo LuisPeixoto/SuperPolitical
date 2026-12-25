@@ -121,7 +121,7 @@ fn describe(world: &World, of: PlaceOf) -> Result<Value> {
         calendar(rule, &offices.origins[tier], today)
     };
     let mut out = json!({
-        "place": name(geography, place), "day": today.days(), "people": people(world, towns.clone()), "figures": figures::figures(world, country, towns.clone()), "social": figures::social(&world.social(country, towns.clone())),
+        "place": name(geography, place), "day": today.days(), "people": people(world, towns.clone()), "figures": figures::figures(world, country, towns.clone()), "makes": figures::makes(world, country, towns.clone()), "social": figures::social(&world.social(country, towns.clone())),
         "leader": leader(world, place), "country": name(geography, Place::Country(country)),
     });
     match place {
@@ -319,7 +319,7 @@ impl Session {
                 "old": { "value": share(&old, last), "change": moved(&old), "trend": trend(&|at| share(&old, at)) },
             });
             if let Some(country) = country.filter(|id| world.state().economy.nations[id.index()].active) {
-                let months = Months { world, country };
+                let months = Months::new(world, country);
                 let share = |series| move |ago: usize| figures::percent(statistics.ago(series, country, ago));
                 out["money"] = crate::economy::money_of(world, country);
                 out["product"] = months.told_in_percent(|ago| months.year(Series::Product, ago));
@@ -362,7 +362,7 @@ impl Session {
                     "day": months[at].days(), "people": value(Series::People), "children": value(Series::Children), "old": value(Series::Old),
                     "births": value(Series::Births), "deaths": value(Series::Deaths), "product": value(Series::Product) as f64 * 0.12,
                     "economy": country.filter(|id| world.state().economy.nations[id.index()].active).map(|country| {
-                        let months = Months { world, country };
+                        let months = Months::new(world, country);
                         let ago = months.count() - 1 - at;
                         json!({
                             "inflation": figures::percent(months.ago(Series::Inflation, ago)), "idle": months.idle(ago), "debt": months.debt(ago),
