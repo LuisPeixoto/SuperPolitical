@@ -1,0 +1,72 @@
+<p align="center"><img src="design/boards/logo.webp" alt="Superpolitical" width="640"></p>
+
+# Superpolitical
+
+**A living-world politics simulator for Windows, macOS and Linux.** Start as a councillor in a small city and reach the presidency, or build
+a company, lead a party, represent a country. Every country, city, company and person decides on their own, with or without you.
+
+![The world screen](design/screens/world.webp)
+
+> **Status: planning is done and development is starting.** There is nothing to install yet. The images here are the design reference, not the
+> running game.
+
+## What it will be
+
+- **The whole planet, down to the city.** One map goes from the globe to any municipality, each with its own mayor, budget and problems.
+- **A world that does not wait for you.** Left alone for 30 years, it writes a history that is its own, coherent and unpredictable.
+- **Everything has a cause.** Any number opens to show what it is made of, and any event answers "why did this happen?".
+- **Every person has a face.** Characters are born, study, betray, age and die, and your heirs can continue your story.
+- **Real institutions, fictional people.** Laws, courts, parliaments, elections and organizations work by their rules.
+- **Yours, offline.** The solo game needs no internet, and nothing leaves your computer without your consent.
+
+| | |
+|---|---|
+| ![Cabinet](design/screens/cabinet.webp) | ![Election night](design/screens/election-night.webp) |
+| The cabinet and the governing base | Election night, city by city |
+| ![City up close](design/screens/city.webp) | ![Dossier](design/screens/dossier.webp) |
+| A city up close | Who a politician is, and what they want |
+
+All the pictures are in the [screen index](docs/screens.md).
+
+## Roadmap
+
+Twelve phases, each one a release that works on the three systems.
+
+| Phase | What you get |
+|---|---|
+| [1. Design system](docs/phases/01-design-system.md) | The visual language as code, in an app that opens on the three systems |
+| [2. World engine](docs/phases/02-world-engine.md) | The world runs 30 years alone, always the same for the same seed |
+| [3. Living map and observer](docs/phases/03-living-map.md) | Look at it: from the planet to the city, with news and history |
+| [4. Economy and society](docs/phases/04-economy-society.md) | Money and people behave, and you can see why |
+| [5. Government and laws](docs/phases/05-government-laws.md) | Govern a city, a state or the country |
+| [6. Parties and elections](docs/phases/06-parties-elections.md) | **First playable version:** from councillor to president |
+| [7. Geopolitics and defence](docs/phases/07-geopolitics-defense.md) | Treaties, organizations, conflicts and peace |
+| [8. People, families and careers](docs/phases/08-people-careers.md) | Memory, betrayal, heirs and a life outside politics |
+| [9. Justice, media and intelligence](docs/phases/09-justice-media-intelligence.md) | Scandals that are born, found and judged |
+| [10. Markets, science, climate and advisors](docs/phases/10-markets-science-climate.md) | Markets, technology, disasters and forecasts |
+| [11. Immersion](docs/phases/11-immersion.md) | Map views, culture, motion and sound |
+| [12. Expansion](docs/phases/12-expansion.md) | Scenarios, historical starts and a shared world |
+
+## Documentation
+
+| Guide | What it answers |
+|---|---|
+| [Roadmap](docs/roadmap.md) | What comes when, and why in this order |
+| [Screens](docs/screens.md) | Every screen, with the phases that build it |
+| [Requirements](docs/requirements.md) | What the game must do, with IDs, phases and screens |
+| [Content lists](docs/content-lists.md) | Offices, laws, indicators, layers and everything else it must cover |
+| [Design system contract](docs/design-system.md) | How the interface looks and the rules to follow |
+| [Design reference](design/README.md) | Screens, tokens, icons, portraits and maps |
+| [Architecture](docs/architecture.md) | How the engine and the app fit together |
+| [Windows, macOS and Linux](docs/platforms.md) | What is supported and how it is checked |
+| [Engineering guidelines](docs/engineering-guidelines.md) | The rules every change follows |
+
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md). Ideas are welcome in the discussions, and security reports go through
+[SECURITY.md](SECURITY.md).
+
+## Licence
+
+The licence of the project has not been chosen yet. Until it is, the code and the drawings are published for reading, with all rights
+reserved. The font and the map data keep their own licences, listed in the [design reference](design/README.md#sources-and-licences).
