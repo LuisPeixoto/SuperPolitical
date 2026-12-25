@@ -6,7 +6,7 @@ use sp_core::codec;
 use sp_core::codec::{Decode, DecodeError, Encode, Reader, Writer};
 use sp_core::{CountryId, LocalityId, Moment, MunicipalityId, OfficeRule, Rate, RegionId};
 
-use crate::fact::{Confidence, Facts, Field, Method};
+use crate::fact::{Confidence, Fact, Facts, Field, Measure, Method};
 
 /// How a country stands in the world.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -69,7 +69,20 @@ pub struct Country {
     pub offices: Offices,
     pub vital: Vital,
     pub culture: u16,
+    /// Its position in the list of currencies. Several countries can share one.
+    pub currency: u16,
+    /// One value for each `Measure`, in its order.
+    pub measures: Vec<Fact>,
     first_region: u32,
+}
+
+/// Money of one or more countries.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Currency {
+    /// Three letters (ISO 4217).
+    pub code: String,
+    /// How much of it buys a dollar, with six digits after the point.
+    pub rate: Fact,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -133,6 +146,7 @@ pub struct Geography {
     pub methods: Vec<Method>,
     pub areas: Vec<SpecialArea>,
     pub cultures: Vec<Culture>,
+    pub currencies: Vec<Currency>,
 }
 
 /// What the importer hands over, place by place. `Geography::build` sorts out the ranges.
@@ -161,6 +175,10 @@ pub struct NewLocality {
 }
 
 impl Country {
+    pub fn measure(&self, measure: Measure) -> i64 {
+        self.measures[measure.index()].value
+    }
+
     /// A country whose divisions are still to be added by `Geography::build`.
     #[expect(clippy::too_many_arguments, reason = "each one is a column of the source and has a name of its own")]
     pub fn new(
@@ -187,13 +205,20 @@ impl Country {
             offices,
             vital,
             culture,
+            currency: 0,
+            measures: Vec::new(),
             first_region: 0,
         }
     }
 }
 
 impl Geography {
-    pub fn build(countries: Vec<NewCountry>, areas: Vec<SpecialArea>, cultures: Vec<Culture>) -> Self {
+    pub fn build(
+        countries: Vec<NewCountry>,
+        areas: Vec<SpecialArea>,
+        cultures: Vec<Culture>,
+        currencies: Vec<Currency>,
+    ) -> Self {
         let mut world = Self {
             countries: Vec::with_capacity(countries.len()),
             regions: Vec::new(),
@@ -203,6 +228,7 @@ impl Geography {
             methods: Vec::new(),
             areas,
             cultures,
+            currencies,
         };
         for NewCountry { mut country, regions } in countries {
             country.capital = None;
@@ -273,7 +299,7 @@ impl Geography {
                 regions: self.regions_of(id).map(region).collect(),
             })
             .collect();
-        let mut world = Self::build(countries, self.areas.clone(), self.cultures.clone());
+        let mut world = Self::build(countries, self.areas.clone(), self.cultures.clone(), self.currencies.clone());
         world.methods.clone_from(&self.methods);
         for (new, old) in kept.iter().flat_map(|&id| self.municipalities_of(id)).enumerate() {
             for &field in Field::ALL {
@@ -407,12 +433,19 @@ impl Geography {
         if !self.facts.fits(municipalities, self.methods.len()) {
             return Err("table of values");
         }
+        let known = |fact: &Fact| usize::from(fact.method.0) < self.methods.len();
+        if !self.currencies.iter().all(|currency| currency.rate.value > 0 && known(&currency.rate)) {
+            return Err("currency");
+        }
         let countries = self.countries.iter().all(|c| {
             usize::from(c.culture) < self.cultures.len()
                 && c.capital.is_none_or(|id| id.index() < localities)
                 && c.vital.deaths.len() == c.vital.ages.len()
                 && !c.vital.ages.is_empty()
                 && c.offices.origins.len() == 5
+                && usize::from(c.currency) < self.currencies.len()
+                && c.measures.len() == Measure::COUNT
+                && c.measures.iter().all(known)
         });
         let names = self.cultures.iter().all(|c| {
             let looks = c.skin.len() == 7
@@ -501,11 +534,14 @@ codec!(Country {
     offices,
     vital,
     culture,
+    currency,
+    measures,
     first_region
 });
+codec!(Currency { code, rate });
 codec!(Region { name, country, first_municipality });
 codec!(Municipalities { names, regions, codes, first_locality });
 codec!(Localities { names, municipalities, latitudes, longitudes, populations });
 codec!(SpecialArea { name, name_pt, note, latitude, longitude });
 codec!(Culture { name, female, male, family, family_first, skin, hair, scarf });
-codec!(Geography { countries, regions, municipalities, localities, facts, methods, areas, cultures });
+codec!(Geography { countries, regions, municipalities, localities, facts, methods, areas, cultures, currencies });
