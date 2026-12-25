@@ -1,5 +1,13 @@
 # Phase 1: Design system (v0.1.0)
 
+> **Done** on 25 December 2026. What was delivered differently from the plan:
+>
+> - The gallery is in every build, not only in development ones, until there is a world to show in phase 3.
+> - Sliders keep the native element, for the keyboard and screen readers, and only its drawing is ours. The select is fully ours.
+> - Pictures are compared in one browser. In the real webviews of the three systems the app measures its layout instead
+>   ([ADR 0004](../adr/0004-the-app-measures-itself.md)).
+> - The installers are built by the pipeline. Nobody has installed them by hand on Windows and Linux yet.
+
 **Goal.** The visual language of the game exists as code, runs inside the desktop app on Windows, macOS and Linux, and is
 proven equal to the reference screens. From here on nobody draws a button: every screen is assembled from this kit.
 
