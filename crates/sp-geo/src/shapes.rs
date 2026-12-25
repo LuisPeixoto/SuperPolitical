@@ -9,13 +9,14 @@ use crate::geography::Geography;
 use crate::package::PackageError;
 
 const MAGIC: &[u8; 8] = b"SPSHAPES";
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 const LARGEST: u64 = 256 * 1024 * 1024;
 
 /// What a line of the map separates.
 pub const COAST: u8 = 0;
 pub const COUNTRY_BORDER: u8 = 1;
 pub const REGION_BORDER: u8 = 2;
+pub const NOBODY: u32 = u32::MAX;
 
 /// Everything is in hundred-thousandths of a degree, longitude first. Neighbours share the same points, so there is never a gap between them.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -29,6 +30,8 @@ pub struct Shapes {
     pub lines: Vec<i32>,
     pub line_points: Vec<u32>,
     pub line_kinds: Vec<u8>,
+    /// The regions at the two sides of each line. `NOBODY` is the sea.
+    pub line_sides: Vec<u32>,
     /// Where to write the name of each region and of each country, and how much room there is, in thousandths of a square degree.
     /// No room means that the region has no outline of its own.
     pub region_labels: Vec<i32>,
@@ -48,6 +51,7 @@ codec!(Shapes {
     lines,
     line_points,
     line_kinds,
+    line_sides,
     region_labels,
     region_room,
     country_labels,
@@ -66,6 +70,8 @@ impl Shapes {
             && sum(&self.outline_points) == self.outlines.len()
             && sum(&self.line_points) == self.lines.len()
             && self.outline_regions.iter().all(|&region| (region as usize) < regions)
+            && self.line_sides.len() == self.line_kinds.len() * 2
+            && self.line_sides.iter().all(|&region| region == NOBODY || (region as usize) < regions)
             && self.line_kinds.iter().all(|&kind| kind <= REGION_BORDER)
             && self.region_labels.len() == regions * 2
             && self.region_room.len() == regions

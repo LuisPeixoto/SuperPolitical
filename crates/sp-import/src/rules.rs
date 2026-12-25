@@ -96,6 +96,7 @@ struct CultureRule {
     order: String,
     skin: Vec<u32>,
     hair: Vec<u32>,
+    scarf: u32,
 }
 
 impl Rules {
@@ -214,6 +215,7 @@ impl Rules {
             family_first: rule.order == "family-given",
             skin: rule.skin.clone(),
             hair: rule.hair.clone(),
+            scarf: rule.scarf,
         };
         self.names.cultures.iter().map(culture).collect()
     }

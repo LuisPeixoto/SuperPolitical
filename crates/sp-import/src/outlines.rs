@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 
 use sp_core::RegionId;
 use sp_geo::Geography;
-use sp_geo::shapes::{COAST, COUNTRY_BORDER, REGION_BORDER, Shapes};
+use sp_geo::shapes::{COAST, COUNTRY_BORDER, NOBODY, REGION_BORDER, Shapes};
 
 use crate::decimal::decimal;
 use crate::sources::{Files, Result, Row};
@@ -299,7 +299,8 @@ fn lines(
 ) {
     let country = |region: u32| world.regions[region as usize].country;
     for chain in chains(sides) {
-        let kind = match sides[&(chain[0].min(chain[1]), chain[0].max(chain[1]))] {
+        let around = sides[&(chain[0].min(chain[1]), chain[0].max(chain[1]))];
+        let kind = match around {
             [Some(a), Some(b)] if country(a) == country(b) => REGION_BORDER,
             [Some(_), Some(_)] => COUNTRY_BORDER,
             _ => COAST,
@@ -310,6 +311,7 @@ fn lines(
             line.iter().all(|point| point.0.abs() >= 17_999_000) || line.iter().all(|point| point.1 <= -8_900_000);
         if line.len() >= 2 && !edge {
             out.line_kinds.push(kind);
+            out.line_sides.extend(around.map(|region| region.unwrap_or(NOBODY)));
             out.line_points.push(line.len() as u32);
             out.lines.extend(line.iter().flat_map(|&(x, y)| [x, y]));
         }

@@ -31,6 +31,7 @@ pub struct Looks {
 codec!(Looks { skin, hair, cut, face, eyes, eye_color, glasses, beard, earrings, clothes });
 
 pub const CUTS: u8 = 8;
+const SCARF: u8 = 7;
 pub const BEARDS: u8 = 4;
 pub const CLOTHES: u8 = 6;
 pub const EYE_COLORS: u8 = 4;
@@ -92,7 +93,7 @@ fn looks(random: &mut Random, sex: Sex, culture: &Culture) -> Looks {
     Looks {
         skin,
         hair,
-        cut: random.below(u32::from(CUTS)) as u8,
+        cut: cut(random, female, skin, culture.scarf),
         face: random.below(101) as u8,
         eyes: random.below(101) as u8,
         // Light eyes go with light hair.
@@ -106,6 +107,20 @@ fn looks(random: &mut Random, sex: Sex, culture: &Culture) -> Looks {
         earrings: female && random.chance(1, 2),
         clothes: random.below(u32::from(CLOTHES)) as u8,
     }
+}
+
+/// Women: long, wavy, bob, short, curls, afro, bun, scarf. Men: short, quiff, crew, receding, bald, curly. The hair goes with the person.
+fn cut(random: &mut Random, female: bool, skin: u8, scarf: u32) -> u8 {
+    let curly = matches!(skin, 4 | 5);
+    let options: &[u8] = match (female, curly) {
+        (true, _) if random.chance(scarf, 100) => &[SCARF],
+        (true, true) => &[3, 4, 4, 5, 5, 6],
+        (true, false) if skin == 3 => &[0, 1, 2, 3, 4, 4, 6],
+        (true, false) => &[0, 0, 1, 1, 2, 2, 3, 6],
+        (false, true) => &[2, 4, 5, 5, 5],
+        (false, false) => &[0, 0, 0, 1, 1, 2, 3, 3, 4],
+    };
+    random.pick(options).copied().unwrap_or(0)
 }
 
 fn weighted(random: &mut Random, weights: &[u32]) -> u8 {
@@ -185,6 +200,7 @@ mod tests {
             family_first: false,
             skin: vec![0, 0, 1, 0, 0, 3, 0],
             hair: vec![1, 0, 0, 0, 0],
+            scarf: 0,
         }
     }
 

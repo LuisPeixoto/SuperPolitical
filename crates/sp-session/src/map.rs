@@ -12,7 +12,7 @@ fn put<T: Copy, const N: usize>(out: &mut Vec<u8>, values: impl IntoIterator<Ite
     out.extend(values.into_iter().flat_map(bytes));
 }
 
-/// Five counts, and then: points and region of each outline, points and kind of each line, all the outlines, all the lines.
+/// Four counts, and then: points and region of each outline, points, kind and two sides of each line, all the outlines, all the lines.
 pub fn shapes(data: &Data) -> Vec<u8> {
     let shapes = &data.shapes;
     let counts = [shapes.outline_points.len(), shapes.outlines.len(), shapes.line_points.len(), shapes.lines.len()];
@@ -23,6 +23,7 @@ pub fn shapes(data: &Data) -> Vec<u8> {
     put(&mut out, shapes.outline_regions.iter().copied(), u32::to_le_bytes);
     put(&mut out, shapes.line_points.iter().copied(), u32::to_le_bytes);
     put(&mut out, shapes.line_kinds.iter().map(|&kind| u32::from(kind)), u32::to_le_bytes);
+    put(&mut out, shapes.line_sides.iter().copied(), u32::to_le_bytes);
     put(&mut out, shapes.outlines.iter().copied(), i32::to_le_bytes);
     put(&mut out, shapes.lines.iter().copied(), i32::to_le_bytes);
     out

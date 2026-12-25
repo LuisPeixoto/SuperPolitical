@@ -119,6 +119,8 @@ pub struct Culture {
     /// How common each tone of skin and each colour of hair of the portraits is.
     pub skin: Vec<u32>,
     pub hair: Vec<u32>,
+    /// How many women in a hundred cover their hair.
+    pub scarf: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -505,5 +507,5 @@ codec!(Region { name, country, first_municipality });
 codec!(Municipalities { names, regions, codes, first_locality });
 codec!(Localities { names, municipalities, latitudes, longitudes, populations });
 codec!(SpecialArea { name, name_pt, note, latitude, longitude });
-codec!(Culture { name, female, male, family, family_first, skin, hair });
+codec!(Culture { name, female, male, family, family_first, skin, hair, scarf });
 codec!(Geography { countries, regions, municipalities, localities, facts, methods, areas, cultures });

@@ -1,4 +1,4 @@
-// The faces drawn for the design. In phase 3 a generator takes this place, behind the same function.
+// The faces drawn for the design, used by the gallery. The people of the world are drawn by face.ts.
 const files = import.meta.glob<string>("../../../../../design/portraits/*.jpg", {
   query: "?url",
   import: "default",
