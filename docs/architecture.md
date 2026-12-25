@@ -57,7 +57,7 @@ can be consulted and a full copy of the state from time to time. Going back to a
 |---|---|---|
 | Engine | Rust, edition 2024 | Requirements |
 | Shell | Tauri 2 | Requirements |
-| Interface | Svelte 5, TypeScript, Vite | ADR in phase 1 |
+| Interface | Svelte 5, TypeScript, Vite | [ADR 0001](adr/0001-interface-stack.md) |
 | Map | MapLibre GL JS with PMTiles, or wgpu | Measured in phase 2 |
 | Saves | SQLite | ADR in phase 2 |
 | Advisors' text | Templates; optional local model or the player's own key | ADR in phase 10 |

@@ -8,7 +8,7 @@ This file is the entry point for anyone who changes this repository, human or au
 2. [Roadmap](docs/roadmap.md) and the page of the current phase: what to build now, in which order, and what "done" means.
 3. [Design system contract](docs/design-system.md): for any change in the interface, open the picture of the screen in `design/screens/` first.
 4. [Requirements](docs/requirements.md) and [content lists](docs/content-lists.md): what the feature must do, item by item.
-5. [Architecture](docs/architecture.md) and [platforms](docs/platforms.md).
+5. [Architecture](docs/architecture.md), [platforms](docs/platforms.md) and the [decisions](docs/adr/README.md).
 
 ## The process
 
@@ -38,10 +38,18 @@ implement, validate, check for regressions, review your own change, document, de
 Run them chained, and read the real exit status:
 
 ```bash
-node tools/plan.mjs --check && node tools/check-design.mjs && node tools/check-docs.mjs
+node tools/plan.mjs --check && node tools/check-design.mjs && node tools/tokens.mjs --check && node tools/check-ui.mjs && node tools/check-docs.mjs
+cargo fmt --all --check && cargo clippy --workspace --all-targets -- -D warnings && cargo test --workspace && cargo deny check
 ```
 
-The Rust and interface gates join them in phase 1. `main` is watched after each push, on the three systems.
+In `apps/desktop`:
+
+```bash
+npm run format:check && npm run check && npm test && npx tauri build --debug --no-bundle
+node scripts/launch-check.mjs ../../target/debug/superpolitical
+```
+
+The last one opens the app, which measures its own screens and closes. `main` is watched after each push, on the three systems.
 
 ## The plan is data
 

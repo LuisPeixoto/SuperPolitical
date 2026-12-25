@@ -1,0 +1,128 @@
+<script lang="ts">
+  import { tick } from "svelte";
+  import { fill, i18n, languages } from "../i18n/index.svelte.ts";
+  import Board from "../shell/Board.svelte";
+  import { defaults, palettes, textSizes, type Settings } from "../stores/settings.svelte.ts";
+  import Button from "../ui/Button.svelte";
+  import Card from "../ui/Card.svelte";
+  import CardTitle from "../ui/CardTitle.svelte";
+  import ErrorState from "../ui/ErrorState.svelte";
+  import KeyValues from "../ui/KeyValues.svelte";
+  import PalettePreview from "../ui/PalettePreview.svelte";
+  import ScreenTitle from "../ui/ScreenTitle.svelte";
+  import Select from "../ui/Select.svelte";
+  import Slider from "../ui/Slider.svelte";
+  import Switch from "../ui/Switch.svelte";
+  import { version } from "../version.ts";
+
+  let { settings }: { settings: Settings } = $props();
+  const m = $derived(i18n.m.settings);
+  const choices = $derived(settings.choices);
+
+  async function arrows(event: KeyboardEvent) {
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const at = palettes.indexOf(choices.palette);
+    const group = event.currentTarget as HTMLElement;
+    void settings.change({ palette: palettes[(at + step + palettes.length) % palettes.length]! });
+    await tick();
+    group.querySelector<HTMLElement>("[aria-checked=true]")?.focus();
+  }
+</script>
+
+<Board>
+  <ScreenTitle title={m.title} sub={m.sub} />
+  {#if settings.problem === "load"}<ErrorState title={m.loadFailed} text={m.saved} />{/if}
+  {#if settings.problem === "save"}<ErrorState
+      title={m.saveFailed}
+      text={m.saved}
+      onretry={() => settings.change({})}
+    />{/if}
+  <div class="grid">
+    <Card>
+      <CardTitle title={m.reading} />
+      <Slider
+        label={m.textSize}
+        value={choices.textSize}
+        text="{choices.textSize}%"
+        {...textSizes}
+        oninput={(textSize) => settings.change({ textSize })}
+      />
+      <span class="t-row plain" id="palette-label">{m.colors}</span>
+      <div class="palettes" role="radiogroup" tabindex="-1" aria-labelledby="palette-label" onkeydown={arrows}>
+        {#each palettes as palette (palette)}<PalettePreview
+            {palette}
+            label={m.palettes[palette]}
+            chosen={choices.palette === palette}
+            onchoose={() => settings.change({ palette })}
+          />{/each}
+      </div>
+      <Switch
+        label={m.motion}
+        hint={m.motionHint}
+        checked={choices.reduceMotion}
+        onchange={(reduceMotion) => settings.change({ reduceMotion })}
+      />
+    </Card>
+    <Card>
+      <CardTitle title={m.general} />
+      <Select
+        label={m.language}
+        options={languages.map((value) => ({ value, label: m.languages[value] }))}
+        value={choices.language}
+        onchange={(language) => settings.change({ language })}
+      />
+      <p class="t-caption muted">{m.languageHint}</p>
+    </Card>
+    <Card>
+      <CardTitle title={m.privacy} />
+      <p class="t-row plain body">{m.privacyText}</p>
+    </Card>
+    <Card>
+      <CardTitle title={m.credits} />
+      <div>
+        <KeyValues
+          rows={[
+            { label: m.creditFont, value: "Schibsted Grotesk, OFL 1.1" },
+            { label: m.creditMap, value: m.publicDomain },
+            { label: m.creditPeople, value: m.fictional },
+          ]}
+        />
+      </div>
+    </Card>
+  </div>
+  <footer>
+    <span class="t-base muted">{m.saved} {fill(m.version, { version })}.</span>
+    <Button onclick={() => settings.change({ ...defaults })}>{m.defaults}</Button>
+  </footer>
+</Board>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: var(--gap-cards);
+    max-width: 1240px;
+  }
+
+  .plain {
+    font-weight: 400;
+    line-height: 1.45;
+  }
+
+  .palettes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  footer {
+    max-width: 1240px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-14);
+  }
+</style>
