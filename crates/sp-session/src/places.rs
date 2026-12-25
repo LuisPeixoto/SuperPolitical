@@ -342,6 +342,36 @@ impl Session {
         })?
     }
 
+    /// The figures of the header: what is alive in the world, with how it changed in twelve months.
+    pub(crate) fn summary(&self, of: SeriesOf) -> Result<Value> {
+        self.play()?.look(|world| {
+            let country = known(world, of.country)?;
+            let statistics = &world.state().statistics;
+            let [people, children, old, births, deaths] =
+                [Series::People, Series::Children, Series::Old, Series::Births, Series::Deaths].map(|series| statistics.of(series, country));
+            let last = people.len() - 1;
+            let trend = |value: &dyn Fn(usize) -> f64| (last.saturating_sub(23)..=last).map(value).collect::<Vec<f64>>();
+            let year = |at: usize| at.saturating_sub(12);
+            let share = |part: &[u64], at: usize| if people[at] == 0 { 0.0 } else { part[at] as f64 * 100.0 / people[at] as f64 };
+            // Births and deaths are counted since the first day, so a year is the difference between two months.
+            let yearly = |counts: &[u64], at: usize| (counts[at] - counts[year(at)]) as f64;
+            let now = match country {
+                Some(id) => world.state().population.of_towns(world.geography().municipalities_of(id)),
+                None => world.state().population.of_towns(0..world.geography().municipalities.names.len()),
+            };
+            let before = people[year(last)];
+            let growth = if before == 0 || last == 0 { Value::Null } else { json!((now as f64 / before as f64 - 1.0) * 100.0) };
+            let moved = |part: &[u64]| if last == 0 { Value::Null } else { json!(share(part, last) - share(part, year(last))) };
+            Ok(json!({
+                "people": { "value": now, "change": growth, "trend": trend(&|at| people[at] as f64) },
+                "births": { "value": yearly(&births, last), "change": null, "trend": trend(&|at| yearly(&births, at)) },
+                "deaths": { "value": yearly(&deaths, last), "change": null, "trend": trend(&|at| yearly(&deaths, at)) },
+                "children": { "value": share(&children, last), "change": moved(&children), "trend": trend(&|at| share(&children, at)) },
+                "old": { "value": share(&old, last), "change": moved(&old), "trend": trend(&|at| share(&old, at)) },
+            }))
+        })?
+    }
+
     /// A country or the world on two days: a past one and today.
     pub(crate) fn compare(&self, of: CompareOf) -> Result<Value> {
         let play = self.play()?;

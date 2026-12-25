@@ -110,6 +110,8 @@ impl Session {
             "data" => json(self.describe_data()?),
             "map" => Ok(Answer::Numbers(map::shapes(self.data()?))),
             "places" => Ok(Answer::Numbers(map::places(self.data()?))),
+            "town" => self.town(read(arguments)?).and_then(json),
+            "cities" => self.cities(read(arguments)?).and_then(json),
             "names" => json(map::names(self.data()?, read(arguments)?)),
             "layer" => self.layer(read(arguments)?).map(Answer::Numbers),
             "games" => json(self.games()?),
@@ -131,6 +133,7 @@ impl Session {
             "events" => self.events(read(arguments)?).and_then(json),
             "event" => self.event(read(arguments)?).and_then(json),
             "series" => self.series(read(arguments)?).and_then(json),
+            "summary" => self.summary(read(arguments)?).and_then(json),
             "past" => self.past(read(arguments)?).and_then(json),
             "search" => self.search(read(arguments)?).and_then(json),
             _ => Err(format!("The engine does not know the question “{name}”.")),
@@ -177,6 +180,7 @@ impl Session {
         Ok(json!({
             "version": data.provenance.version, "countries": countries, "regions": regions, "areas": areas, "sources": sources,
             "towns": geography.municipalities.names.len(), "places": geography.localities.names.len(),
+            "people": geography.facts.column(sp_geo::Field::Population).iter().sum::<i64>(),
         }))
     }
 }

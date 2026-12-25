@@ -22,6 +22,7 @@ fn main() {
     let port: u16 = port.first().map_or(1431, |port| port.parse().expect("the port is a number"));
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("the port is free");
     let session = Arc::new(Session::new(PathBuf::from(games)));
+    // Whoever started this program reads the address from its first line.
     println!("http://127.0.0.1:{}", listener.local_addr().expect("it listens").port());
     for stream in listener.incoming().flatten() {
         let (session, pages) = (session.clone(), PathBuf::from(pages));
