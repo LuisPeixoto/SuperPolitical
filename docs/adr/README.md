@@ -15,3 +15,6 @@ new page that names the old one.
 | [0008](0008-data-package.md) | Real data enters through one program, into one package |
 | [0009](0009-map.md) | The map is MapLibre, with the places in one draw |
 | [0010](0010-map-shapes.md) | The shapes of the map cross once, as numbers, and not as tiles |
+| [0011](0011-accounts-in-real-terms.md) | Accounts by what money buys, with prices apart |
+| [0012](0012-month-over-days.md) | The month is spread over days, and whoever asks goes first |
+| [0013](0013-older-games.md) | A game of the version before becomes one of this version |

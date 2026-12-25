@@ -130,5 +130,8 @@ Six screens of the reference were rebuilt with the kit and the same sample data 
 | Settings | The slider and the arrow of the selects are drawn by us | Each system would draw its own |
 | Screens with a date | A real minus sign (−) in place of a hyphen | It has the width of the plus sign |
 
+The screens that show the living world leave out what has no system yet, and say in the page of their phase what it is:
+[phase 3](phases/03-living-map.md) and [phase 4](phases/04-economy-society.md). A list of countries takes the place of the buttons of who governs.
+
 At narrower windows the screens leave out what the reference shows only at full width: below 1840 px the small lines of the header, below
 1540 px three of its seven figures (GDP, inflation, unemployment and popularity always stay).

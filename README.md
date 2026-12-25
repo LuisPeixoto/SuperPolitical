@@ -7,8 +7,8 @@ a company, lead a party, represent a country. Every country, city, company and p
 
 ![The world screen, from the design reference](design/screens/world.webp)
 
-> **Status: phases 1 to 3 of 12 are done.** You can create a world and a character, go from the planet to any city and watch years of history.
-> There is no office to win yet: money moves in phase 4 and power in phases 5 and 6. Images marked as reference are drawings of what comes next.
+> **Status: phases 1 to 4 of 12 are done.** You can create a world and a character, go from the planet to any city, and watch money and people move for
+> decades, with the reason for each number. There is no office to win yet: power comes in phases 5 and 6. Images marked as reference are drawings of what comes next.
 
 ## What it will be
 
@@ -38,6 +38,10 @@ These are from the design reference. All of them are in the [screen index](docs/
 | Campos dos Goytacazes, one of 100,904 municipalities | Who you are before politics |
 | ![News](docs/images/news.jpg) | ![A person](docs/images/person.jpg) |
 | News, with the reason for each story | Everybody has a face, ideas and relations |
+| ![Economy](docs/images/economy.jpg) | ![Society](docs/images/society.jpg) |
+| The economy of a country, live | How people live in each state, and what each group thinks |
+| ![Indicator](docs/images/indicator.jpg) | ![Companies](docs/images/companies.jpg) |
+| Any number opens to say what it is made of and why it changed | Sectors, companies and who owns them |
 
 These are pictures of the game. The [player guide](docs/player-guide.md) says how to use it.
 
@@ -63,7 +67,7 @@ Twelve phases, each one a release that works on the three systems.
 | ✅ [1. Design system](docs/phases/01-design-system.md) | The visual language as code, in an app that opens on the three systems |
 | ✅ [2. World engine](docs/phases/02-world-engine.md) | The world runs 30 years alone, always the same for the same seed |
 | ✅ [3. Living map and observer](docs/phases/03-living-map.md) | Look at it: from the planet to the city, with news and history |
-| [4. Economy and society](docs/phases/04-economy-society.md) | Money and people behave, and you can see why |
+| ✅ [4. Economy and society](docs/phases/04-economy-society.md) | Money and people behave, and you can see why |
 | [5. Government and laws](docs/phases/05-government-laws.md) | Govern a city, a state or the country |
 | [6. Parties and elections](docs/phases/06-parties-elections.md) | **First playable version:** from councillor to president |
 | [7. Geopolitics and defence](docs/phases/07-geopolitics-defense.md) | Treaties, organizations, conflicts and peace |
@@ -86,6 +90,7 @@ Twelve phases, each one a release that works on the three systems.
 | [Design reference](design/README.md) | Screens, tokens, icons, portraits and maps |
 | [Architecture](docs/architecture.md) | How the engine and the app fit together |
 | [Engine guide](docs/engine-guide.md) | How to live thirty years from the command line, and the rules for changing the engine |
+| [Economy guide](docs/economy-guide.md) | How money and people behave, and how one thing leads to another |
 | [Real data](docs/data.md) | Where the world comes from, with licences, estimates and known gaps |
 | [Windows, macOS and Linux](docs/platforms.md) | What is supported and how it is checked |
 | [Engineering guidelines](docs/engineering-guidelines.md) | The rules every change follows |

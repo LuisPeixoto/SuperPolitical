@@ -1,5 +1,19 @@
 # Phase 4: Economy and society (v0.4.0)
 
+> **Done** on 25 December 2026. How it works is in the [economy guide](../economy-guide.md). What was delivered differently from the plan:
+>
+> - Roads, railways, ports and power plants are not things on the map. Transport, water, electricity and internet are a quality of each town, which
+>   changes with money and affects production (INF-04). Foreign trade leaves out ports, and tariffs are one average for each country.
+> - What belongs to a player in power is left out, and comes in phase 5: changing the budget, ministers, reactions to a cut, answers to an epidemic,
+>   rules for migrants.
+> - The population is divided by five ages, three incomes, school and work, and not by sex, so the pyramid is a chart of five bars.
+> - Only homicides have published data. Robbery, digital fraud and domestic violence are worked out from the same causes, and the screen says so.
+>   Gangs, police forces and prisons have no names or numbers of their own.
+> - Discoveries, droughts, epidemics and world crises exist. Diplomatic crises, scandals and revolutions come with their systems.
+> - Health and schools are measured by what they have and what comes out of them, without separating public from private or schools from institutes.
+> - The history of each number is by country. A town shows only today.
+> - The branches were merged in four steps, because the systems need each other to be tested.
+
 **Goal.** Money and people behave. A rate rise or a tax cut spreads through companies, jobs, prices and mood, and the game can
 always explain how. There is still no player in power: this phase is judged by letting the world run.
 
