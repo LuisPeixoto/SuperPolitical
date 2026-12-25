@@ -1,0 +1,14 @@
+# Build output
+/target
+apps/desktop/dist
+apps/desktop/src-tauri/gen
+
+# Dependencies
+node_modules
+
+# Local games, data and tooling
+*.spgame
+.superpolitical/
+.DS_Store
+.idea
+.vscode
