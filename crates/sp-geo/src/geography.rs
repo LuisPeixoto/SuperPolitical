@@ -33,8 +33,8 @@ pub struct Vital {
     pub working: u32,
 }
 
-/// Where a rule of the calendar came from. *Official* was checked against the law or the electoral authority, *estimated* was compiled from
-/// general knowledge, and *generated* is the default rule.
+/// Where a rule of the calendar came from. *Official* was confirmed in the page of `source`: a law, an electoral
+/// authority or, for announced days, the news. *Estimated* was not confirmed, and *generated* is the default rule.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RuleOrigin {
     pub confidence: Confidence,

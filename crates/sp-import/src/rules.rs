@@ -6,7 +6,7 @@ use std::path::Path;
 
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use sp_core::{Moment, OfficeRule};
+use sp_core::{Date, Moment, OfficeRule};
 use sp_geo::{Confidence, Culture, Offices, RuleOrigin, Standing};
 
 use crate::sources::{Result, json};
@@ -226,7 +226,7 @@ impl Rules {
 
 fn origin(source: Option<&str>, note: &str) -> RuleOrigin {
     let confidence = if source.is_some() { Confidence::Official } else { Confidence::Estimated };
-    let source = source.unwrap_or("general knowledge, not checked");
+    let source = source.unwrap_or("general knowledge");
     RuleOrigin { confidence, source: source.into(), note: note.into() }
 }
 
@@ -241,10 +241,50 @@ fn office_rule(text: &OfficeText) -> Result<OfficeRule> {
         Some((start, years)) => (start, years.parse().map_err(|_| format!("“{start} +{years}” is not a day"))?),
         None => (start, 0),
     };
-    Ok(OfficeRule {
+    let rule = OfficeRule {
         vote: text.vote.as_deref().map(str::parse).transpose()?,
         start: start.parse::<Moment>()?,
         start_years,
         limit: text.limit,
-    })
+    };
+    check_terms(&rule)?;
+    Ok(rule)
+}
+
+/// Who wins takes office within nine months, in every election for forty years. A start on the day of the vote or before it would wait for the
+/// next year without anybody noticing.
+fn check_terms(rule: &OfficeRule) -> Result<()> {
+    let Some(cycle) = rule.vote else { return Ok(()) };
+    let mut vote = cycle.after(Date::new(2020, 1, 1).ok_or("the first day is wrong")?);
+    while vote.year() < 2060 {
+        let start = rule.starts_after(vote);
+        if start.days() - vote.days() > 270 {
+            return Err(format!("the winner of {vote} would only start on {start}"));
+        }
+        vote = cycle.after(vote);
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn rule(vote: &str, start: &str) -> Result<OfficeRule> {
+        office_rule(&OfficeText {
+            vote: Some(vote.into()),
+            start: Some(start.into()),
+            limit: 0,
+            source: None,
+            note: String::new(),
+        })
+    }
+
+    #[test]
+    fn a_winner_who_would_wait_a_year_is_a_mistake_in_the_rule() {
+        assert!(rule("4@2026 oct sun1", "jan 5 +1").is_ok());
+        // The second Sunday of February goes from the 8th to the 14th: it works in 2026 and fails in other years.
+        assert!(rule("4@2026 feb sun2", "feb 12").unwrap_err().contains("would only start"));
+        assert!(rule("4@2026 feb sun2", "feb 15").is_ok());
+    }
 }
