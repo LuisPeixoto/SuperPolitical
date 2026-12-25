@@ -7,7 +7,7 @@ use std::path::Path;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
 use sp_core::{Moment, OfficeRule};
-use sp_geo::{Culture, Offices, Standing};
+use sp_geo::{Confidence, Culture, Offices, RuleOrigin, Standing};
 
 use crate::sources::{Result, json};
 
@@ -44,7 +44,7 @@ enum LevelText {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct OfficesRule {
-    fiscal: Option<String>,
+    fiscal: Option<FiscalText>,
     head: Option<OfficeText>,
     legislature: Option<OfficeText>,
     region: Option<OfficeText>,
@@ -58,6 +58,19 @@ struct OfficeText {
     start: Option<String>,
     #[serde(default)]
     limit: u8,
+    /// Only for what was checked: the page where it was read.
+    source: Option<String>,
+    #[serde(default)]
+    note: String,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct FiscalText {
+    start: String,
+    source: Option<String>,
+    #[serde(default)]
+    note: String,
 }
 
 #[derive(Deserialize)]
@@ -158,13 +171,14 @@ impl Rules {
     pub fn offices(&self, country: &str, position: usize) -> Result<Offices> {
         let default = self.offices.get("default").ok_or("offices.json has no default")?;
         let own = self.offices.get(country);
-        let mut generated = Vec::new();
+        let mut origins = Vec::new();
         let mut office = |name: &str, of: fn(&OfficesRule) -> &Option<OfficeText>| {
             let fail = |e: String| format!("offices.json, {country}, {name}: {e}");
             if let Some(text) = own.and_then(|own| of(own).as_ref()) {
+                origins.push(origin(text.source.as_deref(), &text.note));
                 return office_rule(text).map_err(fail);
             }
-            generated.push(name.to_string());
+            origins.push(by_default());
             let mut rule = office_rule(of(default).as_ref().ok_or_else(|| fail("no default".into()))?).map_err(fail)?;
             if let Some(vote) = &mut rule.vote {
                 vote.from += (position % usize::from(vote.every)) as i32;
@@ -175,11 +189,17 @@ impl Rules {
         let legislature = office("legislature", |r| &r.legislature)?;
         let region = office("region", |r| &r.region)?;
         let municipality = office("municipality", |r| &r.municipality)?;
-        let fiscal = own
-            .and_then(|own| own.fiscal.as_ref())
-            .or(default.fiscal.as_ref())
-            .ok_or("offices.json has no default fiscal year")?;
-        Ok(Offices { head, legislature, region, municipality, fiscal: fiscal.parse()?, generated })
+        let fiscal = match own.and_then(|own| own.fiscal.as_ref()) {
+            Some(text) => {
+                origins.push(origin(text.source.as_deref(), &text.note));
+                text
+            }
+            None => {
+                origins.push(by_default());
+                default.fiscal.as_ref().ok_or("offices.json has no default fiscal year")?
+            }
+        };
+        Ok(Offices { head, legislature, region, municipality, fiscal: fiscal.start.parse()?, origins })
     }
 
     /// The cultures and, for a country, the position of its own.
@@ -202,6 +222,16 @@ impl Rules {
         });
         position.map(|p| p as u16).ok_or_else(|| format!("names.json has no culture for {country}"))
     }
+}
+
+fn origin(source: Option<&str>, note: &str) -> RuleOrigin {
+    let confidence = if source.is_some() { Confidence::Official } else { Confidence::Estimated };
+    let source = source.unwrap_or("general knowledge, not checked");
+    RuleOrigin { confidence, source: source.into(), note: note.into() }
+}
+
+fn by_default() -> RuleOrigin {
+    RuleOrigin { confidence: Confidence::Generated, source: "default rule".into(), note: String::new() }
 }
 
 /// `jan 5 +1` is 5 January of the year after the vote.

@@ -3,7 +3,7 @@
 use sp_core::{Date, Event, EventKind, Money, MunicipalityId, Place, RegionId};
 use sp_engine::World;
 use sp_geo::geography::Found;
-use sp_geo::{Confidence, Field, Standing};
+use sp_geo::{Confidence, Country, Field, Standing};
 use sp_people::{AGES, Group, Sex};
 use sp_save::Game;
 
@@ -81,9 +81,7 @@ fn title(world: &World, found: Found) {
             if let Some(capital) = country.capital {
                 println!("  capital {}", geography.localities.names[capital.index()]);
             }
-            if !country.offices.generated.is_empty() {
-                println!("  calendar generated for: {}", country.offices.generated.join(", "));
-            }
+            calendar(country, world.today());
         }
         Found::Region(id) => {
             println!("{}, {} of {}", geography.regions[id.index()].name, country.region_word, country.name)
@@ -99,6 +97,23 @@ fn title(world: &World, found: Found) {
             );
             println!("  code {}", geography.municipalities.codes[id.index()]);
         }
+    }
+}
+
+/// When the country votes for each office, and how that is known.
+fn calendar(country: &Country, today: Date) {
+    let offices = &country.offices;
+    let rules = [offices.head, offices.legislature, offices.region, offices.municipality];
+    println!("  calendar");
+    for ((name, rule), origin) in
+        ["head", "parliament", "regions", "municipalities"].iter().zip(rules).zip(&offices.origins)
+    {
+        let when = rule.vote.map_or("no vote".into(), |vote| {
+            let limit =
+                if rule.limit == 0 { "no limit of terms".into() } else { format!("{} in a row at most", rule.limit) };
+            format!("every {} years, next {}, {limit}", vote.every, vote.after(today))
+        });
+        println!("    {name:<15} {when}\n        {}: {} {}", origin.confidence.label(), origin.source, origin.note);
     }
 }
 
