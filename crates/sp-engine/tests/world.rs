@@ -4,9 +4,10 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, LazyLock};
 
 use sp_core::codec::Fingerprint;
-use sp_core::{EventId, EventKind, Place, Seed};
-use sp_engine::{World, WorldError};
+use sp_core::{EventId, EventKind, MunicipalityId, PersonId, Place, Seed};
+use sp_engine::{Series, World, WorldError};
 use sp_geo::{Geography, package};
+use sp_people::{NewPlayer, Sex, traits};
 
 static DATA: LazyLock<(Arc<Geography>, Fingerprint)> = LazyLock::new(|| {
     let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
@@ -16,7 +17,17 @@ static DATA: LazyLock<(Arc<Geography>, Fingerprint)> = LazyLock::new(|| {
 });
 
 fn world(seed: u64) -> World {
-    World::new(DATA.0.clone(), DATA.1, Seed(seed), "2026-01-01".parse().unwrap())
+    World::new(DATA.0.clone(), DATA.1, Seed(seed), "2026-01-01".parse().unwrap(), None)
+}
+
+/// Somebody born in Portugal, 38 years old.
+fn player(mortal: bool) -> NewPlayer {
+    let geography = &DATA.0;
+    let home = MunicipalityId::from_index(geography.municipalities_of(geography.country_by_code("PT").unwrap()).start);
+    let culture = &geography.cultures[0];
+    let traits = traits::of(Seed(1), PersonId(0), Sex::Female, culture);
+    let birth = "1987-05-04".parse().unwrap();
+    NewPlayer { given: " Marina ".into(), family: "Couto".into(), sex: Sex::Female, birth, home, traits, mortal }
 }
 
 fn run(world: &mut World, days: u32) {
@@ -136,5 +147,41 @@ fn a_bad_copy_is_refused_and_never_crashes() {
     assert_eq!(
         World::restore(Arc::new(whole), DATA.1, &good).map(|_| ()),
         Err(WorldError::Inconsistent("its population"))
+    );
+}
+
+#[test]
+fn the_player_lives_in_the_same_world_as_everyone() {
+    let day = "2026-01-01".parse().unwrap();
+    assert_eq!(player(true).fault(&DATA.0, day), None);
+    assert!(NewPlayer { given: "  ".into(), ..player(true) }.fault(&DATA.0, day).is_some());
+    assert!(NewPlayer { birth: "2015-01-01".parse().unwrap(), ..player(true) }.fault(&DATA.0, day).is_some());
+    let begin = |mortal| World::new(DATA.0.clone(), DATA.1, Seed(1), day, Some(player(mortal)));
+    let mut world = begin(false);
+    let me = world.state().people.player().unwrap().person;
+    assert_eq!(world.state().people.name(world.geography(), me), "Marina Couto");
+    run(&mut world, 90 * 365);
+    assert!(world.state().people.is_alive(me), "she chose not to die");
+    let mut world = begin(true);
+    run(&mut world, 90 * 365);
+    assert!(!world.state().people.is_alive(me), "nobody lives 128 years");
+    let copy = World::restore(DATA.0.clone(), DATA.1, &world.snapshot()).unwrap();
+    assert_eq!(copy.state().people.player(), world.state().people.player());
+}
+
+#[test]
+fn each_month_is_written_down() {
+    let mut world = world(6);
+    run(&mut world, 365);
+    let (statistics, geography) = (&world.state().statistics, world.geography());
+    assert_eq!(statistics.months().len(), 13);
+    let portugal = geography.country_by_code("PT").unwrap();
+    let people = statistics.of(Series::People, Some(portugal));
+    let (births, deaths) =
+        (statistics.of(Series::Births, Some(portugal)), statistics.of(Series::Deaths, Some(portugal)));
+    assert!((0..13).all(|month| people[0] + births[month] == people[month] + deaths[month]));
+    assert_eq!(
+        *statistics.of(Series::People, None).last().unwrap(),
+        geography.country_ids().map(|id| *statistics.of(Series::People, Some(id)).last().unwrap()).sum::<u64>()
     );
 }

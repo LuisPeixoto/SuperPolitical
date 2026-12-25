@@ -116,6 +116,9 @@ pub struct Culture {
     pub male: Vec<String>,
     pub family: Vec<String>,
     pub family_first: bool,
+    /// How common each tone of skin and each colour of hair of the portraits is.
+    pub skin: Vec<u32>,
+    pub hair: Vec<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -409,7 +412,13 @@ impl Geography {
                 && !c.vital.ages.is_empty()
                 && c.offices.origins.len() == 5
         });
-        let names = self.cultures.iter().all(|c| !c.female.is_empty() && !c.male.is_empty() && !c.family.is_empty());
+        let names = self.cultures.iter().all(|c| {
+            let looks = c.skin.len() == 7
+                && c.hair.len() == 5
+                && c.skin.iter().any(|&w| w > 0)
+                && c.hair.iter().any(|&w| w > 0);
+            !c.female.is_empty() && !c.male.is_empty() && !c.family.is_empty() && looks
+        });
         if countries && names { Ok(()) } else { Err("country") }
     }
 }
@@ -496,5 +505,5 @@ codec!(Region { name, country, first_municipality });
 codec!(Municipalities { names, regions, codes, first_locality });
 codec!(Localities { names, municipalities, latitudes, longitudes, populations });
 codec!(SpecialArea { name, name_pt, note, latitude, longitude });
-codec!(Culture { name, female, male, family, family_first });
+codec!(Culture { name, female, male, family, family_first, skin, hair });
 codec!(Geography { countries, regions, municipalities, localities, facts, methods, areas, cultures });

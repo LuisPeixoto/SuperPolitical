@@ -1,5 +1,5 @@
 {
- "$comment": "Names to invent people from, by culture. Every person of the game is fictional; a name that matches a real one is a coincidence. A country that is not here takes the culture of its continent.",
+ "$comment": "Names and looks to invent people from, by culture. Every person of the game is fictional; a name that matches a real one is a coincidence. `skin` is how common each of the seven tones of the portraits is, and `hair` each colour: black, brown, light brown, blond and red. A country that is not here takes the culture of its continent.",
  "continents": {
   "AF": "east-african",
   "AN": "anglo",
@@ -15,203 +15,261 @@
    "female": ["Ana", "Beatriz", "Camila", "Clara", "Débora", "Elisa", "Fernanda", "Helena", "Iara", "Joana", "Júlia", "Lívia", "Luana", "Marina", "Marta", "Natália", "Paula", "Renata", "Rita", "Sofia", "Teresa", "Vera"],
    "male": ["André", "Artur", "Bruno", "Caio", "Carlos", "Davi", "Eduardo", "Fábio", "Gabriel", "Henrique", "Hugo", "João", "Jorge", "Lucas", "Luiz", "Marcos", "Mateus", "Nilton", "Paulo", "Pedro", "Rafael", "Tiago"],
    "family": ["Almeida", "Alves", "Amaral", "Araújo", "Azevedo", "Barbosa", "Barros", "Bastos", "Borges", "Campos", "Cardoso", "Carvalho", "Castro", "Correia", "Costa", "Couto", "Dias", "Duarte", "Farias", "Fernandes", "Ferreira", "Freitas", "Gomes", "Lima", "Lopes", "Machado", "Martins", "Medeiros", "Melo", "Moraes", "Moreira", "Nogueira", "Nunes", "Oliveira", "Pereira", "Pinto", "Prado", "Queiroz", "Ramos", "Rezende", "Ribeiro", "Rocha", "Santos", "Silva", "Siqueira", "Souza", "Tavares", "Teixeira", "Vieira"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [4, 6, 7, 6, 4, 3, 0],
+   "hair": [45, 38, 10, 5, 2]
   },
   "hispanic": {
    "countries": ["ES", "AR", "BO", "CL", "CO", "CR", "CU", "DO", "EC", "GQ", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE", "AD"],
    "female": ["Alejandra", "Ana", "Andrea", "Carmen", "Carolina", "Claudia", "Daniela", "Elena", "Gabriela", "Isabel", "Laura", "Lucía", "Luisa", "María", "Marta", "Natalia", "Paola", "Patricia", "Rosa", "Silvia", "Teresa", "Valeria"],
    "male": ["Alberto", "Alejandro", "Andrés", "Antonio", "Carlos", "Daniel", "Diego", "Eduardo", "Enrique", "Fernando", "Francisco", "Javier", "Jorge", "José", "Juan", "Luis", "Manuel", "Miguel", "Pablo", "Rafael", "Ricardo", "Sergio"],
    "family": ["Acosta", "Aguilar", "Álvarez", "Benítez", "Cabrera", "Castillo", "Castro", "Contreras", "Cruz", "Delgado", "Díaz", "Domínguez", "Fernández", "Flores", "García", "Gómez", "González", "Gutiérrez", "Hernández", "Herrera", "Jiménez", "López", "Martínez", "Medina", "Méndez", "Mendoza", "Molina", "Morales", "Moreno", "Muñoz", "Núñez", "Ortega", "Ortiz", "Paredes", "Peña", "Pérez", "Ramírez", "Reyes", "Ríos", "Rivera", "Rodríguez", "Rojas", "Romero", "Ruiz", "Salazar", "Sánchez", "Silva", "Soto", "Torres", "Vargas", "Vega"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [3, 7, 8, 6, 2, 1, 1],
+   "hair": [58, 34, 5, 2, 1]
   },
   "anglo": {
    "countries": ["US", "GB", "CA", "AU", "NZ", "IE", "GI", "IM", "JE", "GG", "BM", "KY", "VG", "VI", "FK", "SH", "AI", "MS", "TC", "GS", "IO", "PN", "NF", "CX", "CC", "GU", "MP", "AS"],
    "female": ["Alice", "Amanda", "Amy", "Anna", "Caroline", "Catherine", "Charlotte", "Claire", "Emily", "Emma", "Grace", "Hannah", "Helen", "Jane", "Jessica", "Julia", "Karen", "Laura", "Margaret", "Rachel", "Ruth", "Sarah"],
    "male": ["Adam", "Alan", "Andrew", "Benjamin", "Charles", "Christopher", "Daniel", "David", "Edward", "George", "Henry", "Jack", "James", "John", "Michael", "Oliver", "Patrick", "Paul", "Peter", "Robert", "Samuel", "Thomas"],
    "family": ["Adams", "Allen", "Anderson", "Baker", "Bennett", "Brooks", "Brown", "Campbell", "Carter", "Clark", "Collins", "Cooper", "Davis", "Edwards", "Evans", "Fisher", "Foster", "Graham", "Green", "Hall", "Harris", "Hill", "Hughes", "Jackson", "Johnson", "Jones", "Kelly", "King", "Lewis", "Martin", "Mitchell", "Moore", "Morgan", "Murphy", "Nelson", "Parker", "Phillips", "Reed", "Roberts", "Robinson", "Scott", "Shaw", "Smith", "Taylor", "Thomas", "Turner", "Walker", "Ward", "White", "Wilson", "Wood", "Wright"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [12, 8, 2, 2, 2, 3, 1],
+   "hair": [14, 34, 26, 20, 6]
   },
   "french": {
    "countries": ["FR", "BE", "LU", "MC", "GP", "MQ", "GF", "RE", "YT", "PM", "BL", "MF", "WF", "PF", "NC", "TF", "HT"],
    "female": ["Aline", "Anne", "Béatrice", "Camille", "Catherine", "Céline", "Claire", "Élise", "Émilie", "Françoise", "Hélène", "Isabelle", "Juliette", "Laure", "Louise", "Madeleine", "Marie", "Nathalie", "Pauline", "Sophie", "Valérie", "Véronique"],
    "male": ["Alain", "Antoine", "Bernard", "Christophe", "Denis", "Étienne", "François", "Guillaume", "Henri", "Jacques", "Jean", "Julien", "Laurent", "Louis", "Luc", "Marc", "Mathieu", "Michel", "Nicolas", "Olivier", "Philippe", "Pierre"],
    "family": ["Bernard", "Blanc", "Bonnet", "Boucher", "Brun", "Caron", "Chevalier", "Clément", "David", "Denis", "Dubois", "Dufour", "Dupont", "Durand", "Fontaine", "Fournier", "Garnier", "Gauthier", "Girard", "Henry", "Lambert", "Laurent", "Lefebvre", "Legrand", "Leroy", "Marchand", "Martin", "Masson", "Mercier", "Michel", "Moreau", "Morel", "Nicolas", "Olivier", "Perrin", "Petit", "Renard", "Richard", "Robert", "Rousseau", "Roux", "Roy", "Simon", "Thomas", "Vidal", "Vincent"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [10, 9, 3, 2, 2, 2, 1],
+   "hair": [22, 42, 22, 11, 3]
   },
   "germanic": {
    "countries": ["DE", "AT", "CH", "LI", "NL", "CW", "AW", "SX", "BQ", "SR"],
    "female": ["Anja", "Anna", "Barbara", "Birgit", "Christina", "Claudia", "Elke", "Eva", "Franziska", "Hanna", "Heike", "Ingrid", "Johanna", "Julia", "Katharina", "Lena", "Maria", "Monika", "Petra", "Sabine", "Susanne", "Ursula"],
    "male": ["Alexander", "Andreas", "Anton", "Christian", "Daniel", "Dieter", "Ernst", "Felix", "Frank", "Georg", "Hans", "Jan", "Johannes", "Jürgen", "Karl", "Klaus", "Lukas", "Martin", "Matthias", "Michael", "Stefan", "Thomas"],
    "family": ["Bauer", "Becker", "Berger", "Braun", "Fischer", "Frank", "Fuchs", "Graf", "Groß", "Hahn", "Hartmann", "Hoffmann", "Huber", "Jung", "Kaiser", "Keller", "Klein", "Koch", "König", "Krause", "Krüger", "Lang", "Lehmann", "Maier", "Meyer", "Müller", "Neumann", "Peters", "Richter", "Roth", "Schäfer", "Schmidt", "Schmitz", "Schneider", "Scholz", "Schröder", "Schubert", "Schulz", "Schwarz", "Seidel", "Vogel", "Wagner", "Weber", "Weiß", "Werner", "Winkler", "Wolf", "Ziegler", "Zimmermann"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [15, 8, 2, 1, 0, 1, 0],
+   "hair": [8, 32, 30, 27, 3]
   },
   "italian": {
    "countries": ["IT", "SM", "VA", "MT"],
    "female": ["Alessandra", "Anna", "Antonella", "Barbara", "Chiara", "Cristina", "Elena", "Elisa", "Federica", "Francesca", "Giulia", "Laura", "Lucia", "Maria", "Marta", "Monica", "Paola", "Roberta", "Sara", "Silvia", "Simona", "Valentina"],
    "male": ["Alberto", "Alessandro", "Andrea", "Antonio", "Carlo", "Claudio", "Davide", "Enrico", "Fabio", "Federico", "Francesco", "Giorgio", "Giovanni", "Giuseppe", "Lorenzo", "Luca", "Marco", "Matteo", "Paolo", "Pietro", "Roberto", "Stefano"],
    "family": ["Amato", "Barbieri", "Basile", "Bianchi", "Bruno", "Caruso", "Colombo", "Conti", "Costa", "De Luca", "Esposito", "Fabbri", "Ferrara", "Ferrari", "Ferri", "Fontana", "Gallo", "Gatti", "Giordano", "Greco", "Leone", "Lombardi", "Longo", "Mancini", "Marchetti", "Marini", "Mariani", "Martinelli", "Messina", "Monti", "Moretti", "Neri", "Palumbo", "Pellegrini", "Ricci", "Rinaldi", "Rizzo", "Romano", "Rossi", "Russo", "Santoro", "Serra", "Silvestri", "Testa", "Valentini", "Villa", "Vitale"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [7, 11, 4, 1, 0, 0, 0],
+   "hair": [34, 44, 16, 5, 1]
   },
   "nordic": {
    "countries": ["SE", "NO", "DK", "FI", "IS", "FO", "GL", "AX", "SJ", "EE", "LV", "LT", "BV"],
    "female": ["Anna", "Astrid", "Birgitta", "Eva", "Greta", "Hanna", "Helga", "Ingrid", "Johanna", "Karin", "Kirsten", "Lena", "Liv", "Maja", "Maria", "Marit", "Sara", "Sigrid", "Sofia", "Solveig", "Tove", "Ulla"],
    "male": ["Anders", "Arne", "Bjørn", "Carl", "Erik", "Fredrik", "Gustav", "Hans", "Henrik", "Jens", "Johan", "Karl", "Lars", "Magnus", "Mats", "Nils", "Olav", "Ole", "Per", "Sven", "Tor", "Ulf"],
    "family": ["Andersen", "Andersson", "Berg", "Bergström", "Christensen", "Dahl", "Eriksson", "Gustafsson", "Hansen", "Hansson", "Haugen", "Holm", "Jakobsen", "Jensen", "Johansen", "Johansson", "Karlsson", "Kristensen", "Larsen", "Larsson", "Lind", "Lindberg", "Lindqvist", "Lund", "Madsen", "Møller", "Nielsen", "Nilsen", "Nilsson", "Nyström", "Olsen", "Olsson", "Pedersen", "Persson", "Petersen", "Rasmussen", "Sandberg", "Solberg", "Sørensen", "Strand", "Svensson", "Thomsen"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [18, 5, 1, 0, 0, 0, 0],
+   "hair": [4, 22, 32, 38, 4]
   },
   "east-slavic": {
    "countries": ["RU", "UA", "BY", "MD"],
    "female": ["Alina", "Anastasia", "Anna", "Daria", "Ekaterina", "Elena", "Galina", "Irina", "Ksenia", "Larisa", "Lyudmila", "Marina", "Maria", "Nadezhda", "Natalia", "Oksana", "Olga", "Sofia", "Svetlana", "Tatiana", "Vera", "Yulia"],
    "male": ["Alexander", "Alexei", "Anatoly", "Andrei", "Anton", "Boris", "Denis", "Dmitri", "Igor", "Ivan", "Konstantin", "Maxim", "Mikhail", "Nikolai", "Oleg", "Pavel", "Roman", "Sergei", "Viktor", "Vladimir", "Yaroslav", "Yuri"],
    "family": ["Belenko", "Bondar", "Danilenko", "Dorosh", "Fedorenko", "Gavrilenko", "Hrytsenko", "Ivanenko", "Karpenko", "Klimenko", "Kovalenko", "Kozak", "Kravchenko", "Kuzmenko", "Lysenko", "Marchenko", "Melnik", "Moroz", "Nazarenko", "Pavlenko", "Petrenko", "Polishchuk", "Ponomarenko", "Prokopenko", "Romanenko", "Savchenko", "Shevchenko", "Shvets", "Sidorenko", "Tkachenko", "Vasilenko", "Yakovenko", "Zaitsenko"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [16, 6, 1, 0, 0, 0, 1],
+   "hair": [8, 34, 33, 23, 2]
   },
   "central-slavic": {
    "countries": ["PL", "CZ", "SK", "SI", "HR", "BA", "RS", "ME", "MK", "BG", "XK"],
    "female": ["Agnieszka", "Alena", "Ana", "Anna", "Barbara", "Dana", "Elena", "Eva", "Hana", "Ivana", "Jana", "Katarina", "Lucija", "Magdalena", "Maja", "Maria", "Marta", "Milena", "Petra", "Teresa", "Vesna", "Zuzana"],
    "male": ["Adam", "Aleksandar", "Andrej", "Bogdan", "Dragan", "Goran", "Igor", "Ivan", "Jakub", "Jan", "Josef", "Karel", "Luka", "Marek", "Marko", "Milan", "Nikola", "Pavel", "Petr", "Stefan", "Tomasz", "Zoran"],
    "family": ["Babić", "Blažek", "Bobek", "Dvorak", "Filipek", "Horak", "Horvat", "Jankowski", "Jelinek", "Kovač", "Kowalczyk", "Kral", "Kralj", "Kucera", "Lewandowski", "Marković", "Mazur", "Nemec", "Novak", "Nowak", "Pavlović", "Petrov", "Pokorny", "Popović", "Prochazka", "Sedlak", "Simić", "Sokol", "Stefanov", "Stoyanov", "Svoboda", "Tesar", "Urban", "Vasić", "Veselý", "Vukov", "Wójcik", "Zelinka", "Zieliński"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [14, 8, 1, 0, 0, 0, 0],
+   "hair": [12, 42, 31, 13, 2]
   },
   "balkan": {
    "countries": ["RO", "AL", "HU", "GR", "CY"],
    "female": ["Adriana", "Ana", "Andreea", "Anna", "Christina", "Corina", "Diana", "Elena", "Eleni", "Eszter", "Gabriela", "Ilona", "Ioana", "Irina", "Katalin", "Kleio", "Lavinia", "Maria", "Mirela", "Simona", "Sofia", "Zoe"],
    "male": ["Adrian", "Alexandru", "Andrei", "Bogdan", "Costas", "Daniel", "Dimitris", "George", "Giorgos", "Gábor", "Ion", "István", "János", "Marius", "Mihai", "Nikos", "Petros", "Radu", "Sorin", "Stefan", "Victor", "Zoltán"],
    "family": ["Albu", "Balogh", "Barbu", "Bardhi", "Dima", "Dobre", "Farkas", "Florea", "Georgiou", "Hoxha", "Ionescu", "Kiss", "Kovács", "Lakatos", "Lazar", "Marin", "Marku", "Molnár", "Moldovan", "Munteanu", "Nagy", "Németh", "Nikolaou", "Papadakis", "Pavlou", "Popa", "Popescu", "Radu", "Rusu", "Stan", "Stoica", "Szabó", "Toma", "Tóth", "Vasile", "Vlachos", "Voicu", "Xenakis"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [9, 10, 3, 1, 0, 0, 0],
+   "hair": [32, 46, 16, 5, 1]
   },
   "turkic": {
    "countries": ["TR", "AZ", "KZ", "KG", "UZ", "TM"],
    "female": ["Aigerim", "Aysel", "Ayşe", "Aliya", "Dilek", "Elif", "Emine", "Esra", "Fatma", "Gulnara", "Hatice", "Leyla", "Madina", "Meryem", "Nigar", "Nurgul", "Selin", "Sevda", "Yasemin", "Zehra", "Zeynep", "Zarina"],
    "male": ["Ahmet", "Ali", "Arman", "Aydın", "Bekir", "Daniyar", "Emre", "Eldar", "Farid", "Hakan", "Hasan", "Ibrahim", "Kemal", "Mehmet", "Murat", "Mustafa", "Orhan", "Rashid", "Serkan", "Timur", "Yusuf", "Zafer"],
    "family": ["Abdullayev", "Akhmetov", "Aksoy", "Aliyev", "Arslan", "Aslan", "Aydın", "Bekov", "Çelik", "Çetin", "Demir", "Doğan", "Erdem", "Güneş", "Hasanov", "Ismailov", "Kaplan", "Karimov", "Kaya", "Kılıç", "Koç", "Kurt", "Mammadov", "Nurlan", "Öztürk", "Polat", "Sadykov", "Şahin", "Şimşek", "Suleimenov", "Tekin", "Umarov", "Yıldırım", "Yıldız", "Yılmaz"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [6, 9, 5, 1, 0, 0, 5],
+   "hair": [50, 38, 9, 2, 1]
   },
   "arabic": {
    "countries": ["SA", "AE", "QA", "KW", "BH", "OM", "YE", "IQ", "JO", "LB", "SY", "PS", "EG", "LY", "TN", "DZ", "MA", "EH", "SD", "MR", "DJ", "KM"],
    "female": ["Aisha", "Amal", "Amina", "Dalia", "Farah", "Fatima", "Hala", "Hanan", "Huda", "Iman", "Layla", "Lina", "Maryam", "Mona", "Nadia", "Noor", "Rania", "Reem", "Salma", "Samira", "Yasmin", "Zainab"],
    "male": ["Abdullah", "Adel", "Ahmed", "Ali", "Amir", "Bilal", "Faisal", "Fares", "Hamid", "Hassan", "Hussein", "Ibrahim", "Jamal", "Karim", "Khalid", "Mahmoud", "Mansour", "Mohamed", "Nasser", "Omar", "Tariq", "Youssef"],
    "family": ["Abbas", "Al-Amin", "Al-Bakri", "Al-Fahd", "Al-Hakim", "Al-Harbi", "Al-Khatib", "Al-Masri", "Al-Najjar", "Al-Rashid", "Al-Sayed", "Al-Tamimi", "Aziz", "Bakri", "Belkacem", "Benali", "Darwish", "El-Amrani", "Farouk", "Ghanem", "Haddad", "Hamdan", "Idrissi", "Jaber", "Kassem", "Khalil", "Mansouri", "Nasr", "Qasim", "Rahal", "Saad", "Saleh", "Salem", "Shaheen", "Sharif", "Suleiman", "Taha", "Zaki", "Ziani"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [2, 8, 9, 5, 2, 1, 0],
+   "hair": [72, 25, 2, 1, 0]
   },
   "persian": {
    "countries": ["IR", "AF", "TJ"],
    "female": ["Azadeh", "Elham", "Farzaneh", "Fereshteh", "Golnar", "Laleh", "Leila", "Mahnaz", "Maryam", "Mina", "Nasrin", "Parisa", "Roya", "Sahar", "Sara", "Shirin", "Simin", "Zahra"],
    "male": ["Abbas", "Ali", "Amir", "Arash", "Behrouz", "Dariush", "Ehsan", "Farhad", "Habib", "Hossein", "Jamshid", "Kamran", "Kaveh", "Mehdi", "Mohsen", "Reza", "Saeed", "Siamak"],
    "family": ["Ahmadi", "Akbari", "Amini", "Azimi", "Bahrami", "Ebrahimi", "Farhadi", "Ghasemi", "Hashemi", "Heidari", "Hosseini", "Jafari", "Karimi", "Kazemi", "Mahdavi", "Mohammadi", "Moradi", "Mousavi", "Naderi", "Nazari", "Norouzi", "Rahimi", "Rezaei", "Sadeghi", "Sharifi", "Tehrani", "Yazdani", "Zamani"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [4, 10, 7, 2, 0, 0, 0],
+   "hair": [66, 30, 3, 1, 0]
   },
   "caucasian": {
    "countries": ["AM", "GE"],
    "female": ["Ana", "Anahit", "Ani", "Gayane", "Irina", "Ketevan", "Lali", "Lusine", "Manana", "Mariam", "Narine", "Nino", "Sona", "Tamar", "Tatev"],
    "male": ["Aram", "Armen", "Davit", "Giorgi", "Gor", "Hayk", "Irakli", "Karen", "Levan", "Nika", "Ruben", "Tigran", "Vahan", "Zaza", "Zurab"],
    "family": ["Abashidze", "Arakelyan", "Avetisyan", "Beridze", "Danelyan", "Galstyan", "Gelashvili", "Grigoryan", "Hakobyan", "Harutyunyan", "Kapanadze", "Karapetyan", "Khachatryan", "Lomidze", "Maisuradze", "Mkrtchyan", "Petrosyan", "Sahakyan", "Sargsyan", "Tsiklauri", "Vardanyan"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [7, 11, 3, 0, 0, 0, 0],
+   "hair": [56, 38, 5, 1, 0]
   },
   "hebrew": {
    "countries": ["IL"],
    "female": ["Adi", "Avigail", "Dana", "Efrat", "Hila", "Inbal", "Keren", "Liat", "Maya", "Michal", "Noa", "Orly", "Rachel", "Rivka", "Shira", "Tamar", "Yael", "Yaara"],
    "male": ["Amir", "Amit", "Ariel", "Asaf", "David", "Eitan", "Gil", "Guy", "Ido", "Itai", "Moshe", "Nadav", "Omer", "Oren", "Ron", "Shai", "Uri", "Yossi"],
    "family": ["Aharon", "Avraham", "Azoulay", "Barak", "Ben-Ami", "Ben-David", "Biton", "Dahan", "Friedman", "Gabay", "Golan", "Goldberg", "Harari", "Katz", "Levi", "Mizrahi", "Ohayon", "Peretz", "Rosen", "Segal", "Shapira", "Sharon", "Shemesh", "Tal", "Weiss"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [8, 9, 5, 2, 1, 1, 0],
+   "hair": [40, 40, 12, 6, 2]
   },
   "south-asian": {
    "countries": ["IN", "PK", "BD", "NP", "LK", "BT", "MV", "MU", "FJ", "GY", "TT"],
    "female": ["Aarti", "Aditi", "Amrita", "Anita", "Asha", "Deepa", "Fatima", "Gita", "Kavita", "Lakshmi", "Meera", "Nasreen", "Neha", "Nisha", "Pooja", "Priya", "Radha", "Rekha", "Shabnam", "Sunita", "Usha", "Vidya"],
    "male": ["Aditya", "Ajay", "Amit", "Anil", "Arjun", "Ashok", "Farhan", "Imran", "Karan", "Manoj", "Mohan", "Naveen", "Rahul", "Rajesh", "Ravi", "Rohan", "Salman", "Sanjay", "Sunil", "Suresh", "Vijay", "Vikram"],
    "family": ["Agarwal", "Ahmed", "Bhatt", "Chaudhary", "Chowdhury", "Das", "Desai", "Fernando", "Ghosh", "Gupta", "Hossain", "Iyer", "Jain", "Joshi", "Kapoor", "Karim", "Khan", "Kumar", "Malhotra", "Mehra", "Mehta", "Mishra", "Nair", "Pandey", "Patel", "Perera", "Rahman", "Rao", "Reddy", "Sen", "Shah", "Sharma", "Siddiqui", "Silva", "Singh", "Sinha", "Thapa", "Trivedi", "Varma", "Verma", "Yadav"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [0, 2, 7, 9, 6, 2, 0],
+   "hair": [92, 8, 0, 0, 0]
   },
   "chinese": {
    "countries": ["CN", "TW", "HK", "SG"],
    "female": ["Fang", "Hui", "Jing", "Juan", "Jie", "Lan", "Li", "Lihua", "Lin", "Ling", "Mei", "Min", "Na", "Qing", "Ting", "Xia", "Xiaoling", "Xiu", "Yan", "Ying", "Yue", "Zhen"],
    "male": ["Bo", "Chao", "Cheng", "Dong", "Feng", "Gang", "Guang", "Hai", "Hao", "Hong", "Jian", "Jun", "Kang", "Lei", "Liang", "Ming", "Peng", "Qiang", "Tao", "Wei", "Yong", "Zhiyuan"],
    "family": ["Bai", "Cai", "Cao", "Chen", "Cheng", "Cui", "Deng", "Ding", "Dong", "Du", "Fan", "Fang", "Feng", "Fu", "Gao", "Gu", "Guo", "Han", "He", "Hu", "Huang", "Jia", "Jiang", "Jin", "Kong", "Li", "Liang", "Lin", "Liu", "Lu", "Luo", "Ma", "Meng", "Pan", "Peng", "Qian", "Qin", "Ren", "Shao", "Shen", "Shi", "Song", "Su", "Sun", "Tan", "Tang", "Tian", "Wang", "Wei", "Wu", "Xia", "Xie", "Xu", "Yan", "Yang", "Yao", "Ye", "Yu", "Yuan", "Zhang", "Zhao", "Zheng", "Zhou", "Zhu"],
-   "order": "family-given"
+   "order": "family-given",
+   "skin": [1, 2, 0, 0, 0, 0, 20],
+   "hair": [96, 4, 0, 0, 0]
   },
   "japanese": {
    "countries": ["JP"],
    "female": ["Aiko", "Akemi", "Asami", "Ayumi", "Chieko", "Emi", "Haruka", "Hiroko", "Junko", "Kaori", "Keiko", "Kumiko", "Mai", "Mariko", "Megumi", "Miyuki", "Naoko", "Sachiko", "Sakura", "Tomoko", "Yoko", "Yumi"],
    "male": ["Akira", "Daisuke", "Hideo", "Hiroshi", "Ichiro", "Jun", "Kazuo", "Kenji", "Koji", "Makoto", "Masaru", "Minoru", "Naoki", "Osamu", "Ryo", "Satoshi", "Shigeru", "Shinji", "Takashi", "Takeshi", "Yuji", "Yuta"],
    "family": ["Abe", "Aoki", "Endo", "Fujita", "Fukuda", "Goto", "Hara", "Hasegawa", "Hayashi", "Hirano", "Ikeda", "Inoue", "Ishikawa", "Ito", "Kato", "Kimura", "Kobayashi", "Kondo", "Maeda", "Matsuda", "Matsumoto", "Mori", "Murakami", "Nakagawa", "Nakajima", "Nakamura", "Nishimura", "Noguchi", "Ogawa", "Okada", "Ono", "Ota", "Saito", "Sakamoto", "Sasaki", "Sato", "Shimizu", "Suzuki", "Takagi", "Takahashi", "Tanaka", "Ueda", "Wada", "Watanabe", "Yamada", "Yamaguchi", "Yamamoto", "Yoshida"],
-   "order": "family-given"
+   "order": "family-given",
+   "skin": [2, 1, 0, 0, 0, 0, 20],
+   "hair": [94, 6, 0, 0, 0]
   },
   "korean": {
    "countries": ["KR", "KP"],
    "female": ["Bora", "Eunji", "Eunju", "Hana", "Haeun", "Hyejin", "Hyunjung", "Jieun", "Jihye", "Jimin", "Jiwoo", "Minji", "Minseo", "Seoyeon", "Soojin", "Sunhee", "Yeji", "Youngmi", "Yuna", "Yujin"],
    "male": ["Dongwon", "Donghyun", "Hyunwoo", "Jaehyun", "Jaewon", "Jihoon", "Jinwoo", "Joonho", "Junseo", "Kyungsoo", "Minho", "Minjun", "Sangwoo", "Seojun", "Seungho", "Sungmin", "Taeyang", "Woojin", "Youngho", "Yongsu"],
    "family": ["Ahn", "Bae", "Baek", "Cha", "Cho", "Choi", "Chung", "Han", "Heo", "Hong", "Hwang", "Jang", "Jeon", "Jeong", "Jo", "Kang", "Kim", "Ko", "Kwon", "Lee", "Lim", "Min", "Moon", "Nam", "Noh", "Oh", "Park", "Ryu", "Seo", "Shin", "Sim", "Son", "Song", "Yang", "Yoo", "Yoon"],
-   "order": "family-given"
+   "order": "family-given",
+   "skin": [2, 1, 0, 0, 0, 0, 20],
+   "hair": [95, 5, 0, 0, 0]
   },
   "southeast-asian": {
    "countries": ["ID", "MY", "BN", "PH"],
    "female": ["Aisyah", "Anisa", "Ayu", "Cristina", "Dewi", "Dian", "Fitri", "Indah", "Kartika", "Lestari", "Maricel", "Maya", "Nurul", "Putri", "Ratna", "Rina", "Rosalie", "Sari", "Siti", "Sri", "Tuti", "Wulan"],
    "male": ["Adi", "Agus", "Ahmad", "Andi", "Arief", "Bambang", "Bayu", "Budi", "Dimas", "Eko", "Fajar", "Hendra", "Iwan", "Jaya", "Joko", "Rizal", "Ramon", "Rudi", "Surya", "Teguh", "Wahyu", "Yusuf"],
    "family": ["Aquino", "Bautista", "Budiman", "Bin Hassan", "Castillo", "Cruz", "Del Rosario", "Dela Cruz", "Gunawan", "Halim", "Hartono", "Hidayat", "Ismail", "Iskandar", "Kurniawan", "Lubis", "Mangunsong", "Nasution", "Nugroho", "Othman", "Pratama", "Purnomo", "Rahmawati", "Ramos", "Reyes", "Salim", "Santos", "Saputra", "Setiawan", "Siregar", "Suryadi", "Susanto", "Utami", "Wibowo", "Wijaya", "Yusof"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [0, 2, 8, 6, 2, 0, 6],
+   "hair": [95, 5, 0, 0, 0]
   },
   "indochinese": {
    "countries": ["VN", "TH", "LA", "KH", "MM"],
    "female": ["Anong", "Bopha", "Chanthy", "Dao", "Hanh", "Hoa", "Hong", "Huong", "Kanya", "Khin", "Lan", "Linh", "Mai", "Malee", "Ngoc", "Nhung", "Phuong", "Sokha", "Somsri", "Thao", "Thi", "Thuy"],
    "male": ["Anh", "Aung", "Bao", "Binh", "Chai", "Cuong", "Dara", "Duc", "Dung", "Hai", "Hung", "Khamla", "Kyaw", "Minh", "Nam", "Quang", "Rith", "Somchai", "Sophal", "Thanh", "Tuan", "Zaw"],
    "family": ["Aung", "Boun", "Bui", "Chaiyasit", "Chea", "Dang", "Dao", "Dinh", "Do", "Duong", "Ho", "Hoang", "Htun", "Huynh", "Kaew", "Keo", "Le", "Luong", "Ly", "Mai", "Ngo", "Nguyen", "Pham", "Phan", "Phommachan", "Prak", "Rattana", "Sar", "Sisavath", "Sok", "Soe", "Suksai", "Thongchai", "Tran", "Truong", "Vo", "Vu", "Win", "Wongsa"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [0, 2, 5, 3, 1, 0, 12],
+   "hair": [95, 5, 0, 0, 0]
   },
   "mongolian": {
    "countries": ["MN"],
    "female": ["Altantsetseg", "Bolormaa", "Enkhtuya", "Narantuya", "Odval", "Oyuna", "Sarangerel", "Solongo", "Tsetseg", "Tuya"],
    "male": ["Baatar", "Batbayar", "Boldbaatar", "Dorj", "Enkhbold", "Ganbaatar", "Ganzorig", "Munkhbat", "Sukhbat", "Temur"],
    "family": ["Bat-Erdene", "Batsaikhan", "Bayarsaikhan", "Dashdorj", "Erdene", "Gantulga", "Khurelbaatar", "Lkhagva", "Munkh", "Purevdorj", "Tsogt"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [0, 2, 4, 1, 0, 0, 14],
+   "hair": [92, 8, 0, 0, 0]
   },
   "west-african": {
    "countries": ["NG", "GH", "SN", "ML", "BF", "NE", "TG", "BJ", "CI", "GN", "SL", "LR", "GM", "CM"],
    "female": ["Abena", "Adaeze", "Adjoa", "Aïcha", "Akosua", "Aminata", "Awa", "Bintou", "Chioma", "Esi", "Fanta", "Fatou", "Folake", "Hawa", "Kadiatou", "Mariama", "Ngozi", "Nneka", "Oumou", "Ramatou", "Yetunde", "Zainab"],
    "male": ["Abdou", "Adama", "Amadou", "Babatunde", "Boubacar", "Chidi", "Chinedu", "Emeka", "Femi", "Ibrahima", "Issa", "Kofi", "Kwabena", "Kwame", "Mamadou", "Moussa", "Obinna", "Olumide", "Ousmane", "Sekou", "Tunde", "Yaw"],
    "family": ["Abiola", "Adebayo", "Adeyemi", "Agyeman", "Amoah", "Appiah", "Asante", "Ba", "Balogun", "Bello", "Boateng", "Camara", "Cissé", "Coulibaly", "Diallo", "Diarra", "Diop", "Eze", "Fall", "Fofana", "Ibrahim", "Kaboré", "Keïta", "Koné", "Konaté", "Mensah", "Musa", "Ndiaye", "Nwosu", "Obi", "Ogunleye", "Okafor", "Okeke", "Okonkwo", "Okoye", "Osei", "Ouattara", "Owusu", "Sall", "Sanogo", "Sarr", "Sow", "Sy", "Touré", "Traoré", "Yeboah"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [0, 0, 0, 0, 5, 16, 0],
+   "hair": [99, 1, 0, 0, 0]
   },
   "east-african": {
    "countries": ["KE", "UG", "TZ", "RW", "BI", "SS", "SO", "ER", "ET", "SC", "MW", "ZM", "ZW"],
    "female": ["Abeba", "Achieng", "Akinyi", "Almaz", "Amina", "Asha", "Atieno", "Chipo", "Fatuma", "Grace", "Halima", "Hirut", "Makena", "Mary", "Neema", "Nyambura", "Rehema", "Rudo", "Tendai", "Wanjiru", "Zawadi", "Zuhura"],
    "male": ["Abdi", "Baraka", "Bekele", "Dawit", "Emmanuel", "Farai", "Hassan", "Jabari", "Juma", "Kamau", "Kiprono", "Mwangi", "Njoroge", "Ochieng", "Otieno", "Samuel", "Tadesse", "Tafadzwa", "Tesfaye", "Wafula", "Yonas", "Yusuf"],
    "family": ["Abdullahi", "Abebe", "Banda", "Chanda", "Chirwa", "Gebre", "Getachew", "Habimana", "Hassan", "Kamau", "Karanja", "Kariuki", "Kibet", "Kimani", "Kiptoo", "Lungu", "Maina", "Moyo", "Mugisha", "Mulenga", "Musoke", "Mutasa", "Mutua", "Mwale", "Ndlovu", "Niyonzima", "Njuguna", "Nyambura", "Ochieng", "Odhiambo", "Okello", "Omondi", "Onyango", "Ssebunya", "Tembo", "Tesfaye", "Wanjala", "Warsame", "Zewde"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [0, 0, 0, 2, 8, 12, 0],
+   "hair": [99, 1, 0, 0, 0]
   },
   "southern-african": {
    "countries": ["ZA", "NA", "BW", "LS", "SZ"],
    "female": ["Ayanda", "Boitumelo", "Busisiwe", "Kagiso", "Lerato", "Lindiwe", "Naledi", "Nandi", "Nomsa", "Nomvula", "Palesa", "Pumla", "Refilwe", "Sibongile", "Thandeka", "Thandi", "Zanele", "Zodwa"],
    "male": ["Bongani", "Jabu", "Johan", "Kabelo", "Lwazi", "Mandla", "Mpho", "Musa", "Pieter", "Sandile", "Sibusiso", "Sipho", "Thabo", "Themba", "Tshepo", "Tumelo", "Vusi", "Zola"],
    "family": ["Botha", "Coetzee", "Dlamini", "Dube", "Fourie", "Khumalo", "Kruger", "Mabaso", "Mahlangu", "Makgoba", "Maseko", "Mbatha", "Mkhize", "Modise", "Mokoena", "Molefe", "Motsepe", "Moyo", "Naidoo", "Ndlovu", "Nel", "Ngcobo", "Nkosi", "Pillay", "Pretorius", "Radebe", "Sithole", "Tshabalala", "Van Wyk", "Venter", "Zulu", "Zwane"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [3, 2, 1, 2, 6, 9, 0],
+   "hair": [82, 10, 4, 3, 1]
   },
   "central-african": {
    "countries": ["CD", "CG", "GA", "CF", "TD"],
    "female": ["Aline", "Béa", "Chantal", "Clarisse", "Esther", "Fifi", "Grâce", "Jolie", "Lucie", "Mado", "Marie", "Mireille", "Nadège", "Odette", "Pascaline", "Rachel", "Solange", "Thérèse"],
    "male": ["Alain", "Blaise", "Cédric", "Christian", "Dieudonné", "Fabrice", "Félix", "Guy", "Hervé", "Jean", "Joseph", "Junior", "Moïse", "Olivier", "Pascal", "Patrick", "Serge", "Trésor"],
-   "family": [ "Ekofo", "Ilunga", "Kabongo", "Kalala", "Kalonji", "Kasongo", "Mabika", "Makiese", "Massamba", "Mbala", "Mbemba", "Mboyo", "Mbuyi", "Mukendi", "Mutombo", "Ndongo", "Ngoma", "Nguema", "Ngoy", "Nkulu", "Nsimba", "Nzuzi", "Okemba", "Tshibanda", "Tshilombo"],
-   "order": "given-family"
+   "family": ["Ekofo", "Ilunga", "Kabongo", "Kalala", "Kalonji", "Kasongo", "Mabika", "Makiese", "Massamba", "Mbala", "Mbemba", "Mboyo", "Mbuyi", "Mukendi", "Mutombo", "Ndongo", "Ngoma", "Nguema", "Ngoy", "Nkulu", "Nsimba", "Nzuzi", "Okemba", "Tshibanda", "Tshilombo"],
+   "order": "given-family",
+   "skin": [0, 0, 0, 0, 4, 17, 0],
+   "hair": [99, 1, 0, 0, 0]
   },
   "caribbean": {
    "countries": ["JM", "BB", "BS", "BZ", "AG", "DM", "GD", "KN", "LC", "VC"],
    "female": ["Althea", "Annette", "Camille", "Carol", "Cassandra", "Denise", "Hope", "Joy", "Kerry", "Marcia", "Marva", "Michelle", "Natalie", "Paulette", "Sandra", "Shanice", "Sonia", "Yvonne"],
    "male": ["Andre", "Anthony", "Carlton", "Clive", "Courtney", "Damion", "Delroy", "Desmond", "Devon", "Errol", "Garfield", "Leroy", "Marlon", "Nigel", "Omar", "Ricardo", "Trevor", "Winston"],
    "family": ["Alleyne", "Bailey", "Baptiste", "Barrett", "Blackwood", "Braithwaite", "Brathwaite", "Campbell", "Charles", "Clarke", "Cumberbatch", "Douglas", "Francis", "Gordon", "Grant", "Greaves", "Henry", "Holder", "James", "Joseph", "King", "Lewis", "Marshall", "Morgan", "Palmer", "Phillips", "Pierre", "Reid", "Richards", "Robinson", "Rolle", "Samuels", "Stewart", "Thompson", "Walcott", "Williams"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [1, 1, 2, 4, 8, 9, 0],
+   "hair": [90, 8, 1, 1, 0]
   },
   "pacific": {
    "countries": ["PG", "SB", "VU", "WS", "TO", "TV", "KI", "NR", "FM", "MH", "PW", "CK", "NU", "TK"],
    "female": ["Ana", "Elenoa", "Emele", "Kalesi", "Lani", "Leilani", "Lupe", "Malia", "Mele", "Moana", "Nafanua", "Salote", "Seini", "Sina", "Tevita-Rose", "Vaimoana"],
    "male": ["Ioane", "Isikeli", "Kalani", "Losefa", "Malakai", "Manase", "Mikaele", "Paulo", "Peni", "Semisi", "Sione", "Siosaia", "Tavita", "Tevita", "Tomasi", "Viliame"],
    "family": ["Afamasaga", "Faleolo", "Fifita", "Fonoti", "Havili", "Kabui", "Kautoga", "Latu", "Leota", "Manu", "Moala", "Naupoto", "Puna", "Sopoaga", "Tamatoa", "Taufa", "Tausaga", "Tekii", "Tuilagi", "Tupou", "Vaea", "Vaipulu", "Waqa"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [0, 0, 3, 9, 8, 2, 0],
+   "hair": [88, 12, 0, 0, 0]
   },
   "malagasy": {
    "countries": ["MG"],
    "female": ["Fara", "Hanitra", "Lalao", "Lova", "Mialy", "Nivo", "Noro", "Rindra", "Soa", "Voahangy"],
    "male": ["Andry", "Faly", "Haja", "Hery", "Lanto", "Mamy", "Naina", "Rado", "Solo", "Tiana"],
    "family": ["Andriamanana", "Rabe", "Rabemananjara", "Rakoto", "Rakotomalala", "Ramanantsoa", "Randria", "Randrianasolo", "Rasoanaivo", "Ratsimba", "Razafy"],
-   "order": "given-family"
+   "order": "given-family",
+   "skin": [0, 0, 2, 6, 8, 4, 2],
+   "hair": [96, 4, 0, 0, 0]
   }
  }
 }

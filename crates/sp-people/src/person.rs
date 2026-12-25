@@ -4,8 +4,10 @@ use rayon::prelude::*;
 use sp_core::codec;
 use sp_core::codec::{Decode, DecodeError, Encode, Reader, Writer};
 use sp_core::random::stream;
-use sp_core::{CountryId, Date, EventId, PersonId, Random, Seed};
+use sp_core::{CountryId, Date, EventId, MunicipalityId, PersonId, Random, Seed};
 use sp_geo::Geography;
+
+use crate::traits::{self, Traits};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Sex {
@@ -27,9 +29,59 @@ pub struct People {
     deaths: Vec<Option<Date>>,
     /// The event that brought each person to the record.
     origins: Vec<EventId>,
+    player: Option<Player>,
 }
 
-codec!(People { countries, sexes, given, family, births, deaths, origins });
+codec!(People { countries, sexes, given, family, births, deaths, origins, player });
+
+/// The person somebody plays. They live by the same rules as everyone else.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Player {
+    pub person: PersonId,
+    pub given: String,
+    pub family: String,
+    pub home: MunicipalityId,
+    pub traits: Traits,
+    /// Whether time can kill them. The player chooses it when the game begins.
+    pub mortal: bool,
+}
+
+codec!(Player { person, given, family, home, traits, mortal });
+
+/// What the player decides about their character.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NewPlayer {
+    pub given: String,
+    pub family: String,
+    pub sex: Sex,
+    pub birth: Date,
+    pub home: MunicipalityId,
+    pub traits: Traits,
+    pub mortal: bool,
+}
+
+/// A name longer than this does not fit any screen.
+const LONGEST_NAME: usize = 40;
+
+impl NewPlayer {
+    /// Why this character cannot exist, or nothing.
+    pub fn fault(&self, geography: &Geography, today: Date) -> Option<&'static str> {
+        let name = |text: &str| {
+            !text.trim().is_empty() && text.chars().count() <= LONGEST_NAME && !text.chars().any(char::is_control)
+        };
+        if !name(&self.given) || !name(&self.family) {
+            Some("Write a name and a family name with up to 40 letters.")
+        } else if !(18..=80).contains(&self.birth.years_until(today)) {
+            Some("Your character starts between 18 and 80 years old.")
+        } else if self.home.index() >= geography.municipalities.names.len() {
+            Some("Choose the city where your character was born.")
+        } else if !self.traits.is_valid() {
+            Some("There is something wrong with this character.")
+        } else {
+            None
+        }
+    }
+}
 
 /// What `advance` says about someone who died today.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -72,8 +124,48 @@ impl People {
         PersonId::from_index(self.births.len() - 1)
     }
 
+    /// Brings the player to the world.
+    pub fn play(&mut self, geography: &Geography, new: NewPlayer, origin: EventId) -> PersonId {
+        let country = geography.country_of(new.home);
+        self.countries.push(country);
+        self.sexes.push(new.sex);
+        self.given.push(0);
+        self.family.push(0);
+        self.births.push(new.birth);
+        self.deaths.push(None);
+        self.origins.push(origin);
+        let person = PersonId::from_index(self.births.len() - 1);
+        let (given, family) = (new.given.trim().to_string(), new.family.trim().to_string());
+        self.player = Some(Player { person, given, family, home: new.home, traits: new.traits, mortal: new.mortal });
+        person
+    }
+
+    pub fn player(&self) -> Option<&Player> {
+        self.player.as_ref()
+    }
+
+    /// Who somebody is.
+    pub fn traits(&self, geography: &Geography, seed: Seed, person: PersonId) -> Traits {
+        if let Some(player) = self.player.as_ref().filter(|player| player.person == person) {
+            return player.traits.clone();
+        }
+        let culture = &geography.cultures[usize::from(geography.country(self.countries[person.index()]).culture)];
+        traits::of(seed, person, self.sexes[person.index()], culture)
+    }
+
+    pub fn birth(&self, person: PersonId) -> Date {
+        self.births[person.index()]
+    }
+
+    pub fn death(&self, person: PersonId) -> Option<Date> {
+        self.deaths[person.index()]
+    }
+
     pub fn name(&self, geography: &Geography, person: PersonId) -> String {
         let at = person.index();
+        if let Some(player) = self.player.as_ref().filter(|player| player.person == person) {
+            return format!("{} {}", player.given, player.family);
+        }
         let culture = &geography.cultures[usize::from(geography.country(self.countries[at]).culture)];
         let given = if self.sexes[at] == Sex::Female { &culture.female } else { &culture.male };
         let (given, family) = (&given[usize::from(self.given[at])], &culture.family[usize::from(self.family[at])]);
@@ -103,12 +195,13 @@ impl People {
     /// One day in the life of everyone with a name. Returns who died, in the order of their numbers.
     pub fn advance(&mut self, seed: Seed, today: Date) -> Vec<Life> {
         let births = &self.births;
+        let spared = self.player.as_ref().filter(|player| !player.mortal).map(|player| player.person.index());
         let dead: Vec<Life> = self
             .deaths
             .par_iter_mut()
             .enumerate()
             .with_min_len(4096)
-            .filter(|(_, death)| death.is_none())
+            .filter(|(at, death)| death.is_none() && Some(*at) != spared)
             .filter_map(|(at, death)| {
                 let age = births[at].years_until(today);
                 // The daily risk out of 2^32: a hundred thousand people for 365 days.
@@ -134,7 +227,13 @@ impl People {
             self.deaths.len(),
             self.origins.len(),
         ];
-        lengths.iter().all(|&length| length == count)
+        let player = self.player.as_ref().is_none_or(|player| {
+            player.person.index() < count
+                && player.home.index() < geography.municipalities.names.len()
+                && player.traits.is_valid()
+        });
+        player
+            && lengths.iter().all(|&length| length == count)
             && self.origins.iter().all(|&event| event < next)
             && self.births.iter().all(|birth| (today.days() - 366 * 1000..=today.days()).contains(&birth.days()))
             && self
