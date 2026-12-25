@@ -25,7 +25,8 @@ fn offer_of(country: &Country) -> [i64; Service::COUNT] {
     let of = |measure| country.measure(measure);
     let share = |measure| (of(measure) / 1000).clamp(20, 995);
     let doctors = (of(Measure::Doctors) / 40).clamp(20, 980);
-    let babies = 1000 - (of(Measure::InfantMortality) / 100).clamp(5, 900);
+    // Twelve deaths for a thousand births are 60 points less, and a hundred are half of everything.
+    let babies = 1000 - (of(Measure::InfantMortality) / 2_000).clamp(5, 900);
     let health = (doctors * 3 + share(Measure::Vaccination) * 3 + babies * 4) / 10;
     let education = (share(Measure::Literacy) * 5 + share(Measure::SecondarySchool) * 5) / 10;
     let water = (share(Measure::Sanitation) + share(Measure::Water)) / 2;
