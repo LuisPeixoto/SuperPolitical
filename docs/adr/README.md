@@ -9,3 +9,7 @@ new page that names the old one.
 | [0002](0002-charts-in-svg.md) | Charts drawn by our own components, in SVG |
 | [0003](0003-native-title-bar.md) | The window keeps the title bar of each system |
 | [0004](0004-the-app-measures-itself.md) | The built app measures its own screens inside the real webview |
+| [0005](0005-same-world-everywhere.md) | Integers, randomness without state and a fingerprint, so the same seed gives the same world |
+| [0006](0006-state-in-columns.md) | The state in columns, and systems that talk through events |
+| [0007](0007-saves.md) | A game is one SQLite file with full copies and the days between them |
+| [0008](0008-data-package.md) | Real data enters through one program, into one package |
