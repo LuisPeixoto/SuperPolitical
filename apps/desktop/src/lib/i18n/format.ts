@@ -60,6 +60,19 @@ export class Format {
     return form.replace("{count}", this.number(count));
   }
 
+  /** "jan 2026", for charts and small places. */
+  monthShort(date: Date): string {
+    return new Intl.DateTimeFormat(this.language, { month: "short", year: "numeric", timeZone: "UTC" })
+      .format(date)
+      .replace(".", "")
+      .replace(" de ", " ");
+  }
+
+  /** "outubro de 2028". */
+  month(date: Date): string {
+    return new Intl.DateTimeFormat(this.language, { month: "long", year: "numeric", timeZone: "UTC" }).format(date);
+  }
+
   private minus(text: string): string {
     return text.replace("-", "−");
   }
