@@ -3563,6 +3563,7 @@ dependencies = [
  "sp-geo",
  "sp-geopolitics",
  "sp-government",
+ "sp-institutions",
  "sp-lives",
  "sp-people",
  "sp-politics",
