@@ -13,7 +13,7 @@
   import type { PlaceId } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import WorldMap from "../map/WorldMap.svelte";
-  import { draft } from "../stores/draft.svelte.ts";
+  import { draft, newSeed } from "../stores/draft.svelte.ts";
   import { asDate, format, game } from "../stores/game.svelte.ts";
   import { partyName, power } from "../stores/power.svelte.ts";
   import { world } from "../stores/world.svelte.ts";
@@ -45,7 +45,7 @@
   let days = $state.raw<PastDay[]>([]);
   let rows = $state.raw<ScenarioRow[]>([]);
   let folder = $state("");
-  let blocs = $state.raw<{ number: number; name: string; members: string[] | "*" }[]>([]);
+  let blocs = $state.raw<{ number: number; name: string }[]>([]);
   let id = $state<string | null>(null);
   let scene = $state<Scenario>(blank());
   let layer = $state<Layer>("countries");
@@ -65,6 +65,7 @@
       name: i18n.m.expansion.editor.untitled,
       story: "",
       author: "",
+      seed: newSeed(),
       start: first,
       base: "today",
       changes: [],
@@ -92,9 +93,7 @@
     void ask("worldRules", {}).then((rules) => {
       world.rules ??= rules;
       const pt = i18n.language === "pt-BR";
-      blocs = (
-        rules.organizations as unknown as { number: number; pt: string; en: string; members: string[] | "*" }[]
-      ).map((one) => ({ number: one.number, name: pt ? one.pt : one.en, members: one.members }));
+      blocs = rules.organizations.map((one) => ({ number: one.number, name: pt ? one.pt : one.en }));
     });
     if (at("BR") >= 0) chosen = at("BR");
   });
@@ -131,8 +130,7 @@
   ) => scene.changes.filter((one): one is Extract<Change, { change: K }> => one.change === kind && test(one as never));
 
   const members = $derived.by(() => {
-    const line = blocs.find((one) => one.number === bloc);
-    const all = new Set(line?.members === "*" ? countries.map((one) => one.code!) : (line?.members ?? []));
+    const all = new Set(check?.blocs?.find((one) => one.number === bloc)?.members);
     for (const one of of("bloc", (one) => one.bloc === bloc)) {
       if (one.joins) all.add(one.country);
       else all.delete(one.country);
@@ -164,13 +162,10 @@
     if (layer === "countries") chosen = country;
     else if (layer === "blocs") {
       const wanted = code(country);
-      const line = blocs.find((one) => one.number === bloc);
-      const usual = line?.members === "*" || (line?.members ?? []).includes(wanted);
-      const joins = !members.has(wanted);
-      put(
-        joins === usual ? null : { change: "bloc", country: wanted, bloc, joins },
-        (one) => one.change === "bloc" && one.bloc === bloc && one.country === wanted,
-      );
+      const same = (one: Change) => one.change === "bloc" && one.bloc === bloc && one.country === wanted;
+      // The second click takes the first one back.
+      const back = scene.changes.some(same);
+      put(back ? null : { change: "bloc", country: wanted, bloc, joins: !members.has(wanted) }, same);
     } else if (place.kind === "region") {
       const path = regionPath(place.id);
       const back = country === chosen || moved.some((one) => one.region === path && one.country === code(chosen));
@@ -387,7 +382,7 @@
               <p class="t-base">{f.plural(m.members, members.size)}</p>
             {:else}
               <Select
-                label={layer === "borders" ? m.receives : fill(m.country, { place })}
+                label={layer === "borders" ? m.receives : m.country}
                 {options}
                 value={String(chosen)}
                 onchange={(value) => (chosen = Number(value))}

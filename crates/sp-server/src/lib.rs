@@ -307,7 +307,8 @@ impl Host {
                 _ => refuse(401, "Enter the world first."),
             };
         };
-        if !hold(&self.here).ask(member, now) {
+        // Whoever hosts can only make their own computer wait.
+        if !hold(&self.here).ask(member, now) && member != 0 {
             return refuse(429, "Too many questions. Wait a little.");
         }
         let seat = hold(&self.room).members[member].seat;

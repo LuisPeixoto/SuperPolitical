@@ -28,6 +28,8 @@ pub struct Scenario {
     pub story: String,
     #[serde(default)]
     pub author: String,
+    /// The luck of this world. Parties and people come from it, so everybody who has the file has the same ones.
+    pub seed: String,
     /// As in 2040-01-01.
     pub start: String,
     /// `today`, or the name of a past year.
@@ -220,8 +222,14 @@ impl Scenario {
         let long = |text: &str, most: usize| {
             text.chars().count() > most || text.chars().any(|one| one.is_control() && one != '\n')
         };
-        if one.name.trim().is_empty() || long(&one.name, 60) || long(&one.story, 600) || long(&one.author, 60) {
-            return Err("The name, the story or the author of this scenario is not right.".into());
+        if one.name.trim().is_empty()
+            || long(&one.name, 60)
+            || long(&one.story, 600)
+            || long(&one.author, 60)
+            || long(&one.seed, 60)
+            || one.seed.trim().is_empty()
+        {
+            return Err("The name, the story, the author or the seed of this scenario is not right.".into());
         }
         if one.changes.len() > MOST_CHANGES || one.goals.len() > MOST_GOALS {
             return Err("This scenario has too many changes or goals.".into());

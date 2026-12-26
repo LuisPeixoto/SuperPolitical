@@ -117,7 +117,7 @@
   $effect(() => {
     const { stops, stopsHere } = settings.choices;
     const chosen = { ...stops };
-    if (!game.id) return;
+    if (!game.id || game.shared) return;
     void (game.pulse.mode === "career" ? ask("person", { id: null }) : Promise.reject())
       .then((me) => me.country.id)
       .catch(() => null)

@@ -60,7 +60,7 @@ fn the_world_of_each_past_year_lives() {
 }
 
 const UNION: &str = r#"{
-  "format": 1, "name": "South America united", "story": "Eleven countries, one market.", "author": "Marina",
+  "format": 1, "name": "South America united", "story": "Eleven countries, one market.", "author": "Marina", "seed": "UNION",
   "start": "2040-01-01", "base": "today",
   "changes": [
     { "change": "bloc", "country": "CL", "bloc": 4, "joins": true },
@@ -109,7 +109,7 @@ fn a_scenario_changes_the_world_and_its_goals_are_followed() {
 fn a_scenario_of_a_stranger_can_only_say_what_it_changes() {
     let small = |changes: &str, goals: &str| {
         format!(
-            r#"{{"format":1,"name":"x","start":"2030-01-01","base":"today","changes":[{changes}],"goals":[{goals}]}}"#
+            r#"{{"format":1,"name":"x","seed":"y","start":"2030-01-01","base":"today","changes":[{changes}],"goals":[{goals}]}}"#
         )
     };
     // What is not a scenario is refused before anything is touched.

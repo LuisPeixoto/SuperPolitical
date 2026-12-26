@@ -238,7 +238,7 @@ impl Session {
         if !(1945..=2100).contains(&start.year()) {
             return Err("A world begins between 1945 and 2100.".into());
         }
-        let text = new.seed.trim();
+        let text = scenario.as_ref().map_or(new.seed.trim(), |one| one.seed.trim());
         if text.is_empty() || text.chars().count() > 60 {
             return Err("Write a seed with up to 60 letters.".into());
         }

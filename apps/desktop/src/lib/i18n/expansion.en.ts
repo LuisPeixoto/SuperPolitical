@@ -54,7 +54,7 @@ export const expansionEn = {
     members: { one: "{count} country", other: "{count} countries" },
     receives: "Who receives",
     moved: { one: "{count} region changed hands", other: "{count} regions changed hands" },
-    country: "How {place} begins",
+    country: "Country",
     product: "Production, against the usual",
     regime: "Regime",
     regimes: ["With votes", "Without votes", "Military junta"],

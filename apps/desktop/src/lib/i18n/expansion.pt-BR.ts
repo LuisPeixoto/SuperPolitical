@@ -54,7 +54,7 @@ export const expansionPtBR = {
     members: { one: "{count} país", other: "{count} países" },
     receives: "Quem recebe",
     moved: { one: "{count} estado mudou de país", other: "{count} estados mudaram de país" },
-    country: "Como {place} começa",
+    country: "País",
     product: "Produção, contra o normal",
     regime: "Regime",
     regimes: ["Com voto", "Sem voto", "Junta militar"],

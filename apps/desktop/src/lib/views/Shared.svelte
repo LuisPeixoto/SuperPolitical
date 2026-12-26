@@ -190,27 +190,32 @@
           <WorldMap label={i18n.m.world.map} tones={held} />
           <div class="at top">
             <Panel kind="float">
-              <strong class="t-title-side">{room.world}</strong>
-              <span class="t-base muted">
-                {f.date(asDate(room.day))}, {room.paused ? m.paused : paceText(room.paces[room.pace]!)}
-              </span>
-              <span class="t-base">{fill(m.people, { count: room.people.length, most: room.most })}</span>
+              <div class="stack">
+                <strong class="t-title-side">{room.world}</strong>
+                <span class="t-base muted">
+                  {f.date(asDate(room.day))}, {room.paused ? m.paused : paceText(room.paces[room.pace]!)}
+                </span>
+                <span class="t-base">{fill(m.people, { count: room.people.length, most: room.most })}</span>
+              </div>
             </Panel>
           </div>
           <div class="at bottom">
             <Panel kind="float">
-              <strong class="t-row">{m.vote}</strong>
-              <Chips
-                label={m.vote}
-                options={room.paces.map((seconds, pace) => ({
-                  value: String(pace),
-                  text: room.votes[pace] ? `${paceText(seconds)} (${room.votes[pace]})` : paceText(seconds),
-                  label: `${paceText(seconds)}, ${f.plural(m.votes, room.votes[pace] ?? 0)}`,
-                }))}
-                value={String(room.mine ?? room.pace)}
-                onchange={(pace) => shared.ask({ table: "do", deed: { do: "pace", pace: Number(pace) } })}
-              />
-              <span class="t-caption muted">{m.voteText}</span>
+              <div class="stack">
+                <strong class="t-row">{m.vote}</strong>
+                <Chips
+                  label={m.vote}
+                  options={room.paces.map((seconds, pace) => ({
+                    value: String(pace),
+                    label: room.votes[pace]
+                      ? `${paceText(seconds)}, ${f.plural(m.votes, room.votes[pace])}`
+                      : paceText(seconds),
+                  }))}
+                  value={String(room.mine ?? room.pace)}
+                  onchange={(pace) => shared.ask({ table: "do", deed: { do: "pace", pace: Number(pace) } })}
+                />
+                <span class="t-caption muted">{m.voteText}</span>
+              </div>
             </Panel>
           </div>
         </div>
@@ -223,7 +228,8 @@
                   person={portrait(one.person)}
                   name={one.name}
                   role={one.governs !== null ? fill(m.head, { place: placeOf(one) }) : placeOf(one) || m.noOffice}
-                  state={now}
+                  state={one.here ? now : undefined}
+                  note={one.here ? undefined : now}
                   {tone}
                   ring={toneOf(one.member)}
                 />
@@ -517,6 +523,12 @@
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
     gap: var(--gap-cards);
     border-top: 1px solid var(--line);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
   }
 
   .buttons {

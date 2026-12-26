@@ -72,6 +72,46 @@ async function advance(address, step) {
 
 /** A game where the player changes the world by hand: `OFFICE=free`. */
 const FREE = "free";
+/** A world with other people in it, open on this computer only: `OFFICE=shared`. */
+const SHARED = "shared";
+/** Opens the game to others and brings three people, who talk and propose something. */
+async function invite(address) {
+  const wish = async (asked) => {
+    const answer = await fetch(`${address}worlds`, {
+      method: "POST",
+      headers: { "x-superpolitical": "1" },
+      body: JSON.stringify(asked),
+    });
+    if (!answer.ok) throw new Error(`${asked.table}: ${await answer.text()}`);
+    return answer.json();
+  };
+  const code = "floresta-azul";
+  const { countries } = await ask(address, "data");
+  const found = await wish({ table: "host", name: "Terça do poder", code, most: 12, me: "marina", near: false });
+  const guest = async (path, token, body) => {
+    const answer = await fetch(`http://${found.hosting.address}${path}`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+      body: JSON.stringify(body),
+    });
+    if (!answer.ok) throw new Error(`${path}: ${await answer.text()}`);
+    return answer.json();
+  };
+  for (const [name, wanted, number] of [
+    ["ana_lagos", "NG", 3],
+    ["ravi_k", "IN", 5],
+    ["claire75", "FR", 2],
+  ]) {
+    const country = countries.findIndex((one) => one.code === wanted);
+    const { given, family, female, traits } = await ask(address, "invent", { country, number, female: null });
+    const town = countries[country].towns[0];
+    const character = { given, family, female, traits, birth: 4000, mortal: true, office: "head", town };
+    const { token } = await guest("/join", "", { code, name, character });
+    await guest("/do", token, { do: "say", text: "Fecho o acordo de remédios se a tarifa cair." });
+    await guest("/do", token, { do: "propose", to: 0, treaty: 1, text: "Remédios por soja" });
+  }
+}
+
 /** A public life that ended, with somebody to choose: `OFFICE=retired`. */
 const RETIRED = "retired";
 
@@ -84,7 +124,7 @@ async function play(address, wanted) {
     const tools = [{ tool: "money", country: 30, millions: 5000 }];
     return void (await ask(address, "shape", { country: 30, tools }));
   }
-  const office = wanted === RETIRED ? "head" : wanted;
+  const office = wanted === RETIRED || wanted === SHARED ? "head" : wanted;
   const { traits } = await ask(address, "invent", { country: 30, number: 3, female: true });
   const player = {
     given: "Marina",
@@ -102,6 +142,7 @@ async function play(address, wanted) {
   }
   // A company and a post abroad are lives of their own: `OFFICE=business` and `OFFICE=diplomat`.
   if (wanted === "business" || wanted === "diplomat") return;
+  if (wanted === SHARED) return invite(address);
   if (wanted === RETIRED) return void (await ask(address, "liveOn", { life: "retire" }));
   await ask(address, "step", { do: "run", office });
   await ask(address, "step", { do: "press" });

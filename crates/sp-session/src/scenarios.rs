@@ -181,6 +181,16 @@ impl Session {
             .flat_map(|nation| &nation.parliament.parties)
             .filter(|party| party.leader.is_none())
             .count();
+        let blocs: Vec<Value> = world
+            .state()
+            .affairs
+            .blocs
+            .iter()
+            .map(|bloc| {
+                let codes = bloc.members.iter().map(|&id| geography.country(id).code.as_str());
+                json!({ "number": bloc.number, "members": codes.collect::<Vec<_>>() })
+            })
+            .collect();
         let about = of.country.map(sp_core::CountryId).filter(|id| id.index() < geography.countries.len());
         let parties = about.map(|id| {
             let parties = &world.state().governments.nations[id.index()].parliament.parties;
@@ -191,7 +201,7 @@ impl Session {
             .and_then(|id| world.state().offices.holder(geography, Place::Country(id)))
             .map(|(person, ..)| crate::people::card(&world, person));
         Ok(
-            json!({ "problems": problems, "faults": world.verify(), "empty": empty, "mayors": without, "parties": parties, "head": head, "leaderless": leaderless, "quest": quest(&world) }),
+            json!({ "problems": problems, "faults": world.verify(), "empty": empty, "mayors": without, "parties": parties, "blocs": blocs, "head": head, "leaderless": leaderless, "quest": quest(&world) }),
         )
     }
 
@@ -202,7 +212,7 @@ impl Session {
             return Ok((None, early));
         };
         let base = self.base(&one.base)?;
-        let seed: Seed = one.name.parse().unwrap_or_else(|never| match never {});
+        let seed: Seed = one.seed.parse().unwrap_or_else(|never| match never {});
         let mut world = World::new(base.geography, base.fingerprint, seed, start, None);
         if let Some(year) = one.past() {
             world.begin_in_the_past(year);

@@ -37,7 +37,7 @@ class Draft {
 }
 
 /** Short enough to write down and to tell a friend. */
-function newSeed(): string {
+export function newSeed(): string {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const pick = () => letters[Math.floor(Math.random() * letters.length)];
   return `PLENARIO-${Array.from({ length: 5 }, pick).join("")}`;

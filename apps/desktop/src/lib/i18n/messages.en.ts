@@ -174,7 +174,7 @@ export const en: Messages = {
     fictional: "Fictional",
     rules: "Rules",
     mortal: "Grow old and die",
-    mortalHint: "When your life ends, you go on as an observer",
+    mortalHint: "When your life ends, you go on as an heir, an ally or an observer",
     forward: "No way back",
     forwardHint: "You cannot go back in time and play again",
     where: "Where",

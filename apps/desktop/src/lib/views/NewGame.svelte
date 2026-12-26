@@ -155,7 +155,12 @@
               value={String(draft.start)}
               onchange={(day) => (draft.start = Number(day))}
             />{/if}
-          <TextField label={m.seed} bind:value={draft.seed} maxlength={60} hint={m.seedHint} />
+          {#if draft.scenario === null}<TextField
+              label={m.seed}
+              bind:value={draft.seed}
+              maxlength={60}
+              hint={m.seedHint}
+            />{/if}
           <KeyValues rows={[{ label: m.people, value: m.fictional }]} />
         </Card>
         <Card>

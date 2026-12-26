@@ -48,6 +48,7 @@ export interface Scenario {
   name: string;
   story: string;
   author: string;
+  seed: string;
   start: string;
   base: string;
   changes: Change[];
@@ -88,6 +89,8 @@ export interface ScenarioCheck {
   mayors?: number;
   leaderless?: number;
   quest?: Quest | null;
+  /** Who is in each organization, with the changes. */
+  blocs?: { number: number; members: string[] }[];
   /** Of the country that was asked about. */
   parties?: { kind: number; liked: number }[];
   head?: PersonCard | null;
