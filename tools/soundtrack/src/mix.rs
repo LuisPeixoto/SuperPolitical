@@ -40,7 +40,7 @@ pub fn is_line(inst: &str) -> bool {
 }
 
 /// Gives a melody the shape a singer would: it grows towards its highest note and lets go at the end of the phrase.
-fn phrase(p: &Part) -> Part {
+pub fn phrase(p: &Part) -> Part {
     let mut out = vec![];
     let mut from = 0;
     for i in 0..p.len() {
