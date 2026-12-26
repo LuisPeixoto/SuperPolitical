@@ -6,6 +6,7 @@ pub mod forecast;
 pub mod indicators;
 pub mod legacy;
 pub mod sandbox;
+pub mod seats;
 pub mod statistics;
 pub mod world;
 

@@ -57,8 +57,9 @@ impl Affairs {
         if country == motion.by {
             return standing(100);
         }
-        if brief.mine && motion.mine > 0 {
-            return standing([0, 100, 0, -100][usize::from(motion.mine.min(3))]);
+        let said = motion.said_by(country);
+        if brief.mine && said > 0 {
+            return standing([0, 100, 0, -100][usize::from(said.min(3))]);
         }
         let beliefs =
             brief.beliefs.iter().zip(kind.position).map(|(own, wanted)| (own - 50) * wanted).sum::<i64>() / 60;
@@ -191,7 +192,7 @@ impl Affairs {
             due: scene.day.plus_days(DAYS),
             pushed: Vec::new(),
             softer: 0,
-            mine: 0,
+            said: Vec::new(),
             votes: [0; 3],
             passed: None,
             vetoed: None,

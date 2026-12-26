@@ -200,6 +200,13 @@ impl Institutions {
         }
     }
 
+    /// The day of a player who was not in their place while the world lived it.
+    pub fn seat_day(&mut self, hands: &mut Hands<'_, '_>) {
+        self.follow_player(hands);
+        self.network_day(hands);
+        self.look_for_fraud(hands);
+    }
+
     fn hear(&mut self, hands: &mut Hands<'_, '_>, news: &[(EventId, Event)]) {
         for (id, event) in news {
             let Place::Country(country) = event.place else { continue };

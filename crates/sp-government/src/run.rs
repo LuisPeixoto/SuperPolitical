@@ -169,12 +169,39 @@ impl Governments {
             nations.push(government);
         }
         let local = Local::new(scene.geography, scene.rules);
-        Self { nations, local, local_bills: Vec::new(), me: None, decisions: Vec::new() }
+        Self { nations, local, local_bills: Vec::new(), me: None, guests: Vec::new(), decisions: Vec::new() }
     }
 
     /// Whether the player governs a country.
     pub fn is_mine(&self, country: CountryId) -> bool {
         self.me.as_ref().is_some_and(|me| me.place == Place::Country(country) && me.governs(crate::rules::rules()))
+    }
+
+    /// Whether somebody who plays governs a country: this player, or another one of the same world.
+    pub fn is_held(&self, country: CountryId) -> bool {
+        self.is_mine(country) || self.guests.contains(&country)
+    }
+
+    /// The day of a player who was not in their place while the world lived it.
+    pub fn seat_day(&mut self, scene: &mut Scene<'_>, news: &[(EventId, Event)]) {
+        for (_, event) in news {
+            self.hear_loss(scene, event);
+        }
+        self.move_local_bills(scene);
+        self.my_day(scene);
+        if scene.day.parts().2 == 4 {
+            self.my_month(scene);
+        }
+    }
+
+    /// Somebody else took the office of the player: the vote, a fall or a death. What is left is what they did.
+    fn hear_loss(&mut self, scene: &Scene<'_>, event: &Event) {
+        if event.kind == EventKind::TookOffice
+            && self.me.as_ref().is_some_and(|me| me.place == event.place && me.governs(scene.rules))
+            && event.people.first() != self.me.as_ref().map(|me| &me.person)
+        {
+            self.me = None;
+        }
     }
 
     /// What happens on any day: steps of laws, decisions that expire, new parliaments and new heads. `news` is what the rest of the world wrote
@@ -184,7 +211,7 @@ impl Governments {
             self.hear(scene, *id, event);
         }
         for id in scene.lived() {
-            let mine = self.is_mine(id);
+            let mine = self.is_held(id);
             let government = &mut self.nations[id.index()];
             if government.bills.iter().any(|bill| bill.due <= scene.day) {
                 government.move_bills(scene, id, mine);
@@ -202,13 +229,7 @@ impl Governments {
 
     /// The world does something and governments have to answer.
     fn hear(&mut self, scene: &mut Scene<'_>, id: EventId, event: &Event) {
-        // Somebody else took the office of the player: the vote, a fall or a death. What is left is what they did.
-        if event.kind == EventKind::TookOffice
-            && self.me.as_ref().is_some_and(|me| me.place == event.place && me.governs(scene.rules))
-            && event.people.first() != self.me.as_ref().map(|me| &me.person)
-        {
-            self.me = None;
-        }
+        self.hear_loss(scene, event);
         let known = |kind: &CrisisKind| kind.event == format!("{:?}", event.kind);
         match (event.kind, event.place) {
             (EventKind::TookOffice, Place::Country(country)) if scene.is_lived(country) => {
@@ -232,7 +253,7 @@ impl Governments {
                     _ => return,
                 };
                 for country in countries.into_iter().filter(|&country| scene.is_lived(country)) {
-                    let mine = self.is_mine(country);
+                    let mine = self.is_held(country);
                     let government = &mut self.nations[country.index()];
                     if government.crisis.is_none() {
                         // Who does not wait for a player decides in a few days.
@@ -254,7 +275,7 @@ impl Governments {
     pub fn month(&mut self, scene: &mut Scene<'_>) {
         let mut opened = Vec::new();
         for id in scene.lived() {
-            let mine = self.is_mine(id);
+            let mine = self.is_held(id);
             let government = &mut self.nations[id.index()];
             government.apply(scene, id);
             let (approval, head) = (scene.approval(id), government.head.map(usize::from));

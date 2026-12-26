@@ -197,10 +197,12 @@ pub struct Governments {
     /// Bills of regions and towns that somebody looks at one by one: the ones of the player.
     pub local_bills: Vec<Bill>,
     pub me: Option<Me>,
+    /// Countries that other people of the same world govern. Nobody decides for them while they are here.
+    pub guests: Vec<CountryId>,
     pub decisions: Vec<Decision>,
 }
 
-codec!(Governments { nations, local, local_bills, me, decisions });
+codec!(Governments { nations, local, local_bills, me, guests, decisions });
 
 /// The byte of a value of a parameter.
 pub fn byte_of(law: &Law, value: i64) -> u8 {
@@ -430,6 +432,7 @@ impl Governments {
             && self.nations.iter().all(|government| government.fits(rules, people, towns, next))
             && self.local.fits(geography, rules)
             && self.local_bills.iter().all(|bill| fits_bill(rules, bill, people, next))
+            && self.guests.iter().all(|country| country.index() < self.nations.len())
             && self.me.as_ref().is_none_or(|me| me.fits(geography, rules, people))
             && self.decisions.iter().all(|decision| decision.event < next)
     }

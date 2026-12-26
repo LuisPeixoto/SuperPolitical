@@ -268,7 +268,7 @@ impl Progress {
                 let now = hands.governments.nations[at].values(law)[0];
                 (now - parameter.start) * 1000 / (parameter.most - parameter.least).max(1)
             });
-            if !hands.governments.is_mine(country)
+            if !hands.governments.is_held(country)
                 && let Some(head) = hands.scene.head(country)
             {
                 let goals = wanted(hands.scene.traits(head).beliefs, rich);

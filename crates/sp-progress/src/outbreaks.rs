@@ -125,7 +125,7 @@ impl Progress {
                 continue;
             }
             let country = self.outbreaks[at].country;
-            let mine = hands.governments.is_mine(country);
+            let mine = hands.governments.is_held(country);
             let climate = &hands.scene.society.climates[country.index()];
             let going = climate.epidemic > 0;
             let vaccine = rules.technology("vaccine").is_some_and(|one| self.knowhow[country.index()].has(one));

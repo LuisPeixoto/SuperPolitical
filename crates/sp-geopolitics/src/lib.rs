@@ -81,7 +81,7 @@ impl Affairs {
             desk: None,
             next: 0,
         };
-        let now = briefs(&view, &affairs, None);
+        let now = briefs(&view, &affairs, |_| false);
         affairs.renew_quotas(&now);
         // Trust starts where it would settle: what they share, what they trade and what they believe.
         affairs.open_embassies(scene, &now);
@@ -133,7 +133,15 @@ impl Affairs {
 
     /// What every country looks like today.
     pub fn briefs(&self, view: &sp_government::View<'_>, governments: &Governments) -> Vec<Brief> {
-        briefs(view, self, Self::mine(governments))
+        briefs(view, self, |country| governments.is_held(country))
+    }
+
+    /// The day of a player who was not in their place while the world lived it: ambassadors, visits and answers.
+    pub fn seat_day(&mut self, scene: &mut Scene<'_>, governments: &mut Governments) {
+        if self.desk.is_some() || Self::mine(governments).is_some() {
+            let now = self.briefs(&scene.view(), governments);
+            self.keep_desk(scene, governments, &now);
+        }
     }
 
     /// Any day: votes that end, visits, answers that did not come, and the month when it is its day.

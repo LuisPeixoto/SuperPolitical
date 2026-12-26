@@ -32,13 +32,15 @@ pub struct People {
     player: Option<Player>,
     /// Who the player was before, with the name and the traits somebody chose for them.
     former: Vec<Player>,
+    /// Who other people play in the same world, while it is not their turn.
+    guests: Vec<Player>,
     /// The parents of who was born from two people of the record, in the order of the children.
     parents: Vec<(PersonId, [PersonId; 2])>,
     /// Family names that are in no list, because they come from a player.
     surnames: Vec<(PersonId, String)>,
 }
 
-codec!(People { countries, sexes, given, family, births, deaths, origins, player, former, parents, surnames });
+codec!(People { countries, sexes, given, family, births, deaths, origins, player, former, guests, parents, surnames });
 
 /// Traits come from the parents, theirs from their own, and so on. Farther than this nobody sees a likeness.
 const GENERATIONS: u8 = 4;
@@ -203,7 +205,7 @@ impl People {
 
     /// Somebody the player is, or was.
     fn designed(&self, person: PersonId) -> Option<&Player> {
-        self.player.iter().chain(&self.former).find(|player| player.person == person)
+        self.player.iter().chain(&self.guests).chain(&self.former).find(|player| player.person == person)
     }
 
     pub fn player(&self) -> Option<&Player> {
@@ -212,6 +214,20 @@ impl People {
 
     pub fn player_mut(&mut self) -> Option<&mut Player> {
         self.player.as_mut()
+    }
+
+    /// Another player takes the place of this one, who waits among the guests. None is somebody who only watches.
+    pub fn sit(&mut self, person: Option<PersonId>) {
+        self.guests.extend(self.player.take());
+        self.player = person
+            .and_then(|person| self.guests.iter().position(|one| one.person == person))
+            .map(|at| self.guests.remove(at));
+        // The order of who waits says nothing, and two worlds that are the same have to look the same.
+        self.guests.sort_by_key(|one| one.person);
+    }
+
+    pub fn guests(&self) -> &[Player] {
+        &self.guests
     }
 
     pub fn former(&self) -> &[Player] {
@@ -312,14 +328,20 @@ impl People {
     /// One day in the life of everyone with a name. Returns who died, in the order of their numbers.
     pub fn advance(&mut self, seed: Seed, today: Date) -> Vec<Life> {
         let births = &self.births;
-        let spared = self.player.as_ref().filter(|player| !player.mortal).map(|player| player.person.index());
+        let spared: Vec<usize> = self
+            .player
+            .iter()
+            .chain(&self.guests)
+            .filter(|player| !player.mortal)
+            .map(|player| player.person.index())
+            .collect();
         let oldest = (risk(110) << 32) / 36_500_000;
         let dead: Vec<Life> = self
             .deaths
             .par_iter_mut()
             .enumerate()
             .with_min_len(4096)
-            .filter(|(at, death)| death.is_none() && Some(*at) != spared)
+            .filter(|(at, death)| death.is_none() && !spared.contains(at))
             .filter_map(|(at, death)| {
                 // The daily risk out of 2^32: a hundred thousand people for 365 days.
                 let threshold = |age| (risk(age) << 32) / 36_500_000;
@@ -349,7 +371,7 @@ impl People {
             self.deaths.len(),
             self.origins.len(),
         ];
-        let player = self.player.iter().chain(&self.former).all(|player| {
+        let player = self.player.iter().chain(&self.guests).chain(&self.former).all(|player| {
             player.person.index() < count
                 && player.home.index() < geography.municipalities.names.len()
                 && player.traits.is_valid()

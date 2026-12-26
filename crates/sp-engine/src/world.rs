@@ -34,6 +34,7 @@ use crate::indicators;
 use crate::legacy;
 use crate::sandbox;
 use crate::sandbox::Tool;
+use crate::seats::Seats;
 use crate::statistics::{Line, Series, Statistics};
 
 /// The number of the first event of every game.
@@ -67,6 +68,8 @@ pub struct State {
     pub free: Option<u32>,
     /// Everything the player decided, to live any day again as it was.
     pub orders: Vec<Order>,
+    /// Who else plays in this world.
+    pub seats: Seats,
 }
 
 codec!(State {
@@ -88,17 +91,20 @@ codec!(State {
     markets,
     counsel,
     free,
-    orders
+    orders,
+    seats
 });
 
 /// Something the player did, as they asked for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Order {
     pub day: Date,
+    /// Who asked for it, in a world of several people.
+    pub seat: u32,
     pub act: String,
 }
 
-codec!(Order { day, act });
+codec!(Order { day, seat, act });
 
 /// What comes from the geography or from the state and would only take space in a game.
 struct Derived {
@@ -252,32 +258,42 @@ impl World {
             BEGAN,
         );
         // Two ways to begin are not offices.
-        let way = player.as_ref().and_then(|player| match player.office.as_deref() {
-            Some("business") => Some(Start::Business),
-            Some("diplomat") => Some(Start::Diplomat),
-            _ => None,
-        });
+        let way = player.as_ref().and_then(way_of);
         let office = player.as_ref().and_then(|player| player.office.clone().map(|office| (office, player.home)));
         let person = player.map(|player| people.play(&geography, player, BEGAN));
         let population = Population::new(&geography);
         let mut world =
             Self::found(geography, package, derived, (seed, start, start), population, people, offices, log);
-        if let (Some(person), Some((office, home))) = (person, office) {
-            world.start_in_office(person, &office, home);
-        }
         if let Some(person) = person {
-            world.with_elections(|elections, governments, scene| {
-                let home = scene.people.player().map_or(MunicipalityId(0), |player| player.home);
-                elections.begin(scene, governments, person, home);
-            });
-        }
-        if let (Some(person), Some(way)) = (person, way) {
-            let name = world.state.people.name(&world.geography, person);
-            let family = name.rsplit(' ').next().unwrap_or(&name).to_owned();
-            world.with_lives(|lives, _, governments, scene| lives.begin(scene, governments, BEGAN));
-            world.with_markets(|markets, _, hands| markets.begin(hands, way, family, BEGAN));
+            world.settle(person, office, way);
         }
         world
+    }
+
+    /// Somebody who plays arrives in a world that was already there.
+    pub(crate) fn bring(&mut self, player: NewPlayer) {
+        let way = way_of(&player);
+        let office = player.office.clone().map(|office| (office, player.home));
+        let person = self.state.people.play(&self.geography, player, BEGAN);
+        self.settle(person, office, way);
+        self.with_lives(|lives, _, governments, scene| lives.begin(scene, governments, BEGAN));
+    }
+
+    /// The first day of who plays: their office, their name in politics and their work.
+    fn settle(&mut self, person: PersonId, office: Option<(String, MunicipalityId)>, way: Option<Start>) {
+        if let Some((office, home)) = office {
+            self.start_in_office(person, &office, home);
+        }
+        self.with_elections(|elections, governments, scene| {
+            let home = scene.people.player().map_or(MunicipalityId(0), |player| player.home);
+            elections.begin(scene, governments, person, home);
+        });
+        if let Some(way) = way {
+            let name = self.state.people.name(&self.geography, person);
+            let family = name.rsplit(' ').next().unwrap_or(&name).to_owned();
+            self.with_lives(|lives, _, governments, scene| lives.begin(scene, governments, BEGAN));
+            self.with_markets(|markets, _, hands| markets.begin(hands, way, family, BEGAN));
+        }
     }
 
     /// The player begins with an office: the one of the city, of the region or of the country where they were born.
@@ -336,7 +352,11 @@ impl World {
         let changes = self.state.free.ok_or(Refusal::NotYourPower)?;
         let event = sandbox::apply(self, tool)?;
         self.state.free = Some(changes + 1);
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(tool).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(tool).unwrap_or_default(),
+        });
         Ok(event)
     }
 
@@ -534,28 +554,44 @@ impl World {
     /// The player asks an adviser what something will be.
     pub fn ask_adviser(&mut self, ask: &Ask) -> Result<EventId, Refusal> {
         let event = counsel::ask(self, ask)?;
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(ask).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(ask).unwrap_or_default(),
+        });
         Ok(event)
     }
 
     /// The player buys, sells, builds or negotiates something.
     pub fn venture(&mut self, venture: &Venture) -> Result<EventId, Refusal> {
         let event = self.with_markets(|markets, institutions, hands| markets.act(institutions, hands, venture))?;
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(venture).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(venture).unwrap_or_default(),
+        });
         Ok(event)
     }
 
     /// The player decides something about science, nature or a disease.
     pub fn plan(&mut self, plan: &Plan) -> Result<EventId, Refusal> {
         let event = self.with_progress(|progress, hands| progress.act(hands, plan))?;
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(plan).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(plan).unwrap_or_default(),
+        });
         Ok(event)
     }
 
     /// The player decides something about visitors, culture, sport or faith.
     pub fn custom(&mut self, custom: &Custom) -> Result<EventId, Refusal> {
         let event = self.with_culture(|culture, hands| culture.act(hands, custom))?;
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(custom).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(custom).unwrap_or_default(),
+        });
         Ok(event)
     }
 
@@ -584,7 +620,11 @@ impl World {
     /// The player does something about a case, a court, the network, a group or a secret.
     pub fn measure(&mut self, measure: &Measure) -> Result<EventId, Refusal> {
         let event = self.with_institutions(|institutions, hands| institutions.act(hands, measure))?;
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(measure).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(measure).unwrap_or_default(),
+        });
         Ok(event)
     }
 
@@ -603,7 +643,11 @@ impl World {
                 event
             }
         };
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(deed).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(deed).unwrap_or_default(),
+        });
         Ok(event)
     }
 
@@ -700,7 +744,11 @@ impl World {
     pub fn deal(&mut self, step: &Move) -> Result<EventId, Refusal> {
         let (event, duties) = self.with_affairs(|affairs, governments, scene| affairs.act(scene, governments, step))?;
         self.obey(&duties);
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(step).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(step).unwrap_or_default(),
+        });
         Ok(event)
     }
 
@@ -749,7 +797,11 @@ impl World {
     /// The player decides something. What the office cannot do is refused and nothing changes.
     pub fn act(&mut self, act: &Act) -> Result<EventId, Refusal> {
         let event = self.with_governments(|governments, scene| governments.act(scene, act))?;
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(act).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(act).unwrap_or_default(),
+        });
         Ok(event)
     }
 
@@ -758,7 +810,11 @@ impl World {
         let (event, orders) =
             self.with_elections(|elections, governments, scene| elections.step(scene, governments, step))?;
         self.follow(&orders);
-        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(step).unwrap_or_default() });
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(step).unwrap_or_default(),
+        });
         Ok(event)
     }
 
@@ -836,6 +892,7 @@ impl World {
     /// Does again what the player did on this day, from a list that may have more of them. Used when the past is lived again.
     pub fn repeat(&mut self, orders: &[Order]) {
         while let Some(order) = orders.get(self.state.orders.len()).filter(|order| order.day == self.today) {
+            self.sit(order.seat as usize);
             let done = match serde_json::from_str::<Act>(&order.act) {
                 Ok(act) => Some(self.act(&act)),
                 Err(_) => match serde_json::from_str::<Step>(&order.act) {
@@ -898,6 +955,7 @@ impl World {
             local: sp_government::state::Local::new(&geography, rules()),
             local_bills: Vec::new(),
             me: None,
+            guests: Vec::new(),
             decisions: Vec::new(),
         };
         let affairs = Affairs {
@@ -924,6 +982,7 @@ impl World {
             markets: Markets::default(),
             counsel: Vec::new(),
             free: None,
+            seats: Seats::default(),
             population,
             people,
             offices,
@@ -977,6 +1036,9 @@ impl World {
 
     /// Goes to the next day. The systems always work in this order; each one sees what the ones before left in the record today.
     pub fn advance(&mut self) {
+        // The world is always lived with the first person in the place, so that who looked at it last does not change it.
+        let back = self.state.seats.now as usize;
+        self.sit(0);
         self.today = self.today.plus_days(1);
         let (geography, seed, day) = (&*self.geography, self.seed, self.today);
         let begin = Instant::now();
@@ -1018,6 +1080,8 @@ impl World {
         self.decide_locally();
         let end = Instant::now();
         self.govern(first, of_month == 4);
+        self.live_seats(first);
+        self.sit(back);
         let governed = Instant::now();
 
         self.spent.days += 1;
@@ -1054,6 +1118,25 @@ impl World {
         self.with_culture(|culture, hands| culture.day(hands, &patents));
         self.with_markets(|markets, institutions, hands| markets.day(institutions, hands));
         counsel::judge(self);
+        self.end_if_over();
+    }
+
+    /// The part of today that is only of who is in the place now, when the world was lived with somebody else in it.
+    pub(crate) fn live_place(&mut self, first: EventId) {
+        let news = self.told_since(first);
+        self.with_governments(|governments, scene| governments.seat_day(scene, &news));
+        let orders = self.with_elections(|elections, governments, scene| elections.seat_day(scene, governments, &news));
+        self.follow(&orders);
+        self.with_affairs(|affairs, governments, scene| affairs.seat_day(scene, governments));
+        self.with_lives(|lives, elections, governments, scene| lives.seat_day(scene, governments, elections, &news));
+        self.with_institutions(|institutions, hands| institutions.seat_day(hands));
+        self.with_markets(|markets, _, hands| markets.seat_day(hands));
+        counsel::judge(self);
+        self.end_if_over();
+    }
+
+    /// A life that ended today is judged once.
+    fn end_if_over(&mut self) {
         let player = self.state.people.player().map(|player| player.person);
         let told = self.state.lives.past.last().map(|past| past.person);
         if self.state.lives.waiting && player.is_some() && told != player {
@@ -1413,6 +1496,14 @@ impl World {
         &self.state
     }
 
+    pub(crate) fn state_mut(&mut self) -> &mut State {
+        &mut self.state
+    }
+
+    pub(crate) fn seats_mut(&mut self) -> &mut Seats {
+        &mut self.state.seats
+    }
+
     pub fn log(&self) -> &EventLog {
         &self.log
     }
@@ -1527,45 +1618,19 @@ impl World {
         if !copy.state.society.fits(&geography) {
             return Err(WorldError::Inconsistent("its society"));
         }
-        if !copy.state.governments.fits(&geography, rules(), copy.state.people.count(), copy.next_event) {
-            return Err(WorldError::Inconsistent("its governments"));
-        }
-        let State { elections, governments, people, .. } = &copy.state;
-        if !elections.fits(&geography, governments, people.count(), copy.today, copy.next_event) {
-            return Err(WorldError::Inconsistent("its elections"));
-        }
-        if !copy.state.affairs.fits(&geography, people.count(), copy.next_event) {
-            return Err(WorldError::Inconsistent("its affairs with other countries"));
-        }
-        if !copy.state.lives.fits(&geography, people.count(), copy.next_event) {
-            return Err(WorldError::Inconsistent("its people and what they remember"));
-        }
-        let companies = copy.state.companies.list.len();
-        if !copy.state.institutions.fits(&geography, people.count(), companies, copy.next_event) {
-            return Err(WorldError::Inconsistent("its courts and its press"));
-        }
         if !copy.state.progress.fits(geography.countries.len(), geography.regions.len(), copy.next_event) {
             return Err(WorldError::Inconsistent("its science and its nature"));
         }
         if !copy.state.culture.fits(geography.countries.len(), copy.next_event) {
             return Err(WorldError::Inconsistent("its culture"));
         }
-        let towns = geography.municipalities.names.len();
-        if !copy.state.markets.fits(
-            geography.countries.len(),
-            companies,
-            copy.state.people.count(),
-            towns,
-            copy.next_event,
-        ) {
-            return Err(WorldError::Inconsistent("its markets"));
-        }
-        if !copy.state.counsel.iter().all(|one| one.fits(copy.state.people.count())) {
-            return Err(WorldError::Inconsistent("its advice"));
+        if let Some(fault) = misfit(&geography, &copy.state, copy.today, copy.next_event) {
+            return Err(WorldError::Inconsistent(fault));
         }
         copy.state.progress.link(&geography);
         copy.state.offices.link();
-        Ok(Self {
+        let next = copy.next_event;
+        let mut world = Self {
             derived: Arc::new(Derived::new(&geography)),
             columns: Columns::of(&copy.state.society),
             geography,
@@ -1574,9 +1639,14 @@ impl World {
             start: copy.start,
             today: copy.today,
             state: copy.state,
-            log: EventLog::starting_at(copy.next_event),
+            log: EventLog::starting_at(next),
             spent: Spent::default(),
-        })
+        };
+        let right = |world: &Self| misfit(&world.geography, &world.state, world.today, next).is_none();
+        if !world.seats_fit() || !world.each_seat_is(right) {
+            return Err(WorldError::Inconsistent("its seats"));
+        }
+        Ok(world)
     }
 
     /// What must be true on any day. Returns every fault found, in words.
@@ -1632,6 +1702,33 @@ impl World {
 
     fn name(&self, country: CountryId) -> &str {
         &self.geography.country(country).name
+    }
+}
+
+/// What does not make sense in the parts of a world that know who plays.
+fn misfit(geography: &Geography, state: &State, today: Date, next: EventId) -> Option<&'static str> {
+    let people = state.people.count();
+    let companies = state.companies.list.len();
+    let (countries, towns) = (geography.countries.len(), geography.municipalities.names.len());
+    [
+        (state.governments.fits(geography, rules(), people, next), "its governments"),
+        (state.elections.fits(geography, &state.governments, people, today, next), "its elections"),
+        (state.affairs.fits(geography, people, next), "its affairs with other countries"),
+        (state.lives.fits(geography, people, next), "its people and what they remember"),
+        (state.institutions.fits(geography, people, companies, next), "its courts and its press"),
+        (state.markets.fits(countries, companies, people, towns, next), "its markets"),
+        (state.counsel.iter().all(|one| one.fits(people)), "its advice"),
+    ]
+    .into_iter()
+    .find_map(|(fits, what)| (!fits).then_some(what))
+}
+
+/// Two ways to begin are not offices.
+fn way_of(player: &NewPlayer) -> Option<Start> {
+    match player.office.as_deref() {
+        Some("business") => Some(Start::Business),
+        Some("diplomat") => Some(Start::Diplomat),
+        _ => None,
     }
 }
 
