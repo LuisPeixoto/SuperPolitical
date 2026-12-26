@@ -293,6 +293,8 @@ pub enum Refusal {
     NotWanted,
     /// The law does not allow another term.
     NoMoreTerms,
+    /// A court or a parliament does not let them run.
+    Barred,
 }
 
 impl fmt::Display for Refusal {

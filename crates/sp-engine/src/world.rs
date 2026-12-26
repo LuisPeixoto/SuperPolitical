@@ -18,6 +18,7 @@ use sp_geo::{Field, Geography};
 use sp_geopolitics::{Affairs, Duty, Move};
 use sp_government::law::Floor;
 use sp_government::{Act, Governments, Parliament, Refusal, Scene, View, rules};
+use sp_institutions::{Hands, Institutions, Measure};
 use sp_lives::{Deed, Lives, step::After};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
@@ -52,6 +53,7 @@ pub struct State {
     pub elections: Elections,
     pub affairs: Affairs,
     pub lives: Lives,
+    pub institutions: Institutions,
     /// How many times the hand of the player changed the world, when it is a free one.
     pub free: Option<u32>,
     /// Everything the player decided, to live any day again as it was.
@@ -71,6 +73,7 @@ codec!(State {
     elections,
     affairs,
     lives,
+    institutions,
     free,
     orders
 });
@@ -432,6 +435,75 @@ impl World {
         work(lives, elections, governments, &mut scene)
     }
 
+    /// Lends everything there is, with what the offices have to do after.
+    pub fn with_institutions<T>(&mut self, work: impl FnOnce(&mut Institutions, &mut Hands<'_, '_>) -> T) -> T {
+        let State {
+            population,
+            people,
+            offices,
+            economy,
+            companies,
+            society,
+            memory,
+            governments,
+            elections,
+            affairs,
+            lives,
+            institutions,
+            ..
+        } = &mut self.state;
+        let mut scene = Scene {
+            rules: rules(),
+            geography: &self.geography,
+            population,
+            people,
+            offices,
+            economy,
+            companies,
+            society,
+            log: &mut self.log,
+            memory,
+            seed: self.seed,
+            day: self.today,
+        };
+        let mut hands = Hands { scene: &mut scene, governments, elections, affairs, lives, duties: Vec::new() };
+        let done = work(institutions, &mut hands);
+        let duties = hands.duties;
+        for duty in duties {
+            self.serve(duty);
+        }
+        done
+    }
+
+    /// What a court, a parliament or a count of votes asks from the offices.
+    fn serve(&mut self, duty: sp_institutions::Duty) {
+        match duty {
+            sp_institutions::Duty::Fall(country, event) => {
+                self.leave_office(Place::Country(country));
+                self.replace_head(country, None, event);
+            }
+            sp_institutions::Duty::Vacate(place, event) => {
+                self.leave_office(place);
+                self.empty_office(place, event);
+            }
+            sp_institutions::Duty::Elect(place, person) => self.state.offices.elect(&self.geography, place, person),
+        }
+    }
+
+    /// The player does not govern any more what they lost today.
+    fn leave_office(&mut self, place: Place) {
+        if self.state.governments.me.as_ref().is_some_and(|me| me.place == place && me.governs(rules())) {
+            self.state.governments.me = None;
+        }
+    }
+
+    /// The player does something about a case, a court, the network, a group or a secret.
+    pub fn measure(&mut self, measure: &Measure) -> Result<EventId, Refusal> {
+        let event = self.with_institutions(|institutions, hands| institutions.act(hands, measure))?;
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(measure).unwrap_or_default() });
+        Ok(event)
+    }
+
     /// The player does something with their own life, or with the people around them.
     pub fn live_on(&mut self, deed: &Deed) -> Result<EventId, Refusal> {
         let (event, after) =
@@ -688,7 +760,12 @@ impl World {
                         Ok(step) => Some(self.deal(&step)),
                         Err(_) => match serde_json::from_str::<Deed>(&order.act) {
                             Ok(deed) => Some(self.live_on(&deed)),
-                            Err(_) => serde_json::from_str::<Tool>(&order.act).ok().map(|tool| self.shape(&tool)),
+                            Err(_) => match serde_json::from_str::<Tool>(&order.act) {
+                                Ok(tool) => Some(self.shape(&tool)),
+                                Err(_) => serde_json::from_str::<Measure>(&order.act)
+                                    .ok()
+                                    .map(|measure| self.measure(&measure)),
+                            },
                         },
                     },
                 },
@@ -745,6 +822,7 @@ impl World {
         let state = State {
             affairs,
             lives: Lives::default(),
+            institutions: Institutions::default(),
             free: None,
             population,
             people,
@@ -767,6 +845,8 @@ impl World {
         world.state.affairs = affairs;
         let lives = world.with_lives(|_, _, governments, scene| Lives::new(scene, governments, BEGAN));
         world.state.lives = lives;
+        let institutions = world.with_institutions(|_, hands| Institutions::new(hands, BEGAN));
+        world.state.institutions = institutions;
         world.name_bankers();
         world.write_down();
         world
@@ -846,19 +926,7 @@ impl World {
 
     /// Governments hear what happened today and go on with their work.
     fn govern(&mut self, first: EventId, month: bool) {
-        let player = self.state.people.player().map(|player| player.person);
-        let news: Vec<(EventId, Event)> = self
-            .log
-            .since(first)
-            .iter()
-            .enumerate()
-            .filter(|(_, event)| {
-                matches!(event.place, Place::Country(_) | Place::World)
-                    || self.is_about_me(event)
-                    || event.people.first().is_some_and(|&person| Some(person) == player)
-            })
-            .map(|(at, event)| (EventId(first.0 + at as u64), event.clone()))
-            .collect();
+        let news = self.told_since(first);
         self.with_governments(|governments, scene| {
             governments.day(scene, &news);
             if month {
@@ -871,12 +939,31 @@ impl World {
         let duties =
             self.with_affairs(|affairs, governments, scene| affairs.day(scene, governments, &derived.links, &news));
         self.obey(&duties);
+        // People and institutions also hear what governments did a moment ago.
+        let news = self.told_since(first);
         self.with_lives(|lives, elections, governments, scene| lives.day(scene, governments, elections, &news));
+        self.with_institutions(|institutions, hands| institutions.day(hands, &news));
         let player = self.state.people.player().map(|player| player.person);
         let told = self.state.lives.past.last().map(|past| past.person);
         if self.state.lives.waiting && player.is_some() && told != player {
             self.end_life(0);
         }
+    }
+
+    /// What happened since an event that a country, the world or the player has to know.
+    fn told_since(&self, first: EventId) -> Vec<(EventId, Event)> {
+        let player = self.state.people.player().map(|player| player.person);
+        self.log
+            .since(first)
+            .iter()
+            .enumerate()
+            .filter(|(_, event)| {
+                matches!(event.place, Place::Country(_) | Place::World)
+                    || self.is_about_me(event)
+                    || event.people.first().is_some_and(|&person| Some(person) == player)
+            })
+            .map(|(at, event)| (EventId(first.0 + at as u64), event.clone()))
+            .collect()
     }
 
     fn is_about_me(&self, event: &Event) -> bool {
@@ -1336,6 +1423,10 @@ impl World {
         }
         if !copy.state.lives.fits(&geography, people.count(), copy.next_event) {
             return Err(WorldError::Inconsistent("its people and what they remember"));
+        }
+        let companies = copy.state.companies.list.len();
+        if !copy.state.institutions.fits(&geography, people.count(), companies, copy.next_event) {
+            return Err(WorldError::Inconsistent("its courts and its press"));
         }
         copy.state.offices.link();
         Ok(Self {

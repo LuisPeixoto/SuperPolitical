@@ -1,0 +1,50 @@
+{
+  "$comment": "Outlets by name and kind, what each kind reaches and how believed it is at first, the forms of a post, the rumours that may go round and the kinds of account that talk. Names are invented.",
+  "kinds": [
+    {"pt": "Jornal", "en": "Newspaper", "id": "paper", "reach": 140, "credit": 70},
+    {"pt": "Televisão", "en": "Television", "id": "tv", "reach": 420, "credit": 58},
+    {"pt": "Portal", "en": "Website", "id": "portal", "reach": 230, "credit": 52},
+    {"pt": "Rádio", "en": "Radio", "id": "radio", "reach": 210, "credit": 62},
+    {"pt": "Revista", "en": "Magazine", "id": "magazine", "reach": 60, "credit": 66},
+    {"pt": "Agência de notícias", "en": "News agency", "id": "agency", "reach": 90, "credit": 78},
+    {"pt": "Veículo independente", "en": "Independent outlet", "id": "independent", "reach": 50, "credit": 68}
+  ],
+  "outlets": [
+    {"pt": "Folha da República", "en": "Republic Post", "kind": "paper"},
+    {"pt": "Diário da Capital", "en": "Capital Daily", "kind": "paper"},
+    {"pt": "Canal Nove", "en": "Channel Nine", "kind": "tv"},
+    {"pt": "Rede Horizonte", "en": "Horizon Network", "kind": "tv"},
+    {"pt": "O Observador", "en": "The Observer", "kind": "portal"},
+    {"pt": "Portal Praça", "en": "Square Portal", "kind": "portal"},
+    {"pt": "Rádio Aurora", "en": "Aurora Radio", "kind": "radio"},
+    {"pt": "Rádio Estação", "en": "Station Radio", "kind": "radio"},
+    {"pt": "Revista Lente", "en": "Lens Magazine", "kind": "magazine"},
+    {"pt": "Revista Compasso", "en": "Compass Magazine", "kind": "magazine"},
+    {"pt": "Agência Meridiano", "en": "Meridian Agency", "kind": "agency"},
+    {"pt": "Coletivo Lupa", "en": "Loupe Collective", "kind": "independent"}
+  ],
+  "posts": [
+    {"pt": "Texto", "en": "Text", "id": "text", "reach": 100, "risk": 8},
+    {"pt": "Foto", "en": "Photo", "id": "photo", "reach": 135, "risk": 10},
+    {"pt": "Vídeo", "en": "Video", "id": "video", "reach": 190, "risk": 16},
+    {"pt": "Enquete", "en": "Poll", "id": "poll", "reach": 150, "risk": 20},
+    {"pt": "Ao vivo", "en": "Live", "id": "live", "reach": 260, "risk": 30}
+  ],
+  "tones": [
+    {"pt": "Direto e humano", "en": "Direct and human", "id": "human", "mean": 3, "spread": 2},
+    {"pt": "Técnico", "en": "Technical", "id": "technical", "mean": 1, "spread": 1},
+    {"pt": "Ataque", "en": "Attack", "id": "attack", "mean": -1, "spread": 9},
+    {"pt": "Humor", "en": "Humour", "id": "humour", "mean": 2, "spread": 5}
+  ],
+  "rumours": [
+    {"pt": "{person} vai pedir demissão", "en": "{person} is about to resign", "id": "resign", "person": true, "harm": 8},
+    {"pt": "Vem aí um imposto novo", "en": "A new tax is coming", "id": "tax", "person": false, "harm": 12},
+    {"pt": "O governo vai prender a poupança", "en": "The government will freeze savings", "id": "savings", "person": false, "harm": 20},
+    {"pt": "A votação foi manipulada", "en": "The vote was rigged", "id": "vote", "person": false, "harm": 16},
+    {"pt": "{person} está muito doente", "en": "{person} is very ill", "id": "ill", "person": true, "harm": 7},
+    {"pt": "Vai faltar comida nos mercados", "en": "Shops will run out of food", "id": "food", "person": false, "harm": 15},
+    {"pt": "O governo pagou manifestantes", "en": "The government paid protesters", "id": "paid", "person": false, "harm": 11},
+    {"pt": "{person} tem conta fora do país", "en": "{person} has an account abroad", "id": "abroad", "person": true, "harm": 14}
+  ],
+  "handles": ["praca", "feira", "viva", "da_vila", "online", "real", "no_ponto", "oficial", "do_bairro", "agora", "sem_filtro", "na_rua"]
+}

@@ -261,7 +261,6 @@ impl Governments {
             let posts = government.posts();
             government.parliament.month(scene.seed, id, scene.day, approval, head, &posts);
             government.keep_cabinet(scene, id, mine);
-            government.challenge(scene, id);
             if government.build(scene, id, mine) {
                 opened.push(id);
             }
@@ -802,7 +801,7 @@ impl Government {
             Step::Voted { passed: false, tally, .. } => {
                 self.reject(scene, country, &bill, tally);
                 if kind.id == "provisional" {
-                    self.undo(scene, country, bill.law, bill.before.clone());
+                    self.undo(scene, country, bill.law, bill.before.clone(), Topic::Laws);
                 }
             }
             Step::Rejected => {}
@@ -898,13 +897,20 @@ impl Government {
     }
 
     /// A law stops holding and everything goes back to what it was.
-    fn undo(&mut self, scene: &mut Scene<'_>, country: CountryId, law: u16, values: Vec<i64>) {
-        let Some(at) = self.laws.iter().position(|line| line.law == law) else { return };
+    fn undo(
+        &mut self,
+        scene: &mut Scene<'_>,
+        country: CountryId,
+        law: u16,
+        values: Vec<i64>,
+        why: Topic,
+    ) -> Option<EventId> {
+        let at = self.laws.iter().position(|line| line.law == law)?;
         let line = &self.laws[at];
         let event = scene.write(
             News::of(EventKind::LawFell, country)
                 .because(Because::Event(line.event))
-                .because(Because::Of(Topic::Laws))
+                .because(Because::Of(why))
                 .about(Topic::Laws)
                 .with(EffectKind::Law, i64::from(law))
                 .with(EffectKind::Tier, i64::from(line.kind)),
@@ -912,6 +918,13 @@ impl Government {
         let now = line.now();
         let line = &mut self.laws[at];
         *line = InForce { values, before: now, felt: 0, since: scene.day, until: None, event, ..line.clone() };
+        Some(event)
+    }
+
+    /// The highest court says that a rule never should have been: everything goes back to what it was.
+    pub fn strike(&mut self, scene: &mut Scene<'_>, country: CountryId, law: u16) -> Option<EventId> {
+        let before = self.laws.iter().find(|line| line.law == law)?.before.clone();
+        self.undo(scene, country, law, before, Topic::Justice)
     }
 
     fn end_provisional(&mut self, scene: &mut Scene<'_>, country: CountryId) {
@@ -923,22 +936,7 @@ impl Government {
             .collect();
         for (law, before) in ended {
             self.bills.retain(|bill| bill.law != law || bill.party.is_some());
-            self.undo(scene, country, law, before);
-        }
-    }
-
-    /// Courts look at what was decided without a vote, and sometimes strike it down.
-    fn challenge(&mut self, scene: &mut Scene<'_>, country: CountryId) {
-        let mut random = scene.random(stream::LAWS, country.0 | 1 << 27);
-        let struck = self.laws.iter().position(|line| {
-            let young = scene.day.days() - line.since.days() < 210 && line.until.is_none();
-            let alone = scene.rules.kind(line.kind).is_some_and(|kind| kind.houses == 0);
-            let risk = scene.rules.law(line.law).map_or(0, |law| law.risk) as u32;
-            young && line.values != line.before && random.chance(risk * if alone { 3 } else { 1 }, 2_400)
-        });
-        if let Some(at) = struck {
-            let (law, before) = (self.laws[at].law, self.laws[at].before.clone());
-            self.undo(scene, country, law, before);
+            self.undo(scene, country, law, before, Topic::Laws);
         }
     }
 

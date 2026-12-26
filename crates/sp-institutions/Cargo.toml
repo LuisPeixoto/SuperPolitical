@@ -1,0 +1,26 @@
+[package]
+name = "sp-institutions"
+description = "Courts, cases, press, social network, lobby, agencies and intelligence of the Superpolitical world"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sp-core.workspace = true
+sp-economy.workspace = true
+sp-geo.workspace = true
+sp-elections.workspace = true
+sp-government.workspace = true
+sp-people.workspace = true
+sp-geopolitics.workspace = true
+sp-lives.workspace = true
+sp-politics.workspace = true
+sp-society.workspace = true
+
+[lints]
+workspace = true
