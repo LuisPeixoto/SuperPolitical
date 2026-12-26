@@ -101,6 +101,42 @@ kinds! {
     CrimeFell = 35,
     /// Many large countries are in recession at the same time.
     WorldCrisis = 36,
+    /// A law was brought to a parliament.
+    LawProposed = 37,
+    /// A law was approved and holds.
+    LawPassed = 38,
+    /// A parliament said no to a law.
+    LawRejected = 39,
+    /// Who governs refused a law the parliament had approved.
+    LawVetoed = 40,
+    /// A law that was not voted in time stopped holding, or a court struck it down.
+    LawFell = 41,
+    /// Somebody was put in charge of a ministry.
+    MinisterNamed = 42,
+    /// Somebody left a ministry.
+    MinisterLeft = 43,
+    /// A ministry was created, joined to another or closed.
+    MinistryChanged = 44,
+    /// A party began to answer for a government.
+    PartyJoined = 45,
+    /// A party left a government.
+    PartyLeft = 46,
+    /// A public work began.
+    WorkBegan = 47,
+    /// A public work stopped before the end.
+    WorkStopped = 48,
+    /// A public work opened.
+    WorkOpened = 49,
+    /// A government had to decide something against the clock.
+    CrisisDecided = 50,
+    /// Regions and towns changed their own rules for a year.
+    LocalLaws = 51,
+    /// Two levels of government made a deal.
+    LevelsAgreed = 52,
+    /// Two levels of government clashed.
+    LevelsClashed = 53,
+    /// Somebody who plays took a decision of their own.
+    PlayerDecided = 54,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -152,6 +188,23 @@ pub enum EffectKind {
     Topic = 14,
     /// How much more or less a country pays in taxes, in millionths of its production.
     Taxes = 15,
+    /// The number of a law.
+    Law = 16,
+    /// The number of a party in the rules.
+    Party = 17,
+    /// Votes in favour and against.
+    Yes = 18,
+    No = 19,
+    /// The number of a ministry.
+    Body = 20,
+    /// The number of a kind of public work.
+    Work = 21,
+    /// The position of what was chosen among the options of a crisis.
+    Choice = 22,
+    /// The number of a kind of crisis.
+    Crisis = 23,
+    /// Whether it worked: one or zero.
+    Worked = 24,
 }
 
 /// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.
@@ -173,10 +226,12 @@ pub enum Topic {
     Crime,
     Health,
     Nature,
+    Laws,
+    Works,
 }
 
 impl Topic {
-    pub const COUNT: usize = 15;
+    pub const COUNT: usize = 17;
 }
 
 /// The last event of each topic in each country, and in the world as a whole in the last line.
@@ -453,6 +508,15 @@ impl Decode for EffectKind {
             13 => Self::Notch,
             14 => Self::Topic,
             15 => Self::Taxes,
+            16 => Self::Law,
+            17 => Self::Party,
+            18 => Self::Yes,
+            19 => Self::No,
+            20 => Self::Body,
+            21 => Self::Work,
+            22 => Self::Choice,
+            23 => Self::Crisis,
+            24 => Self::Worked,
             _ => return Err(DecodeError::Invalid("effect")),
         })
     }
