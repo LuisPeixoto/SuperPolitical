@@ -2,7 +2,7 @@
 //!
 //! - *The world advances without you*: a low pulse that never stops.
 //! - *Cause before event*: `CHAIN`, a bass of eight notes that goes down, each one pulling the next. Every track has it.
-//! - *One orange dot among hundreds*: `VOICE`, one line against the mass: a grand piano in octaves, with the violins above it.
+//! - *One orange dot among hundreds*: `VOICE`, one line against the mass: a hum, mouths closed, over soft horns.
 //! - *Rise, fall and legacy*: the voice leaps and falls back by half a step. A minor sixth, a major sixth, an octave: each
 //!   leap wants more, and the phrase ends lower than it began.
 //! - *The State*: `STATE`, a chorale that belongs to nobody.
@@ -24,16 +24,13 @@ pub fn all() -> Vec<(&'static str, Make)> {
         ("08-dossie", dossier),
         ("09-posse", inauguration),
         ("10-queda-e-legado", legacy),
-        ("11-tema-ao-piano", piano_theme),
-        ("12-tema-so-piano", piano_alone),
     ]
 }
 
 /// Where to hear each instrument alone: name of the file, track, instrument, first and last bar, loudness.
 pub const SOLOS: &[(&str, &str, &str, f64, f64, f32)] = &[
-    ("01-piano-de-cauda", "02", "piano", 16.0, 22.0, -19.0),
+    ("01-murmurio-no-tema", "01", "hum", 8.0, 14.0, -19.0),
     ("02-violinos", "01", "violins", 30.0, 36.0, -19.0),
-    ("03-violinos-no-tema", "03", "violins", 10.0, 16.0, -19.0),
     ("04-contrabaixos-com-arco", "01", "basses", 24.0, 30.0, -19.0),
     ("05-cordas-curtas", "05", "spiccato", 8.0, 16.0, -19.0),
     ("06-trompas", "01", "horns", 24.0, 30.0, -19.0),
@@ -133,7 +130,7 @@ fn grand(p: &Part) -> Part {
     join(&[sung, other])
 }
 
-/// The voice on the violins, an octave up where it goes under their lowest string: everywhere but in the bars `from` to `to`.
+/// The voice for the hum, an octave up from where it is written: everywhere but in the bars `from` to `to`.
 fn lift(p: &Part, from: f64, to: f64) -> Part {
     p.iter().map(|n| Note { n: if (bar(from)..bar(to)).contains(&n.t) { n.n } else { n.n + 12.0 }, ..*n }).collect()
 }
@@ -247,8 +244,7 @@ fn main_theme() -> Song {
             Stem::new("heart", -25.0, 0.0, 0.25, vec![heart(0.0, 24.0, 0.7), heart(40.0, 50.0, 0.6)]),
             Stem::new("felt", -23.0, 0.0, 0.5, vec![piano]),
             Stem::new("drone", -31.0, 0.0, 0.4, vec![vec![note(0.0, bar(8.0), "D2", 0.7)]]),
-            Stem::new("choir", -20.0, 0.0, 0.6, chorus(&lead)).eq(90.0, 4500.0).swell(&[(bar(8.0), 0.6), (bar(12.0), 0.85), (bar(24.0), 1.0), (end, 0.8), (bar(49.7), 0.05)]),
-            Stem::new("hum", -21.5, 0.0, 0.6, vec![up(&lead, 12)]).eq(120.0, 3500.0).swell(&[(bar(8.0), 0.6), (bar(12.0), 0.85), (bar(24.0), 1.0), (end, 0.8), (bar(49.7), 0.05)]),
+            Stem::new("hum", -20.0, 0.0, 0.6, vec![lift(&lead, 0.0, 0.0)]).eq(120.0, 3500.0).swell(&[(bar(8.0), 0.6), (bar(12.0), 0.85), (bar(24.0), 1.0), (end, 0.8), (bar(49.7), 0.05)]),
             Stem::new("horns", -24.5, 0.0, 0.65, lines(&cut(&h, 8.0, 16.0), 3, 45, 60, 0.5)).eq(80.0, 1800.0),
             Stem::new("bass", -26.0, 0.0, 0.12, vec![ground(&cut(&h, 8.0, 16.0), 28, 0.55)]),
             Stem::new("violins", -23.0, -0.3, 0.5, vec![violins]).eq(200.0, 7000.0),
@@ -264,97 +260,6 @@ fn main_theme() -> Song {
             Stem::new("swell", -31.0, 0.0, 0.4, vec![vec![grow(22.0, 2.0, 0.8), grow(31.0, 1.0, 1.0)]]).eq(300.0, 7000.0),
         ],
     }
-}
-
-const LOOP: &str = "Dm:16 Bbmaj7:16 F:16 C/E:16 Gm:16 Dm/F:16 Ebmaj7:16 A7sus4:8 A7:8";
-/// The leap that falls, four times over four chords: a melody a child could sing back.
-const WISH: &str = "D5:4 Bb5!:4 A5:8 | F5:6 E5:2 D5:8 | C5:4 A5!:4 G5:8 | E5:6 D5:2 C5:8 | D5:4 Bb5!:4 A5:4 G5:4 | A5:4 D6!:8 C6:4 | Bb5:6 A5:2 G5:8 | G5:4 E5:4 F5:4 E5:4";
-
-/// Another main theme, for a piano. A small figure that never stops turning, one melody, and a whole country that joins it
-/// little by little, until only the first three notes are left.
-fn piano_theme() -> Song {
-    let h = [
-        prog("Dm:64", 0.0), prog(LOOP, bar(4.0)), prog(LOOP, bar(12.0)), chords(CHAIN, bar(20.0), 0), chords(CHAIN, bar(28.0), 0), prog(LOOP, bar(36.0)), prog(LOOP, bar(44.0)),
-        prog("Bbmaj7:16 Dm:32", bar(52.0)),
-    ]
-    .concat();
-    let end = bar(55.0);
-    // Inside each bar the figure rises and falls like a breath; the top of the wave is never the first note.
-    let breathe = |p: Part| -> Part {
-        p.iter()
-            .map(|n| {
-                let x = (n.t % B) / B;
-                let wave = 0.80 + 0.26 * (std::f32::consts::PI * (x as f32 * 0.9 + 0.12)).sin();
-                Note { v: n.v * if x == 0.0 { 1.0 } else { wave * 0.92 }, ..*n }
-            })
-            .collect()
-    };
-    let figure = |a: f64, b: f64, lo: i32, pat: &str, v: f32| breathe(pattern(&cut(&h, a, b), 4, lo, lo + 17, 33, pat, 16.0, v));
-    // The melody comes a hair before the hand that follows it, as pianists do.
-    let song = |p: &Part, v: f32| -> Part { phrase(p).iter().map(|n| Note { t: (n.t - 0.07).max(0.0), d: n.d + 3.0, v: n.v * v, ..*n }).collect() };
-    let wish = |b: f64| mel(WISH, bar(b), 0.8, B);
-    // Where the hand stops, the pedal does not.
-    let held = |p: Part| -> Part { p.iter().map(|n| Note { d: n.d + 18.0, ..*n }).collect() };
-    let left = join(&[
-        vec![note(0.0, 34.0, "D2", 0.52), note(0.0, 34.0, "D1", 0.34), note(12.0, 22.0, "A2", 0.30), note(20.0, 14.0, "D3", 0.26), note(24.0, 10.0, "F3", 0.24),
-            note(bar(2.0), 32.5, "D2", 0.48), note(bar(2.0) + 6.0, 26.5, "A2", 0.32), note(bar(2.0) + 12.0, 20.5, "D3", 0.28), note(bar(2.0) + 16.0, 16.5, "F3", 0.28), note(bar(2.0) + 20.0, 12.5, "A3", 0.26), note(bar(2.0) + 24.0, 8.5, "E3", 0.24)],
-        figure(4.0, 12.0, 50, "b...1.2.3...2.1.", 0.40), figure(12.0, 20.0, 50, "b.12 3.21 2.32 1.21", 0.42),
-        figure(20.0, 24.0, 57, "321 321 32 210 210 21", 0.36), figure(24.0, 28.0, 57, "432 432 43 321 321 32", 0.44),
-        figure(28.0, 36.0, 50, "b124 5421 2454 2121", 0.58), figure(36.0, 44.0, 50, "b124 5642 4565 4242", 0.64),
-        figure(44.0, 48.0, 50, "b...1.2.3...2.1.", 0.38), figure(48.0, 52.0, 50, "b...1...2...1...", 0.38),
-        vec![note(bar(52.0), 20.0, "Bb1", 0.36), note(bar(52.0) + 4.0, 14.0, "F2", 0.26), note(bar(52.0) + 8.0, 10.0, "D3", 0.24)],
-        vec![note(bar(53.0), 40.0, "D2", 0.36), note(bar(53.0) + 6.0, 34.0, "A2", 0.22)],
-    ]);
-    let deep = join(&[ground(&cut(&h, 20.0, 28.0), 33, 0.40), ground(&cut(&h, 28.0, 44.0), 26, 0.62), ground(&cut(&h, 28.0, 44.0), 38, 0.40)]);
-    let right = join(&[
-        held(song(&mel("D5:4 Bb5:12 | A5:16 | D5:4 Bb5:4 A5:8 | r:16", 0.0, 0.62, B), 0.9)),
-        song(&wish(4.0), 0.82), song(&wish(12.0), 0.92), song(&up(&wish(12.0), -12), 0.5),
-        song(&mel("D5:4 Bb5:4 A5:8 | F5:6 E5:2 D5:8 | C5:4 A5:4 G5:8 | r:16", bar(44.0), 0.66, B), 0.85), held(song(&mel("D5:4 Bb5:4 A5:8 | r:16 | Bb5:6 A5:2 G5:8 | G5:4 E5:4 C#5:8", bar(48.0), 0.62, B), 0.85)),
-        held(song(&mel("D5:4 A5:12 | r:16 | r:16", bar(52.0), 0.5, B), 0.8)), vec![note(bar(53.0) + 12.0, 28.0, "D5", 0.26)],
-    ]);
-    let bright = join(&[song(&voice_at(28.0, 12, 0.9), 1.0), song(&voice_at(28.0, 0, 0.9), 0.7), song(&wish(36.0), 1.12), song(&up(&wish(36.0), -12), 0.85), song(&up(&wish(36.0), 12), 0.45)]);
-    let choir = up(&wish(36.0), -24);
-    let voices = join(&[voice_at(28.0, -12, 0.75), choir]);
-    let horns = join(&[voice_at(20.0, -12, 0.6), voice_at(28.0, -12, 0.7), up(&mel("A5:16 | F5:8 D5:8 | A5:16 | G5:16 | Bb5:16 | A5:8 D6:8 | G5:8 Bb5:8 | A5:8 C#6:8", bar(36.0), 0.85, B), -12)]);
-    let violins = join(&[above_at(28.0, 0, 0.6), mel("A5:16 | D6:16 | C6:16 | G5:8 C6:8 | D6:16 | F6:16 | D6:16 | D6:8 C#6:8", bar(36.0), 0.85, B)]);
-    let hums = lines(&cut(&h, 12.0, 52.0), 4, 50, 69, 0.6);
-    let drum = join(&[grid(bar(24.0), bar(4.0), "x...............", 33.0, 0.5), grid(bar(28.0), bar(8.0), "X.....x.x.......", 33.0, 0.75), grid(bar(36.0), bar(8.0), "X..x..x.X..x..x.", 33.0, 0.85)]);
-    let timp = hits(&[(27.0, "A2", 0.35), (27.5, "A2", 0.5), (27.75, "A2", 0.65), (28.0, "D2", 0.8), (35.0, "A2", 0.6), (35.5, "A2", 0.8), (35.75, "A2", 0.9), (36.0, "D2", 1.0), (40.0, "G2", 0.8), (43.0, "A2", 0.8), (44.0, "D2", 0.5)], 12.0);
-    // Every four bars lean forward and wait. The wait before the last wave is the longest.
-    let mut tempo = vec![(0.0, 54.0), (bar(3.0), 50.0), (bar(4.0), 60.0)];
-    for (b, fast, wait) in [(8.0, 66.0, 60.0), (12.0, 66.0, 56.0), (16.0, 70.0, 66.0), (20.0, 70.0, 62.0), (24.0, 70.0, 68.0), (28.0, 74.0, 64.0), (32.0, 75.0, 73.0), (36.0, 75.0, 60.0), (40.0, 78.0, 76.0), (44.0, 77.0, 58.0), (48.0, 62.0, 54.0), (52.0, 56.0, 44.0)] {
-        tempo.push((bar(b) - 26.0, fast));
-        tempo.push((bar(b) - 3.0, wait));
-        tempo.push((bar(b) + 4.0, fast));
-    }
-    tempo.push((bar(53.0), 44.0));
-    Song {
-        tempo, swing: STRAIGHT, len: end, loops: false, hall: (3.2, 4200.0, 1.1), lufs: -18.0,
-        stems: vec![
-            Stem::new("close", -20.0, 0.10, 0.34, vec![right]),
-            Stem::new("close", -22.0, -0.10, 0.30, vec![left]).eq(40.0, 0.0),
-            Stem::new("close", -24.5, 0.0, 0.30, vec![deep]),
-            Stem::new("piano", -19.0, 0.05, 0.38, vec![bright]).eq(70.0, 0.0),
-            Stem::new("hum", -25.0, 0.0, 0.7, hums).eq(110.0, 3000.0)
-                .swell(&[(bar(12.0), 0.05), (bar(16.0), 0.5), (bar(20.0), 0.6), (bar(27.0), 0.9), (bar(36.0), 1.0), (bar(43.0), 1.0), (bar(45.0), 0.4), (bar(52.0), 0.02)]),
-            Stem::new("horns", -23.0, 0.2, 0.6, vec![horns]).eq(80.0, 3000.0).swell(&[(bar(20.0), 0.55), (bar(28.0), 0.75), (bar(36.0), 1.0)]),
-            Stem::new("choir", -21.0, 0.0, 0.65, chorus(&voices)).eq(100.0, 4500.0).swell(&[(bar(28.0), 0.5), (bar(35.0), 0.8), (bar(36.0), 1.0)]),
-            Stem::new("violins", -25.5, -0.25, 0.6, vec![violins]).eq(250.0, 6000.0).swell(&[(bar(28.0), 0.5), (bar(36.0), 1.0), (bar(43.0), 1.0), (bar(44.0), 0.6)]),
-            Stem::new("basses", -25.0, 0.0, 0.3, vec![ground(&cut(&h, 28.0, 44.0), 28, 0.8)]).swell(&[(bar(28.0), 0.6), (bar(36.0), 1.0)]),
-            Stem::new("heart", -28.0, 0.0, 0.25, vec![heart(12.0, 28.0, 0.7), heart(44.0, 53.0, 0.5)]),
-            Stem::new("surdo", -25.0, 0.0, 0.3, vec![drum]),
-            Stem::new("timpani", -25.0, 0.1, 0.45, vec![timp]),
-            Stem::new("swell", -31.0, 0.0, 0.4, vec![vec![grow(26.0, 2.0, 0.6), grow(34.0, 2.0, 1.0)]]).eq(300.0, 7000.0),
-        ],
-    }
-}
-
-/// The same, with nobody else in the room.
-fn piano_alone() -> Song {
-    let mut s = piano_theme();
-    s.stems.retain(|x| matches!(x.inst, "close" | "piano"));
-    s.lufs = -20.0;
-    s
 }
 
 /// The map. Night over the planet; every link of the chain takes two bars, and the days pass.
@@ -382,8 +287,8 @@ fn world() -> Song {
             Stem::new("drone", -27.0, 0.0, 0.4, vec![ground(&h, 33, 0.7)]),
             Stem::new("felt", -23.0, 0.05, 0.65, vec![piano]),
             Stem::new("horns", -27.0, 0.3, 0.8, vec![horn]).eq(80.0, 2500.0),
-            Stem::new("piano", -23.0, 0.0, 0.6, vec![grand(&lead)]),
-            Stem::new("violins", -24.0, -0.2, 0.6, vec![lift(&lead, 0.0, 0.0)]).eq(200.0, 6000.0),
+            Stem::new("horns", -26.0, 0.0, 0.7, lines(&cut(&h, 16.0, 32.0), 3, 45, 60, 0.5)).eq(80.0, 1800.0),
+            Stem::new("hum", -22.0, 0.0, 0.6, vec![lift(&lead, 0.0, 0.0)]).eq(120.0, 3500.0),
             Stem::new("bass", -24.5, 0.0, 0.1, vec![throb(&h, 28, "x.......x.......", 5.0, 0.5)]),
             Stem::new("heart", -28.0, 0.0, 0.3, vec![heart(0.0, 32.0, 0.6)]),
             Stem::new("tick", -42.0, 0.3, 0.5, vec![clock(0.0, 32.0, "x.......o.......", 0.5)]),
@@ -403,7 +308,7 @@ fn first_term() -> Song {
         mel("D5:4 Bb5:8 A5:4 | F5:12 E5:4 | D5:4 B5:8 A5:4 | r:16 | r:16 | r:16 | r:16 | r:16", bar(26.0), 0.36, B), vec![note(bar(34.0), 30.0, "D2", 0.4), note(bar(34.0) + 1.0, 30.0, "A2", 0.3)]]);
     let lead = join(&[voice_at(10.0, -12, 0.8), state_at(18.0, -12, 0.75),
         mel("r:16 | r:16 | r:16 | D4:6 C4:2 A3:8 | D3:4 D4:8 C4:4 | Bb3:12 A3:4 | G3:6 Bb3:6 A3:4 | G3:4 E3:4 C#3:8", bar(26.0), 0.7, B), vec![note(bar(34.0), 26.0, "D3", 0.55)]]);
-    let pads = lines(&cut(&h, 10.0, 34.0), 4, 55, 75, 0.55);
+    let pads = lines(&cut(&h, 10.0, 34.0), 3, 45, 60, 0.55);
     let end = bar(34.0);
     Song {
         tempo: vec![(0.0, 60.0), (bar(2.0), 64.0), (bar(9.0), 62.0), (bar(10.0), 66.0), (bar(24.0), 68.0), (bar(26.0), 60.0), (bar(33.0), 54.0), (end, 48.0)],
@@ -411,9 +316,8 @@ fn first_term() -> Song {
         stems: vec![
             Stem::new("nylon", -23.0, -0.25, 0.3, vec![guitar]).eq(60.0, 5000.0),
             Stem::new("felt", -21.5, 0.15, 0.4, vec![piano]),
-            Stem::new("piano", -21.5, 0.0, 0.42, vec![grand(&lead)]).swell(&[(bar(10.0), 0.7), (bar(18.0), 0.9), (bar(24.0), 1.0), (bar(29.0), 0.8), (end, 0.7), (bar(35.6), 0.05)]),
-            Stem::new("violins", -23.0, -0.2, 0.42, vec![lift(&lead, 0.0, 0.0)]).eq(200.0, 6000.0).swell(&[(bar(10.0), 0.7), (bar(18.0), 0.9), (bar(24.0), 1.0), (bar(29.0), 0.8), (end, 0.7), (bar(35.6), 0.05)]),
-            Stem::new("violins", -28.0, 0.1, 0.6, pads).eq(180.0, 3000.0).swell(&[(bar(10.0), 0.1), (bar(14.0), 0.5), (bar(18.0), 0.8), (bar(25.0), 1.0), (bar(27.0), 0.5), (bar(34.0), 0.1)]),
+            Stem::new("hum", -20.5, 0.0, 0.6, vec![lift(&lead, 0.0, 0.0)]).eq(120.0, 3500.0).swell(&[(bar(10.0), 0.7), (bar(18.0), 0.9), (bar(24.0), 1.0), (bar(29.0), 0.8), (end, 0.7), (bar(35.6), 0.05)]),
+            Stem::new("horns", -26.5, 0.0, 0.65, pads).eq(80.0, 1800.0).swell(&[(bar(10.0), 0.1), (bar(14.0), 0.5), (bar(18.0), 0.8), (bar(25.0), 1.0), (bar(27.0), 0.5), (bar(34.0), 0.1)]),
             Stem::new("basses", -27.0, 0.0, 0.3, vec![ground(&cut(&h, 18.0, 34.0), 28, 0.7)]).swell(&[(bar(18.0), 0.6), (bar(25.0), 1.0), (bar(34.0), 0.4)]),
             Stem::new("heart", -29.0, 0.0, 0.3, vec![heart(10.0, 34.0, 0.55)]),
         ],
@@ -435,17 +339,16 @@ fn cabinet() -> Song {
     let lead = join(&[up(&mel("r:16 | A4:12 G4:4 | r:16 | F4:12 E4:4 | r:16 | D4:12 C4:4 | Bb3:8 D4:8 | C#4:16", bar(8.0), 0.6, B), -12), voice_at(24.0, -12, 0.75)]);
     let horns = state_at(16.0, -12, 0.55);
     let violins = join(&[mel("r:16 | r:16 | r:16 | A5:16 | r:16 | Bb5:16 | r:16 | A5:8 G5:8", bar(16.0), 0.4, B), above_at(24.0, 0, 0.55)]);
-    let pads = lines(&cut(&h, 8.0, 40.0), 4, 55, 74, 0.6);
+    let pads = lines(&cut(&h, 8.0, 40.0), 3, 45, 60, 0.6);
     Song {
         tempo: vec![(0.0, 80.0)], swing: STRAIGHT, len, loops: true, hall: (2.0, 3400.0, 0.9), lufs: -19.5,
         stems: vec![
             Stem::new("spiccato", -23.0, -0.15, 0.25, vec![ost]).eq(60.0, 3800.0),
             Stem::new("felt", -22.5, 0.12, 0.4, vec![piano]),
-            Stem::new("piano", -22.5, 0.0, 0.4, vec![grand(&lead)]),
-            Stem::new("violins", -24.0, -0.2, 0.4, vec![lift(&lead, 0.0, 0.0)]).eq(200.0, 6000.0),
+            Stem::new("hum", -21.5, 0.0, 0.6, vec![lift(&lead, 0.0, 0.0)]).eq(120.0, 3500.0),
             Stem::new("horns", -24.5, 0.25, 0.5, vec![horns]).eq(80.0, 2500.0),
             Stem::new("violins", -28.0, -0.3, 0.6, vec![violins]).eq(250.0, 5000.0),
-            Stem::new("violins", -28.5, 0.15, 0.55, pads).eq(180.0, 2800.0).swell(&[(bar(8.0), 0.15), (bar(12.0), 0.6), (bar(24.0), 1.0), (bar(32.0), 0.8), (bar(39.5), 0.05)]),
+            Stem::new("horns", -27.0, 0.0, 0.65, pads).eq(80.0, 1800.0).swell(&[(bar(8.0), 0.15), (bar(12.0), 0.6), (bar(24.0), 1.0), (bar(32.0), 0.8), (bar(39.5), 0.05)]),
             Stem::new("bass", -22.5, 0.0, 0.1, vec![throb(&h, 28, "x.....x.........", 3.0, 0.6)]),
             Stem::new("tick", -37.0, 0.35, 0.3, vec![clock(0.0, 40.0, "x...o...x...o...", 0.6)]),
             Stem::new("heart", -28.0, 0.0, 0.2, vec![heart(8.0, 40.0, 0.6)]),
@@ -463,7 +366,7 @@ fn campaign() -> Song {
     let violins = join(&[state_at(16.0, 0, 0.75), above_at(32.0, 0, 0.85), state_at(40.0, 12, 0.95)]);
     let lead = join(&[state_at(16.0, -12, 0.7), voice_at(24.0, -12, 0.8), voice_at(32.0, 0, 0.85)]);
     let brass = lines(&cut(&h, 40.0, 48.0), 3, 43, 60, 0.8);
-    let pads = lines(&h, 4, 55, 74, 0.65);
+    let pads = lines(&h, 3, 45, 60, 0.65);
     let choir = lines(&cut(&h, 40.0, 48.0), 4, 53, 72, 0.75);
     let surdo = join(&[grid(0.0, bar(8.0), "x.....x.X.....x.", 33.0, 0.7), grid(bar(8.0), bar(16.0), "x..x..x.X..x..x.", 33.0, 0.8), grid(bar(24.0), bar(8.0), "x...............", 33.0, 0.6), grid(bar(32.0), bar(16.0), "X..x..x.X..x..x.", 33.0, 0.95)]);
     let taiko = join(&[grid(bar(16.0), bar(8.0), "X.....x...x.....", 38.0, 0.65), grid(bar(30.0), bar(2.0), "x...x...x.x.xxxx", 38.0, 0.6), grid(bar(32.0), bar(16.0), "X..x..x...x.x...", 38.0, 0.9)]);
@@ -476,11 +379,10 @@ fn campaign() -> Song {
             Stem::new("spiccato", -28.0, 0.35, 0.35, vec![high]).eq(180.0, 5500.0),
             Stem::new("horns", -20.5, 0.25, 0.5, vec![horns]).eq(80.0, 0.0),
             Stem::new("violins", -22.0, -0.3, 0.45, vec![violins]).eq(180.0, 7000.0),
-            Stem::new("piano", -22.5, 0.0, 0.4, vec![grand(&lead)]),
-            Stem::new("violins", -22.5, -0.2, 0.38, vec![lift(&lead, 32.0, 40.0)]).eq(200.0, 6000.0),
+            Stem::new("hum", -21.5, 0.0, 0.6, vec![lift(&lead, 32.0, 40.0)]).eq(120.0, 3500.0),
             Stem::new("trombones", -24.0, 0.2, 0.4, brass).eq(60.0, 0.0),
             Stem::new("choir", -26.0, 0.0, 0.65, choir).eq(180.0, 5000.0),
-            Stem::new("violins", -27.5, 0.1, 0.5, pads).eq(180.0, 3500.0).swell(&[(0.0, 0.4), (bar(8.0), 0.6), (bar(23.0), 0.9), (bar(25.0), 0.5), (bar(32.0), 1.0), (bar(47.0), 1.0), (len, 0.5)]),
+            Stem::new("horns", -26.0, 0.0, 0.65, pads).eq(80.0, 1800.0).swell(&[(0.0, 0.4), (bar(8.0), 0.6), (bar(23.0), 0.9), (bar(25.0), 0.5), (bar(32.0), 1.0), (bar(47.0), 1.0), (len, 0.5)]),
             Stem::new("basses", -24.0, 0.0, 0.25, vec![ground(&h, 28, 0.8)]).swell(&[(0.0, 0.6), (bar(16.0), 0.9), (bar(25.0), 0.5), (bar(32.0), 1.0), (len, 0.8)]),
             Stem::new("surdo", -22.0, 0.0, 0.2, vec![surdo]),
             Stem::new("taiko", -24.0, 0.0, 0.3, vec![taiko]),
@@ -506,7 +408,7 @@ fn election() -> Song {
     let lead = join(&[voice_at(8.0, -12, 0.65), state_at(16.0, -12, 0.7), voice_at(24.0, 2, 0.85), mel("D3:4 Bb3:8 A3:4 | r:16 | r:16 | r:16 | D3:4 Bb3:8 A3:4 | r:16 | r:16 | r:16", bar(40.0), 0.6, B)]);
     let horns = join(&[state_at(16.0, -12, 0.6), voice_at(24.0, -10, 0.85), state_at(32.0, 2, 0.95)]);
     let violins = join(&[mel("A5:16 | A5:16 | G5:16 | A5:16 | A5:16 | Bb5:16 | Bb5:16 | A5:16", bar(16.0), 0.5, B), above_at(24.0, 2, 0.85), state_at(32.0, 14, 0.95), mel("A5:16 | Bb5:16 | A5:16 | Bb5:16 | A5:16 | Bb5:16 | D6:16 | C#6:16", bar(40.0), 0.42, B)]);
-    let pads = lines(&h, 4, 55, 74, 0.65);
+    let pads = lines(&h, 3, 45, 60, 0.65);
     let brass = lines(&cut(&h, 32.0, 40.0), 3, 43, 60, 0.85);
     let taiko = join(&[grid(bar(16.0), bar(8.0), "X...............", 33.0, 0.7), grid(bar(24.0), bar(8.0), "X.......x.......", 33.0, 0.85), grid(bar(32.0), bar(8.0), "X..x..x.X..x..xx", 33.0, 0.95), hits(&[(40.0, "A1", 0.9)], 16.0)]);
     let timp = hits(&[(23.0, "A2", 0.6), (23.5, "A2", 0.75), (23.75, "A2", 0.85), (24.0, "E2", 1.0), (31.0, "B2", 0.8), (31.5, "B2", 0.9), (32.0, "C3", 1.0), (36.0, "A2", 0.9), (39.0, "B2", 0.9), (39.5, "B2", 1.0)], 10.0);
@@ -517,11 +419,10 @@ fn election() -> Song {
             Stem::new("bass", -22.0, 0.0, 0.1, vec![throb(&cut(&h, 0.0, 16.0), 28, "x...x...x...x...", 2.0, 0.5), throb(&cut(&h, 16.0, 40.0), 28, "x.x.x.x.x.x.x.x.", 1.5, 0.62), throb(&cut(&h, 40.0, 48.0), 28, "x...x...x...x...", 2.0, 0.5)]),
             Stem::new("spiccato", -22.0, -0.15, 0.28, vec![ost]).eq(60.0, 5000.0).swell(&[(0.0, 0.6), (bar(16.0), 0.75), (bar(32.0), 1.0), (bar(40.0), 0.7), (len, 0.6)]),
             Stem::new("felt", -23.5, 0.15, 0.45, vec![piano]),
-            Stem::new("piano", -22.0, 0.0, 0.42, vec![grand(&lead)]),
-            Stem::new("violins", -23.0, -0.2, 0.42, vec![lift(&lead, 24.0, 32.0)]).eq(200.0, 6000.0),
+            Stem::new("hum", -21.0, 0.0, 0.6, vec![lift(&lead, 24.0, 32.0)]).eq(120.0, 3500.0),
             Stem::new("horns", -21.0, 0.25, 0.5, vec![horns]).eq(80.0, 0.0),
             Stem::new("violins", -23.0, -0.3, 0.5, vec![violins]).eq(220.0, 6500.0),
-            Stem::new("violins", -27.0, 0.1, 0.5, pads).eq(180.0, 3500.0).swell(&[(0.0, 0.3), (bar(16.0), 0.6), (bar(32.0), 1.0), (bar(40.0), 0.9), (bar(42.0), 0.5), (len, 0.3)]),
+            Stem::new("horns", -25.5, 0.0, 0.65, pads).eq(80.0, 1800.0).swell(&[(0.0, 0.3), (bar(16.0), 0.6), (bar(32.0), 1.0), (bar(40.0), 0.9), (bar(42.0), 0.5), (len, 0.3)]),
             Stem::new("trombones", -23.5, 0.2, 0.42, brass).eq(60.0, 0.0),
             Stem::new("basses", -24.0, 0.0, 0.25, vec![ground(&h, 28, 0.8)]).swell(&[(0.0, 0.4), (bar(16.0), 0.7), (bar(32.0), 1.0), (bar(42.0), 0.6), (len, 0.4)]),
             Stem::new("taiko", -24.0, 0.0, 0.35, vec![taiko]),
@@ -554,13 +455,12 @@ fn crisis() -> Song {
         stems: vec![
             Stem::new("tick", -35.0, 0.3, 0.4, vec![clock(0.0, 40.0, "x...x...x...x...", 0.6)]),
             Stem::new("drone", -24.0, 0.0, 0.35, vec![drone]),
-            Stem::new("piano", -21.5, 0.0, 0.48, vec![grand(&lead)]),
-            Stem::new("violins", -22.5, -0.2, 0.48, vec![lift(&lead, 16.0, 24.0)]).eq(200.0, 6000.0),
+            Stem::new("hum", -20.5, 0.0, 0.6, vec![lift(&lead, 16.0, 24.0)]).eq(120.0, 3500.0),
             Stem::new("spiccato", -22.0, 0.15, 0.3, vec![ost]).eq(50.0, 5000.0),
             Stem::new("trombones", -21.5, 0.2, 0.42, bones).eq(40.0, 0.0),
             Stem::new("horns", -20.5, -0.2, 0.5, vec![horns]).eq(80.0, 0.0),
             Stem::new("violins", -25.0, -0.25, 0.6, vec![violins]).eq(220.0, 6500.0).swell(&[(0.0, 0.5), (bar(8.0), 0.6), (bar(16.0), 0.8), (bar(24.0), 1.0), (bar(31.9), 1.0), (bar(33.0), 0.5), (len, 0.5)]),
-            Stem::new("violins", -27.5, 0.1, 0.6, lines(&h, 4, 55, 74, 0.65)).eq(180.0, 3000.0).swell(&[(0.0, 0.4), (bar(8.0), 0.5), (bar(16.0), 0.8), (bar(24.0), 1.0), (bar(31.0), 1.0), (bar(33.0), 0.5), (len, 0.4)]),
+            Stem::new("horns", -26.0, 0.0, 0.65, lines(&h, 3, 45, 60, 0.65)).eq(80.0, 1800.0).swell(&[(0.0, 0.4), (bar(8.0), 0.5), (bar(16.0), 0.8), (bar(24.0), 1.0), (bar(31.0), 1.0), (bar(33.0), 0.5), (len, 0.4)]),
             Stem::new("felt", -23.0, 0.0, 0.7, vec![piano]),
             Stem::new("taiko", -22.0, 0.0, 0.4, vec![taiko]),
             Stem::new("swell", -30.0, 0.0, 0.4, vec![vec![grow(6.0, 2.0, 0.5), grow(14.0, 2.0, 0.8), grow(23.0, 1.0, 0.9)]]).eq(300.0, 7000.0),
@@ -589,11 +489,10 @@ fn dossier() -> Song {
         stems: vec![
             Stem::new("felt", -21.5, 0.1, 0.5, vec![piano]),
             Stem::new("rhodes", -26.0, -0.05, 0.35, vec![keys]).eq(70.0, 1800.0),
-            Stem::new("piano", -21.5, 0.0, 0.42, vec![grand(&lead)]),
-            Stem::new("violins", -23.5, -0.2, 0.42, vec![lift(&lead, 0.0, 0.0)]).eq(200.0, 6000.0),
+            Stem::new("hum", -20.5, 0.0, 0.6, vec![lift(&lead, 0.0, 0.0)]).eq(120.0, 3500.0),
             Stem::new("horns", -25.0, 0.25, 0.65, vec![horn]).eq(70.0, 2000.0),
             Stem::new("violins", -31.0, -0.25, 0.8, vec![violins]).eq(250.0, 4500.0),
-            Stem::new("violins", -29.5, 0.1, 0.6, lines(&cut(&h, 8.0, 32.0), 4, 55, 74, 0.6)).eq(180.0, 2400.0).swell(&[(bar(8.0), 0.1), (bar(12.0), 0.6), (bar(23.0), 1.0), (bar(26.0), 0.7), (bar(31.6), 0.05)]),
+            Stem::new("horns", -28.0, 0.0, 0.65, lines(&cut(&h, 8.0, 32.0), 3, 45, 60, 0.6)).eq(80.0, 1800.0).swell(&[(bar(8.0), 0.1), (bar(12.0), 0.6), (bar(23.0), 1.0), (bar(26.0), 0.7), (bar(31.6), 0.05)]),
             Stem::new("bass", -23.0, 0.0, 0.12, vec![bass]),
             Stem::new("tick", -40.0, 0.35, 0.4, vec![clock(0.0, 32.0, "x...o...x...o...", 0.5)]),
             Stem::new("heart", -28.0, 0.0, 0.25, vec![heart(8.0, 32.0, 0.6)]),
@@ -605,10 +504,10 @@ fn dossier() -> Song {
 fn inauguration() -> Song {
     let h = [chords("D5:32 D5:32", 0.0, 0), turns(&[('s', 0), ('c', 0), ('s', 0)], bar(4.0))].concat();
     let end = bar(28.0);
-    let horns = join(&[state_at(4.0, -12, 0.7), voice_at(12.0, 0, 0.75), state_at(20.0, 0, 0.95)]);
+    let horns = join(&[state_at(4.0, -12, 0.7), state_at(20.0, 0, 0.95)]);
     let bones = lines(&cut(&h, 4.0, 28.0), 3, 43, 60, 0.7);
     let violins = join(&[above_at(12.0, 0, 0.45), state_at(20.0, 12, 0.95)]);
-    let lead = state_at(20.0, -12, 0.85);
+    let lead = join(&[voice_at(12.0, -12, 0.75), state_at(20.0, -12, 0.85)]);
     let word = mel("D3:4 Bb3:8 A3:4 | F3:12 E3:4 | D3:16 | r:16", end, 0.62, B);
     let choir = lines(&cut(&h, 12.0, 28.0), 4, 53, 72, 0.75);
     let snare = join(&[grid(0.0, bar(12.0), "x..o..o.x..ooooo", 60.0, 0.5), grid(bar(20.0), bar(8.0), "x..o..o.x..ooooo", 60.0, 0.65)]);
@@ -625,8 +524,9 @@ fn inauguration() -> Song {
             Stem::new("trombones", -22.5, 0.2, 0.5, bones).eq(50.0, 0.0).swell(&[(bar(4.0), 0.65), (bar(12.0), 0.45), (bar(19.0), 0.6), (bar(20.0), 1.0)]),
             Stem::new("trombones", -26.0, 0.0, 0.5, fifth),
             Stem::new("violins", -21.0, -0.3, 0.5, vec![violins]).eq(200.0, 7000.0),
-            Stem::new("piano", -21.0, 0.0, 0.55, vec![grand(&lead), grand(&word)]),
-            Stem::new("violins", -22.0, -0.2, 0.45, vec![lift(&lead, 0.0, 0.0)]).eq(200.0, 6000.0),
+            Stem::new("felt", -21.0, 0.0, 0.55, vec![grand(&word)]),
+            Stem::new("horns", -24.5, 0.0, 0.7, lines(&cut(&h, 12.0, 20.0), 3, 45, 60, 0.5)).eq(80.0, 1800.0),
+            Stem::new("hum", -20.5, 0.0, 0.6, vec![lift(&lead, 0.0, 0.0)]).eq(120.0, 3500.0),
             Stem::new("choir", -24.0, 0.0, 0.7, choir).eq(150.0, 5000.0).swell(&[(bar(12.0), 0.4), (bar(19.0), 0.7), (bar(20.0), 1.0)]),
             Stem::new("basses", -23.0, 0.0, 0.3, vec![join(&[ground(&cut(&h, 4.0, 28.0), 28, 0.8), last])]).swell(&[(bar(4.0), 0.6), (bar(12.0), 0.6), (bar(20.0), 1.0), (bar(28.0), 0.8), (bar(31.6), 0.05)]),
             Stem::new("snare", -32.0, 0.1, 0.6, vec![snare]).eq(120.0, 3500.0),
@@ -654,7 +554,7 @@ fn legacy() -> Song {
         vec![note(end, 30.0, "D2", 0.4), note(end + 8.0, 24.0, "D4", 0.3), note(end + 16.0, 20.0, "D5", 0.24)],
     ]);
     let lead = join(&[voice_at(9.0, -12, 0.8), state_at(17.0, -12, 0.8), mel("r:16 | r:16 | r:16 | D4:6 C4:2 A3:8 | r:16 | Bb3:12 A3:4 | G3:6 Bb3:6 A3:4 | G3:4 E3:4 C#3:8", bar(25.0), 0.62, B), vec![note(end, 22.0, "D3", 0.5)]]);
-    let pads = lines(&cut(&h, 9.0, 33.0), 4, 55, 74, 0.55);
+    let pads = lines(&cut(&h, 9.0, 33.0), 3, 45, 60, 0.55);
     // A hand that breathes: every phrase leans forward and waits at its end.
     let mut tempo = vec![(0.0, 54.0)];
     for p in 1..9 {
@@ -668,9 +568,8 @@ fn legacy() -> Song {
         tempo, swing: STRAIGHT, len: bar(35.0), loops: false, hall: (3.6, 3200.0, 1.15), lufs: -20.0,
         stems: vec![
             Stem::new("felt", -20.5, 0.0, 0.42, vec![piano]),
-            Stem::new("piano", -21.0, 0.0, 0.48, vec![grand(&lead)]).swell(&[(bar(9.0), 0.6), (bar(17.0), 0.9), (bar(23.0), 1.0), (bar(28.0), 0.75), (end, 0.6), (bar(34.4), 0.05)]),
-            Stem::new("violins", -23.0, -0.2, 0.48, vec![lift(&lead, 0.0, 0.0)]).eq(200.0, 6000.0).swell(&[(bar(9.0), 0.6), (bar(17.0), 0.9), (bar(23.0), 1.0), (bar(28.0), 0.75), (end, 0.6), (bar(34.4), 0.05)]),
-            Stem::new("violins", -27.5, 0.1, 0.65, pads).eq(180.0, 2800.0).swell(&[(bar(9.0), 0.05), (bar(13.0), 0.5), (bar(17.0), 0.7), (bar(23.0), 1.0), (bar(26.0), 0.5), (end, 0.05)]),
+            Stem::new("hum", -20.0, 0.0, 0.6, vec![lift(&lead, 0.0, 0.0)]).eq(120.0, 3500.0).swell(&[(bar(9.0), 0.6), (bar(17.0), 0.9), (bar(23.0), 1.0), (bar(28.0), 0.75), (end, 0.6), (bar(34.4), 0.05)]),
+            Stem::new("horns", -26.0, 0.0, 0.65, pads).eq(80.0, 1800.0).swell(&[(bar(9.0), 0.05), (bar(13.0), 0.5), (bar(17.0), 0.7), (bar(23.0), 1.0), (bar(26.0), 0.5), (end, 0.05)]),
             Stem::new("basses", -26.0, 0.0, 0.35, vec![ground(&cut(&h, 17.0, 25.0), 28, 0.7)]).swell(&[(bar(17.0), 0.5), (bar(23.0), 1.0), (bar(25.0), 0.4)]),
             Stem::new("hum", -28.0, 0.0, 0.8, lines(&cut(&h, 17.0, 25.0), 3, 53, 69, 0.6)).eq(120.0, 3000.0).swell(&[(bar(17.0), 0.2), (bar(22.0), 1.0), (bar(25.0), 0.3)]),
         ],
