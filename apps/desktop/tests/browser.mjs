@@ -65,9 +65,9 @@ export async function ask(address, name, question = {}) {
   return answer.json();
 }
 
-/** A game with a character from Campos dos Goytacazes, two years old, the same in every test. It begins after the vote, in office. */
+/** A game with a character from Campos dos Goytacazes, two years old, the same in every test: in office, and asking for votes again. */
 async function play(address, office) {
-  const start = Date.UTC(2027, 1, 1) / 864e5;
+  const start = Date.UTC(2028, 7, 1) / 864e5;
   const { traits } = await ask(address, "invent", { country: 30, number: 3, female: true });
   const player = {
     given: "Marina",
@@ -84,6 +84,8 @@ async function play(address, office) {
     await ask(address, "clock", { advance: "year" });
     while ((await ask(address, "pulse")).advancing) await new Promise((done) => setTimeout(done, 50));
   }
+  await ask(address, "step", { do: "run", office });
+  await ask(address, "step", { do: "press" });
 }
 
 export async function start({ game = false, office = process.env.OFFICE ?? "head" } = {}) {

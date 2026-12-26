@@ -1028,11 +1028,13 @@ fn drift(scene: &View<'_>, race: &mut Race) {
     let richest = race.candidates.iter().map(|one| one.money).max().unwrap_or(1).max(1);
     for (at, one) in race.candidates.iter_mut().enumerate().filter(|(at, _)| Some(*at as u8) != you) {
         let mut random = scene.random(stream::RACES, number << 5 | at as u32 | 1 << 27);
-        let money = part(sp_core::ratio(one.money, richest), 4);
+        let money = part(sp_core::ratio(one.money, richest), 2);
         let general = i64::from(random.below(9)) - 4 + money;
         for push in &mut one.push {
             let points = general + i64::from(random.below(7)) - 3;
-            raise(push, points, 70);
+            raise(push, points, 60);
+            // What was said weeks ago fades, as for everybody.
+            *push = (i64::from(*push) * 93 / 100) as i16;
         }
         one.fame = (one.fame + 6).min(900);
     }

@@ -66,13 +66,29 @@ Everything below can be read about any country. The buttons appear when your off
 | *Crisis room* | Decide before the date. The options are the ones your office can use |
 | *State* and *City hall* | Local taxes and rules, talks with the capital, your team, what people ask today |
 | *City council* | Bills, requests, and contracts to inspect |
-| **Politics**, *Parties* | Who is strong, what they defend and who could work together |
+| **Politics**, *Parties* | Who is strong, what they defend and who could work together; join, lead or leave one |
 | **Statistics**, *My decisions* | What you expected and what happened |
 
 Acting takes **political strength**. It comes back every month, faster when people approve you. *Summary of the month* opens after a month passes, and
 from *My decisions*. The [government guide](government-guide.md) explains how votes, laws and ministers work.
 
-Your office ends when somebody else takes it. You cannot run for one yet.
+## Winning an office
+
+1. **Be known.** *Work and career* shows each office, the reputation it asks for and where people know you. Movements, the press and small offices
+   make you known.
+2. **Have a party.** In *Parties*, join one that thinks like you, run for its leadership, or found your own with signatures.
+3. **Run.** The button in *Work and career* works from 300 to 12 days before the vote.
+4. **Campaign.** Choose a tone, a team, a running mate, promises, the week and where money goes. *Electorate* says who votes for you and why.
+5. **Answer.** On the day of a debate the game tells you. Attacks excite who is with you, and can be checked.
+6. **Count.** *Count* shows the vote, place by place. With a second round, ask who is out for support.
+7. **Prepare.** Between the vote and the first day, *Transition* has your future team and your first laws.
+
+An office ends when its term ends and you do not win another one. Losing is not the end: a page shows what you still have, and the ways to go on.
+
+## Movements and reports
+
+*Movements* shows what people organize for, with a reason from 0 to 100. *Reports*, in **Statistics**, compares up to four countries, says where yours
+stands in the world, and compares governments. The numbers can be copied to a spreadsheet.
 
 ## News and history
 

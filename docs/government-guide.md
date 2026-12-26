@@ -57,7 +57,7 @@ screen never says that the decision was the only cause.
 
 ## Limits of today
 
-- Nobody can run for an office yet: that is phase 6. Until then a character may begin in one.
+- Running for an office is in the [elections guide](elections-guide.md).
 - Courts do not judge a law yet. The risk on the screen is the one of the rule, and is not drawn against anything (phase 9).
 - Regional assemblies and town councils exist only where the player works. The others decide by the approval of who governs.
 - Kinds of bodies other than ministries (agencies, state companies, foundations) count inside the ministry they answer to.

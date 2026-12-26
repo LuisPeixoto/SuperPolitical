@@ -229,6 +229,7 @@
               />
               <SegmentedBar
                 label={m.estimate}
+                showLabels
                 parts={[
                   ...one.moves.to.map(([at, part]) => ({
                     value: part,

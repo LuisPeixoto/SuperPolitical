@@ -1,6 +1,7 @@
 <script lang="ts">
   import BarChart from "../charts/BarChart.svelte";
   import { ask } from "../engine/client.ts";
+  import type { ElectorateDetails } from "../engine/elections.ts";
   import { follow } from "../engine/follow.ts";
   import type { EventInfo, IndicatorName, LayerName, SocialIndicator, SocietyDetails } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
@@ -25,6 +26,17 @@
     void game.month;
     const id = game.subject;
     followEvents(String(id), () => ask("events", { kind: "country", id, limit: 5, only: ["society"] }));
+  });
+  /** How many of each group would go to vote today (SOC-12). */
+  let voters = $state.raw<ElectorateDetails["turnout"]>([]);
+  const followVoters = follow<ElectorateDetails>(
+    (found) => (voters = found.turnout),
+    () => (voters = []),
+  );
+  $effect(() => {
+    void game.month;
+    const country = game.subject;
+    followVoters(String(country), () => ask("electorate", { country, by: "work" }));
   });
   const names: { name: SocialIndicator; opens?: IndicatorName }[] = [
     { name: "people", opens: "people" },
@@ -156,6 +168,12 @@
               text={f.percent(data.divided)}
               tone={data.divided > 30 ? "critical" : "warning"}
             />
+            {#if voters.length}
+              <CardTitle title={i18n.m.votes.voice.turnout} note={i18n.m.votes.voice.note} small />
+              {#each voters as one (one.crowd)}
+                <Meter small label={lists.groups[one.crowd]!} value={one.turnout} text={f.percent(one.turnout)} />
+              {/each}
+            {/if}
           </Card>
         </div>
       </div>

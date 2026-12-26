@@ -45,11 +45,12 @@
 {#if !power.rules || !me}
   <div class="alone"><Loading lines={6} /></div>
 {:else if !fall}
-  <div class="alone">
+  <main class="alone">
+    <h1 class="t-title">{i18n.m.votes.career.title}</h1>
     <EmptyState title={i18n.m.votes.career.none} text="" icon="character">
       <Button href="#/career">{i18n.m.votes.race.nav.career}</Button>
     </EmptyState>
-  </div>
+  </main>
 {:else}
   {const last = $derived(vote?.rounds.at(-1))}
   {const mine = $derived(last && vote?.you !== null ? last.runners.indexOf(vote!.you!) : -1)}
@@ -61,7 +62,7 @@
       </div>
       <div class="words">
         <span class="t-base muted">{date(fall.day)}</span>
-        <h1 class="t-hero">{m.titles[fall.kind]}</h1>
+        <h1 class="t-display">{m.titles[fall.kind]}</h1>
         <p class="t-lead">
           {fill(m.office, { office: officeOf(fall.seat, true, me.person.female), place: game.name(fall.place) })}
         </p>
@@ -73,6 +74,7 @@
           <CardTitle title={m.vote} />
           <SegmentedBar
             label={m.vote}
+            showLabels
             parts={[
               {
                 value: last.shares[best]!,
@@ -179,7 +181,7 @@
     padding: var(--page-padding);
   }
 
-  main {
+  main:not(.alone) {
     height: 100%;
     min-width: 0;
     display: grid;

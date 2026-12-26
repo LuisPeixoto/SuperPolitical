@@ -64,7 +64,9 @@
       data.movements.find((one) => one.led) ??
       data.movements[0],
   )}
-  {const crowd = $derived(data.crowds.find((one) => String(one.region) === region) ?? data.crowds[0])}
+  {const crowd = $derived(
+    data.crowds.find((one) => String(one.region) === region) ?? [...data.crowds].sort((a, b) => b.none - a.none)[0],
+  )}
   {const savings = $derived(race.career?.savings ?? 0)}
   <Board>
     <ScreenTitle title={m.title} sub={m.sub}>
@@ -94,7 +96,6 @@
                 {#each acts(one, data.governs) as how (how)}
                   <Button
                     size="small"
-                    full
                     busy={race.busy}
                     onclick={() => race.step({ do: "movement", number: one.number, how }, m.done[how])}
                   >
@@ -251,8 +252,8 @@
   }
 
   .acts {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-8);
   }
 </style>

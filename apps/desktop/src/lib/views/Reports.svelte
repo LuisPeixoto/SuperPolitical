@@ -14,8 +14,10 @@
   import CardTitle from "../ui/CardTitle.svelte";
   import Chips from "../ui/Chips.svelte";
   import Icon from "../ui/Icon.svelte";
+  import ItemRow from "../ui/ItemRow.svelte";
   import Loading from "../ui/Loading.svelte";
   import Panel from "../ui/Panel.svelte";
+  import Rows from "../ui/Rows.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import Select from "../ui/Select.svelte";
   import Table from "../ui/Table.svelte";
@@ -102,7 +104,7 @@
     </ScreenTitle>
     <div class="top">
       <Card>
-        <CardTitle title={`${m.compare}: ${named(data.lead).toLocaleLowerCase(i18n.language)}`}>
+        <CardTitle title={`${m.compare}: ${named(data.lead)}`}>
           {#each data.lines as line, at (line.place.id)}
             {#if at === 0}<span class="chip t-row" style:color={tone("you")}>{game.name(line.place)}</span>{:else}
               <button
@@ -190,29 +192,15 @@
       <Card>
         <CardTitle title={m.governments} />
         {#if data.governments.length}
-          <Table
-            label={m.governments}
-            rows={data.governments}
-            id={(row) => String(row.from)}
-            rowHeight={46}
-            columns={[
-              {
-                key: "who",
-                label: m.government,
-                width: 46,
-                text: (row) =>
-                  `${row.person?.you ? i18n.m.votes.race.you : (row.person?.name ?? "")}, ${asDate(row.from).getUTCFullYear()}`,
-              },
-              ...data.shown.slice(0, 3).map((name, at) => ({
-                key: name,
-                label: named(name),
-                width: 18,
-                align: "right" as const,
-                text: (row: ReportDetails["governments"][number]) => f.signed(row.changes[at]!),
-                tone: (row: ReportDetails["governments"][number]) => changeTone(name, row.changes[at]!),
-              })),
-            ]}
-          />
+          <Rows items={data.governments} padding={8}>
+            {#snippet row(one)}
+              <ItemRow
+                title={`${one.person?.you ? i18n.m.votes.race.you : (one.person?.name ?? "")}, ${asDate(one.from).getUTCFullYear()}`}
+                text={data!.shown.map((name, at) => `${named(name)} ${f.signed(one.changes[at]!)}`).join(", ")}
+                tone={changeTone(data!.shown[0]!, one.changes[0]!)}
+              />
+            {/snippet}
+          </Rows>
           <p class="t-detail muted">{m.during}</p>
         {:else}<p class="t-base muted">{m.noGovernments}</p>{/if}
       </Card>

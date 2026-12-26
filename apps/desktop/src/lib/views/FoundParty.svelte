@@ -96,7 +96,7 @@
       <Card>
         <div class="flag" style:background={tone(colors[shown.color] ?? "you")}>
           <span class="ring"><Icon name={symbols[shown.symbol] ?? "politics"} size={56} /></span>
-          <strong class="t-hero">{shown.name || m.example}</strong>
+          <strong class="t-display">{shown.name || m.example}</strong>
           <span class="t-lead">{shown.short.toUpperCase()}</span>
           <span class="t-lead">{shown.motto}</span>
         </div>

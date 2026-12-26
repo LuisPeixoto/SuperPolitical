@@ -216,8 +216,8 @@
           <PersonRow
             person={faceKey({ looks: one.looks, female: one.female, age: one.age, seed: voter })}
             name={first(one)}
-            role={`${i18n.m.traits.professions[one.profession]![one.female ? 0 : 1]}, ${one.age}, ${game.name(one.town)}`}
-            note={i18n.m.lists.groups[one.crowd]}
+            role={`${i18n.m.lists.groups[one.crowd]}, ${one.age}`}
+            note={game.name(one.town)}
             size={60}
           />
           <KeyValues

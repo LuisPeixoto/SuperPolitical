@@ -30,7 +30,13 @@
   const order = [7, 3, 6, 2, 4, 5, 0];
   const year = (day: number) => asDate(day).getUTCFullYear();
   const why = (one: LadderStep) =>
-    one.now ? m.now : one.refused === null ? m.may : (i18n.m.power.refusals[one.refused as "noParty"] ?? "");
+    one.now
+      ? m.now
+      : one.refused === null
+        ? m.may
+        : one.refused === "already"
+          ? m.running
+          : (i18n.m.power.refusals[one.refused as "noParty"] ?? "");
 </script>
 
 {#if !data}

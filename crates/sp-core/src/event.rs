@@ -183,9 +183,22 @@ pub struct Effect {
     pub amount: i64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[repr(u8)]
-pub enum EffectKind {
+macro_rules! effects {
+    ($($(#[$doc:meta])* $name:ident = $code:literal),* $(,)?) => {
+        /// What changed. The numbers are saved, so they never change meaning.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[repr(u8)]
+        pub enum EffectKind { $($(#[$doc])* $name = $code),* }
+
+        impl Decode for EffectKind {
+            fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+                match u8::decode(from)? { $($code => Ok(Self::$name),)* _ => Err(DecodeError::Invalid("effect")) }
+            }
+        }
+    };
+}
+
+effects! {
     /// An office got a new holder; the amount is the number of the person.
     Holder = 1,
     /// An office became empty; the amount is the number of the person who left it.
@@ -522,38 +535,6 @@ impl Decode for Place {
 impl Encode for EffectKind {
     fn encode(&self, out: &mut Writer) {
         (*self as u8).encode(out);
-    }
-}
-
-impl Decode for EffectKind {
-    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
-        Ok(match u8::decode(from)? {
-            1 => Self::Holder,
-            2 => Self::Vacancy,
-            3 => Self::Offices,
-            4 => Self::Tier,
-            5 => Self::Age,
-            6 => Self::Rate,
-            7 => Self::Change,
-            8 => Self::Cents,
-            9 => Self::People,
-            10 => Self::Share,
-            11 => Self::Company,
-            12 => Self::Sector,
-            13 => Self::Notch,
-            14 => Self::Topic,
-            15 => Self::Taxes,
-            16 => Self::Law,
-            17 => Self::Party,
-            18 => Self::Yes,
-            19 => Self::No,
-            20 => Self::Body,
-            21 => Self::Work,
-            22 => Self::Choice,
-            23 => Self::Crisis,
-            24 => Self::Worked,
-            _ => return Err(DecodeError::Invalid("effect")),
-        })
     }
 }
 

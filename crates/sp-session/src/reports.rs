@@ -71,6 +71,16 @@ const fn from_a_hundred(name: Name) -> bool {
     matches!(name, Name::Product | Name::People | Name::Each | Name::Income)
 }
 
+/// A number that can be compared between countries: money of each one becomes dollars.
+fn compared(name: Name, months: &Months<'_>, ago: usize) -> f64 {
+    let value = name.of(months, ago);
+    if matches!(name, Name::Product | Name::Each | Name::Income) {
+        value / months.here(100).max(f64::EPSILON)
+    } else {
+        value
+    }
+}
+
 /// How two lists go together, from -1 to 1.
 fn together(points: &[(f64, f64)]) -> f64 {
     let count = points.len().max(1) as f64;
@@ -145,10 +155,10 @@ impl Session {
             let all = lived(world);
             let year = 12.min(count - 1);
             let position = |name: Name, ago: usize| {
-                let own = name.of(&Months::new(world, country), ago);
+                let own = compared(name, &Months::new(world, country), ago);
                 // The first place is always the best one.
                 1 + all.iter().filter(|&&id| id != country).filter(|&&id| {
-                    let other = name.of(&Months::new(world, id), ago);
+                    let other = compared(name, &Months::new(world, id), ago);
                     if name.hurts() { other < own } else { other > own }
                 }).count()
             };
@@ -161,7 +171,7 @@ impl Session {
                 .collect();
             let (x, y) = of.kind.pair();
             let points: Vec<(CountryId, f64, f64)> =
-                all.iter().map(|&id| (id, x.of(&Months::new(world, id), 0), y.of(&Months::new(world, id), 0))).collect();
+                all.iter().map(|&id| (id, compared(x, &Months::new(world, id), 0), compared(y, &Months::new(world, id), 0))).collect();
             let places: Vec<(f64, f64)> = ranks(&points.iter().map(|point| point.1).collect::<Vec<_>>())
                 .into_iter()
                 .zip(ranks(&points.iter().map(|point| point.2).collect::<Vec<_>>()))

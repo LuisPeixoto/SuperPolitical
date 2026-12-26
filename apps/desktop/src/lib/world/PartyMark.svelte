@@ -9,7 +9,7 @@
 </script>
 
 <span
-  class="t-caption"
+  class={["t-caption", { dark: partyTone(party) === "undecided" }]}
   aria-hidden="true"
   style:background={tone(partyTone(party))}
   style:width="{size}px"
@@ -26,5 +26,9 @@
     border-radius: var(--radius-tile);
     color: var(--bg);
     font-weight: 600;
+  }
+
+  .dark {
+    color: var(--ink);
   }
 </style>

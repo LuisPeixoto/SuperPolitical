@@ -77,7 +77,7 @@ fn a_head_asks_for_votes_again() {
     assert!(race["you"].is_u64() && !race["rounds"].as_array().unwrap().is_empty(), "{race}");
     let round = &race["rounds"][0];
     assert_eq!(round["regions"].as_array().unwrap().len(), 27);
-    assert_eq!(round["counted"], json!(5570));
+    assert_eq!(round["counted"], json!(5571));
     assert!(round["line"].as_array().unwrap().len() >= 10);
     let shares: f64 = round["shares"].as_array().unwrap().iter().map(|share| share.as_f64().unwrap()).sum();
     assert!((shares - 100.0).abs() < 0.1, "{shares}");

@@ -19,3 +19,4 @@ new page that names the old one.
 | [0012](0012-month-over-days.md) | The month is spread over days, and whoever asks goes first |
 | [0013](0013-older-games.md) | A game of the version before becomes one of this version |
 | [0014](0014-rules-as-data.md) | Laws, offices, ministries, works, crises and parties are data; the engine knows levers and powers |
+| [0015](0015-votes-from-crowds.md) | A vote is counted from crowds, and luck is added at the end |

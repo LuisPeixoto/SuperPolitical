@@ -54,7 +54,7 @@
           class="face"
           style:border-color={one.you || one.at === asks?.at ? tone(candidateTone(candidates, one.at)) : undefined}
         >
-          <Portrait person={portrait(one.person)} name={one.person.name} shape="photo" size={0} height={250} />
+          <Portrait person={portrait(one.person)} name={one.person.name} shape="photo" size={0} height={310} />
           <div>
             <strong class="t-card-title">{one.you ? i18n.m.votes.race.you : one.person.name}</strong>
             <b class="t-title numbers" style:color={tone(candidateTone(candidates, one.at))}>
