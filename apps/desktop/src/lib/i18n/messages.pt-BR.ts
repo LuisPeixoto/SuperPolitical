@@ -1,10 +1,12 @@
 /** The first language of the game. Every other catalogue has exactly these keys. */
 import { economyPtBR } from "./economy.pt-BR.ts";
+import { electionsPtBR } from "./elections.pt-BR.ts";
 import { governmentPtBR } from "./government.pt-BR.ts";
 
 export const ptBR = {
   ...economyPtBR,
   ...governmentPtBR,
+  votes: electionsPtBR,
   app: { name: "Superpolitical", loading: "Abrindo o jogo" },
   areas: {
     world: "Mundo",
@@ -310,6 +312,7 @@ export const ptBR = {
       education: "Educação",
       violence: "Violência",
       moves: "Migração",
+      votes: "Votação",
     },
     legend: {
       politics: "Cada país com uma cor diferente dos vizinhos",
@@ -327,6 +330,7 @@ export const ptBR = {
       education: "Rede de ensino, de 0 a 100",
       violence: "Homicídios por 100 mil",
       moves: "Saldo de migração, 100 é igual",
+      votes: "Votos no último turno, %",
     },
     upTo: "até {value}",
     orMore: "{value} ou +",
@@ -477,6 +481,8 @@ export const ptBR = {
       nature: "Natureza",
       rates: "Juros",
       ...governmentPtBR.subjectsOfPower,
+      races: electionsPtBR.racesOfNews,
+      causes: electionsPtBR.causesOfNews,
     },
     why: "Por que isso aconteceu",
     chain: { one: "{count} passo", other: "cadeia de {count} passos" },

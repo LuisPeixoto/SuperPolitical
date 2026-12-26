@@ -1,4 +1,5 @@
 import { ask } from "../engine/client.ts";
+import type { FoundingInfo } from "../engine/elections.ts";
 import type { Act, LawRule, OfficeDetails, RulesInfo, Texts } from "../engine/government.ts";
 import { i18n } from "../i18n/index.svelte.ts";
 import { toasts } from "../ui/toasts.svelte.ts";
@@ -7,6 +8,8 @@ import { toasts } from "../ui/toasts.svelte.ts";
 class Power {
   rules = $state.raw<RulesInfo | null>(null);
   office = $state.raw<OfficeDetails | null>(null);
+  /** The party the player founded, whose name is in the game and not in the rules. */
+  founded = $state.raw<FoundingInfo | null>(null);
   /** Goes up when the player decides something, so the screens ask again. */
   changed = $state(0);
   busy = $state(false);
@@ -57,9 +60,12 @@ export const bodyName = (number: number | null): string =>
   said(power.rules?.bodies.find((body) => body.number === number)?.name);
 export const workName = (number: number | null): string =>
   said(power.rules?.works.find((work) => work.number === number)?.name);
+const FOUNDED = 99;
 export const partyName = (kind: number | null): string =>
+  (kind === FOUNDED && power.founded?.name) ||
   said(power.rules?.parties.find((party) => party.number === kind)?.name);
 export const partyShort = (kind: number): string =>
+  (kind === FOUNDED && power.founded?.short) ||
   said(power.rules?.parties.find((party) => party.number === kind)?.short);
 export const officeName = (id: string | null | undefined): string =>
   said(power.rules?.offices.find((office) => office.id === id)?.name);

@@ -1,10 +1,12 @@
 import { economyEn } from "./economy.en.ts";
+import { electionsEn } from "./elections.en.ts";
 import { governmentEn } from "./government.en.ts";
 import type { Messages } from "./index.svelte.ts";
 
 export const en: Messages = {
   ...economyEn,
   ...governmentEn,
+  votes: electionsEn,
   app: { name: "Superpolitical", loading: "Opening the game" },
   areas: {
     world: "World",
@@ -310,6 +312,7 @@ export const en: Messages = {
       education: "Education",
       violence: "Violence",
       moves: "Migration",
+      votes: "Vote",
     },
     legend: {
       politics: "Each country in a colour unlike its neighbours",
@@ -327,6 +330,7 @@ export const en: Messages = {
       education: "Education network, from 0 to 100",
       violence: "Homicides per 100,000",
       moves: "Net migration, 100 is even",
+      votes: "Votes in the last round, %",
     },
     upTo: "up to {value}",
     orMore: "{value} or more",
@@ -482,6 +486,8 @@ export const en: Messages = {
       nature: "Nature",
       rates: "Interest",
       ...governmentEn.subjectsOfPower,
+      races: electionsEn.racesOfNews,
+      causes: electionsEn.causesOfNews,
     },
     why: "Why this happened",
     chain: { one: "{count} step", other: "chain of {count} steps" },

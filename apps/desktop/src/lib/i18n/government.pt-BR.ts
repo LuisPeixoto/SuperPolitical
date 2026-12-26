@@ -4,6 +4,10 @@ export const governmentPtBR = {
     capital: "Força política",
     capitalOf: "Força política {value} de 100",
     refusals: {
+      tooYoung: "A lei pede mais idade para este cargo.",
+      noParty: "Aqui ninguém concorre sem partido.",
+      notWanted: "Ainda não aceitam. Reputação e ideias próximas ajudam.",
+      noMoreTerms: "A lei não permite mais um mandato seguido.",
       noOffice: "Você não tem um cargo.",
       notYourPower: "Seu cargo não pode fazer isso.",
       otherLevel: "Isso é decidido por outro nível de governo.",
@@ -27,6 +31,8 @@ export const governmentPtBR = {
     mayor: ["Prefeita", "Prefeito"],
     councillor: ["Vereadora", "Vereador"],
     legislator: ["Parlamentar", "Parlamentar"],
+    senator: ["Senadora", "Senador"],
+    assembly: ["Deputada estadual", "Deputado estadual"],
     minister: ["Ministra", "Ministro"],
   },
   measures: {
