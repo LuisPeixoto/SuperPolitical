@@ -338,13 +338,15 @@ pub fn struck(kind: &str, n: f32, dur: f32, v: f32, rng: &mut Rng) -> Stereo {
     let v = v.clamp(0.02, 1.0);
     let secs = |s: f32| (s * SR) as usize;
     match kind {
-        "piano" | "felt" => {
-            let felt = kind == "felt";
+        "piano" | "felt" | "close" => {
+            // "close" is the same soft piano with the ear near the strings: warmer than the grand, clearer than the felt.
+            let close = kind == "close";
+            let felt = kind == "felt" || close;
             let t0 = 20.0 * 2f32.powf(-(n - 33.0) / 24.0).min(1.2);
             let len = secs((dur + 0.5).min(t0 * 1.1).max(0.3));
             let mut s = Stereo::new(len);
             let b = 0.00022 * 2f32.powf((n - 45.0).abs() / 9.5);
-            let fc = if felt { 380.0 + 900.0 * v } else { 700.0 + 3600.0 * v * v } * (f / 220.0).powf(0.28);
+            let fc = if close { 470.0 + 2300.0 * v * v } else if felt { 380.0 + 900.0 * v } else { 700.0 + 3600.0 * v * v } * (f / 220.0).powf(0.28);
             for k in 1..=56 {
                 let h = k as f32;
                 let fk = f * h * (1.0 + b * h * h).sqrt();
@@ -368,6 +370,14 @@ pub fn struck(kind: &str, n: f32, dur: f32, v: f32, rng: &mut Rng) -> Stereo {
             let mut thump = vec![0f32; len.min(secs(0.25))];
             burst(&mut thump, 130.0, 0.8, 0.10 * v, 0.10, rng);
             burst(&mut thump, if felt { 420.0 } else { 1300.0 }, 0.7, 0.030 * v, 0.03, rng);
+            if close {
+                // The key reaching its bed, a moment after the string.
+                let at = ((0.012 + 0.010 * rng.uni()) * SR) as usize;
+                let side = (n - 64.0) / 40.0;
+                let mut key = vec![0f32; 2400];
+                burst(&mut key, 850.0 + 500.0 * rng.uni(), 1.1, 0.010 + 0.012 * v, 0.03, rng);
+                s.put(&key, at, side, 1.0);
+            }
             s.put(&thump, 0, 0.0, 1.0);
             let off = if n > 88.0 { 1.2 } else { 0.16 + (60.0 - n).max(0.0) * 0.006 };
             damp(&mut s.l, dur, off);

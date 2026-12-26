@@ -93,7 +93,7 @@ fn probe(dir: &std::path::Path) -> std::io::Result<()> {
         dsp::write_wav(&dir.join(format!("{inst}_{n}.wav")), &s)?;
     }
     for (inst, n) in [
-        ("piano", 38), ("piano", 62), ("piano", 81), ("felt", 62), ("felt", 74), ("nylon", 45), ("nylon", 62), ("steel", 62), ("cavaco", 71), ("harp", 62),
+        ("piano", 38), ("piano", 62), ("piano", 81), ("felt", 62), ("felt", 74), ("close", 45), ("close", 62), ("close", 74), ("close", 82), ("nylon", 45), ("nylon", 62), ("steel", 62), ("cavaco", 71), ("harp", 62),
         ("bass", 31), ("pizz", 55), ("marimba", 60), ("vibes", 71), ("celesta", 78), ("glock", 86), ("rhodes", 60), ("timpani", 45),
     ] {
         let mut s = synth::struck(inst, n as f32, 3.0, 0.6, &mut dsp::Rng::new(1));
