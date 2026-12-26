@@ -1265,6 +1265,22 @@ impl World {
         places.map(LocalityId::from_index).zip(apportion(self.state.population.of(town), &weights)).collect()
     }
 
+    /// Another world, the same as this one until something happens in only one of them.
+    pub fn twin(&self) -> Self {
+        Self {
+            geography: self.geography.clone(),
+            package: self.package,
+            seed: self.seed,
+            start: self.start,
+            today: self.today,
+            state: self.state.clone(),
+            derived: self.derived.clone(),
+            columns: Columns::of(&self.state.society),
+            log: self.log.clone(),
+            spent: Spent::default(),
+        }
+    }
+
     /// The bytes of a full copy.
     pub fn snapshot(&self) -> Vec<u8> {
         encode(&SnapshotRef(self))

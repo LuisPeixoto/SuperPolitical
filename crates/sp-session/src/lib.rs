@@ -9,6 +9,7 @@ mod figures;
 mod government;
 mod indicator;
 mod library;
+mod lives;
 mod map;
 mod people;
 mod places;
@@ -32,7 +33,7 @@ pub use library::Creating;
 pub use play::Play;
 
 /// Goes up when the questions or the answers change, so an interface never talks to an engine it does not know.
-pub const CONTRACT: u32 = 5;
+pub const CONTRACT: u32 = 6;
 
 static WORLD: &[u8] = include_bytes!("../../../data/world.pack");
 static SHAPES: &[u8] = include_bytes!("../../../data/shapes.pack");
@@ -180,6 +181,15 @@ impl Session {
             "conflict" => self.conflict(&read(arguments)?).and_then(json),
             "energy" => self.energy(read(arguments)?).and_then(json),
             "changes" => self.changes().and_then(json),
+            "workRules" => json(crate::lives::rules()),
+            "life" => self.life().and_then(json),
+            "work" => self.work().and_then(json),
+            "legacy" => self.legacy().and_then(json),
+            "liveOn" => self.live_on(&arguments).and_then(json),
+            "free" => self.free(read(arguments)?).and_then(json),
+            "shape" => self.shape(&arguments).and_then(json),
+            "undo" => self.undo().and_then(json),
+            "foresee" => self.foresee(&read(arguments)?).and_then(json),
             "deal" => self.deal(&arguments).and_then(json),
             "past" => self.past(read(arguments)?).and_then(json),
             "search" => self.search(read(arguments)?).and_then(json),

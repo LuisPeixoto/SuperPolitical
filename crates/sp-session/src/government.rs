@@ -89,7 +89,12 @@ fn ministry(world: &World, post: &Ministry, months: &Months<'_>) -> Value {
     let staff = body.map_or(0, |body| {
         money * 45 / 100 * if body.budget() == Area::Assistance { 1 } else { 10 } / 10 / nation.average_wage().max(1)
     });
+    // What the minister remembers of who governs, which says why the loyalty is what it is.
+    let head = world.state().offices.holder(world.geography(), Place::Country(months.country)).map(|(person, ..)| person);
+    let recalls = &world.state().lives.recalls;
+    let memory = head.and_then(|head| recalls.strongest(post.minister, head));
     json!({
+        "feeling": head.map(|head| recalls.feeling(post.minister, head)), "why": memory.map(|one| json!({ "why": one.why, "event": one.event.0, "weight": one.weight })),
         "body": post.body, "minister": card(world, post.minister), "party": post.party, "skill": post.skill, "loyalty": post.loyalty, "record": post.record,
         "power": post.power, "since": post.since.days(), "money": months.here(money), "staff": staff, "profession": traits.profession, "beliefs": traits.beliefs,
     })
@@ -230,6 +235,7 @@ impl Session {
                 "yearDone": spent as f64 * 100.0 / 12.0, "trust": state.society.climates[country.index()].trust as f64 / 10.0,
                 "divided": crate::society::divided(world, country),
                 "parties": parties(world, &government.parliament, government.head, &months),
+                "leak": world.state().lives.leak.filter(|(day, _)| world.state().governments.is_mine(country) && world.today().days() - day.days() < 120).map(|(day, event)| json!({ "day": day.days(), "event": event.0 })),
                 "ministries": government.ministries.iter().map(|post| ministry(world, post, &months)).collect::<Vec<_>>(),
                 "bills": bills.into_iter().map(|bill| bill_line(world, bill, &government.parliament, country)).collect::<Vec<_>>(),
                 "laws": government.laws.iter().rev().map(|line| json!({ "law": line.law, "kind": line.kind, "values": line.values, "before": line.before,

@@ -55,6 +55,8 @@ enum Subject {
     Diplomacy,
     /// Disputes, conflicts, coups and what they change.
     Conflicts,
+    /// Families, jobs, exams and lives that end.
+    Lives,
 }
 
 #[derive(Deserialize)]
@@ -151,6 +153,20 @@ fn subject(kind: EventKind) -> Option<Subject> {
         | EventKind::MissionEnded
         | EventKind::ForcesMobilized => Some(Subject::Conflicts),
         EventKind::EnergyShort | EventKind::PlantOpened => Some(Subject::Nature),
+        EventKind::MinisterDisagreed | EventKind::SecretLeaked => Some(Subject::Government),
+        EventKind::ChildBorn
+        | EventKind::Married
+        | EventKind::HeirRose
+        | EventKind::LegacyWritten
+        | EventKind::WentOn => Some(Subject::Lives),
+        EventKind::Hired
+        | EventKind::JobLost
+        | EventKind::Promoted
+        | EventKind::ExamTaken
+        | EventKind::CourseEnded
+        | EventKind::Investigated
+        | EventKind::BusinessOpened
+        | EventKind::WorldEdited => Some(Subject::Mine),
     }
 }
 
@@ -184,6 +200,7 @@ pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
     // What happens between countries has names of its own.
     let abroad = json!({
         "treaty": amount(EffectKind::Treaty), "conflict": amount(EffectKind::Conflict), "bloc": amount(EffectKind::Organization), "motion": amount(EffectKind::Motion),
+        "profession": amount(EffectKind::Profession), "level": amount(EffectKind::Level), "score": amount(EffectKind::Score), "tool": amount(EffectKind::Tool),
         "dispute": amount(EffectKind::Dispute), "dead": amount(EffectKind::Dead), "refugees": amount(EffectKind::Refugees), "source": amount(EffectKind::Source),
         "country": amount(EffectKind::Country).and_then(|id| u32::try_from(id).ok()).filter(|&id| (id as usize) < world.geography().countries.len())
             .map(|id| name(world.geography(), Place::Country(sp_core::CountryId(id)))),

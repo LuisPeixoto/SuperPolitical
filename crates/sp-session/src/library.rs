@@ -41,6 +41,9 @@ pub struct Create {
     /// Nobody can go back and play again from a past day.
     #[serde(default)]
     forward: bool,
+    /// The player changes what they want, and the world goes on from there.
+    #[serde(default)]
+    free: bool,
 }
 
 /// A character as the interface sends it and gets it.
@@ -239,8 +242,11 @@ impl Session {
             }
         };
         self.step(Creating::Filling);
-        let about = json!({ "mode": if player.is_some() { "career" } else { "observer" }, "seedText": text });
+        let about = json!({ "mode": if new.free { "sandbox" } else if player.is_some() { "career" } else { "observer" }, "seedText": text });
         let mut world = World::new(data.geography.clone(), data.fingerprint, seed, start, player);
+        if new.free {
+            world.set_free();
+        }
         self.step(Creating::Checking);
         if let Some(fault) = world.verify().first() {
             return Err(format!("The new world is not right: {fault}."));
