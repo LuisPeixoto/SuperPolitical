@@ -150,6 +150,10 @@ pub struct Government {
     /// Violence that an operation holds back for some months, in millionths.
     pub calm: i64,
     pub next: u32,
+    /// The party of who won the last vote, for the day they begin.
+    pub coming: Option<u8>,
+    /// The seats of the next parliament, from its election to its first day.
+    pub elected: Option<[Vec<u16>; 2]>,
 }
 
 codec!(Government {
@@ -166,7 +170,9 @@ codec!(Government {
     said,
     trust,
     calm,
-    next
+    next,
+    coming,
+    elected
 });
 
 /// The rules of each region and of each town, in bytes: where each local law is between its least (0) and its most (200).
@@ -275,6 +281,8 @@ impl Government {
             said: [0; CROWDS],
             trust: 0,
             calm: 0,
+            coming: None,
+            elected: None,
             next: 1,
         }
     }
@@ -353,6 +361,12 @@ impl Government {
             && self.said.iter().all(|said| said.abs() <= 1000)
             && self.trust.abs() <= 1000
             && self.calm.abs() <= ONE
+            && self.coming.is_none_or(|party| usize::from(party) < self.parliament.parties.len())
+            && self.elected.as_ref().is_none_or(|houses| {
+                houses
+                    .iter()
+                    .all(|seats| seats.len() == self.parliament.parties.len() && seats.iter().all(|&s| s < 2_000))
+            })
             && self.ministries.iter().all(|ministry| {
                 rules.body(ministry.body).is_some()
                     && person(ministry.minister)

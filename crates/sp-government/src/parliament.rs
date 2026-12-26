@@ -11,6 +11,8 @@ use crate::rules::{CROWDS, Law, Rules};
 /// The people of a small country fill a small room.
 const SMALLEST_HOUSE: i64 = 15;
 const LARGEST_HOUSE: i64 = 600;
+/// The number of the party a player founds. Its name is in the game and not in the rules.
+pub const FOUNDED: u8 = 99;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Party {
@@ -122,7 +124,7 @@ pub fn needed(members: u16, majority: i64) -> u16 {
 }
 
 impl Party {
-    fn distance(&self, economy: i64, customs: i64) -> i64 {
+    pub fn distance(&self, economy: i64, customs: i64) -> i64 {
         (i64::from(self.economy) - economy).abs() * 6 / 10 + (i64::from(self.customs) - customs).abs() * 4 / 10
     }
 
@@ -161,7 +163,8 @@ impl Parliament {
         if voted.is_none() && !rules.houses.contains_key(code) {
             count = 1;
         }
-        let mut kinds: Vec<u8> = rules.parties.iter().map(|party| party.number).collect();
+        let mut kinds: Vec<u8> =
+            rules.parties.iter().map(|party| party.number).filter(|&number| number != FOUNDED).collect();
         for at in (1..kinds.len()).rev() {
             kinds.swap(at, random.below(at as u32 + 1) as usize);
         }
@@ -219,8 +222,18 @@ impl Parliament {
     }
 
     /// The country voted: other members, by what people think of each party today.
-    pub fn renew(&mut self, seed: Seed, country: CountryId, day: Date) {
+    /// With the seats of a vote that was counted, those are the ones.
+    pub fn renew(&mut self, seed: Seed, country: CountryId, day: Date, counted: Option<[Vec<u16>; 2]>) {
         let houses = [self.members(0), self.members(1)];
+        if let Some(seats) = counted.filter(|houses| houses[0].iter().any(|&seats| seats > 0)) {
+            self.legislature += 1;
+            self.seats = seats;
+            for (party, &seats) in self.parties.iter_mut().zip(&self.seats[0]) {
+                party.past.insert(0, (day.year(), seats));
+                party.past.truncate(8);
+            }
+            return;
+        }
         let mut random = Random::new(seed, stream::PARTIES, country.0 | 1 << 30, day);
         self.legislature += 1;
         self.fill(houses, &mut random, day.year());

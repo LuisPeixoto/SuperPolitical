@@ -137,6 +137,34 @@ kinds! {
     LevelsClashed = 53,
     /// Somebody who plays took a decision of their own.
     PlayerDecided = 54,
+    /// Candidates of an office are known.
+    CampaignBegan = 55,
+    /// An office has a winner.
+    RaceDecided = 56,
+    /// Nobody had enough votes, and two go on.
+    RunoffCalled = 57,
+    /// A new party has its papers.
+    PartyFounded = 58,
+    /// Somebody changed party.
+    PartySwitched = 59,
+    /// A party has somebody new in charge.
+    PartyLed = 60,
+    /// Candidates answered in front of everybody.
+    DebateHeld = 61,
+    /// Somebody said they will run.
+    CandidacyDeclared = 62,
+    /// The money of a campaign was not right.
+    CampaignFined = 63,
+    /// People began to organize for a cause.
+    MovementBegan = 64,
+    /// A movement filled the streets.
+    MovementMarched = 65,
+    /// A movement lost its people, or got what it wanted.
+    MovementFaded = 66,
+    /// Who plays is out of an office.
+    OfficeLost = 67,
+    /// Somebody answered the press.
+    PressHeard = 68,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -205,6 +233,12 @@ pub enum EffectKind {
     Crisis = 23,
     /// Whether it worked: one or zero.
     Worked = 24,
+    /// The number of a cause.
+    Cause = 25,
+    /// The share of who came second, in millionths.
+    Second = 26,
+    /// A position in a list of offices: 0 the head, 2 a region, 3 a town, and from 4 on the seats.
+    Seat = 27,
 }
 
 /// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.
@@ -228,10 +262,11 @@ pub enum Topic {
     Nature,
     Laws,
     Works,
+    Votes,
 }
 
 impl Topic {
-    pub const COUNT: usize = 17;
+    pub const COUNT: usize = 18;
 }
 
 /// The last event of each topic in each country, and in the world as a whole in the last line.

@@ -1,0 +1,331 @@
+{
+ "$comment": "What a campaign is made of. Numbers after a crowd are points: about 100 of them double the votes of a candidate in that crowd. `near` is how much of the effect stays in the region where it happens, `money` is the cost against the usual one (negative brings money) and `tired` is what it takes from the candidate. `law` is the law that keeps a promise. The institutes and the press do not exist.",
+ "tones": [
+  {
+   "id": "hope",
+   "pt": "Esperança",
+   "en": "Hope",
+   "moods": { "formal": 6, "informal": 12, "servant": 6, "owner": 6, "farmer": 6, "retired": 6, "student": 16, "idle": 6 },
+   "risk": 25
+  },
+  {
+   "id": "fight",
+   "pt": "Combate",
+   "en": "Fight",
+   "moods": { "informal": 10, "owner": -6, "retired": -4, "student": 4, "idle": 14 },
+   "risk": 60
+  },
+  {
+   "id": "technical",
+   "pt": "Técnico",
+   "en": "Technical",
+   "moods": { "formal": 12, "informal": -4, "servant": 10, "owner": 10 },
+   "risk": 20
+  },
+  {
+   "id": "popular",
+   "pt": "Popular",
+   "en": "Popular",
+   "moods": { "informal": 16, "owner": -8, "farmer": 12, "retired": 8 },
+   "risk": 35
+  }
+ ],
+ "roles": [
+  {
+   "id": "coordinator",
+   "pt": "Coordenação",
+   "en": "Coordination",
+   "skill": 2
+  },
+  {
+   "id": "digital",
+   "pt": "Marketing digital",
+   "en": "Digital marketing",
+   "skill": 0
+  },
+  {
+   "id": "press",
+   "pt": "Imprensa",
+   "en": "Press",
+   "skill": 0
+  },
+  {
+   "id": "street",
+   "pt": "Rua e voluntários",
+   "en": "Street and volunteers",
+   "skill": 5
+  }
+ ],
+ "stops": [
+  {
+   "id": "rally",
+   "pt": "Comício",
+   "en": "Rally",
+   "moods": { "informal": 10, "student": 6, "idle": 10 },
+   "near": 70,
+   "money": 4,
+   "tired": 3
+  },
+  {
+   "id": "radio",
+   "pt": "Rádio",
+   "en": "Radio",
+   "moods": { "informal": 6, "farmer": 12, "retired": 12 },
+   "near": 40,
+   "money": 1,
+   "tired": 1
+  },
+  {
+   "id": "tv",
+   "pt": "Gravação de TV",
+   "en": "TV recording",
+   "moods": { "formal": 6, "informal": 6, "servant": 6, "owner": 6, "farmer": 6, "retired": 14, "student": 6, "idle": 6 },
+   "near": 0,
+   "money": 5,
+   "tired": 2
+  },
+  {
+   "id": "visit",
+   "pt": "Visita a uma fábrica",
+   "en": "Factory visit",
+   "moods": { "formal": 16, "servant": 4 },
+   "near": 60,
+   "money": 1,
+   "tired": 2
+  },
+  {
+   "id": "walk",
+   "pt": "Caminhada",
+   "en": "Walk",
+   "moods": { "formal": 3, "informal": 11, "servant": 3, "owner": 3, "farmer": 3, "retired": 11, "student": 3, "idle": 3 },
+   "near": 80,
+   "money": 1,
+   "tired": 2
+  },
+  {
+   "id": "farm",
+   "pt": "Encontro no campo",
+   "en": "Meeting in the countryside",
+   "moods": { "farmer": 26 },
+   "near": 60,
+   "money": 1,
+   "tired": 2
+  },
+  {
+   "id": "campus",
+   "pt": "Conversa na universidade",
+   "en": "Talk at a university",
+   "moods": { "servant": 8, "student": 24 },
+   "near": 50,
+   "money": 1,
+   "tired": 2
+  },
+  {
+   "id": "live",
+   "pt": "Ao vivo nas redes",
+   "en": "Live online",
+   "moods": { "formal": 8, "student": 14, "idle": 6 },
+   "near": 0,
+   "money": 1,
+   "tired": 1
+  },
+  {
+   "id": "dinner",
+   "pt": "Jantar de doadores",
+   "en": "Donor dinner",
+   "moods": { "informal": -3, "owner": 10 },
+   "near": 0,
+   "money": -14,
+   "tired": 1
+  },
+  {
+   "id": "rest",
+   "pt": "Descanso",
+   "en": "Rest",
+   "moods": {},
+   "near": 0,
+   "money": 0,
+   "tired": -5
+  }
+ ],
+ "promises": [
+  {
+   "id": "freeBus",
+   "pt": "Passe livre para estudantes",
+   "en": "Free buses for students",
+   "moods": { "informal": 8, "owner": -6, "student": 30 },
+   "law": "student-pass",
+   "topic": "transport"
+  },
+  {
+   "id": "surgeries",
+   "pt": "Zerar a fila de cirurgias",
+   "en": "No more waiting for surgery",
+   "moods": { "formal": 6, "informal": 6, "servant": 6, "owner": 6, "farmer": 6, "retired": 34, "student": 6, "idle": 6 },
+   "law": "public-health",
+   "topic": "health"
+  },
+  {
+   "id": "cheapFood",
+   "pt": "Imposto menor na comida",
+   "en": "Lower tax on food",
+   "moods": { "formal": 2, "informal": 20, "servant": 2, "owner": 2, "farmer": 2, "retired": 12, "student": 2, "idle": 18 },
+   "law": "tax-reform",
+   "topic": "taxes"
+  },
+  {
+   "id": "minimumWage",
+   "pt": "Aumentar o salário mínimo",
+   "en": "Raise the minimum wage",
+   "moods": { "formal": 10, "informal": 16, "owner": -18, "retired": 14 },
+   "law": "minimum-wage",
+   "topic": "jobs"
+  },
+  {
+   "id": "police",
+   "pt": "Mais polícia nas ruas",
+   "en": "More police on the streets",
+   "moods": { "formal": 10, "informal": 10, "servant": 10, "owner": 18, "farmer": 10, "retired": 18, "student": 2, "idle": 10 },
+   "law": "police-force",
+   "topic": "safety"
+  },
+  {
+   "id": "fullSchool",
+   "pt": "Escola em tempo integral",
+   "en": "Full-time schools",
+   "moods": { "formal": 8, "informal": 16, "servant": 20, "owner": 8, "farmer": 8, "retired": 8, "student": 8, "idle": 8 },
+   "law": "school-funding",
+   "topic": "education"
+  },
+  {
+   "id": "lessTax",
+   "pt": "Imposto menor para empresas",
+   "en": "Lower tax for companies",
+   "moods": { "formal": 4, "servant": -12, "owner": 34 },
+   "law": "company-tax",
+   "topic": "taxes"
+  },
+  {
+   "id": "farmCredit",
+   "pt": "Crédito barato no campo",
+   "en": "Cheap credit for farmers",
+   "moods": { "farmer": 34 },
+   "law": "farm-credit",
+   "topic": "farming"
+  },
+  {
+   "id": "homes",
+   "pt": "Casas populares",
+   "en": "Public homes",
+   "moods": { "informal": 18, "owner": -6, "idle": 20 },
+   "law": "social-housing",
+   "topic": "housing"
+  },
+  {
+   "id": "forest",
+   "pt": "Proteger as florestas",
+   "en": "Protect the forests",
+   "moods": { "servant": 6, "farmer": -22, "student": 22 },
+   "law": "deforestation",
+   "topic": "nature"
+  },
+  {
+   "id": "lessWaste",
+   "pt": "Cortar gastos do governo",
+   "en": "Cut public spending",
+   "moods": { "formal": 8, "servant": -30, "owner": 22, "retired": -6 },
+   "law": "spending-limit",
+   "topic": "budget"
+  },
+  {
+   "id": "trains",
+   "pt": "Trens entre cidades",
+   "en": "Trains between cities",
+   "moods": { "formal": 16, "informal": 8, "servant": 8, "owner": 8, "farmer": 8, "retired": 8, "student": 8, "idle": 8 },
+   "law": "transport-plan",
+   "topic": "transport"
+  }
+ ],
+ "channels": [
+  {
+   "id": "tv",
+   "pt": "Televisão e rádio",
+   "en": "Television and radio",
+   "moods": { "formal": 6, "informal": 12, "farmer": 10, "retired": 16, "idle": 12 }
+  },
+  {
+   "id": "social",
+   "pt": "Redes sociais",
+   "en": "Social networks",
+   "moods": { "formal": 12, "owner": 6, "student": 22, "idle": 8 }
+  },
+  {
+   "id": "street",
+   "pt": "Rua e material",
+   "en": "Street and material",
+   "moods": { "informal": 14, "servant": 8, "farmer": 12, "idle": 8 }
+  },
+  {
+   "id": "travel",
+   "pt": "Viagens",
+   "en": "Travel",
+   "moods": {}
+  }
+ ],
+ "institutes": [
+  {
+   "id": "voxplural",
+   "pt": "Vox Plural",
+   "en": "Vox Plural",
+   "sample": 2000,
+   "bias": 0
+  },
+  {
+   "id": "horizonte",
+   "pt": "Instituto Horizonte",
+   "en": "Horizonte Institute",
+   "sample": 1200,
+   "bias": -18
+  },
+  {
+   "id": "painel",
+   "pt": "Painel Aberto",
+   "en": "Open Panel",
+   "sample": 1500,
+   "bias": 16
+  },
+  {
+   "id": "internal",
+   "pt": "Interna",
+   "en": "Internal",
+   "sample": 900,
+   "bias": 0
+  }
+ ],
+ "press": [
+  {
+   "id": "gazeta",
+   "pt": "Gazeta Central",
+   "en": "Central Gazette",
+   "stance": -20
+  },
+  {
+   "id": "canal",
+   "pt": "Canal Seis",
+   "en": "Channel Six",
+   "stance": 20
+  },
+  {
+   "id": "observatorio",
+   "pt": "O Observatório",
+   "en": "The Observatory",
+   "stance": -45
+  },
+  {
+   "id": "agencia",
+   "pt": "Agência Meridiano",
+   "en": "Meridian Agency",
+   "stance": 0
+  }
+ ]
+}

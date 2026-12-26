@@ -285,6 +285,14 @@ pub enum Refusal {
     OutOfLimits,
     /// It is not the time for it.
     NotNow,
+    /// The law asks for more years of life.
+    TooYoung,
+    /// Nobody runs without a party here.
+    NoParty,
+    /// The party prefers somebody else.
+    NotWanted,
+    /// The law does not allow another term.
+    NoMoreTerms,
 }
 
 impl fmt::Display for Refusal {
@@ -1313,6 +1321,57 @@ impl Governments {
             }
         }
         self.me = Some(me);
+    }
+
+    /// Something said in public changes what people and the own party think of who governs.
+    pub fn hear_answer(&mut self, country: CountryId, points: &[i64], base: i64) {
+        if !self.is_mine(country) {
+            return;
+        }
+        let government = &mut self.nations[country.index()];
+        for (said, &points) in government.said.iter_mut().zip(points) {
+            *said = (*said + points).clamp(-150, 150);
+        }
+        if let Some(head) = government.head.map(usize::from) {
+            for (_, party) in government
+                .parliament
+                .parties
+                .iter_mut()
+                .enumerate()
+                .filter(|&(at, ref party)| at != head && party.inside)
+            {
+                party.bond = (party.bond + base / 2).clamp(0, 1000);
+            }
+        }
+    }
+
+    /// The people chosen before the first day begin with the player.
+    pub fn bring(&mut self, scene: &mut Scene<'_>, country: CountryId, picks: &[Candidate], cause: EventId) {
+        let Some(me) = self.me.clone() else { return };
+        for one in picks {
+            if !scene.people.is_alive(one.person) {
+                continue;
+            }
+            let nation = me.level() == Level::Nation;
+            let party = one.party.filter(|_| nation);
+            let post =
+                self.nations[country.index()].seat_minister(scene, country, one.body, one.person, party, cause, true);
+            let list = if nation {
+                &mut self.nations[country.index()].ministries
+            } else if let Some(me) = &mut self.me {
+                &mut me.team
+            } else {
+                return;
+            };
+            if let Some(at) = list.iter().position(|post| post.body == one.body) {
+                list[at] = post;
+            }
+            if let Some(party) = party {
+                let party = &mut self.nations[country.index()].parliament.parties[usize::from(party)];
+                party.inside = true;
+                party.bond = (party.bond + 80).min(1000);
+            }
+        }
     }
 
     /// What the player let pass. Who waits for an answer that never came remembers it.

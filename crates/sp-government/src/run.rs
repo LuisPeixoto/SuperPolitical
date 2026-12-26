@@ -180,7 +180,8 @@ impl Governments {
             }
             (EventKind::LegislatureBegan, Place::Country(country)) if scene.is_lived(country) => {
                 let government = &mut self.nations[country.index()];
-                government.parliament.renew(scene.seed, country, scene.day);
+                let counted = government.elected.take();
+                government.parliament.renew(scene.seed, country, scene.day, counted);
                 lead_parties(scene, country, &mut government.parliament, id);
                 government.look_for_friends(scene, country, id);
             }
@@ -397,7 +398,9 @@ impl Government {
         let Some(head) = scene.head(country) else { return };
         let traits = scene.traits(head);
         let before = self.head;
-        self.head = self.parliament.natural(scene.seed, head, &traits).map(|at| at as u8);
+        // Who was chosen by votes brings the party of the campaign.
+        let coming = self.coming.take();
+        self.head = coming.or_else(|| self.parliament.natural(scene.seed, head, &traits).map(|at| at as u8));
         if !first && before == self.head && !self.ministries.is_empty() {
             return;
         }

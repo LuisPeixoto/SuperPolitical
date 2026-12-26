@@ -3399,6 +3399,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-elections"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-geo",
+ "sp-government",
+ "sp-people",
+ "sp-politics",
+ "sp-society",
+]
+
+[[package]]
 name = "sp-engine"
 version = "0.4.0"
 dependencies = [
@@ -3406,6 +3421,7 @@ dependencies = [
  "serde_json",
  "sp-core",
  "sp-economy",
+ "sp-elections",
  "sp-geo",
  "sp-government",
  "sp-people",

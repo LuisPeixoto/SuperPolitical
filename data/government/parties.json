@@ -1,5 +1,5 @@
 {
- "$comment": "Parties. All of them are invented, and none stands for a real one. `economy` goes from the state (0) to the market (100) and `customs` from liberal (0) to traditional (100).",
+ "$comment": "Number 99 is the one a player can found: its name comes from the game. Parties. All of them are invented, and none stands for a real one. `economy` goes from the state (0) to the market (100) and `customs` from liberal (0) to traditional (100).",
  "currents": [
   {
    "id": "liberalism",
@@ -247,6 +247,7 @@
    "economy": 46,
    "customs": 78,
    "current": "conservatism"
-  }
+  },
+  { "number": 99, "shortPt": "NP", "pt": "Partido novo", "shortEn": "NP", "en": "New party", "economy": 50, "customs": 50, "current": "centrism" }
  ]
 }
