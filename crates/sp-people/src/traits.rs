@@ -244,10 +244,10 @@ mod tests {
         let mut tones = [0; 7];
         for number in 0..4000 {
             let sex = if number % 2 == 0 { Sex::Female } else { Sex::Male };
-            let person = of(Seed(3), PersonId(number), sex, &culture());
+            let person = of(Seed::new(3), PersonId(number), sex, &culture());
             assert!(person.is_valid(), "{person:?}");
             assert!(sex == Sex::Male || person.looks.beard == 0);
-            assert_eq!(person, of(Seed(3), PersonId(number), sex, &culture()));
+            assert_eq!(person, of(Seed::new(3), PersonId(number), sex, &culture()));
             tones[usize::from(person.looks.skin)] += 1;
         }
         assert!(
@@ -258,7 +258,7 @@ mod tests {
 
     #[test]
     fn a_face_that_cannot_be_drawn_is_refused() {
-        let mut person = of(Seed(1), PersonId(1), Sex::Female, &culture());
+        let mut person = of(Seed::new(1), PersonId(1), Sex::Female, &culture());
         person.looks.cut = CUTS;
         assert!(!person.is_valid());
     }

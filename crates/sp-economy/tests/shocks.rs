@@ -48,7 +48,7 @@ impl Twin {
             let day = Date::new(2026 + self.months / 12, (self.months % 12 + 1) as u8, 1).unwrap();
             decide(&mut self.economy);
             let outside = Outside { around: &self.around, quality: &self.quality };
-            self.economy.month(&GEOGRAPHY, &self.links, Seed(5), day, &outside);
+            self.economy.month(&GEOGRAPHY, &self.links, Seed::new(5), day, &outside);
             assert_eq!(self.economy.verify(&GEOGRAPHY), Vec::<String>::new());
         }
     }

@@ -20,9 +20,11 @@ use sp_government::law::Floor;
 use sp_government::{Act, Governments, Parliament, Refusal, Scene, View, rules};
 use sp_institutions::{Hands, Institutions, Measure};
 use sp_lives::{Deed, Lives, step::After};
+use sp_markets::{Markets, Start, Venture};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
+use sp_progress::{Plan, Progress};
 use sp_society::society::Purses;
 use sp_society::{Conditions, Ground, Service, Society, services};
 
@@ -54,6 +56,8 @@ pub struct State {
     pub affairs: Affairs,
     pub lives: Lives,
     pub institutions: Institutions,
+    pub progress: Progress,
+    pub markets: Markets,
     /// How many times the hand of the player changed the world, when it is a free one.
     pub free: Option<u32>,
     /// Everything the player decided, to live any day again as it was.
@@ -74,6 +78,8 @@ codec!(State {
     affairs,
     lives,
     institutions,
+    progress,
+    markets,
     free,
     orders
 });
@@ -238,6 +244,12 @@ impl World {
             },
             BEGAN,
         );
+        // Two ways to begin are not offices.
+        let way = player.as_ref().and_then(|player| match player.office.as_deref() {
+            Some("business") => Some(Start::Business),
+            Some("diplomat") => Some(Start::Diplomat),
+            _ => None,
+        });
         let office = player.as_ref().and_then(|player| player.office.clone().map(|office| (office, player.home)));
         let person = player.map(|player| people.play(&geography, player, BEGAN));
         let population = Population::new(&geography);
@@ -251,6 +263,12 @@ impl World {
                 let home = scene.people.player().map_or(MunicipalityId(0), |player| player.home);
                 elections.begin(scene, governments, person, home);
             });
+        }
+        if let (Some(person), Some(way)) = (person, way) {
+            let name = world.state.people.name(&world.geography, person);
+            let family = name.rsplit(' ').next().unwrap_or(&name).to_owned();
+            world.with_lives(|lives, _, governments, scene| lives.begin(scene, governments, BEGAN));
+            world.with_markets(|markets, _, hands| markets.begin(hands, way, family, BEGAN));
         }
         world
     }
@@ -473,6 +491,39 @@ impl World {
             self.serve(duty);
         }
         done
+    }
+
+    /// Lends science and nature, with everything they touch.
+    pub fn with_progress<T>(&mut self, work: impl FnOnce(&mut Progress, &mut Hands<'_, '_>) -> T) -> T {
+        let mut progress = std::mem::take(&mut self.state.progress);
+        let done = self.with_institutions(|_, hands| work(&mut progress, hands));
+        self.state.progress = progress;
+        done
+    }
+
+    /// Lends the markets, with institutions that watch who buys what.
+    pub fn with_markets<T>(
+        &mut self,
+        work: impl FnOnce(&mut Markets, &mut Institutions, &mut Hands<'_, '_>) -> T,
+    ) -> T {
+        let mut markets = std::mem::take(&mut self.state.markets);
+        let done = self.with_institutions(|institutions, hands| work(&mut markets, institutions, hands));
+        self.state.markets = markets;
+        done
+    }
+
+    /// The player buys, sells, builds or negotiates something.
+    pub fn venture(&mut self, venture: &Venture) -> Result<EventId, Refusal> {
+        let event = self.with_markets(|markets, institutions, hands| markets.act(institutions, hands, venture))?;
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(venture).unwrap_or_default() });
+        Ok(event)
+    }
+
+    /// The player decides something about science, nature or a disease.
+    pub fn plan(&mut self, plan: &Plan) -> Result<EventId, Refusal> {
+        let event = self.with_progress(|progress, hands| progress.act(hands, plan))?;
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(plan).unwrap_or_default() });
+        Ok(event)
     }
 
     /// What a court, a parliament or a count of votes asks from the offices.
@@ -762,9 +813,15 @@ impl World {
                             Ok(deed) => Some(self.live_on(&deed)),
                             Err(_) => match serde_json::from_str::<Tool>(&order.act) {
                                 Ok(tool) => Some(self.shape(&tool)),
-                                Err(_) => serde_json::from_str::<Measure>(&order.act)
-                                    .ok()
-                                    .map(|measure| self.measure(&measure)),
+                                Err(_) => match serde_json::from_str::<Measure>(&order.act) {
+                                    Ok(measure) => Some(self.measure(&measure)),
+                                    Err(_) => match serde_json::from_str::<Plan>(&order.act) {
+                                        Ok(plan) => Some(self.plan(&plan)),
+                                        Err(_) => serde_json::from_str::<Venture>(&order.act)
+                                            .ok()
+                                            .map(|venture| self.venture(&venture)),
+                                    },
+                                },
                             },
                         },
                     },
@@ -823,6 +880,8 @@ impl World {
             affairs,
             lives: Lives::default(),
             institutions: Institutions::default(),
+            progress: Progress::default(),
+            markets: Markets::default(),
             free: None,
             population,
             people,
@@ -847,6 +906,10 @@ impl World {
         world.state.lives = lives;
         let institutions = world.with_institutions(|_, hands| Institutions::new(hands, BEGAN));
         world.state.institutions = institutions;
+        let progress = world.with_progress(|_, hands| Progress::new(hands));
+        world.state.progress = progress;
+        let markets = world.with_markets(|_, _, hands| Markets::new(hands));
+        world.state.markets = markets;
         world.name_bankers();
         world.write_down();
         world
@@ -943,6 +1006,8 @@ impl World {
         let news = self.told_since(first);
         self.with_lives(|lives, elections, governments, scene| lives.day(scene, governments, elections, &news));
         self.with_institutions(|institutions, hands| institutions.day(hands, &news));
+        self.with_progress(|progress, hands| progress.day(hands, &news));
+        self.with_markets(|markets, institutions, hands| markets.day(institutions, hands));
         let player = self.state.people.player().map(|player| player.person);
         let told = self.state.lives.past.last().map(|past| past.person);
         if self.state.lives.waiting && player.is_some() && told != player {
@@ -1368,6 +1433,11 @@ impl World {
         }
     }
 
+    /// The same world, that lives other luck from tomorrow on, to see what may happen.
+    pub fn twin_with_luck(&self, luck: u64) -> Self {
+        Self { seed: self.seed.with_luck(luck, self.today), ..self.twin() }
+    }
+
     /// The bytes of a full copy.
     pub fn snapshot(&self) -> Vec<u8> {
         encode(&SnapshotRef(self))
@@ -1428,6 +1498,20 @@ impl World {
         if !copy.state.institutions.fits(&geography, people.count(), companies, copy.next_event) {
             return Err(WorldError::Inconsistent("its courts and its press"));
         }
+        if !copy.state.progress.fits(geography.countries.len(), geography.regions.len(), copy.next_event) {
+            return Err(WorldError::Inconsistent("its science and its nature"));
+        }
+        let towns = geography.municipalities.names.len();
+        if !copy.state.markets.fits(
+            geography.countries.len(),
+            companies,
+            copy.state.people.count(),
+            towns,
+            copy.next_event,
+        ) {
+            return Err(WorldError::Inconsistent("its markets"));
+        }
+        copy.state.progress.link(&geography);
         copy.state.offices.link();
         Ok(Self {
             derived: Arc::new(Derived::new(&geography)),

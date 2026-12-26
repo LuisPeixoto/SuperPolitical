@@ -3428,8 +3428,10 @@ dependencies = [
  "sp-government",
  "sp-institutions",
  "sp-lives",
+ "sp-markets",
  "sp-people",
  "sp-politics",
+ "sp-progress",
  "sp-society",
 ]
 
@@ -3518,6 +3520,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-markets"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-elections",
+ "sp-geo",
+ "sp-geopolitics",
+ "sp-government",
+ "sp-institutions",
+ "sp-lives",
+ "sp-people",
+ "sp-politics",
+ "sp-society",
+]
+
+[[package]]
 name = "sp-people"
 version = "0.4.0"
 dependencies = [
@@ -3535,6 +3556,24 @@ dependencies = [
  "sp-core",
  "sp-geo",
  "sp-people",
+]
+
+[[package]]
+name = "sp-progress"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-elections",
+ "sp-geo",
+ "sp-geopolitics",
+ "sp-government",
+ "sp-institutions",
+ "sp-people",
+ "sp-politics",
+ "sp-society",
 ]
 
 [[package]]

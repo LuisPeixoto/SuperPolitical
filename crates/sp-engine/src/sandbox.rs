@@ -100,6 +100,21 @@ pub enum Tool {
         law: u16,
         values: Vec<i64>,
     },
+    /// The interest of the central bank, in hundredths of a percent.
+    Rate {
+        country: u32,
+        value: i64,
+    },
+    /// What the state spends in an area, in percent of today.
+    Spending {
+        country: u32,
+        area: u8,
+        percent: i64,
+    },
+    /// Workers of the whole country stop.
+    Strike {
+        country: u32,
+    },
     /// Money for the treasury, in millions of dollars.
     Money {
         country: u32,
@@ -129,6 +144,9 @@ impl Tool {
             Self::Discovery { .. } => 15,
             Self::Law { .. } => 16,
             Self::Money { .. } => 17,
+            Self::Rate { .. } => 18,
+            Self::Spending { .. } => 19,
+            Self::Strike { .. } => 20,
         }
     }
 }
@@ -419,6 +437,38 @@ pub(crate) fn apply(world: &mut World, tool: &Tool) -> Result<EventId, Refusal> 
                     party: None,
                     event,
                 });
+            });
+            Ok(event)
+        }
+        Tool::Rate { country, value } => {
+            let id = active(world, country)?;
+            let value = between(value, 0, 20_000)?;
+            let event = tell(world, id, &[Topic::Interest]);
+            let at = usize::from(world.geography().country(id).currency);
+            world.with_lives(|_, _, _, scene| scene.economy.currencies[at].policy = value * 100);
+            Ok(event)
+        }
+        Tool::Spending { country, area, percent } => {
+            let id = active(world, country)?;
+            let percent = between(percent, 20, 300)?;
+            if usize::from(area) >= sp_economy::Area::COUNT {
+                return Err(Refusal::Gone);
+            }
+            let event = tell(world, id, &[Topic::Budget]);
+            world.with_lives(|_, _, _, scene| {
+                let money = &mut scene.economy.nations[id.index()].areas[usize::from(area)];
+                *money = *money / 100 * percent;
+            });
+            Ok(event)
+        }
+        Tool::Strike { country } => {
+            let id = active(world, country)?;
+            let event = tell(world, id, &[Topic::Jobs, Topic::Mood]);
+            world.with_lives(|_, _, governments, scene| {
+                let nation = &mut scene.economy.nations[id.index()];
+                nation.confidence = (nation.confidence - 45_000).max(600_000);
+                nation.capacity = (nation.capacity - nation.capacity / 160).max(1);
+                governments.nations[id.index()].said[0] = (governments.nations[id.index()].said[0] - 40).max(-150);
             });
             Ok(event)
         }

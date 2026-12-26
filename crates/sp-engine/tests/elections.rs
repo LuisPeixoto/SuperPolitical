@@ -27,10 +27,10 @@ fn world(seed: u64, office: Option<&str>) -> World {
 fn world_of(geography: &Arc<Geography>, seed: u64, office: Option<&str>) -> World {
     let day = "2026-01-01".parse().unwrap();
     let home = geography.municipalities.names.iter().position(|name| name == "Campos dos Goytacazes").unwrap();
-    let mut other = World::new(geography.clone(), DATA.1, Seed(9), day, None);
+    let mut other = World::new(geography.clone(), DATA.1, Seed::new(9), day, None);
     other.advance();
     let head = other.state().offices.holders().next().unwrap();
-    let mut traits = other.state().people.traits(geography, Seed(9), head);
+    let mut traits = other.state().people.traits(geography, Seed::new(9), head);
     (traits.skills, traits.beliefs) = ([92, 80, 60, 60, 80, 85], [50, 50, 55, 55]);
     let player = NewPlayer {
         given: "Marina".into(),
@@ -42,7 +42,7 @@ fn world_of(geography: &Arc<Geography>, seed: u64, office: Option<&str>) -> Worl
         mortal: false,
         office: office.map(str::to_owned),
     };
-    World::new(geography.clone(), DATA.1, Seed(seed), day, Some(player))
+    World::new(geography.clone(), DATA.1, Seed::new(seed), day, Some(player))
 }
 
 fn live(world: &mut World, days: i32) -> BTreeMap<EventKind, usize> {

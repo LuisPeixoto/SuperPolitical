@@ -277,10 +277,10 @@ impl Session {
         let geography = &self.data()?.geography;
         let country = geography.countries.get(new.country as usize).ok_or("There is no such country.")?;
         let culture = &geography.cultures[usize::from(country.culture)];
-        let mut random = Random::new(Seed(u64::from(new.country)), u32::MAX, new.number, Date::from_days(0));
+        let mut random = Random::new(Seed::new(u64::from(new.country)), u32::MAX, new.number, Date::from_days(0));
         let female = new.female.unwrap_or_else(|| random.chance(1, 2));
         let sex = if female { Sex::Female } else { Sex::Male };
-        let traits = traits::of(Seed(u64::from(new.country) + 1), PersonId(new.number), sex, culture);
+        let traits = traits::of(Seed::new(u64::from(new.country) + 1), PersonId(new.number), sex, culture);
         let names = if female { &culture.female } else { &culture.male };
         Ok(json!({
             "given": random.pick(names), "family": random.pick(&culture.family), "female": female, "age": 24 + random.below(30),

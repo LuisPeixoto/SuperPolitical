@@ -23,7 +23,7 @@ fn date(text: &str) -> Date {
 }
 
 fn create(path: &Path) -> (Game, World) {
-    let mut world = World::new(DATA.0.clone(), DATA.1, Seed(1), date("2026-01-01"), None);
+    let mut world = World::new(DATA.0.clone(), DATA.1, Seed::new(1), date("2026-01-01"), None);
     let game = Game::create(path, &mut world, DATA.0.clone(), DATA.1, RULES, "about").unwrap();
     (game, world)
 }
@@ -129,7 +129,7 @@ fn what_is_not_a_game_is_refused_with_a_reason() {
     assert!(matches!(
         Game::create(
             &path,
-            &mut World::new(DATA.0.clone(), DATA.1, Seed(1), date("2026-01-01"), None),
+            &mut World::new(DATA.0.clone(), DATA.1, Seed::new(1), date("2026-01-01"), None),
             DATA.0.clone(),
             DATA.1,
             RULES,
@@ -175,7 +175,7 @@ fn another_game_can_start_from_a_past_day_and_the_first_stays() {
     let other = folder.path().join("b.world");
     game.branch(&other, date("2027-03-10"), "again").unwrap();
     let glance = Game::glance(&other).unwrap();
-    assert_eq!((glance.day, glance.about.as_str(), glance.seed), (date("2027-03-10"), "again", Seed(1)));
+    assert_eq!((glance.day, glance.about.as_str(), glance.seed), (date("2027-03-10"), "again", Seed::new(1)));
     let (mut second, mut again) = open(&other).unwrap();
     live(&mut second, &mut again, date("2028-01-01"));
     assert_eq!(again.fingerprint(), world.fingerprint());

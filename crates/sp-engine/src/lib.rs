@@ -1,6 +1,7 @@
 //! The whole world and its days. It knows nothing about files or windows.
 
 pub mod before;
+pub mod forecast;
 pub mod indicators;
 pub mod legacy;
 pub mod sandbox;

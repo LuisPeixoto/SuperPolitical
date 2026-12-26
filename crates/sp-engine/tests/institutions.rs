@@ -28,7 +28,7 @@ fn chain(all: &[(EventId, Event)], from: EventId) -> Vec<EventKind> {
 fn a_scandal_is_born_found_and_brings_somebody_down() {
     let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
     let (geography, _, print) = package::read(&bytes).unwrap();
-    let mut world = World::new(Arc::new(geography), print, Seed(1), "2026-01-01".parse().unwrap(), None);
+    let mut world = World::new(Arc::new(geography), print, Seed::new(1), "2026-01-01".parse().unwrap(), None);
     let mut all: Vec<(EventId, Event)> = Vec::new();
     for _ in 0..365 * 4 {
         world.advance();

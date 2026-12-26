@@ -20,6 +20,8 @@ sp-elections = { path = "crates/sp-elections" }
 sp-geopolitics = { path = "crates/sp-geopolitics" }
 sp-lives = { path = "crates/sp-lives" }
 sp-institutions = { path = "crates/sp-institutions" }
+sp-progress = { path = "crates/sp-progress" }
+sp-markets = { path = "crates/sp-markets" }
 sp-government = { path = "crates/sp-government" }
 sp-people = { path = "crates/sp-people" }
 sp-politics = { path = "crates/sp-politics" }

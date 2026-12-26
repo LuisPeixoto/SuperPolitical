@@ -477,7 +477,7 @@ mod tests {
         assert_eq!(expected, 80_000);
         let start = Date::new(2026, 1, 1).unwrap();
         for day in 0..3650 {
-            let mut random = Random::new(Seed(7), stream::POPULATION, 0, start.plus_days(day));
+            let mut random = Random::new(Seed::new(7), stream::POPULATION, 0, start.plus_days(day));
             if day % 365 == 0 {
                 grow_older(&mut town, &vital(), 1000, &mut random);
             }

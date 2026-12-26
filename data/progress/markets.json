@@ -1,0 +1,36 @@
+{
+  "$comment": "What can be bought and sold. `goods` have the product of the world trade they follow, a price of the first day in cents of dollar for a usual unit, and how much they move in a day, in hundredths of a percent. `coins` are invented. `funds` say where their money is: shares, bonds and property, in percent. `chances` are what may appear for a company of the player, and `missions` what a diplomat can be asked to do. Prices of the first day are round numbers close to the ones of 2025.",
+  "goods": [
+    {"id": "oil", "pt": "Petróleo", "en": "Oil", "product": 1, "price": 7200, "moves": 150, "unitPt": "barril", "unitEn": "barrel"},
+    {"id": "gas", "pt": "Gás natural", "en": "Natural gas", "product": 1, "price": 350, "moves": 230, "unitPt": "mil pés cúbicos", "unitEn": "thousand cubic feet"},
+    {"id": "gold", "pt": "Ouro", "en": "Gold", "product": 2, "price": 330000, "moves": 80, "unitPt": "onça", "unitEn": "ounce"},
+    {"id": "copper", "pt": "Cobre", "en": "Copper", "product": 2, "price": 960000, "moves": 110, "unitPt": "tonelada", "unitEn": "tonne"},
+    {"id": "lithium", "pt": "Lítio", "en": "Lithium", "product": 2, "price": 1000000, "moves": 210, "unitPt": "tonelada", "unitEn": "tonne"},
+    {"id": "soy", "pt": "Soja", "en": "Soy", "product": 0, "price": 1040, "moves": 100, "unitPt": "saca de 27 kg", "unitEn": "bushel"},
+    {"id": "coffee", "pt": "Café", "en": "Coffee", "product": 0, "price": 340, "moves": 170, "unitPt": "libra", "unitEn": "pound"},
+    {"id": "wheat", "pt": "Trigo", "en": "Wheat", "product": 0, "price": 540, "moves": 120, "unitPt": "saca de 27 kg", "unitEn": "bushel"}
+  ],
+  "coins": [
+    {"id": "orbe", "pt": "Orbe", "en": "Orbe", "price": 9400000, "moves": 330},
+    {"id": "lumen", "pt": "Lúmen", "en": "Lumen", "price": 310000, "moves": 420},
+    {"id": "trevo", "pt": "Trevo", "en": "Trevo", "price": 45, "moves": 700}
+  ],
+  "funds": [
+    {"id": "pension", "pt": "Fundo de pensão Prevê", "en": "Prevê pension fund", "mix": [25, 65, 10], "fee": 60},
+    {"id": "property", "pt": "Fundo imobiliário Cais", "en": "Cais property fund", "mix": [0, 15, 85], "fee": 90},
+    {"id": "shares", "pt": "Fundo de ações Norte", "en": "Norte share fund", "mix": [95, 5, 0], "fee": 150},
+    {"id": "insurance", "pt": "Seguros Aurora", "en": "Aurora insurance", "mix": [15, 80, 5], "fee": 110}
+  ],
+  "chances": [
+    {"id": "contract", "pt": "Contrato com o governo", "en": "A public contract", "notePt": "Dinheiro certo por um ano. Com um cargo, é conflito de interesses.", "noteEn": "Sure money for a year. With an office, it is a conflict of interests.", "size": 110, "public": true},
+    {"id": "export", "pt": "Vender para fora", "en": "Sell abroad", "notePt": "Um comprador de outro país quer testar o produto.", "noteEn": "A buyer from another country wants to try the product.", "size": 80, "public": false},
+    {"id": "brand", "pt": "Comprar a marca de um concorrente", "en": "Buy the brand of a competitor", "notePt": "O concorrente está em crise e vende barato.", "noteEn": "The competitor is in trouble and sells cheap.", "size": 60, "public": false},
+    {"id": "machines", "pt": "Máquinas novas", "en": "New machines", "notePt": "Produzem mais com a mesma gente.", "noteEn": "They make more with the same people.", "size": 70, "public": false}
+  ],
+  "missions": [
+    {"id": "trade", "pt": "Preparar um acordo de comércio", "en": "Prepare a trade agreement", "days": 60, "hard": 34, "trust": 26},
+    {"id": "calm", "pt": "Acalmar uma disputa", "en": "Calm a dispute", "days": 45, "hard": 46, "trust": 34},
+    {"id": "people", "pt": "Ajudar quem está fora do país", "en": "Help people who are abroad", "days": 20, "hard": 14, "trust": 8},
+    {"id": "culture", "pt": "Organizar uma semana de cultura", "en": "Organize a week of culture", "days": 35, "hard": 20, "trust": 14}
+  ]
+}

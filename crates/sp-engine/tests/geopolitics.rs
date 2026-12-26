@@ -27,7 +27,7 @@ static SOME: LazyLock<Arc<Geography>> = LazyLock::new(|| {
 static FEW: LazyLock<Arc<Geography>> = LazyLock::new(|| Arc::new(DATA.0.keep(&["BR", "PY", "DE", "FR"])));
 
 fn alone(geography: &Arc<Geography>, seed: u64) -> World {
-    World::new(geography.clone(), DATA.1, Seed(seed), "2026-01-01".parse().unwrap(), None)
+    World::new(geography.clone(), DATA.1, Seed::new(seed), "2026-01-01".parse().unwrap(), None)
 }
 
 fn played(geography: &Arc<Geography>, town: &str, office: &str) -> World {
@@ -42,11 +42,11 @@ fn played(geography: &Arc<Geography>, town: &str, office: &str) -> World {
         sex: Sex::Female,
         birth: "1980-05-04".parse().unwrap(),
         home: MunicipalityId::from_index(home),
-        traits: other.state().people.traits(geography, Seed(9), head),
+        traits: other.state().people.traits(geography, Seed::new(9), head),
         mortal: false,
         office: Some(office.into()),
     };
-    World::new(geography.clone(), DATA.1, Seed(4), day, Some(player))
+    World::new(geography.clone(), DATA.1, Seed::new(4), day, Some(player))
 }
 
 fn code(world: &World, code: &str) -> CountryId {
