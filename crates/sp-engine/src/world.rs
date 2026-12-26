@@ -35,7 +35,7 @@ use crate::legacy;
 use crate::sandbox;
 use crate::sandbox::Tool;
 use crate::scenario::Quest;
-use crate::seats::Seats;
+use crate::seats::{Pact, Seats};
 use crate::statistics::{Line, Series, Statistics};
 
 /// The number of the first event of every game.
@@ -915,9 +915,12 @@ impl World {
                                             Ok(venture) => Some(self.venture(&venture)),
                                             Err(_) => match serde_json::from_str::<Custom>(&order.act) {
                                                 Ok(custom) => Some(self.custom(&custom)),
-                                                Err(_) => serde_json::from_str::<Ask>(&order.act)
-                                                    .ok()
-                                                    .map(|ask| self.ask_adviser(&ask)),
+                                                Err(_) => match serde_json::from_str::<Pact>(&order.act) {
+                                                    Ok(pact) => Some(self.agree(&pact)),
+                                                    Err(_) => serde_json::from_str::<Ask>(&order.act)
+                                                        .ok()
+                                                        .map(|ask| self.ask_adviser(&ask)),
+                                                },
                                             },
                                         },
                                     },

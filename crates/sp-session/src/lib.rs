@@ -19,6 +19,7 @@ mod places;
 mod play;
 mod record;
 mod reports;
+mod scenarios;
 mod search;
 mod society;
 pub mod words;
@@ -74,6 +75,16 @@ pub struct Session {
     data: OnceLock<Result<Data>>,
     play: RwLock<Option<Arc<Play>>>,
     creating: Mutex<Creating>,
+    /// The data of the last past year that was asked for.
+    base: Mutex<Option<scenarios::Base>>,
+    trial: Mutex<Option<scenarios::Trial>>,
+    /// Who is asking now, in a world of several people.
+    turn: Mutex<()>,
+}
+
+/// Somebody, as the interface shows them.
+pub fn card_of(world: &sp_engine::World, person: sp_core::PersonId) -> Value {
+    people::card(world, person)
 }
 
 /// A date of the interface: the days since 1970, as everywhere in the answers.
@@ -92,7 +103,27 @@ struct NoQuestion {}
 
 impl Session {
     pub fn new(home: PathBuf) -> Self {
-        Self { home, data: OnceLock::new(), play: RwLock::new(None), creating: Mutex::new(Creating::default()) }
+        Self {
+            home,
+            data: OnceLock::new(),
+            play: RwLock::new(None),
+            creating: Mutex::new(Creating::default()),
+            base: Mutex::default(),
+            trial: Mutex::default(),
+            turn: Mutex::default(),
+        }
+    }
+
+    pub(crate) fn home(&self) -> &std::path::Path {
+        &self.home
+    }
+
+    pub(crate) fn kept_base(&self) -> &Mutex<Option<scenarios::Base>> {
+        &self.base
+    }
+
+    pub(crate) fn trials(&self) -> &Mutex<Option<scenarios::Trial>> {
+        &self.trial
     }
 
     /// The real world. It is read once, in the first question.
@@ -115,6 +146,32 @@ impl Session {
             .ok_or_else(|| "There is no game open.".into())
     }
 
+    /// Answers a question of one of the people of a shared world, with their life in the place of who plays.
+    pub fn ask_as(self: &Arc<Self>, seat: usize, name: &str, arguments: Value) -> Result<Answer> {
+        // One at a time: the place is only one.
+        let _turn = self.turn.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        let play = self.play()?;
+        play.change(|world| world.sit(seat))?;
+        let answer = self.ask(name, arguments);
+        play.change(|world| world.sit(0))?;
+        answer
+    }
+
+    /// Something that a server of a shared world does with the world itself, between two questions.
+    pub fn with_world<T>(&self, work: impl FnOnce(&mut sp_engine::World) -> T) -> Result<T> {
+        let _turn = self.turn.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+        self.play()?.change(work)
+    }
+
+    /// Somebody new arrives in a shared world, as the interface describes a character. The answer is their seat.
+    pub fn welcome(&self, name: &str, character: Value) -> Result<usize> {
+        let character: library::Character = read(character)?;
+        let start = self.play()?.look(sp_engine::World::today)?;
+        let player = self.player_of(character, start)?;
+        let refused = |why: sp_government::Refusal| json!(why).as_str().unwrap_or("notNow").to_owned();
+        self.with_world(|world| world.welcome(name, player))?.map_err(refused)
+    }
+
     /// Answers a question. An unknown one or a wrong argument is a mistake of the interface and is said in words.
     pub fn ask(self: &Arc<Self>, name: &str, arguments: Value) -> Result<Answer> {
         let json = |value: Value| Ok(Answer::Json(value));
@@ -127,6 +184,16 @@ impl Session {
             "cities" => self.cities(read(arguments)?).and_then(json),
             "names" => json(map::names(self.data()?, read(arguments)?)),
             "layer" => self.layer(read(arguments)?).map(Answer::Numbers),
+            "pastDays" => json(self.past_days()),
+            "scenarios" => json(self.scenarios()?),
+            "scenario" => self.scenario(read(arguments)?).and_then(json),
+            "checkScenario" => self.check_scenario(read(arguments)?).and_then(json),
+            "saveScenario" => self.save_scenario(read(arguments)?).and_then(json),
+            "deleteScenario" => self.delete_scenario(read(arguments)?).and_then(json),
+            "tryScenario" => self.try_scenario(read(arguments)?).and_then(json),
+            "trial" => json(self.trial()),
+            "stopTrial" => json(self.stop_trial()),
+            "quest" => json(self.quest()?),
             "games" => json(self.games()?),
             "create" => self.create(read(arguments)?).and_then(json),
             "invent" => json(self.invent(read(arguments)?)?),

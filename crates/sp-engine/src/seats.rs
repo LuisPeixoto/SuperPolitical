@@ -4,6 +4,7 @@
 //! A day of the world is lived once, with the first person in the place. Then each of the others has the part of the day that is only theirs. The
 //! countries they govern are never decided by anybody else while they are here; when somebody goes away for long, their country goes on alone.
 
+use serde::{Deserialize, Serialize};
 use sp_core::codec;
 use sp_core::{CountryId, Date, EventId, PersonId, Place};
 use sp_elections::{Career, Run};
@@ -100,6 +101,21 @@ pub struct Seats {
 }
 
 codec!(Seats { all, now });
+
+/// A treaty that two people who govern agreed on between them. Whoever asks for it here answers for both having said yes.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "agree", rename_all = "camelCase", deny_unknown_fields)]
+pub enum Pact {
+    Sign {
+        treaty: u8,
+        with: u32,
+    },
+    /// Somebody went away for long, or came back. It is written down because it changes who decides for a country.
+    Away {
+        seat: usize,
+        away: bool,
+    },
+}
 
 /// What the others can see of somebody who plays.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -213,6 +229,43 @@ impl World {
         Ok(seat)
     }
 
+    /// Two people sign a treaty. The one in the place is one of them, and the other governs the country it is with.
+    pub fn agree(&mut self, pact: &Pact) -> Result<EventId, Refusal> {
+        let (treaty, with) = match *pact {
+            Pact::Sign { treaty, with } => (treaty, with),
+            Pact::Away { seat, away } => {
+                self.set_away(seat, away);
+                return Ok(EventId(0));
+            }
+        };
+        let other = CountryId(with);
+        let own = self
+            .state()
+            .governments
+            .me
+            .as_ref()
+            .and_then(|me| match me.place {
+                Place::Country(country) => Some(country),
+                _ => None,
+            })
+            .filter(|&country| self.state().governments.is_mine(country))
+            .ok_or(Refusal::NotYourPower)?;
+        if own == other || self.who_governs(other).is_none() || !(1..=5).contains(&treaty) {
+            return Err(Refusal::Gone);
+        }
+        let known = self.state().affairs.treaties.iter().any(|one| {
+            one.kind == treaty && one.ended.is_none() && one.sides.contains(&own) && one.sides.contains(&other)
+        });
+        if known {
+            return Err(Refusal::Already);
+        }
+        let event = self.with_affairs(|affairs, _, scene| affairs.sign(scene, treaty, [own, other], Vec::new(), None));
+        let (day, seat) = (self.today(), self.state().seats.now);
+        let act = serde_json::to_string(pact).unwrap_or_default();
+        self.state_mut().orders.push(crate::world::Order { day, seat, act });
+        Ok(event)
+    }
+
     /// The seat of who plays as the head of a country.
     pub fn who_governs(&self, country: CountryId) -> Option<usize> {
         self.seen()
@@ -222,10 +275,12 @@ impl World {
 
     /// Whether somebody is here. Who goes away for long leaves their country to the world until they come back.
     pub fn set_away(&mut self, seat: usize, away: bool) {
-        if let Some(one) = self.seats_mut().all.get_mut(seat) {
-            one.away = away;
-            self.keep_guests();
-        }
+        let Some(one) = self.seats_mut().all.get_mut(seat) else { return };
+        one.away = away;
+        self.keep_guests();
+        let act = serde_json::to_string(&Pact::Away { seat, away }).unwrap_or_default();
+        let (day, seat) = (self.today(), self.state().seats.now);
+        self.state_mut().orders.push(crate::world::Order { day, seat, act });
     }
 
     /// Everybody who plays, as the others see them.
