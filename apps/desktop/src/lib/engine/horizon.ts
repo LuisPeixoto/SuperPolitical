@@ -130,6 +130,8 @@ export interface OutbreakDetails {
     since: Day;
     ended: Day | null;
     pace: number;
+    /** The neighbour that the country trusts the least. */
+    neighbour: number | null;
     alert: number;
     regions: number;
     weeks: number[];
@@ -244,6 +246,10 @@ export interface ForecastAnswer {
 }
 export interface ForecastDetails {
   running: boolean;
+  /** Microseconds that a day of one copy takes in this computer. */
+  pace: number;
+  /** The neighbour that the country trusts the least. */
+  neighbour: number | null;
   done?: number;
   copies?: number;
   refused?: string;
@@ -318,7 +324,7 @@ export interface HorizonQuestions {
   firm: Nothing;
   posting: Nothing;
   beginForecast: { country: number; changes: Tool[]; years: number; copies: number };
-  forecast: Nothing;
+  forecast: { country: number };
   stopForecast: Nothing;
   advisers: Nothing;
   advise: { body: number; question?: string; text?: string };

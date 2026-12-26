@@ -202,22 +202,26 @@
     <Meter label={m.loyalty} value={one.loyalty} tone={markTone(one.loyalty)} />
     <Meter label={m.skill} value={one.skill} tone={markTone(one.skill)} />
     <CardTitle title={m.wants} />
-    <Rows items={one.goals} padding={10}>
-      {#snippet row(goal)}<ItemRow title={i18n.m.traits.goals[goal] ?? ""} />{/snippet}
-    </Rows>
+    <div>
+      <Rows items={one.goals} padding={10} tall>
+        {#snippet row(goal)}<ItemRow title={i18n.m.traits.goals[goal] ?? ""} />{/snippet}
+      </Rows>
+    </div>
     <CardTitle title={m.before} />
-    <Rows items={one.told} padding={10}>
-      {#snippet row(told)}
-        <ItemRow
-          title={fill(m.said, { topic: m.topics[told.topic]!, value: f.percent(told.said, 1) })}
-          text={told.real === null
-            ? fill(m.due, { date: date(told.due) })
-            : fill(m.real, { value: f.percent(told.real, 1) })}
-          tag={m.verdicts[verdict(told.right)]}
-          tone={verdicts[verdict(told.right)]}
-        />
-      {/snippet}
-    </Rows>
+    <div>
+      <Rows items={one.told} padding={10} tall>
+        {#snippet row(told)}
+          <ItemRow
+            title={fill(m.said, { topic: m.topics[told.topic]!, value: f.percent(told.said, 1) })}
+            text={told.real === null
+              ? fill(m.due, { date: date(told.due) })
+              : fill(m.real, { value: f.percent(told.real, 1) })}
+            tag={m.verdicts[verdict(told.right)]}
+            tone={verdicts[verdict(told.right)]}
+          />
+        {/snippet}
+      </Rows>
+    </div>
     {#if !one.told.length}<p class="t-base muted">{m.noBefore}</p>{/if}
     <div class="ai">
       {const words = $derived(settings.choices.writer === "local" ? m.aiOn : m.ai)}

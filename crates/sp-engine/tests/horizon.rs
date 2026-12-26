@@ -143,7 +143,7 @@ fn a_forecast_of_the_past_has_what_happened() {
     let told: Vec<_> =
         codes.iter().map(|&country| forecast::run(&world, country, &idea, &done, &stop).unwrap().unwrap()).collect();
     let before = world.fingerprint();
-    assert_eq!(done.load(std::sync::atomic::Ordering::Relaxed), 42);
+    assert_eq!(done.load(std::sync::atomic::Ordering::Relaxed), 3 * forecast::days_of(&idea));
     live(&mut world, 365);
     assert_ne!(world.fingerprint(), before);
     let (mut inside, mut all) = (0, 0);

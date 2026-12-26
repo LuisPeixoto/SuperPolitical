@@ -212,7 +212,7 @@ impl Session {
             "firm" => self.firm().and_then(json),
             "posting" => self.posting().and_then(json),
             "beginForecast" => self.begin_forecast(read(arguments)?).and_then(json),
-            "forecast" => self.forecast().and_then(json),
+            "forecast" => self.forecast(read(arguments)?).and_then(json),
             "stopForecast" => self.stop_forecast().and_then(json),
             "advisers" => self.advisers().and_then(json),
             "advise" => self.advise(&read(arguments)?).and_then(json),

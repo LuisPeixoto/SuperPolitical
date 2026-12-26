@@ -54,7 +54,7 @@ fn a_president_reads_science_nature_and_the_future() {
     let idea = json!({ "country": BRAZIL, "changes": [{ "tool": "rate", "country": BRAZIL, "value": 2500 }], "years": 1, "copies": 4 });
     assert_eq!(ask(&game, "beginForecast", idea)["copies"], json!(4));
     let told = loop {
-        let now = ask(&game, "forecast", json!({}));
+        let now = ask(&game, "forecast", of.clone());
         if now["running"] == json!(false) {
             break now;
         }

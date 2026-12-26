@@ -38,31 +38,25 @@
   let years = $state(2);
   let copies = $state(8);
   let policy = $state(0);
-  let told = $state.raw<ForecastDetails>({ running: false, answer: null });
+  let told = $state.raw<ForecastDetails>({ running: false, pace: 3000, neighbour: null, answer: null });
   let problem = $state("");
-  let border = $state<number | null>(null);
   const country = $derived(game.subject);
+  const border = $derived(told.neighbour);
 
-  // The interest of today, and the neighbour that a war would be with.
+  // The interest of today.
   $effect(() => {
     const id = country;
     void ask("bank", { country: id }).then((bank) => {
       if (id === country) policy = bank.policy;
     });
-    void ask("conflicts", { country: id, number: null } as never)
-      .then((found) => {
-        const { list } = found as { list: { sides: { id: number }[]; inside: boolean }[] };
-        const mine = list.find((one) => !one.inside && one.sides.some((side) => side.id === id));
-        border = mine?.sides.find((side) => side.id !== id)?.id ?? null;
-      })
-      .catch(() => (border = null));
   });
   // What the copies said the last time is still there when the screen opens, and the ones that run are followed.
   $effect(() => {
     let old = false;
+    const id = country;
     let timer: ReturnType<typeof setTimeout>;
     const look = async () => {
-      const found = await ask("forecast", {}).catch(() => null);
+      const found = await ask("forecast", { country: id }).catch(() => null);
       if (old || !found) return;
       told = found;
       if (found.refused) problem = i18n.m.power.refusals[found.refused as "notNow"] ?? found.refused;
@@ -100,14 +94,7 @@
     if (also.includes("strike")) list.push({ tool: "strike", country });
     return list;
   });
-  const seconds = $derived(
-    Math.max(
-      2,
-      Math.round(
-        ((years * 365 * copies * (wanted.length ? 2 : 1) * Math.max(4000, game.pulse.cost ?? 6000)) / 1e6 / 4) * 1.3,
-      ),
-    ),
-  );
+  const seconds = $derived(Math.max(2, Math.ceil((years * 365 * copies * (wanted.length ? 2 : 1) * told.pace) / 1e6)));
   async function run() {
     problem = "";
     try {
@@ -185,7 +172,7 @@
       min={profit.least}
       max={profit.most}
       step={profit.step}
-      text={tax === null ? m.asNow : f.percent(tax / 1000)}
+      text={tax === null || tax === profit.start ? m.asNow : `${f.signed(tax / 1000 - 100, 0)}%`}
       oninput={(value) => (tax = value)}
     />
   {/if}
@@ -234,9 +221,9 @@
   <div class="run">
     {#if told.running}
       <Meter
-        label={fill(m.running, { done: told.done ?? 0, copies: told.copies ?? copies })}
-        value={((told.done ?? 0) * 100) / Math.max(1, told.copies ?? copies)}
-        text=""
+        label={fill(m.running, { copies: told.copies ?? copies })}
+        value={told.done ?? 0}
+        text={f.percent(told.done ?? 0)}
         tone="you"
       />
       <Button

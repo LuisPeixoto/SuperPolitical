@@ -12,6 +12,7 @@ use sp_engine::World;
 use sp_engine::counsel::{self, Ask};
 use sp_engine::forecast::{self, Forecast, Idea};
 use sp_engine::sandbox::Tool;
+use sp_geopolitics::ties::pair;
 use sp_institutions::Hands;
 use sp_markets::firm::dial;
 use sp_markets::portfolio::asset;
@@ -30,12 +31,34 @@ pub fn rules() -> Value {
     json!({ "progress": progress_rules(), "markets": market_rules() })
 }
 
+/// What a day of a copy costs in one thread of this computer, in microseconds. The first forecast corrects it.
+static COPY_DAY: AtomicU32 = AtomicU32::new(24_000);
+
+/// How long a forecast takes with every thread, in microseconds of each day of each copy.
+fn pace() -> u32 {
+    COPY_DAY.load(Ordering::Relaxed) / rayon::current_num_threads().max(1) as u32
+}
+
+/// The neighbour that a country trusts the least: who a war at the border would be with.
+fn neighbour(world: &World, own: CountryId) -> Option<u32> {
+    let ties = &world.state().affairs.ties;
+    world
+        .geography()
+        .country_ids()
+        .filter(|&other| other != own && ties.near[pair(own, other)] == 2)
+        .filter(|&other| world.state().economy.nations[other.index()].active)
+        .min_by_key(|&other| (ties.trust[pair(own, other)], other))
+        .map(|other| other.0)
+}
+
 /// A forecast that is running, or its answer.
 #[derive(Clone)]
 pub struct Job {
     pub done: Arc<AtomicU32>,
     pub stop: Arc<AtomicBool>,
     pub copies: u32,
+    /// How many days all of them live together.
+    pub days: u32,
     pub answer: Arc<std::sync::Mutex<Option<std::result::Result<Forecast, String>>>>,
 }
 
@@ -182,7 +205,7 @@ impl Session {
             let forest: i64 = regions.clone().map(|at| i64::from(all.lands.forest[at])).sum::<i64>().max(1);
             let cleared: Vec<Value> = regions.clone().map(|at| {
                 let share = i64::from(all.lands.forest[at]);
-                json!({ "region": at, "level": (share * 100 * regions.len() as i64 / forest).min(300) * land.cleared * 4_000 / land.forest.max(1) / 100, "fire": sp_progress::nature::risk(&all.lands, at, danger::FIRE, all.warming) })
+                json!({ "region": at, "level": (share * 100 * regions.len() as i64 / forest).min(300) * land.cleared * 500 / land.forest.max(1), "fire": sp_progress::nature::risk(&all.lands, at, danger::FIRE, all.warming) })
             }).collect();
             // Three ways the world may go until 2050: less than today, as today, and more.
             let year = world.today().year();
@@ -397,15 +420,22 @@ impl Session {
         if of.changes.len() > 16 {
             return Err("There is too much to change at once.".into());
         }
-        let job = Job { done: Arc::default(), stop: Arc::default(), copies, answer: Arc::default() };
-        play.set_forecast(Some(job.clone()));
         let idea = Idea { changes: of.changes, years: of.years, copies };
+        let days = forecast::days_of(&idea);
+        let job = Job { done: Arc::default(), stop: Arc::default(), copies, days, answer: Arc::default() };
+        play.set_forecast(Some(job.clone()));
         let country = CountryId(of.country);
         std::thread::Builder::new()
             .name("forecast".into())
             .spawn(move || {
+                let began = std::time::Instant::now();
+                let days = u128::from(forecast::days_of(&idea));
                 let answer = match forecast::run(&world, country, &idea, &job.done, &job.stop) {
-                    Ok(Some(told)) => Ok(told),
+                    Ok(Some(told)) => {
+                        let cost = began.elapsed().as_micros() * rayon::current_num_threads() as u128 / days;
+                        COPY_DAY.store(cost.clamp(1_000, 500_000) as u32, Ordering::Relaxed);
+                        Ok(told)
+                    }
                     Ok(None) => return,
                     Err(why) => Err(json!(why).as_str().unwrap_or("notNow").to_owned()),
                 };
@@ -415,12 +445,20 @@ impl Session {
         Ok(json!({ "copies": copies }))
     }
 
-    /// How far the copies are, and what they say when they end.
-    pub(crate) fn forecast(&self) -> Result<Value> {
+    /// How far the copies are and what they say when they end, with what is needed to ask for others.
+    pub(crate) fn forecast(&self, of: OfCountry) -> Result<Value> {
+        let mut told = self.twins()?;
+        told["pace"] = json!(pace());
+        told["neighbour"] =
+            self.play()?.look(|world| alive(world, of.country).map(|own| json!(neighbour(world, own))))??;
+        Ok(told)
+    }
+
+    fn twins(&self) -> Result<Value> {
         let play = self.play()?;
         let Some(job) = play.forecast() else { return Ok(json!({ "running": false, "answer": null })) };
         let answer = job.answer.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone();
-        let done = job.done.load(Ordering::Relaxed);
+        let done = job.done.load(Ordering::Relaxed) as f64 * 100.0 / f64::from(job.days.max(1));
         let answer = match answer {
             None => return Ok(json!({ "running": true, "done": done, "copies": job.copies, "answer": null })),
             Some(Err(why)) => return Ok(json!({ "running": false, "refused": why, "answer": null })),

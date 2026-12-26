@@ -127,7 +127,7 @@
               min={1}
               max={top(data)}
               ticks={[1, (1 + top(data)) / 2, top(data)]}
-              labels={[String(from), String(data.year), "2050"]}
+              labels={[String(from), String(Math.round((from + 2050) / 2)), "2050"]}
               format={(value) => f.number(value, 1)}
               fan={{
                 from: Math.max(0.1, (data.year - from) / Math.max(1, 2050 - from)),

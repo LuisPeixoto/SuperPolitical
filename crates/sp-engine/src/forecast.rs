@@ -4,6 +4,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use rayon::prelude::*;
 use sp_core::{CountryId, ONE, PersonId, Place, ratio};
+use sp_geopolitics::conflicts::kind;
 use sp_government::Refusal;
 
 use crate::World;
@@ -79,6 +80,7 @@ fn live(
     country: CountryId,
     changes: &[Tool],
     years: u32,
+    lived_days: &AtomicU32,
     stop: &AtomicBool,
 ) -> Result<Option<Lived>, Refusal> {
     let head = |world: &World| -> Option<PersonId> {
@@ -100,12 +102,16 @@ fn live(
             return Ok(None);
         }
         world.advance();
+        lived_days.fetch_add(1, Ordering::Relaxed);
         // On the second day, what was written down is the month that ended.
         if world.today().parts().2 == 2 {
             lived.months.push(look(&world, country, first));
             let affairs = &world.state().affairs;
             lived.marks[2] |= affairs.conflicts.iter().any(|one| {
-                one.is_open() && one.sides.iter().flatten().count() == 2 && one.sides.contains(&Some(country))
+                one.is_open()
+                    && matches!(one.kind, kind::WAR | kind::BORDER_CLASH | kind::RESOURCE_WAR)
+                    && one.sides.iter().flatten().count() == 2
+                    && one.sides.contains(&Some(country))
             });
             lived.marks[3] |= affairs.postures[country.index()].energy.short > 0;
             lived.marks[4] |= world.state().economy.nations[country.index()].going[0];
@@ -130,7 +136,13 @@ fn fan(mut values: Vec<i64>) -> Fan {
     [low - more, at_part(&values, 50), high + more]
 }
 
-/// Runs the copies. `done` counts the ones that ended, and `stop` ends all of them. None is what was stopped.
+/// The days that all the copies of an idea live together.
+pub fn days_of(idea: &Idea) -> u32 {
+    let twice = if idea.changes.is_empty() { 1 } else { 2 };
+    idea.years.clamp(1, MOST_YEARS) * 365 * idea.copies.clamp(3, MOST_COPIES) * twice
+}
+
+/// Runs the copies. `done` counts the days they lived, and `stop` ends all of them. None is what was stopped.
 pub fn run(
     world: &World,
     country: CountryId,
@@ -141,14 +153,13 @@ pub fn run(
     let years = idea.years.clamp(1, MOST_YEARS);
     let copies = idea.copies.clamp(3, MOST_COPIES);
     let one = |luck: u32| -> Result<Option<(Lived, Option<Lived>)>, Refusal> {
-        let with = live(world.twin_with_luck(luck.into()), country, &idea.changes, years, stop)?;
+        let with = live(world.twin_with_luck(luck.into()), country, &idea.changes, years, done, stop)?;
         // The same luck without the idea says what comes from the idea.
         let without = if idea.changes.is_empty() {
             None
         } else {
-            live(world.twin_with_luck(luck.into()), country, &[], years, stop)?
+            live(world.twin_with_luck(luck.into()), country, &[], years, done, stop)?
         };
-        done.fetch_add(1, Ordering::Relaxed);
         Ok(with.map(|with| (with, without)))
     };
     let lived: Vec<Option<(Lived, Option<Lived>)>> =

@@ -43,6 +43,9 @@
   function use(person: Ready) {
     [draft.given, draft.family, draft.female, draft.age] = [person.given, person.family, person.female, person.age];
     draft.traits = structuredClone(person.traits);
+    // Who starts in a job of their own already has it as a profession. It can still be changed.
+    const own = { business: 9, diplomat: 13 }[draft.office ?? ""];
+    if (own !== undefined) draft.traits.profession = own;
   }
   function random() {
     draft.traits = null;

@@ -92,9 +92,9 @@ pub fn long_rate(nation: &Nation, policy: i64) -> i64 {
 
 /// What a company is worth for who only looks at what it earns.
 fn fair(profit: i64, revenue: i64, rate: i64, growth: i64) -> i64 {
-    let asks = (rate + 45_000 - growth.clamp(-20_000, 50_000)).max(38_000);
-    // Even who loses money has machines and clients.
-    ratio(profit.max(revenue / 90), asks).max(100)
+    let asks = (rate + 45_000 - growth.clamp(-20_000, 30_000)).max(60_000);
+    // Even who loses money has machines and clients, and nobody believes that a very good year is for ever.
+    ratio(profit.clamp(revenue / 60, (revenue / 9).max(revenue / 60)), asks).max(100)
 }
 
 fn draw(random: &mut Random, most: i64) -> i64 {
@@ -152,6 +152,11 @@ impl Markets {
             let mut random = hands.scene.random(stream::MARKETS, at as u32 | 1 << 29);
             let nation = &hands.scene.economy.nations[at];
             *mood = everywhere + draw(&mut random, 7_000) + (nation.confidence - ONE) / 400;
+            // One day everybody sells at once. It comes more often when people already doubt.
+            let calm = if nation.confidence < 930_000 { 1_400 } else { 5_200 };
+            if random.chance(1, calm) {
+                *mood -= 190_000 + i64::from(random.below(120_000));
+            }
         }
         let mut sums = vec![(0_i64, 0_i64); self.markets.len()];
         for one in &mut self.listings {
@@ -162,8 +167,8 @@ impl Markets {
             let goal = fair(company.profit, company.revenue, long_rate(nation, policy), nation.growth()) / one.units;
             let mut random = hands.scene.random(stream::MARKETS, one.company);
             let before = one.price.now;
-            // It goes to what it is worth in some months, with the mood of the day.
-            let pull = ((goal - before) / 110).clamp(-before / 40, before / 40);
+            // It goes to what it is worth in a year or two, with the mood of the day.
+            let pull = ((goal - before) / 500).clamp(-before / 900, before / 900);
             one.price.now = (before + pull + part(before, moods[at] + draw(&mut random, 14_000))).max(1);
             one.price.note(month);
             sums[at].0 += before.saturating_mul(one.units) / 1000;
