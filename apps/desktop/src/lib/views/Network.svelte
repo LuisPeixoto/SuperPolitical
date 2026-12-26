@@ -25,7 +25,7 @@
   import Bars from "../world/Bars.svelte";
   import Chat from "../world/Chat.svelte";
   import Figures from "../world/Figures.svelte";
-  import { tagOf, told } from "../world/institutions.ts";
+  import { subjects, tagOf, told } from "../world/institutions.ts";
   import Rumours from "../world/Rumours.svelte";
   import { ago, date, people, portrait } from "../world/text.ts";
 
@@ -219,7 +219,7 @@
     <CardTitle title={fill(m.topics, { place: game.name(data.place) })} />
     <Table
       label={m.topics}
-      rows={data.trends}
+      rows={subjects(data.trends)}
       id={(row) => String(row.event.id)}
       rowHeight={42}
       onopen={(row) => (location.hash = `/news/${row.event.id}`)}
@@ -232,7 +232,7 @@
           width: 25,
           align: "right",
           text: (row) => fill(m.goodOf, { value: f.percent(row.good) }),
-          tone: (row) => (row.good > 50 ? "positive" : "critical"),
+          tone: (row) => (row.good >= 50 ? "positive" : "critical"),
         },
       ]}
     />

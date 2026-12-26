@@ -314,7 +314,7 @@
         <Card>
           <CardTitle title={m.bodies} />
           <div class="grid">
-            {#each [[m.independence, data.courts.independence, false], [m.speed, data.courts.speed, false], [m.crowding, data.courts.crowding, true], [m.defenders, data.courts.defenders, false], [m.rights, data.courts.rights, false], [i18n.m.areas.news, data.press, false]] as const as [label, value, bad] (label)}
+            {#each [[m.independence, data.courts.independence, false], [m.speed, data.courts.speed, false], [m.crowding, data.courts.crowding, true], [m.defenders, data.courts.defenders, false], [m.rights, data.courts.rights, false], [m.press, data.press, false]] as const as [label, value, bad] (label)}
               <Meter
                 {label}
                 value={Math.min(100, value)}

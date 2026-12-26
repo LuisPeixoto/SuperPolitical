@@ -104,6 +104,29 @@ pub struct Chat {
     pub replies: i64,
 }
 
+/// What only the player knows, or does with their own life: nobody talks about it.
+pub fn is_private(kind: EventKind) -> bool {
+    matches!(
+        kind,
+        EventKind::PlayerDecided
+            | EventKind::WorldEdited
+            | EventKind::Hired
+            | EventKind::JobLost
+            | EventKind::Promoted
+            | EventKind::ExamTaken
+            | EventKind::CourseEnded
+            | EventKind::Investigated
+            | EventKind::BusinessOpened
+            | EventKind::RaiseAsked
+            | EventKind::OperationEnded
+            | EventKind::GroupAnswered
+            | EventKind::RumourAnswered
+    )
+}
+
+/// Days that people go on talking about something.
+const WARM: i64 = 45;
+
 /// How much people talk about each kind of event, from 0 to 100.
 pub fn heat(event: &Event) -> i64 {
     match event.kind {
@@ -153,9 +176,9 @@ pub fn chatter(view: &View<'_>, country: CountryId, news: &[(EventId, Event)], m
     let people = view.economy.nations[country.index()].people;
     let names = institution_rules().handles.len() as u32;
     let mut all: Vec<Chat> = Vec::new();
-    for (id, event) in news {
+    for (id, event) in news.iter().filter(|(_, event)| !is_private(event.kind)) {
         let days = i64::from(view.day.days() - event.day.days());
-        let warm = heat(event) * (12 - days).max(0) / 12;
+        let warm = heat(event) * (WARM - days).max(0) / WARM;
         for turn in 0..(warm / 22).min(4) as u32 {
             let mut random = sp_core::Random::new(view.seed, stream::NETWORK, (id.0 as u32) << 3 | turn, event.day);
             let crowd = random.below(CROWDS as u32) as usize;

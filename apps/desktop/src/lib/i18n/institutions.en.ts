@@ -99,6 +99,7 @@ export const institutionsEn = {
     rights: "Rights that hold",
     waiting:
       "Cases waiting for each thousand people: elections {votes}, work {work}, crime {crime}. Fundamental rights limit your decrees.",
+    press: "Press",
     jailed: "In prison",
     until: "until {date}",
     chain: "See the story",

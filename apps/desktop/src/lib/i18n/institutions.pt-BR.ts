@@ -31,7 +31,7 @@ export const institutionsPtBR = {
     ],
     involved: "Envolvidos",
     accused: ["Suspeita", "Investigação", "Acusação"],
-    owner: "Dono da empresa contratada",
+    owner: "Comanda a empresa contratada",
     evidence: "Provas",
     strong: ["Fraca", "Média", "Forte"],
     foundOn: "encontrada em {date}",
@@ -99,6 +99,7 @@ export const institutionsPtBR = {
     rights: "Direitos garantidos",
     waiting:
       "Fila por mil pessoas: eleitoral {votes}, trabalho {work}, criminal {crime}. Direitos fundamentais limitam seus decretos.",
+    press: "Imprensa",
     jailed: "Na prisão",
     until: "até {date}",
     chain: "Ver a história",

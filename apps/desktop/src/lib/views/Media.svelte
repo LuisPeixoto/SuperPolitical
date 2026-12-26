@@ -21,7 +21,7 @@
   import CountryPicker from "../world/CountryPicker.svelte";
   import CountryView from "../world/CountryView.svelte";
   import { axis, companyName } from "../world/economy.ts";
-  import { framed, outletKind, outletName, sideOf, sideTones, tagOf } from "../world/institutions.ts";
+  import { framed, outletKind, outletName, sideOf, sideTones, subjects, tagOf } from "../world/institutions.ts";
   import { ago, people, portrait } from "../world/text.ts";
   import Rumours from "../world/Rumours.svelte";
 
@@ -76,7 +76,7 @@
               <div class="end t-detail">
                 <span class="muted">{fill(m.audience, { people: people(outlet.audience) })}</span>
                 <span style:color={tone(outlet.effect >= 0 ? "positive" : "critical")}>
-                  {fill(m.effect, { value: f.signed(outlet.effect) })}
+                  {fill(m.effect, { value: f.signed(outlet.effect, 2) })}
                 </span>
               </div>
             </Card>
@@ -108,12 +108,12 @@
           />
         {/if}
         <CardTitle title={m.trends} />
-        <Rows items={data.trends} padding={8}>
+        <Rows items={subjects(data.trends)} padding={8}>
           {#snippet row(one)}
             <a class="trend" href="#/news/{one.event.id}">
               <strong class="t-row">{tagOf(one.event)}</strong>
               <span class="t-base muted numbers">{f.compact(one.mentions)}</span>
-              <span class="t-base numbers" style:color={tone(one.good > 50 ? "positive" : "critical")}>
+              <span class="t-base numbers" style:color={tone(one.good >= 50 ? "positive" : "critical")}>
                 {fill(i18n.m.institutions.network.goodOf, { value: f.percent(one.good) })}
               </span>
             </a>
@@ -158,6 +158,10 @@
   .screen > :global(:first-child) {
     border-left: 0;
     border-right: 1px solid var(--line);
+  }
+
+  .screen > :global(:first-child > *) {
+    flex: none;
   }
 
   .feed {

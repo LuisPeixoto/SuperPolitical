@@ -1,4 +1,4 @@
-import type { CaseInfo, ChatInfo, OutletInfo } from "../engine/institutions.ts";
+import type { CaseInfo, ChatInfo, OutletInfo, TrendInfo } from "../engine/institutions.ts";
 import type { EventInfo } from "../engine/types.ts";
 import { fill, i18n } from "../i18n/index.svelte.ts";
 import { game } from "../stores/game.svelte.ts";
@@ -65,6 +65,10 @@ export function tagOf(event: EventInfo): string {
   const tag = tags[event.kind];
   return tag ? `#${tag}` : `#${camel(event.place ? game.name(event.place) : story(event).title)}`;
 }
+
+/** Two events about the same thing are one subject. */
+export const subjects = (trends: readonly TrendInfo[]): TrendInfo[] =>
+  trends.filter((one, at) => trends.findIndex((other) => tagOf(other.event) === tagOf(one.event)) === at);
 
 /** Who somebody accused is: a ministry, a place or a party. */
 export function roleOf(one: CaseInfo): string {

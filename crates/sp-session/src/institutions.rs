@@ -146,21 +146,22 @@ impl Session {
     /// The newspapers of a country, what goes round, and who is looking into what.
     pub(crate) fn media(&self, of: OfCountry) -> Result<Value> {
         let play = self.play()?;
-        let news = self.recent(of.country, 21)?;
+        let news = self.recent(of.country)?;
         play.look(|world| {
             let country = alive(world, of.country)?;
             let state = world.state();
             let all = &state.institutions;
             let people = state.economy.nations[country.index()].people;
+            let reach = all.outlets_of(country).map(|(_, one)| one.reach).sum::<i64>().max(1);
             let outlets: Vec<Value> = all.outlets_of(country).map(|(at, one)| json!({
                 "at": at, "name": one.name, "owner": company(world, one.owner), "economy": one.economy, "customs": one.customs, "stance": one.stance, "credit": one.credit,
                 "audience": media::audience(people, one), "reporter": one.reporter.map(|person| card(world, person)),
                 // What moves the country in a month, in points of support.
-                "effect": one.stance as f64 * one.credit as f64 * one.reach as f64 / 11_000_000.0,
+                "effect": one.stance as f64 * one.credit as f64 * one.reach as f64 / reach as f64 / 22_000.0,
                 "dig": one.dig.map(|dig| json!({ "done": dig.done, "since": dig.since.days(), "body": all.acts.iter().find(|act| act.number == dig.act).map(|act| act.body).filter(|&body| body != NO_BODY) })),
             })).collect();
             let mut facts: Vec<&(EventId, Event)> = news.iter().filter(|(_, event)| event.kind != EventKind::PlayerPosted).collect();
-            facts.sort_by_key(|(id, event)| (std::cmp::Reverse(network::heat(event) - i64::from(world.today().days() - event.day.days()) * 3), *id));
+            facts.sort_by_key(|(id, event)| (std::cmp::Reverse(network::heat(event) - i64::from(world.today().days() - event.day.days()) ), *id));
             Ok(json!({
                 "place": place(world, country), "mine": state.governments.is_mine(country), "press": all.press(country), "rights": all.courts_of(country).rights, "outlets": outlets,
                 "facts": facts.into_iter().take(4).map(|(id, event)| crate::record::describe(world, *id, event)).collect::<Vec<_>>(),
@@ -175,7 +176,7 @@ impl Session {
         let country =
             play.look(|world| world.state().elections.career.as_ref().map(|career| career.country(world.geography())))?;
         let country = country.ok_or("Nobody plays in this world.")?;
-        let news = self.recent(country.0, 12)?;
+        let news = self.recent(country.0)?;
         play.look(|world| {
             let state = world.state();
             let all = &state.institutions;
@@ -321,13 +322,13 @@ impl Session {
     }
 
     /// What happened in a country in the last days, the newest first.
-    fn recent(&self, country: u32, days: i32) -> Result<Vec<(EventId, Event)>> {
+    fn recent(&self, country: u32) -> Result<Vec<(EventId, Event)>> {
         let play = self.play()?;
-        let since = play.look(World::today)?.plus_days(-days);
+        let since = play.look(World::today)?.plus_days(-45);
         let at = Place::Country(CountryId(country));
         let mut found =
             play.latest(60, |_, event| event.place == at && event.day >= since, |game| game.events_at(at, 60))?;
-        found.retain(|(_, event)| event.day >= since && event.place == at);
+        found.retain(|(_, event)| event.day >= since && event.place == at && !network::is_private(event.kind));
         Ok(found)
     }
 }
@@ -348,10 +349,15 @@ fn trends(world: &World, news: &[(EventId, Event)]) -> Vec<Value> {
     let today = world.today().days();
     let mut found: Vec<(i64, &(EventId, Event))> = news
         .iter()
-        .map(|one| (network::heat(&one.1) * i64::from(14 - (today - one.1.day.days()).min(13)), one))
+        .map(|one| (network::heat(&one.1) * i64::from(50 - (today - one.1.day.days()).min(46)), one))
         .collect();
     found.sort_by_key(|&(heat, (id, _))| (std::cmp::Reverse(heat), *id));
-    found.dedup_by_key(|(_, one)| one.1.kind);
+    let mut seen = Vec::new();
+    found.retain(|(_, one)| {
+        let new = !seen.contains(&one.1.kind);
+        seen.push(one.1.kind);
+        new
+    });
     let country =
         news.first().and_then(|(_, event)| if let Place::Country(id) = event.place { Some(id) } else { None });
     let people = country.map_or(0, |id| world.state().economy.nations[id.index()].people);
@@ -361,7 +367,7 @@ fn trends(world: &World, news: &[(EventId, Event)]) -> Vec<Value> {
         .map(|(heat, (id, event))| {
             let all = country.map_or_else(Vec::new, |country| network::chatter(&world.view(), country, std::slice::from_ref(&(*id, event.clone())), 4));
             let mood = all.iter().map(|one| one.mood).sum::<i64>() / all.len().max(1) as i64;
-            json!({ "event": crate::record::describe(world, *id, event), "mentions": scale(people, heat, 130_000), "good": percent((mood + 100) * 5_000) })
+            json!({ "event": crate::record::describe(world, *id, event), "mentions": scale(people, heat, 460_000), "good": percent((mood + 100) * 5_000) })
         })
         .collect()
 }

@@ -392,6 +392,11 @@ impl Institutions {
         agents.known.retain(|secret| secret.until > today);
         for one in found {
             self.next += 1;
+            // The same thing told again takes the place of the old one.
+            agents.reports.retain(|old| {
+                (old.kind, old.country, old.person) != (one.kind, one.country, one.person)
+                    || old.value != one.value && one.kind > 2
+            });
             agents.reports.insert(0, Report { number: self.next, ..one });
         }
         agents.reports.truncate(24);
@@ -436,31 +441,29 @@ impl Institutions {
         let government = &hands.governments.nations[country.index()];
         let abroad = |topic: Topic| hands.scene.memory.of(Some(country), topic);
         let mut told: Vec<Report> = Vec::new();
-        let mut tell = |random: &mut sp_core::Random,
-                        kind: u8,
-                        on: Option<CountryId>,
-                        person: Option<PersonId>,
-                        value: i64,
-                        event: EventId| {
-            let sure = (skill + 8 + i64::from(random.below(47)) - 20).clamp(18, 96);
-            told.push(Report {
-                number: 0,
-                kind,
-                country: on,
-                person,
-                value,
-                sure: sure as u8,
-                sources: if sure > 80 {
+        // How sure somebody is comes first, and says how often what they tell is right.
+        let sureness = |random: &mut sp_core::Random| (skill + 8 + i64::from(random.below(47)) - 20).clamp(18, 96);
+        let mut tell =
+            |(sure, kind): (i64, u8), on: Option<CountryId>, person: Option<PersonId>, value: i64, event: EventId| {
+                let sources = if sure > 80 {
                     3
                 } else if sure > 55 {
-                    1 + random.below(2) as u8
+                    2
                 } else {
                     u8::from(sure > 38)
-                },
-                day: today,
-                event,
-            });
-        };
+                };
+                told.push(Report {
+                    number: 0,
+                    kind,
+                    country: on,
+                    person,
+                    value,
+                    sure: sure as u8,
+                    sources,
+                    day: today,
+                    event,
+                });
+            };
         // The country that argues the most with this one.
         let rival = affairs
             .disputes
@@ -473,35 +476,36 @@ impl Institutions {
             // Being wrong is to see somebody else, or more than there is.
             let kind = if dispute.tension > 640 { report::TROOPS } else { report::PRESSURE };
             let value = affairs.postures[other.index()].forces.all();
-            tell(random, kind, Some(other), None, value, event);
+            tell((sureness(random), kind), Some(other), None, value, event);
         }
-        let right = i64::from(random.below(100)) < skill + 25;
+        let sure = sureness(random);
+        let right = i64::from(random.below(100)) < sure;
         let minister = if right {
             government.ministries.iter().min_by_key(|one| one.loyalty)
         } else {
             random.pick(&government.ministries)
         };
-        if let Some(one) = minister.filter(|one| one.loyalty < 45 || !right) {
-            tell(random, report::MINISTER, None, Some(one.minister), i64::from(one.loyalty), one.event);
+        if let Some(one) = minister.filter(|one| one.loyalty < 45 || (!right && random.chance(1, 4))) {
+            tell((sure, report::MINISTER), None, Some(one.minister), i64::from(one.loyalty), one.event);
         }
         let hidden = self.acts.iter().filter(|act| act.country == country && act.body != crate::acts::NO_BODY);
         let hidden = hidden.max_by_key(|act| (act.trail, act.number)).map(|act| act.body);
         let body = if right { hidden } else { random.pick(&government.ministries).map(|one| one.body) };
         if let Some(body) = body.filter(|_| random.chance(1, 3)) {
-            tell(random, report::MONEY, None, None, body.into(), abroad(Topic::Budget));
+            tell((sure, report::MONEY), None, None, body.into(), abroad(Topic::Budget));
         }
         let threats = self.threats(hands, country);
         if threats[2] > 34 && random.chance(1, 3) {
             let guard = &self.services[country.index()].guard;
             let weak = (0..GUARDS - 1).min_by_key(|&at| guard[at]).unwrap_or(0);
             let target = if right { weak as i64 } else { i64::from(random.below(GUARDS as u32 - 1)) };
-            tell(random, report::CYBER, None, None, target, abroad(Topic::Diplomacy));
+            tell((sure, report::CYBER), None, None, target, abroad(Topic::Diplomacy));
         }
         if threats[3] > 26 && random.chance(1, 3) {
-            tell(random, report::ARMED, None, None, threats[3], abroad(Topic::Mood));
+            tell((sureness(random), report::ARMED), None, None, threats[3], abroad(Topic::Mood));
         }
         if threats[4] > 30 && random.chance(1, 2) {
-            tell(random, report::COUP, None, None, threats[4], abroad(Topic::Government));
+            tell((sureness(random), report::COUP), None, None, threats[4], abroad(Topic::Government));
         }
         told
     }
