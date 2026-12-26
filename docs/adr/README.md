@@ -22,3 +22,4 @@ new page that names the old one.
 | [0015](0015-votes-from-crowds.md) | A vote is counted from crowds, and luck is added at the end |
 | [0016](0016-conflicts-from-disputes.md) | A conflict comes from a dispute, and a region has one order |
 | [0017](0017-memory-explains-people.md) | People act on what they remember, and what is not known is said to be doubtful |
+| [0018](0018-secrets-leave-a-trail.md) | A secret act leaves a trail, and the same eyes look at everybody |

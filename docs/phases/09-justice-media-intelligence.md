@@ -1,5 +1,12 @@
 # Phase 9: Justice, media and intelligence (v0.9.0)
 
+> **Done** on 26 December 2026. How it works is in the [institutions guide](../institutions-guide.md). What was delivered differently from the plan:
+>
+> - The electoral, labour and criminal courts have their own queues and share the cases of corruption. They do not judge disputes between ordinary people.
+> - Fraud in a vote is looked for when who lost asks for it, and a recount is a single count.
+> - Posts are chosen by format, tone and subject, and the game writes the words: free text would have no effect that could be explained.
+> - Agencies and reports of intelligence exist one by one only in the country of the player.
+
 **Goal.** Secrets exist and come out. A scandal is born from an act, leaves evidence, is found by someone with a reason to look, and
 brings somebody down, with no script.
 
