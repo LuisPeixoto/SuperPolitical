@@ -9,6 +9,7 @@ const fake = (changes: Partial<Backend>): Backend => ({
   selfCheckWanted: async () => 0,
   finishSelfCheck: async () => {},
   rewrite: async () => null,
+  music: async () => null,
   ...changes,
 });
 
@@ -22,6 +23,7 @@ describe("settings", () => {
     });
     expect(parse('{"textSize":"big"}')).toEqual(defaults);
     expect(parse('{"textSize":103}').textSize).toBe(105);
+    expect([parse('{"music":false}').music, parse('{"music":"no"}').music]).toEqual([false, true]);
   });
   it("keep how time runs, and fill what an older file did not have", () => {
     expect(parse('{"advanceBy":"month","stops":{"deaths":true,"mine":"no","war":true},"stopsHere":false}')).toEqual({

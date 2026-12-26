@@ -7,6 +7,7 @@
   import { life } from "$lib/stores/life.svelte.ts";
   import { race } from "$lib/stores/race.svelte.ts";
   import type { Settings } from "$lib/stores/settings.svelte.ts";
+  import { music } from "$lib/music/index.svelte.ts";
   import Toaster from "$lib/ui/Toaster.svelte";
   import { toasts } from "$lib/ui/toasts.svelte.ts";
   import { fill } from "$lib/i18n/index.svelte.ts";
@@ -122,6 +123,15 @@
       .catch(() => null)
       .then((mine) => game.stops({ ...chosen, country: stopsHere ? mine : null }))
       .catch(() => {});
+  });
+
+  // Each part of the game has its music, and a new office has one of its own.
+  $effect(() => music.follow(area ?? "", settings.choices.music));
+  let won: number | null | undefined;
+  $effect(() => {
+    const now = race.career?.transition ? race.career.transition.starts : null;
+    if (won !== undefined && now !== null && won === null) music.mark("09");
+    won = now;
   });
 
   // Why the time stopped, and what goes wrong with a save, are said wherever the player is.

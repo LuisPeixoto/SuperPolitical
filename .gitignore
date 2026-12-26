@@ -21,3 +21,7 @@ apps/desktop/tests/out
 # Map proof
 apps/desktop/proofs/map/public/
 apps/desktop/proofs/map/dist/
+
+# The soundtrack is brought by tools/fetch-music.mjs
+music/*.mp3
+music/*.part

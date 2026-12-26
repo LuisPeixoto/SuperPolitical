@@ -43,6 +43,9 @@
     const names = horizon.rules?.culture.clubs[i18n.language === "pt-BR" ? "pt" : "en"] ?? [];
     return fill(names[which] ?? "{city}", { city });
   };
+  /** Long names would run into each other under the bars. */
+  const short = (region: { id: number; name: string }) =>
+    region.name.length > 9 ? game.info?.regions[region.id]?.[5] || region.name.slice(0, 8) : region.name;
   const sector = (at: number) => told(horizon.rules?.culture.sectors[at]);
   let later: ReturnType<typeof setTimeout> | undefined;
   let moved = $state<Record<string, number>>({});
@@ -130,7 +133,7 @@
           <BarChart
             label={m.tourism}
             bars={tourism.regions.map((one, at) => ({
-              name: one.region.name,
+              name: short(one.region),
               value: one.visitors,
               text: f.compact(one.visitors),
               tone: at === 0 ? ("you" as const) : ("party-1" as const),
@@ -294,8 +297,14 @@
 <style>
   .cards {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--gap-cards);
+  }
+
+  @media (max-width: 1300px) {
+    .cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .links {
