@@ -305,7 +305,7 @@
   .steps i {
     width: 12px;
     height: 8px;
-    border-radius: 3px;
+    border-radius: var(--radius-pill);
     background: var(--raised);
   }
 

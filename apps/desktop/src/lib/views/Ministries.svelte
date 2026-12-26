@@ -190,7 +190,7 @@
       title={fill(m.searching, { body: bodyName(post.body) })}
       onclose={() => (asking = null)}
     >
-      <Rows items={(power.office?.shortlist ?? []).filter((one) => one.body === post.body)} padding={12}>
+      <Rows items={(power.office?.shortlist ?? []).filter((one) => one.body === post.body)} padding={12} tall>
         {#snippet row(one)}
           <div class="candidate">
             <PersonRow

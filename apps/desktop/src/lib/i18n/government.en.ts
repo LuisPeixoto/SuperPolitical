@@ -516,7 +516,7 @@ export const governmentEn: typeof governmentPtBR = {
       trust: "trust",
       service: "services",
       fame: "reputation",
-      nothing: "",
+      nothing: "Nothing to measure",
     },
     acts: {
       propose: "Propose: {law}",

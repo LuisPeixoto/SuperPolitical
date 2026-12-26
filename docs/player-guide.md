@@ -1,7 +1,7 @@
 # Player guide
 
-What you can do today. Money and people move by themselves, and any number says why. There is no office to win yet: you watch the world, or
-live in it as somebody without power.
+What you can do today. Money and people move by themselves, and any number says why. You watch the world, live in it as somebody without power,
+or govern: a city, a state or a country.
 
 ## Start
 
@@ -10,6 +10,8 @@ live in it as somebody without power.
    - *Observer*: nobody plays. You watch.
 2. **Where.** Write the name of a city, or click the map.
 3. **Your character.** Name, looks, trade, education, beliefs, strengths and goals. Your face grows old with you.
+   *Where to begin* gives you an office from the first day: a seat in the council of your city, the city hall, the state, the parliament or the
+   country. Each one has a youngest age.
 
 The world takes about a second to be created. It saves itself, once a month of the game and when you close it.
 
@@ -48,6 +50,29 @@ debt and popularity. **Click one to open it.** Every screen below has a list to 
 
 Amounts are in the currency of the country, at the prices of the day. Trade is in dollars. Some numbers are worked out by the game, because nobody
 publishes them, and the screen says which. The [economy guide](economy-guide.md) explains how one thing leads to another.
+
+## Governing
+
+Everything below can be read about any country. The buttons appear when your office allows it, and what is refused says why.
+
+| Where | What you do there |
+|---|---|
+| *Cabinet* | See ministers, the base in the parliament and the bills in progress; bring a party in or send it away |
+| *Ministries* | Change who runs one, give more or less freedom, create, merge and close |
+| *Laws* | Choose one of 12 areas, move a value and read the cost, who gains, who loses and how sure that is, before sending it |
+| *Vote* | Read why each party votes as it does, talk, offer works, delay or call the vote, sign or veto |
+| *Budget* | Move up to 15% of each area in a year, if you govern the country |
+| *Works* | Begin one in any city you govern, and choose a way out when it stops |
+| *Crisis room* | Decide before the date. The options are the ones your office can use |
+| *State* and *City hall* | Local taxes and rules, talks with the capital, your team, what people ask today |
+| *City council* | Bills, requests, and contracts to inspect |
+| **Politics**, *Parties* | Who is strong, what they defend and who could work together |
+| **Statistics**, *My decisions* | What you expected and what happened |
+
+Acting takes **political strength**. It comes back every month, faster when people approve you. *Summary of the month* opens after a month passes, and
+from *My decisions*. The [government guide](government-guide.md) explains how votes, laws and ministers work.
+
+Your office ends when somebody else takes it. You cannot run for one yet.
 
 ## News and history
 

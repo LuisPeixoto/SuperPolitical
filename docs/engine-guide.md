@@ -38,7 +38,13 @@ The program is `target/release/superpolitical-cli`. On Windows it ends in `.exe`
 5. **Society** (`sp-society`), on the second day: services, violence, mood, disease, protests and moves. Mayors decide two days after their fiscal
    year begins.
 
-The [economy guide](economy-guide.md) says what each of them does.
+6. **Governments** (`sp-government`), every day: bills move, crises end and new heads form cabinets. On the fourth day of the month: what laws change,
+   loyalty, works, new bills and the month of the player.
+
+The [economy guide](economy-guide.md) and the [government guide](government-guide.md) say what each of them does.
+
+What the player decides happens between two days, and is written down as an **order**. When a game goes back to a day, the orders after the last copy
+are done again on the same days, so the world is the same.
 
 Countries are worked on at the same time by all the cores. The result never depends on that.
 
@@ -53,6 +59,7 @@ Countries are worked on at the same time by all the cores. The result never depe
 | `sp-politics` | Offices, terms and elections |
 | `sp-economy` | Accounts, companies, prices, central banks, trade and budgets |
 | `sp-society` | Services, violence, mood, disease, protests and migration |
+| `sp-government` | Laws, cabinets, parliaments, works, crises and what the player can decide |
 | `sp-engine` | The world and the order of its days |
 | `sp-save` | Games on disk |
 | `sp-session` | The game that is open: its clock, its saves and the answers to every screen |

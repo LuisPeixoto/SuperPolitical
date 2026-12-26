@@ -64,6 +64,17 @@ fn kind(id: &str) -> u8 {
     rules().kind_called(id).unwrap().number
 }
 
+/// A mandate ends: whoever wins the next vote governs, and the player keeps the office only when it is them.
+#[test]
+fn an_office_ends_with_its_term() {
+    let mut world = world(3, Some("head"));
+    let place = Place::Country(world.geography().country_of(campos()));
+    live(&mut world, 365 * 2);
+    let holder = world.state().offices.holder(world.geography(), place).unwrap().0;
+    let me = world.state().people.player().unwrap().person;
+    assert_eq!(world.state().governments.me.is_some(), holder == me);
+}
+
 /// The three levels go on for years with nobody playing: laws of the country, rules of regions and towns, ministers, works and crises.
 #[test]
 fn governments_of_the_three_levels_work_alone() {

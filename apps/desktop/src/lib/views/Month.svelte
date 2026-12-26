@@ -49,7 +49,7 @@
       : fill(now > before ? m.up : m.down, { value: f.number(Math.abs(now - before), 1) });
 </script>
 
-{#if !data}
+{#if !data || !power.rules}
   <div class="alone"><Loading lines={8} /></div>
 {:else}
   {const marks = $derived(axis(data.approval))}
@@ -171,12 +171,14 @@
   }
 
   main {
-    min-height: 100vh;
+    height: 100%;
+    min-width: 0;
     display: grid;
     grid-template-columns: minmax(380px, 40%) minmax(0, 1fr);
   }
 
   .front {
+    overflow-y: auto;
     background: var(--you);
     color: var(--bg);
     padding: var(--space-40);
@@ -213,10 +215,16 @@
 
   .page {
     min-width: 0;
+    overflow-y: auto;
     padding: var(--space-40);
     display: flex;
     flex-direction: column;
     gap: var(--gap-cards);
+  }
+
+  .front > :global(*),
+  .page > :global(*) {
+    flex-shrink: 0;
   }
 
   .two {

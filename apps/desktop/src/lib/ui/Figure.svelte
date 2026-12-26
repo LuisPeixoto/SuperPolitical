@@ -50,7 +50,8 @@
   .line {
     display: flex;
     align-items: baseline;
-    gap: var(--space-6);
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
     white-space: nowrap;
   }
 

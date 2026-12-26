@@ -1273,7 +1273,8 @@ impl Governments {
     /// A month in the life of the player: strength comes back, people ask for things and old decisions show what they did.
     pub(crate) fn my_month(&mut self, scene: &mut Scene<'_>) {
         self.look_back(scene);
-        let Some(mut me) = self.me.take() else { return };
+        // A seat dies with who had it.
+        let Some(mut me) = self.me.take().filter(|me| scene.people.is_alive(me.person)) else { return };
         let country = me.country(scene.geography);
         if me.party.is_some_and(|at| usize::from(at) >= self.nations[country.index()].parliament.parties.len()) {
             me.party = None;

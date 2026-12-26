@@ -27,10 +27,10 @@
   $effect(() => {
     void game.month;
     if (!game.open) return;
+    void power.load().catch(() => {});
     void (async () => {
       me = await ask("person", { id: null }).catch(() => null);
       game.home = me?.country.id ?? null;
-      await power.load().catch(() => {});
       numbers = await ask("summary", { country: me?.country.id ?? null }).catch(() => null);
     })();
   });
@@ -179,5 +179,6 @@
   {section}
   searchHref="#/search"
 >
-  {@render children()}
+  <!-- Every name of a law, a party or an office comes from the rules, so nothing is drawn before them. -->
+  {#if power.rules}{@render children()}{/if}
 </Shell>

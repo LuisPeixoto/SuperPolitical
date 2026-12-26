@@ -515,7 +515,7 @@ export const governmentPtBR = {
       trust: "confiança",
       service: "serviços",
       fame: "reputação",
-      nothing: "",
+      nothing: "Nada para medir",
     },
     acts: {
       propose: "Propor: {law}",

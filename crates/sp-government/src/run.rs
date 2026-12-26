@@ -166,6 +166,13 @@ impl Governments {
 
     /// The world does something and governments have to answer.
     fn hear(&mut self, scene: &mut Scene<'_>, id: EventId, event: &Event) {
+        // Somebody else took the office of the player: the vote, a fall or a death. What is left is what they did.
+        if event.kind == EventKind::TookOffice
+            && self.me.as_ref().is_some_and(|me| me.place == event.place && me.governs(scene.rules))
+            && event.people.first() != self.me.as_ref().map(|me| &me.person)
+        {
+            self.me = None;
+        }
         let known = |kind: &CrisisKind| kind.event == format!("{:?}", event.kind);
         match (event.kind, event.place) {
             (EventKind::TookOffice, Place::Country(country)) if scene.is_lived(country) => {

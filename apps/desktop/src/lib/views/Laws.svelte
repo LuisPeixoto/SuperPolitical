@@ -26,7 +26,7 @@
   import type { Tone } from "../ui/types.ts";
   import CountryPicker from "../world/CountryPicker.svelte";
   import CountryView from "../world/CountryView.svelte";
-  import { axis } from "../world/economy.ts";
+  import { axis, digits } from "../world/economy.ts";
   import { effectText, effectTone, leverName, parameterText } from "../world/power.ts";
   import { date, people, portrait } from "../world/text.ts";
 
@@ -209,7 +209,7 @@
                   max={marks.max}
                   ticks={marks.ticks}
                   labels={[i18n.m.time.today, m.half, m.in]}
-                  format={(value) => f.percent(value)}
+                  format={(value) => f.percent(value, digits(marks.ticks))}
                   series={[
                     { values: seen.without, tone: "muted" },
                     { values: seen.with, tone: "positive" },

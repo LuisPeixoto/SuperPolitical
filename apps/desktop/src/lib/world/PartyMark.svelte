@@ -25,6 +25,6 @@
     place-items: center;
     border-radius: var(--radius-tile);
     color: var(--bg);
-    font-weight: 700;
+    font-weight: 600;
   }
 </style>

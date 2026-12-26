@@ -65,9 +65,9 @@ export async function ask(address, name, question = {}) {
   return answer.json();
 }
 
-/** A game with a character from Campos dos Goytacazes, two years old, the same in every test. */
+/** A game with a character from Campos dos Goytacazes, two years old, the same in every test. It begins after the vote, in office. */
 async function play(address, office) {
-  const start = Date.UTC(2026, 0, 1) / 864e5;
+  const start = Date.UTC(2027, 1, 1) / 864e5;
   const { traits } = await ask(address, "invent", { country: 30, number: 3, female: true });
   const player = {
     given: "Marina",
@@ -136,7 +136,7 @@ export const measure = (page) =>
   page.evaluate(`(() => { ${measureCode}; return [...measureFont(document), ...measure(document)]; })()`);
 
 /** Runs jobs a few at a time and keeps the order of the answers. */
-export async function together(jobs, width = 6) {
+export async function together(jobs, width = Number(process.env.WORKERS ?? (process.env.CI ? 6 : 3))) {
   const answers = Array(jobs.length);
   let next = 0;
   await Promise.all(
