@@ -97,7 +97,7 @@ macro_rules! number {
         }
     )*};
 }
-number!(u8, u16, u32, u64, i32);
+number!(u8, u16, u32, u64, i16, i32);
 
 /// No amount of the game gets near it: it is more than a hundred times what the largest country makes in a year. A damaged or a dishonest file
 /// can say more, and the rules, which add and multiply these numbers, would not hold it.
