@@ -25,14 +25,22 @@ fn place(world: &World, place: Place) -> Value {
 
 fn post(world: &World, one: &Post, months: &Months<'_>) -> Value {
     let company = (one.employer == employer::COMPANY)
-        .then(|| world.state().companies.list.get(one.which as usize).map(|company| crate::economy::company(world, one.which, company)))
+        .then(|| {
+            world
+                .state()
+                .companies
+                .list
+                .get(one.which as usize)
+                .map(|company| crate::economy::company(world, one.which, company))
+        })
         .flatten();
     json!({ "profession": one.profession, "level": one.level, "employer": one.employer, "company": company, "bloc": (one.employer == employer::WORLD).then_some(one.which),
         "place": place(world, one.place), "pay": months.here(one.pay / 12) })
 }
 
 fn job(world: &World, one: &Job, months: &Months<'_>) -> Value {
-    json!({ "post": post(world, &one.post, months), "since": one.since.days(), "record": one.record, "raised": one.raised.days() })
+    json!({ "post": post(world, &one.post, months), "since": one.since.days(), "record": one.record, "raised": one.raised.days(),
+        "raise": one.post.employer != employer::OWN && one.asked.unwrap_or(one.since).plus_days(330) <= world.today() })
 }
 
 fn before(world: &World, one: &Before, months: &Months<'_>) -> Value {
@@ -45,7 +53,8 @@ fn relative(world: &World, person: PersonId, kind: &str) -> Value {
     let traits = state.people.traits(world.geography(), world.seed(), person);
     let age = state.people.age(person, world.today());
     let country = state.people.country(person);
-    let leads = state.governments.nations[country.index()].parliament.parties.iter().any(|party| party.leader == Some(person));
+    let leads =
+        state.governments.nations[country.index()].parliament.parties.iter().any(|party| party.leader == Some(person));
     json!({ "person": card(world, person), "kind": kind, "profession": (age >= 18).then_some(traits.profession), "leads": leads,
         "office": state.offices.post(world.geography(), person).map(|at| place(world, at)), "ambition": traits.nature[0] })
 }
@@ -62,7 +71,12 @@ pub fn family(world: &World, person: PersonId) -> Value {
     if let Some(parents) = world.state().people.parents(person) {
         all.extend(parents.iter().map(|&parent| relative(world, parent, "parent")));
         let kin = lives.kin(parents[0]);
-        all.extend(kin.iter().flat_map(|kin| &kin.children).filter(|&&child| child != person).map(|&child| relative(world, child, "sibling")));
+        all.extend(
+            kin.iter()
+                .flat_map(|kin| &kin.children)
+                .filter(|&&child| child != person)
+                .map(|&child| relative(world, child, "sibling")),
+        );
     }
     json!(all)
 }
@@ -82,7 +96,9 @@ pub fn known(world: &World, person: PersonId) -> Value {
     let mut around: Vec<(PersonId, i64, u8)> = Vec::new();
     for recall in lives.recalls.of(person).iter().filter(|recall| recall.why != sp_lives::memory::why::FAMILY) {
         let feeling = lives.recalls.feeling(person, recall.about);
-        if !around.iter().any(|(one, ..)| *one == recall.about) && (feeling.abs() * 2 + seen > 60 || Some(recall.about) == me) {
+        if !around.iter().any(|(one, ..)| *one == recall.about)
+            && (feeling.abs() * 2 + seen > 60 || Some(recall.about) == me)
+        {
             around.push((recall.about, feeling, recall.why));
         }
     }
@@ -177,7 +193,7 @@ impl Session {
             let wage = months.nation().average_wage();
             let opening = |one: &sp_lives::work::Opening| {
                 json!({ "number": one.number, "post": post(world, &one.post, &months), "until": one.until.days(),
-                    "chance": work.chance(&traits, &one.post, one.post.employer == employer::WORLD) })
+                    "chance": work.chance_of(&traits, one), "invited": one.invited })
             };
             let governs = state.governments.me.as_ref().is_some_and(|me| me.governs(sp_government::rules()));
             Ok(json!({
@@ -221,12 +237,15 @@ impl Session {
         let person = PersonId(person as u32);
         let life = play.latest(80, |_, event| event.people.contains(&person), |game| game.events_of(person, 80))?;
         let mut value = value;
-        value["life"] = play.look(|world| json!(life.iter().map(|(id, event)| crate::record::describe(world, *id, event)).collect::<Vec<_>>()))?;
+        value["life"] = play.look(|world| {
+            json!(life.iter().map(|(id, event)| crate::record::describe(world, *id, event)).collect::<Vec<_>>())
+        })?;
         Ok(value)
     }
 
     pub(crate) fn live_on(&self, arguments: &Value) -> Result<Value> {
-        let deed: Deed = serde_json::from_value(arguments.clone()).map_err(|why| format!("This is not something that can be done: {why}."))?;
+        let deed: Deed = serde_json::from_value(arguments.clone())
+            .map_err(|why| format!("This is not something that can be done: {why}."))?;
         let done = self.play()?.change(|world| world.live_on(&deed))?;
         Ok(match done {
             Ok(event) => json!({ "event": event.0 }),
@@ -316,7 +335,8 @@ impl Session {
             world.forget_events();
         }
         let value = |world: &World, series: Series| world.state().statistics.ago(series, country, 0);
-        let percent_of = |series: Series| percent(ratio(value(&worlds[1], series), value(&worlds[0], series).max(1)) - ONE);
+        let percent_of =
+            |series: Series| percent(ratio(value(&worlds[1], series), value(&worlds[0], series).max(1)) - ONE);
         let points = |series: Series| percent(value(&worlds[1], series) - value(&worlds[0], series));
         let left = |world: &World| world.state().society.climates[country.index()].crossed[3] as i64;
         let food = |world: &World| world.state().economy.trade.prices[Product::Food.index()];

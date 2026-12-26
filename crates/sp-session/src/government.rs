@@ -90,7 +90,8 @@ fn ministry(world: &World, post: &Ministry, months: &Months<'_>) -> Value {
         money * 45 / 100 * if body.budget() == Area::Assistance { 1 } else { 10 } / 10 / nation.average_wage().max(1)
     });
     // What the minister remembers of who governs, which says why the loyalty is what it is.
-    let head = world.state().offices.holder(world.geography(), Place::Country(months.country)).map(|(person, ..)| person);
+    let head =
+        world.state().offices.holder(world.geography(), Place::Country(months.country)).map(|(person, ..)| person);
     let recalls = &world.state().lives.recalls;
     let memory = head.and_then(|head| recalls.strongest(post.minister, head));
     json!({

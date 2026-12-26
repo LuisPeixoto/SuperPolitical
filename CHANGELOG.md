@@ -96,6 +96,27 @@ Other countries have interests, and use them with you, against you or without yo
 - Trade between two countries follows treaties, sanctions and wars.
 - The votes of cities and regions are not told any more as the cause of what a country does.
 
+### People, families and careers (phase 8)
+
+People remember, and lives end and go on.
+
+#### Added
+
+- Memory: who did what, how much it weighed and the event it came from. It explains loyalty, bonds and refusals.
+- Ministers who disagree in public, leak and leave.
+- Families with partners, children and parents. Children look like them, take the name, and some enter politics. Families that gather weight.
+- Dossiers with facts that are doubtful, probable or confirmed, and talking, dealing, investigating and following.
+- Work in 15 professions with four levels: openings, invitations, interview, pay, raise, promotion, dismissal, public exams, courses and a company of your own.
+- The end of a life, with a verdict from the numbers of the country, and going on as a child, a partner, an ally or an observer.
+- A free world with ten tools, two years foreseen, and undo.
+- Two screens, Legacy and Free world, and new parts in Government, Person, Profile and Work and career.
+- The [people guide](docs/people-guide.md).
+
+#### Changed
+
+- A player who retires or dies stays in the world as anybody else.
+- *Your résumé* shows jobs and offices together.
+
 ## [0.3.0] - 2026-12-25
 
 The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.

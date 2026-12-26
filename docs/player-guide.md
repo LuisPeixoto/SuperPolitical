@@ -102,6 +102,22 @@ Only who governs a country decides these. Everybody can look.
 
 A war costs people of both sides, money every day and support at home. The [geopolitics guide](geopolitics-guide.md) explains the rest.
 
+## Your life
+
+- **Profile** has your family, your energy, your goals, the families that weigh in the country and courses. Time with the family gives energy back.
+- **Work and career** has openings, the interview, the public exam and your job. You can live without politics.
+- **A person**, opened from any name, shows what you know about them and how sure it is. Talk, offer a deal, investigate or follow.
+- **Government**: ministers say what they remember of you. Who feels badly treated disagrees, leaks and leaves.
+- **Retire** ends your public life. *Legacy* says how history remembers you, and you go on as a child, a partner, an ally or an observer. The same happens
+  when your character dies.
+
+The [people guide](people-guide.md) explains the rest.
+
+## Free world
+
+Choose it in *New game*. Click a country, choose a tool, move what you want and *Apply to the world*. *Work it out* shows what would change in two years.
+*Undo* takes the last change back, until a day passes or the game is saved. *Run 10 years* shows what came of it.
+
 ## Movements and reports
 
 *Movements* shows what people organize for, with a reason from 0 to 100. *Reports*, in **Statistics**, compares up to four countries, says where yours

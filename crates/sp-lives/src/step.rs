@@ -22,6 +22,8 @@ pub enum Deed {
         choice: u8,
     },
     Quit,
+    /// Asks for a better pay.
+    Raise,
     /// Opens a company of one's own.
     Business,
     /// Hours of study in a week.
@@ -130,6 +132,7 @@ impl Lives {
             Deed::Apply { opening } => self.apply(scene, career, governments, opening)?,
             Deed::Answer { choice } => self.answer(scene, career, choice)?,
             Deed::Quit => self.quit(scene, career)?,
+            Deed::Raise => self.ask_raise(scene, career)?,
             Deed::Business => self.open_business(scene, career, governments)?,
             Deed::Study { hours } => {
                 let work = self.work.as_mut().ok_or(Refusal::NoOffice)?;

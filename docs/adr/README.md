@@ -20,4 +20,5 @@ new page that names the old one.
 | [0013](0013-older-games.md) | A game of the version before becomes one of this version |
 | [0014](0014-rules-as-data.md) | Laws, offices, ministries, works, crises and parties are data; the engine knows levers and powers |
 | [0015](0015-votes-from-crowds.md) | A vote is counted from crowds, and luck is added at the end |
-| [0016](0016-conflicts-from-disputes.md) | A vote is counted from crowds, and luck is added at the end |
+| [0016](0016-conflicts-from-disputes.md) | A conflict comes from a dispute, and a region has one order |
+| [0017](0017-memory-explains-people.md) | People act on what they remember, and what is not known is said to be doubtful |

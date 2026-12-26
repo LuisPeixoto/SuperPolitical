@@ -75,6 +75,8 @@ export interface OpeningInfo {
   post: PostInfo;
   until: Day;
   chance: number;
+  /** They called first. */
+  invited: boolean;
 }
 export interface WorkDetails {
   person: PersonCard;
@@ -84,7 +86,7 @@ export interface WorkDetails {
   name: number;
   contacts: number;
   energy: number;
-  job: { post: PostInfo; since: Day; record: number; raised: Day } | null;
+  job: { post: PostInfo; since: Day; record: number; raised: Day; raise: boolean } | null;
   past: { post: PostInfo; from: Day; to: Day; how: number }[];
   openings: OpeningInfo[];
   interview: { opening: OpeningInfo; day: Day; question: number; with: PersonCard } | null;
@@ -153,7 +155,7 @@ export interface Foreseen {
 export type Deed =
   | { life: "apply"; opening: number }
   | { life: "answer"; choice: number }
-  | { life: "quit" | "business" | "exam" | "family" | "retire" | "watch" }
+  | { life: "quit" | "raise" | "business" | "exam" | "family" | "retire" | "watch" }
   | { life: "study"; hours: number }
   | { life: "course"; course: number }
   | { life: "meet" | "deal" | "investigate" | "goOn"; person: number }

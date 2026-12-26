@@ -72,7 +72,7 @@ describe("stories", () => {
     for (const language of ["pt-BR", "en"] as const) {
       i18n.language = language;
       for (const id of [2, 3])
-        for (let kind = 1; kind <= 111; kind += 1)
+        for (let kind = 1; kind <= 112; kind += 1)
           for (const tier of [0, 1, 2, 3])
             for (const left of [null, person("Rui Lima"), person("Rui Lima", false)]) {
               const { title, text } = story(

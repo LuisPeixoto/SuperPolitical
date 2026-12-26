@@ -207,7 +207,10 @@
               <tbody>
                 {#each shown as one (one.number)}
                   <tr class="t-row">
-                    <th scope="row">{titleOf(one.post.profession, one.post.level, data.person.female)}</th>
+                    <th scope="row">
+                      {titleOf(one.post.profession, one.post.level, data.person.female)}
+                      {#if one.invited}<Tag text={w.invited} tone="you" />{/if}
+                    </th>
                     <td>{employerOf(one.post)}</td>
                     <td class="right numbers">{money(one.post.pay)}</td>
                     <td class="right numbers" style:color={tone(levelTone(one.chance))}>{f.percent(one.chance)}</td>
@@ -318,7 +321,14 @@
             />
             <Meter label={w.record} value={work.job.record} tone={levelTone(work.job.record)} />
             <KeyValues rows={[{ label: w.pay, value: money(work.job.post.pay) }]} />
-            <div>
+            <div class="answers">
+              <Button
+                busy={life.busy}
+                disabled={!work.job.raise}
+                onclick={() => life.do({ life: "raise" }, w.askedRaise)}
+              >
+                {w.raise}
+              </Button>
               <Button variant="danger" busy={life.busy} onclick={() => life.do({ life: "quit" }, w.quitDone)}>
                 {w.quit}
               </Button>

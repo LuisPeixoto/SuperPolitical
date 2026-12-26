@@ -89,6 +89,7 @@ function living(event: EventInfo): Record<string, string> {
   return {
     title: titleOf(event.profession ?? 0, event.level ?? 0, event.person?.female ?? false),
     hired: event.worked ? words.hired : words.notHired,
+    raise: event.worked ? words.raised : words.notRaised,
     exam: `${event.worked ? words.passed : words.failed}: ${exam ? (pt ? exam.pt : exam.en) : ""}`,
     course: course ? (pt ? course.pt : course.en) : "",
     how: work.hows[event.choice ?? 0] ?? "",
@@ -262,6 +263,7 @@ const looks: Record<number, [string, Tone]> = {
   109: ["world", "you"],
   110: ["search", "you"],
   111: ["business", "you"],
+  112: ["business", "you"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {

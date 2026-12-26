@@ -43,10 +43,12 @@ pub struct Job {
     /// How well it goes, from 0 to 100.
     pub record: i64,
     pub raised: Date,
+    /// When a better pay was asked for the last time.
+    pub asked: Option<Date>,
     pub event: EventId,
 }
 
-codec!(Job { post, since, record, raised, event });
+codec!(Job { post, since, record, raised, asked, event });
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Before {
@@ -64,9 +66,11 @@ pub struct Opening {
     pub number: u32,
     pub post: Post,
     pub until: Date,
+    /// They called first.
+    pub invited: bool,
 }
 
-codec!(Opening { number, post, until });
+codec!(Opening { number, post, until, invited });
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Interview {
@@ -180,6 +184,12 @@ impl Working {
             + if needs_degree && traits.degree < 2 { 40 } else { 0 }
             + if elsewhere { 16 } else { 0 };
         (base - step - off).clamp(2, 95)
+    }
+
+    /// The same for an opening: who was called has half of the way done.
+    pub fn chance_of(&self, traits: &Traits, one: &Opening) -> i64 {
+        let own = self.chance(traits, &one.post, one.post.employer == employer::WORLD);
+        if one.invited { (own + 30).min(96) } else { own }
     }
 
     fn close(&mut self, how: u8, today: Date) -> Option<Before> {
@@ -308,9 +318,20 @@ impl crate::Lives {
                 number: work.next,
                 post: Post { profession, level, employer, which, place, pay },
                 until: scene.day.plus_days(25 + random.below(70) as i32),
+                invited: false,
             });
         }
-        work.openings.sort_by_key(|one| one.number);
+        // Who has a name and knows people is called without asking.
+        let known = (work.name / 5 + work.contacts / 8).clamp(0, 260);
+        if let Some(one) = work.openings.last_mut()
+            && !work.retired
+            && one.post.profession == work.profession
+            && i64::from(random.below(1000)) < known
+        {
+            one.invited = true;
+            one.post.pay = one.post.pay * 112 / 100;
+        }
+        work.openings.sort_by_key(|one| (!one.invited, one.number));
         if work.exam.is_none_or(|exam| exam.day <= scene.day) {
             let places = 20 + random.below(180);
             work.exam = Some(Exam {
@@ -455,7 +476,7 @@ impl crate::Lives {
             work.profession = exam.profession;
             let post = Post { profession: exam.profession, level: 1, employer: employer::STATE, which: 0, place, pay };
             let _ = work.close(0, scene.day);
-            work.job = Some(Job { post, since: scene.day, record: 58, raised: scene.day, event });
+            work.job = Some(Job { post, since: scene.day, record: 58, raised: scene.day, asked: None, event });
             work.name = (work.name + 60).min(1000);
         }
     }
@@ -506,7 +527,7 @@ impl crate::Lives {
         };
         let post = interview.opening.post;
         let skill = (i64::from(traits.skills[said.skill]) - 50) / 4;
-        let chance = (work.chance(&traits, &post, post.employer == employer::WORLD) + said.points + skill).clamp(1, 97);
+        let chance = (work.chance_of(&traits, &interview.opening) + said.points + skill).clamp(1, 97);
         let mut random = scene.random(stream::WORK, interview.opening.number | 1 << 23);
         let yes = i64::from(random.below(100)) < chance;
         let origin = scene.people.origin(career.person);
@@ -524,11 +545,40 @@ impl crate::Lives {
         if yes {
             let _ = work.close(0, scene.day);
             work.profession = post.profession;
-            work.job = Some(Job { post, since: scene.day, record: 52, raised: scene.day, event });
+            work.job = Some(Job { post, since: scene.day, record: 52, raised: scene.day, asked: None, event });
         } else {
             work.contacts += 3;
         }
         Ok(event)
+    }
+
+    /// Asks for a better pay, once in a year. A good year helps, and asking after a bad one does not.
+    pub(crate) fn ask_raise(&mut self, scene: &mut Scene<'_>, career: &Career) -> Result<EventId, Refusal> {
+        let country = career.country(scene.geography);
+        let traits = scene.traits(career.person);
+        let work = self.work.as_mut().ok_or(Refusal::NoOffice)?;
+        let name = work.name;
+        let job = work.job.as_mut().filter(|job| job.post.employer != employer::OWN).ok_or(Refusal::Gone)?;
+        if job.asked.unwrap_or(job.since).plus_days(330) > scene.day {
+            return Err(Refusal::NotNow);
+        }
+        let mut random = scene.random(stream::WORK, career.person.0 | 1 << 24);
+        let chance = (job.record - 30 + name / 25 + (i64::from(traits.skills[1]) - 50) / 2).clamp(4, 90);
+        let yes = i64::from(random.below(100)) < chance;
+        job.asked = Some(scene.day);
+        if yes {
+            job.post.pay = job.post.pay * (106 + i64::from(random.below(9))) / 100;
+        } else {
+            job.record = (job.record - 4).max(0);
+        }
+        Ok(scene.write(
+            News::of(EventKind::RaiseAsked, country)
+                .because(Because::Event(job.event))
+                .person(career.person)
+                .with(EffectKind::Profession, i64::from(job.post.profession))
+                .with(EffectKind::Level, i64::from(job.post.level))
+                .with(EffectKind::Worked, i64::from(yes)),
+        ))
     }
 
     /// Leaves a job.
@@ -579,7 +629,7 @@ impl crate::Lives {
             place: Place::Municipality(career.home),
             pay: wage,
         };
-        work.job = Some(Job { post, since: scene.day, record: 50, raised: scene.day, event });
+        work.job = Some(Job { post, since: scene.day, record: 50, raised: scene.day, asked: None, event });
         Ok(event)
     }
 }

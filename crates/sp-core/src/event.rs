@@ -251,6 +251,8 @@ kinds! {
     Investigated = 110,
     /// The player opened a company.
     BusinessOpened = 111,
+    /// The player asked for a better pay.
+    RaiseAsked = 112,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

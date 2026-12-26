@@ -166,6 +166,7 @@ fn subject(kind: EventKind) -> Option<Subject> {
         | EventKind::CourseEnded
         | EventKind::Investigated
         | EventKind::BusinessOpened
+        | EventKind::RaiseAsked
         | EventKind::WorldEdited => Some(Subject::Mine),
     }
 }

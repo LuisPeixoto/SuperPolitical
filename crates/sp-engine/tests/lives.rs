@@ -106,6 +106,7 @@ fn a_life_outside_politics() {
         live(&mut world, 30);
     }
     assert!(hired, "nobody hired a lawyer in a year");
+    assert_eq!(world.live_on(&Deed::Raise), Err(Refusal::NotNow), "a raise is asked after a year");
     let savings = world.state().elections.career.as_ref().unwrap().savings;
     world.live_on(&Deed::Study { hours: 20 }).unwrap();
     world.live_on(&Deed::Exam).unwrap();
@@ -165,7 +166,7 @@ fn three_generations_of_one_player() {
         let past = *world.state().lives.past.last().unwrap();
         assert_eq!((past.person, world.state().lives.past.len()), (mine, generation + 1));
         assert!((3..=98).contains(&past.score) && past.event.0 > 0);
-        assert_eq!(world.step(&Step::Resign).is_err(), true);
+        assert!(world.step(&Step::Resign).is_err());
         let able = world.state().lives.successors(&world.view(), &world.state().governments, mine);
         assert!(!able.is_empty(), "nobody to go on");
         assert_eq!(world.live_on(&Deed::GoOn { person: mine.0 }), Err(Refusal::Gone));
