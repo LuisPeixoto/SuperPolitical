@@ -7,7 +7,7 @@ use sp_engine::{Series, World};
 
 /// What the median country of a world, or the world as a whole, does over the years. The ranges are around what was seen between 1995 and 2025,
 /// in the tables of the World Bank, wide enough for a lucky or an unlucky generation. In millionths.
-const RANGES: [(&str, i64, i64); 8] = [
+const RANGES: [(&str, i64, i64); 7] = [
     ("growth of the world a year", 12_000, 48_000),
     ("prices a year", 12_000, 75_000),
     ("unemployment", 20_000, 120_000),
@@ -15,8 +15,10 @@ const RANGES: [(&str, i64, i64); 8] = [
     ("investment over the production", 140_000, 330_000),
     ("up and down of the growth", 8_000, 60_000),
     ("months in recession", 20_000, 260_000),
-    ("months in recession in the first two years", 5_000, 260_000),
 ];
+
+/// Months in recession, before any crisis of the world, of one that begins with a jump. A hundred worlds that begin well had between 9% and 24%.
+const WRONG_START: i64 = 260_000;
 
 pub fn live(mut world: World, years: i32) -> Result<String, String> {
     let until = world.today().plus_years(years);
@@ -25,8 +27,10 @@ pub fn live(mut world: World, years: i32) -> Result<String, String> {
     let mut faults: Vec<String> = Vec::new();
     let mut chain = Chain::default();
     let (mut sick, mut months) = (0, 0);
-    // The same in the first two years: a world that starts wrong falls at once.
+    // The same until the world first lacks food or fuel, and for two years at most. A lack like that takes half of the countries down whenever it
+    // comes, and before it only a world that starts wrong falls.
     let mut early = (0, 0);
+    let mut calm = true;
     while world.today() < until {
         world.advance();
         for (id, event) in world.log().iter() {
@@ -36,7 +40,8 @@ pub fn live(mut world: World, years: i32) -> Result<String, String> {
         if world.today().parts().2 == 1 {
             months += ids.len();
             sick += ids.iter().filter(|id| world.state().economy.nations[id.index()].going[0]).count();
-            if months <= ids.len() * 24 {
+            calm &= world.state().economy.trade.scarce == [0, 0];
+            if calm && months <= ids.len() * 24 {
                 early = (sick, months);
             }
             for &id in &ids {
@@ -87,7 +92,6 @@ pub fn live(mut world: World, years: i32) -> Result<String, String> {
             average(&changes.iter().map(|&change| (change - mean).abs()).collect::<Vec<_>>())
         }),
         ratio(sick as i64, months as i64),
-        ratio(early.0 as i64, early.1 as i64),
     ];
     for ((name, least, most), value) in RANGES.into_iter().zip(found) {
         if !(least..=most).contains(&value) {
@@ -99,12 +103,21 @@ pub fn live(mut world: World, years: i32) -> Result<String, String> {
             ));
         }
     }
+    // Less than a year is too little to say anything.
+    let began = ratio(early.0 as i64, early.1.max(1) as i64);
+    if early.1 >= ids.len() * 12 && began > WRONG_START {
+        faults.push(format!(
+            "it begins with {:.1}% of the months in recession, and no crisis to explain it",
+            percent(began)
+        ));
+    }
     let line = RANGES
         .iter()
         .zip(found)
         .map(|((name, ..), value)| format!("{name} {:.1}%", percent(value)))
         .collect::<Vec<_>>()
         .join(", ");
+    let line = format!("{line}, months in recession before the first crisis {:.1}%", percent(began));
     let line = format!("{line}. {} crises went from the economy to the parliament and back.", chain.whole);
     if faults.is_empty() { Ok(line) } else { Err(format!("{line}\n  {}", faults.join("\n  "))) }
 }

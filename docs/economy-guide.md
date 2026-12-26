@@ -102,6 +102,11 @@ The nightly run lives a hundred worlds of thirty years. The country in the middl
 | Investment over production | 14% to 33% | 21% to 22% |
 | Months in recession | 2% to 26% | 11% to 16% |
 
+The beginning has a check of its own. Until the world first lacks food or fuel, and for two years at most, fewer than 26% of the months may be in
+recession: more than that means that the first day and the second one use different sums. A hundred worlds had between 9% and 24%. When food or fuel
+is missing in the whole world, which happens about every six years, 28% to 49% of the months of those two years are in recession, whether it comes in the
+first year or in the twentieth.
+
 It is a model, not a forecast. It is good for understanding how one thing leads to another, and useless for deciding where to put real money.
 
 ## Before changing a rule
