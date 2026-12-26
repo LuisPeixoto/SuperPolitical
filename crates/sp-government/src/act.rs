@@ -808,7 +808,7 @@ impl Governments {
     }
 
     /// The room where the bills of the player are voted.
-    pub fn room(&self, me: &Me, country: CountryId) -> &Parliament {
+    pub fn room<'a>(&'a self, me: &'a Me, country: CountryId) -> &'a Parliament {
         me.council.as_ref().unwrap_or(&self.nations[country.index()].parliament)
     }
 

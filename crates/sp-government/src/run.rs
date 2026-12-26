@@ -16,7 +16,7 @@ use sp_society::{Rule, Service, Society};
 use crate::law::{self, Bill, Floor, InForce, SANCTION, Step};
 use crate::parliament::{Parliament, Tally, pick};
 use crate::rules::{CrisisKind, Kind, Law, Level, Lever, Power, Rules};
-use crate::state::{Crisis, Government, Governments, Local, Ministry, Opened, Relief, Trouble, Work, byte_of};
+use crate::state::{Crisis, Government, Governments, Local, Ministry, Opened, Relief, Work, byte_of};
 
 /// Everything a government can see and touch.
 pub struct Scene<'a> {
@@ -77,6 +77,11 @@ impl Scene<'_> {
 
     pub fn is_lived(&self, country: CountryId) -> bool {
         self.economy.nations[country.index()].active
+    }
+
+    /// The countries with people and an economy.
+    pub fn lived(&self) -> Vec<CountryId> {
+        self.geography.country_ids().filter(|&id| self.is_lived(id)).collect()
     }
 
     fn people_of(&self, country: CountryId) -> i64 {
@@ -142,7 +147,7 @@ impl Governments {
         for (id, event) in news {
             self.hear(scene, *id, event);
         }
-        for id in scene.geography.country_ids().filter(|&id| scene.economy.nations[id.index()].active) {
+        for id in scene.lived() {
             let mine = self.is_mine(id);
             let government = &mut self.nations[id.index()];
             if government.bills.iter().any(|bill| bill.due <= scene.day) {
@@ -203,7 +208,7 @@ impl Governments {
     /// A month of every government: what laws change, who is loyal, what is built and what comes next.
     pub fn month(&mut self, scene: &mut Scene<'_>) {
         let mut opened = Vec::new();
-        for id in scene.geography.country_ids().filter(|&id| scene.economy.nations[id.index()].active) {
+        for id in scene.lived() {
             let mine = self.is_mine(id);
             let government = &mut self.nations[id.index()];
             government.apply(scene, id);
@@ -231,7 +236,7 @@ impl Governments {
 
     /// Each region gets along with the capital better when the same kind of people govern both (GOV-07).
     fn move_bonds(&mut self, scene: &mut Scene<'_>) {
-        for id in scene.geography.country_ids().filter(|&id| scene.economy.nations[id.index()].active) {
+        for id in scene.lived() {
             let government = &self.nations[id.index()];
             let Some(head) = government.head.and_then(|at| government.parliament.parties.get(usize::from(at))) else {
                 continue;
