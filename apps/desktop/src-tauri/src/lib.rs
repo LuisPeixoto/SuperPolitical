@@ -32,6 +32,12 @@ fn finish_self_check(app: AppHandle, passed: bool, report: String) -> Result<(),
     self_check::finish(&app, passed, &report)
 }
 
+/// The window of the system that prints a page or keeps it in a PDF.
+#[tauri::command]
+fn print(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.print().map_err(|error| error.to_string())
+}
+
 /// Other words for what an adviser said, from a model of this computer. None keeps the ones of the game.
 #[tauri::command]
 async fn rewrite(
@@ -69,6 +75,7 @@ pub fn run() {
             save_settings,
             self_check_wanted,
             finish_self_check,
+            print,
             rewrite,
             music,
             engine::engine,

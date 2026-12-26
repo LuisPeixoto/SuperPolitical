@@ -116,6 +116,47 @@ a {
   white-space: nowrap;
 }
 
+/* On paper, or in a PDF, there is only the content of the screen, as tall as it needs, with its colours. */
+@page {
+  size: A4 landscape;
+  margin: 0;
+}
+
+@media print {
+  * {
+    animation: none !important;
+    transition: none !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  html,
+  body,
+  #app,
+  #app .screen,
+  #app .shell,
+  #app .body,
+  #app main,
+  #app .board {
+    display: block;
+    height: auto;
+    overflow: visible;
+  }
+
+  #app .board > * {
+    margin-bottom: var(--gap-cards);
+    break-inside: avoid;
+  }
+
+  #app header:not(main header),
+  #app nav,
+  #app aside,
+  #app .shell > :not(.body),
+  #app .toaster {
+    display: none;
+  }
+}
+
 :root[data-motion="reduced"] *,
 :root[data-motion="reduced"] *::before,
 :root[data-motion="reduced"] *::after {

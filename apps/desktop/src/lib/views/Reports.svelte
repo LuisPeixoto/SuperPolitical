@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { backend } from "../backend.ts";
   import LineChart from "../charts/LineChart.svelte";
   import Scatter from "../charts/Scatter.svelte";
   import Sparkline from "../charts/Sparkline.svelte";
@@ -85,7 +86,14 @@
       </button>
     {/each}
   </div>
-  {#if data}<div class="push"><Button full onclick={() => copy(data!)}>{m.copy}</Button></div>{/if}
+  {#if data}
+    <div class="push">
+      <Button full onclick={() => void backend.print().catch(() => toasts.show(m.noPrint, { tone: "critical" }))}>
+        {m.pdf}
+      </Button>
+      <Button full onclick={() => copy(data!)}>{m.copy}</Button>
+    </div>
+  {/if}
 </Panel>
 {#if !data}
   <Board><Loading lines={8} /></Board>
@@ -253,6 +261,8 @@
 
   .push {
     margin-top: auto;
+    display: grid;
+    gap: var(--space-8);
   }
 
   .chip {

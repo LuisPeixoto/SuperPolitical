@@ -195,6 +195,7 @@ The world is given to the players.
 - Goals that the game follows month by month.
 - A world for several people, from the game or from a server that never stops: talk, treaties between them, votes on the pace, and tools for who hosts.
 - `superpolitical-server`, for macOS, Windows and Linux.
+- Reports in PDF, from the window of the system that prints.
 - The [scenarios guide](docs/scenarios-guide.md), the [hosting guide](docs/hosting-guide.md) and the [security review](docs/security-review.md).
 
 #### Changed
