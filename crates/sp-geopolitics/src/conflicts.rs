@@ -1086,7 +1086,12 @@ impl Affairs {
             }
         }
         if let [Some(first), Some(second)] = conflict.sides {
-            self.ties.set(first, second, flag::WAR | flag::TARIFF, false);
+            let others = self
+                .conflicts
+                .iter()
+                .any(|one| one.is_open() && one.sides.contains(&Some(first)) && one.sides.contains(&Some(second)));
+            self.ties.set(first, second, flag::TARIFF, false);
+            self.ties.set(first, second, flag::WAR, others);
             self.ties.note(first, second, event);
             let line = pair(first, second);
             self.ties.tension[line] = self.ties.tension[line].min(240);

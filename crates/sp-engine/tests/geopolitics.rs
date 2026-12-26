@@ -123,7 +123,9 @@ fn a_war_costs_lives_and_the_accounts_close() {
     let war = world.state().affairs.conflict(number).unwrap();
     assert_eq!(war.phase, phase::ENDED);
     assert!(war.outcome > 0 && war.ended.is_some());
-    assert!(!world.state().affairs.ties.is(one, other, flag::WAR));
+    // They may be fighting about something else by now. The flag says so, and nothing more than that.
+    let again = world.state().affairs.conflicts_of(one).any(|conflict| conflict.side_of(other).is_some());
+    assert_eq!(world.state().affairs.ties.is(one, other, flag::WAR), again);
 }
 
 #[test]

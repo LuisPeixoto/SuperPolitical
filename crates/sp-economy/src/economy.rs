@@ -218,6 +218,8 @@ impl Economy {
         // What the world buys of each product in a month.
         let asked: [i64; Product::COUNT] =
             std::array::from_fn(|product| self.nations.iter().map(|nation| nation.imports[product]).sum());
+        // A city with a flag has nothing under it that nobody saw: a thousand square kilometres is the least.
+        let land = |id| geography.total(geography.municipalities_of(id), Field::Area) >= 100_000;
         for id in geography.country_ids() {
             let nation = &mut self.nations[id.index()];
             if !nation.active {
@@ -240,7 +242,7 @@ impl Economy {
                         .with(EffectKind::Share, farming)
                         .with(EffectKind::Cents, -lost * 12),
                 );
-            } else if random.chance(1, 1400) {
+            } else if land(id) && random.chance(1, 1400) {
                 let product = if random.chance(1, 2) { Product::Fuel } else { Product::Ore };
                 // Even who sold none of it can now sell a part of what the country makes.
                 let least = self.trade.strength_to_sell(product, nation.capacity / 25, asked[product.index()]);
@@ -286,6 +288,14 @@ impl Economy {
             }
             news.extend(currency.decide(day, &zone, outside.around[home.index()].approval));
             let level = self.nations[home.index()].level;
+            // With one money, a country cannot be many times dearer than the others: people buy on the other side of the border.
+            for member in members.iter().filter(|member| **member != home) {
+                let nation = &mut self.nations[member.index()];
+                if nation.level > level.saturating_mul(4) {
+                    nation.pace = nation.pace.min(target_of(zone.inflation));
+                    nation.expected = nation.expected.min(target_of(zone.inflation));
+                }
+            }
             let luck = Random::new(seed, stream::MONEY, at as u32 | 1 << 30, day).chance(1, 20);
             if currency.needs_reform(level, zone.inflation, luck) {
                 let zeros = currency.loses_zeros(level);
@@ -799,4 +809,9 @@ fn safety(nation: &Nation, currency: &Currency, approval: i64) -> i64 {
     let broken = if nation.since[DEFAULT] < 60 { 5 } else { 0 };
     let politics = i64::from(approval < 250_000);
     (7 + owed + missing + prices + burden - trust - rich + broken + politics).clamp(0, 19)
+}
+
+/// Prices of who is too dear rise less than the ones of the rest.
+fn target_of(inflation: i64) -> i64 {
+    (inflation / 2).clamp(0, 20_000)
 }
