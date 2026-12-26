@@ -257,6 +257,10 @@
     {@render framed("character", "#/advisers", () => import("$lib/views/Advisers.svelte"), { settings })}
   {:else if area === "legacy"}
     {@render alone(() => import("$lib/views/Legacy.svelte"))}
+  {:else if area === "scenarios"}
+    {@render alone(() => import("$lib/views/Scenarios.svelte"))}
+  {:else if area === "shared"}
+    {@render alone(() => import("$lib/views/Shared.svelte"))}
   {:else if area === "sandbox"}
     {@render alone(() => import("$lib/views/Sandbox.svelte"))}
   {:else if area === "fall"}

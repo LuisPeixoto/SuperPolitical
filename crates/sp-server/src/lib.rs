@@ -6,6 +6,7 @@
 
 pub mod http;
 pub mod room;
+pub mod table;
 
 use std::net::{SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
@@ -315,11 +316,8 @@ impl Host {
                 return refuse(403, "This belongs to who hosts the world.");
             }
             let arguments = if question.body.is_empty() { json!({}) } else { parsed(&question.body)? };
-            return self
-                .session
-                .ask_as(seat, name, arguments)
-                .map(sp_session::Answer::into_bytes)
-                .map_err(|why| (400, why));
+            let answer = self.session.ask_as(seat, name, arguments).map_err(|why| (400, why))?.into_bytes();
+            return if name == "pulse" { self.pulse(seat, &answer) } else { Ok(answer) };
         }
         match question.path.as_str() {
             "/hello" => self.hello(),
@@ -333,6 +331,17 @@ impl Host {
             }
             _ => refuse(404, "There is nothing here."),
         }
+    }
+
+    /// The pulse of the world as a guest needs it: the time is of everybody, and nobody moves it alone.
+    fn pulse(&self, seat: usize, answer: &[u8]) -> Reply {
+        let mut pulse: Value = serde_json::from_slice(answer).map_err(|why| (500, why.to_string()))?;
+        let plays = self.session.with_world(|world| world.seen().get(seat).is_some_and(|one| one.person.is_some()));
+        let room = hold(&self.room);
+        pulse["mode"] = json!(if plays.unwrap_or(false) { "career" } else { "observer" });
+        pulse["shared"] = json!({ "world": room.name, "seconds": PACES[room.pace], "paused": room.paused });
+        (pulse["speed"], pulse["advancing"], pulse["stoppedBy"]) = (json!(0), json!(false), Value::Null);
+        told(&pulse)
     }
 
     fn day(&self) -> i32 {

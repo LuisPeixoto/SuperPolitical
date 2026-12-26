@@ -43,6 +43,9 @@ pub struct TextOf {
     /// The name of the file, when it already has one.
     #[serde(default)]
     id: Option<String>,
+    /// The country whose parties and head the answer has.
+    #[serde(default)]
+    country: Option<u32>,
 }
 
 #[derive(Deserialize)]
@@ -178,8 +181,17 @@ impl Session {
             .flat_map(|nation| &nation.parliament.parties)
             .filter(|party| party.leader.is_none())
             .count();
+        let about = of.country.map(sp_core::CountryId).filter(|id| id.index() < geography.countries.len());
+        let parties = about.map(|id| {
+            let parties = &world.state().governments.nations[id.index()].parliament.parties;
+            let line = |one: &sp_government::Party| json!({ "kind": one.kind, "liked": one.liked as f64 / 10_000.0 });
+            parties.iter().map(line).collect::<Vec<_>>()
+        });
+        let head = about
+            .and_then(|id| world.state().offices.holder(geography, Place::Country(id)))
+            .map(|(person, ..)| crate::people::card(&world, person));
         Ok(
-            json!({ "problems": problems, "faults": world.verify(), "empty": empty, "mayors": without, "leaderless": leaderless, "quest": quest(&world) }),
+            json!({ "problems": problems, "faults": world.verify(), "empty": empty, "mayors": without, "parties": parties, "head": head, "leaderless": leaderless, "quest": quest(&world) }),
         )
     }
 

@@ -5,9 +5,9 @@ mod self_check;
 mod settings;
 mod writer;
 
-use std::path::PathBuf;
 use std::sync::Arc;
 
+use sp_server::table::Table;
 use sp_session::Session;
 use tauri::ipc::Response;
 use tauri::{AppHandle, Manager, RunEvent};
@@ -59,9 +59,11 @@ async fn music(app: AppHandle, file: String) -> Response {
 /// Opens the game and returns when its window closes.
 pub fn run() {
     // Without a place for the games, the first save says so in words.
-    let games = settings::data_dir().map_or_else(PathBuf::new, |home| home.join("games"));
+    let home = settings::data_dir().unwrap_or_default();
+    let games = home.join("games");
     let app = tauri::Builder::default()
         .manage(Arc::new(Session::new(games)))
+        .manage(Arc::new(Table::new(home)))
         .invoke_handler(tauri::generate_handler![
             load_settings,
             save_settings,
@@ -70,6 +72,7 @@ pub fn run() {
             rewrite,
             music,
             engine::engine,
+            engine::worlds,
             engine::watch
         ])
         .setup(|app| {

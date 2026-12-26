@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ask } from "../engine/client.ts";
+  import type { PastDay, ScenarioRow } from "../engine/expansion.ts";
   import type { FoundPlace } from "../engine/types.ts";
   import { i18n } from "../i18n/index.svelte.ts";
   import WorldMap from "../map/WorldMap.svelte";
@@ -21,6 +22,7 @@
   /** How and where to begin. Only the ways to play that exist are offered. */
   const m = $derived(i18n.m.newGame);
   const modes = $derived(i18n.m.modes);
+  const pt = $derived(i18n.language === "pt-BR");
   let place = $state.raw<FoundPlace | null>(null);
   const starts = [
     [2026, 0],
@@ -28,6 +30,18 @@
     [2027, 0],
   ].map(([year, month]) => Date.UTC(year!, month!, 1) / 864e5);
   const career = $derived(draft.mode === "career");
+  const w = $derived(i18n.m.expansion.modes);
+  let days = $state.raw<PastDay[]>([]);
+  let scenes = $state.raw<ScenarioRow[]>([]);
+  void ask("pastDays", {}).then((found) => (days = found));
+  void ask("scenarios", {}).then((found) => (scenes = found.all.filter((one) => !one.problem)));
+  const day = $derived(days.find((one) => one.id === draft.base));
+  /** Another day also changes how old somebody born on a day is, so the start goes with it. */
+  function goTo(base: string | null, scenario: string | null) {
+    [draft.base, draft.scenario] = [base, scenario];
+    draft.start =
+      days.find((one) => one.id === base)?.start ?? scenes.find((one) => one.id === scenario)?.start ?? starts[0]!;
+  }
   const ready = $derived(draft.seed.trim() !== "" && (!career || draft.town !== null));
 
   // Coming back from the next step, the city is still the chosen one.
@@ -91,16 +105,56 @@
           selected={draft.mode === "sandbox"}
           onclick={() => (draft.mode = "sandbox")}
         />
+        <ChoiceCard
+          icon="news"
+          title={w.past}
+          text={w.pastText}
+          selected={draft.base !== null}
+          onclick={() => (draft.base === null ? goTo("1989", null) : goTo(null, null))}
+        />
+        <ChoiceCard
+          icon="works"
+          title={w.scenario}
+          text={scenes.length ? w.scenarioText : w.noScenario}
+          selected={draft.scenario !== null}
+          onclick={() => {
+            if (!scenes.length) location.hash = "/scenarios";
+            else goTo(null, draft.scenario === null ? scenes[0]!.id : null);
+          }}
+        />
+        <ChoiceCard
+          icon="population"
+          title={w.shared}
+          text={w.sharedText}
+          selected={false}
+          onclick={() => (location.hash = "/shared")}
+        />
       </div>
       <div class="cards">
         <Card>
           <CardTitle title={m.world} />
-          <Select
-            label={m.start}
-            options={starts.map((day) => ({ value: String(day), label: format().date(asDate(day)) }))}
-            value={String(draft.start)}
-            onchange={(day) => (draft.start = Number(day))}
-          />
+          {#if draft.base !== null}
+            <Select
+              label={m.start}
+              options={days.map((one) => ({ value: one.id, label: `${one.id}, ${pt ? one.pt : one.en}` }))}
+              value={draft.base}
+              onchange={(base) => goTo(base, null)}
+            />
+            <p class="t-detail body">{pt ? day?.notePt : day?.noteEn} {w.borders}</p>
+          {:else if draft.scenario !== null}
+            <Select
+              label={w.which}
+              options={scenes.map((one) => ({ value: one.id, label: one.name }))}
+              value={draft.scenario}
+              onchange={(scene) => goTo(null, scene)}
+            />
+            <p class="t-detail body">{scenes.find((one) => one.id === draft.scenario)?.story}</p>
+          {:else}<Select
+              label={m.start}
+              options={starts.map((day) => ({ value: String(day), label: format().date(asDate(day)) }))}
+              value={String(draft.start)}
+              onchange={(day) => (draft.start = Number(day))}
+            />{/if}
           <TextField label={m.seed} bind:value={draft.seed} maxlength={60} hint={m.seedHint} />
           <KeyValues rows={[{ label: m.people, value: m.fictional }]} />
         </Card>

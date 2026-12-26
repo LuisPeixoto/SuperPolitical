@@ -1,4 +1,5 @@
 <script lang="ts">
+  import QuestCard from "../world/QuestCard.svelte";
   import LineChart from "../charts/LineChart.svelte";
   import { ask } from "../engine/client.ts";
   import { follow } from "../engine/follow.ts";
@@ -71,6 +72,7 @@
       </Figures>
       <Button href="#/month">{m.summary}</Button>
     </ScreenTitle>
+    <QuestCard />
     <div class="pair">
       <Card>
         <CardTitle title={m.history}>

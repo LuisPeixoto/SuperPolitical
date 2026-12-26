@@ -1,4 +1,5 @@
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
+import type { Wish } from "./expansion.ts";
 import type { Answers, Asked, Pulse, Questions } from "./types.ts";
 
 /** The version of the questions this interface knows. The engine says its own, and both must be the same. */
@@ -25,7 +26,7 @@ async function bytes(name: string, question: unknown): Promise<ArrayBuffer> {
       throw new EngineError(typeof error === "string" ? error : String(error));
     }
   }
-  // In a browser, during development and tests, `crates/sp-session/examples/serve.rs` answers.
+  // In a browser, during development and tests, `crates/sp-server/examples/serve.rs` answers.
   const answer = await fetch(`/engine/${name}`, {
     method: "POST",
     headers: { "x-superpolitical": "1" },
@@ -38,6 +39,24 @@ async function bytes(name: string, question: unknown): Promise<ArrayBuffer> {
 
 export async function ask<Name extends Asked>(name: Name, question: Questions[Name]): Promise<Answers[Name]> {
   return JSON.parse(text.decode(await bytes(name, question))) as Answers[Name];
+}
+
+/** Something about shared worlds, which belongs to the shell and not to the engine: the world can be in another computer. */
+export async function wish<T>(asked: Wish): Promise<T> {
+  if (inside) {
+    try {
+      return await call<T>("worlds", { wish: asked });
+    } catch (error) {
+      throw new EngineError(typeof error === "string" ? error : String(error));
+    }
+  }
+  const answer = await fetch("/worlds", {
+    method: "POST",
+    headers: { "x-superpolitical": "1" },
+    body: JSON.stringify(asked),
+  });
+  if (!answer.ok) throw new EngineError((await answer.text()) || `${answer.status}`);
+  return (await answer.json()) as T;
 }
 
 /** What is long comes as numbers, ready to be drawn. */

@@ -1,4 +1,5 @@
 import { affairsEn } from "./affairs.en.ts";
+import { expansionEn } from "./expansion.en.ts";
 import { horizonEn } from "./horizon.en.ts";
 import { immersionEn } from "./immersion.en.ts";
 import { institutionsEn } from "./institutions.en.ts";
@@ -16,6 +17,7 @@ export const en: Messages = {
   lives: livesEn,
   institutions: institutionsEn,
   horizon: horizonEn,
+  expansion: expansionEn,
   immersion: immersionEn,
   app: { name: "Superpolitical", loading: "Opening the game" },
   areas: {

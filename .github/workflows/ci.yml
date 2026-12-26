@@ -142,7 +142,7 @@ jobs:
         working-directory: apps/desktop
         run: npm run build
       - name: Build the engine that answers it
-        run: cargo build --release -p sp-session --example serve
+        run: cargo build --release -p sp-server --example serve
       - name: Layout, access and likeness to the reference
         working-directory: apps/desktop
         env:

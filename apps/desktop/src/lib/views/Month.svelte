@@ -1,4 +1,5 @@
 <script lang="ts">
+  import QuestCard from "../world/QuestCard.svelte";
   import { ask } from "../engine/client.ts";
   import type { MonthDetails } from "../engine/government.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
@@ -83,6 +84,7 @@
       </dl>
     </section>
     <section class="page">
+      <QuestCard />
       <div class="two">
         <Card>
           <CardTitle title={m.decided} />

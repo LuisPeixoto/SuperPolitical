@@ -11,7 +11,7 @@ import { preview } from "vite";
 export const here = dirname(fileURLToPath(import.meta.url));
 export const root = resolve(here, "../../..");
 
-/** The program that answers the interface with the real world: `cargo build --release -p sp-session --example serve`. */
+/** The program that answers the interface with the real world: `cargo build --release -p sp-server --example serve`. */
 const program = process.env.SUPERPOLITICAL_SERVE;
 
 const load = (path) =>

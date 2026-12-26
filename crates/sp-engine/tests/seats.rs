@@ -139,7 +139,7 @@ fn a_country_goes_on_alone_when_somebody_is_away() {
     world.set_away(1, true);
     assert!(!world.state().governments.is_held(portugal));
     live(&mut world, 500);
-    assert!(works(&world) != quiet || world.state().governments.nations[portugal.index()].laws.len() > 0);
+    assert!(works(&world) != quiet || !world.state().governments.nations[portugal.index()].laws.is_empty());
     // Who comes back finds the office where it was, unless a vote gave it to somebody else.
     world.set_away(1, false);
     world.sit(1);
@@ -214,13 +214,13 @@ fn two_people_run_against_each_other() {
     let people: Vec<_> = world.seen().iter().map(|one| one.person.unwrap()).collect();
     assert!(race.candidates.iter().filter(|one| people.contains(&one.person)).count() == 2, "both are in the race");
     // Who won has an office from January on, and who lost has what a defeat leaves, whoever they are.
-    for seat in 0..2 {
+    for (seat, &person) in people.iter().enumerate() {
         world.sit(seat);
         let career = world.state().elections.career.clone().unwrap();
         assert!(career.campaign.is_none(), "{seat} is still asking for votes");
         let governs = world.state().governments.me.is_some();
-        assert_eq!(governs, people[seat] == winner, "seat {seat}");
-        if people[seat] != winner {
+        assert_eq!(governs, person == winner, "seat {seat}");
+        if person != winner {
             assert!(career.falls.iter().any(|fall| fall.race == Some(number)), "nobody told seat {seat} that it lost");
         }
     }

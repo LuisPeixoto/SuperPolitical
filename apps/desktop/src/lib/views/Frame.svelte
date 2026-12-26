@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { paceText } from "../world/expansion.ts";
   import type { Snippet } from "svelte";
   import { ask } from "../engine/client.ts";
   import type { Answers, EconomySummary, IndicatorName, SummaryName } from "../engine/types.ts";
@@ -94,7 +95,19 @@
         : [],
   );
   const day = $derived(game.day === undefined ? null : asDate(game.day));
-  const date = $derived(day ? { day: format().date(day), time: format().weekday(day) } : undefined);
+  const date = $derived(
+    day
+      ? {
+          day: format().date(day),
+          // The time of a shared world is of everybody, so there is nothing to press.
+          time: game.shared
+            ? game.shared.paused
+              ? m.expansion.shared.paused
+              : paceText(game.shared.seconds)
+            : format().weekday(day),
+        }
+      : undefined,
+  );
   /** What the player is called: by the office, when there is one. */
   function duty(me: Answers["person"]): string {
     if (!me.alive) return m.modes.observer;
@@ -125,7 +138,9 @@
         { label: m.world.planet, href: "#/world" },
         { label: game.countryName(chosen), href: `#/country/${chosen}` },
         ...(game.town === null ? [] : [{ label: m.world.city, href: `#/city/${game.town}` }]),
-        { label: m.world.history, href: "#/history" },
+        ...(game.shared
+          ? [{ label: m.expansion.shared.title, href: "#/shared" }]
+          : [{ label: m.world.history, href: "#/history" }]),
       ],
       government: [
         ...(power.office?.level === "town"
@@ -218,11 +233,15 @@
   {player}
   {figures}
   {date}
-  speed={String(game.speedNow)}
-  onspeed={(speed) => void game.speed(Number(speed))}
-  advanceLabel={m.time.advance[settings.choices.advanceBy]}
-  advancing={game.pulse.advancing}
-  onadvance={() => void game.advance(settings.choices.advanceBy)}
+  {...game.shared
+    ? {}
+    : {
+        speed: String(game.speedNow),
+        onspeed: (speed: string) => void game.speed(Number(speed)),
+        advanceLabel: m.time.advance[settings.choices.advanceBy],
+        advancing: game.pulse.advancing,
+        onadvance: () => void game.advance(settings.choices.advanceBy),
+      }}
   {areas}
   {area}
   {sections}

@@ -82,7 +82,11 @@ const inGame = [
 /** Every address of the app and the sizes in which it must fit. The self check and the tests go through this list. */
 export const views: readonly View[] = [
   ...["/", "/settings"].map((route) => ({ route, sizes: [smallest, laptop, reference, wide, large] })),
-  { route: "/new", sizes: [smallest, laptop, reference, wide, large], game: true },
+  ...["/new", "/scenarios", "/shared"].map((route) => ({
+    route,
+    sizes: [smallest, laptop, reference, wide, large],
+    game: true,
+  })),
   ...inGame.map((route) => ({ route, sizes: [smallest, laptop, reference, wide, large], game: true })),
   ...parts.map((name) => ({ route: `/gallery/${name}`, sizes: [smallest, reference] })),
   ...screenNames.map((name) => ({
