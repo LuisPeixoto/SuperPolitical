@@ -14,7 +14,9 @@ pub mod spies;
 pub mod step;
 
 use sp_core::random::stream;
-use sp_core::{Because, CountryId, Date, EffectKind, Event, EventId, EventKind, News, PersonId, Place, Topic, codec};
+use sp_core::{
+    Because, CountryId, Date, EffectKind, Event, EventId, EventKind, News, ONE, PersonId, Place, Topic, codec, scale,
+};
 use sp_elections::Elections;
 use sp_geo::Geography;
 use sp_geopolitics::Affairs;
@@ -64,6 +66,11 @@ impl Hands<'_, '_> {
     /// The country of the player.
     pub fn home(&self) -> Option<CountryId> {
         self.elections.career.as_ref().map(|career| career.country(self.scene.geography))
+    }
+
+    /// Money of a country in cents of a dollar, as the record keeps it.
+    pub fn dollars(&self, country: CountryId, amount: i64) -> i64 {
+        scale(amount, ONE, self.scene.economy.nations[country.index()].worth.max(1))
     }
 
     pub fn is_home(&self, country: CountryId) -> bool {

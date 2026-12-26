@@ -10,6 +10,7 @@
   import { partyName, power } from "../stores/power.svelte.ts";
   import { race as mine } from "../stores/race.svelte.ts";
   import Bar from "../ui/Bar.svelte";
+  import { institutions } from "../stores/institutions.svelte.ts";
   import Button from "../ui/Button.svelte";
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
@@ -273,6 +274,13 @@
             {#if one.recount === null}
               <Button busy={mine.busy} onclick={() => mine.step({ do: "contest" })}>{m.contest}</Button>
             {:else}<p class="t-detail muted">{one.recount ? m.turned : m.contested}</p>{/if}
+            <p class="t-detail muted">{i18n.m.institutions.count.fraudText}</p>
+            <Button
+              busy={institutions.busy}
+              onclick={() => institutions.do({ watch: "fraud" }, i18n.m.institutions.count.asked)}
+            >
+              {i18n.m.institutions.count.fraud}
+            </Button>
           {/if}
         </div>
         <div class="stack">

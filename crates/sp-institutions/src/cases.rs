@@ -185,7 +185,7 @@ impl Institutions {
                 .about(Topic::Justice)
                 .person(act.person)
                 .with(EffectKind::Practice, act.kind.into())
-                .with(EffectKind::Cents, act.amount);
+                .with(EffectKind::Cents, hands.dollars(country, act.amount));
             if act.body != NO_BODY {
                 news = news.with(EffectKind::Body, act.body.into());
             }
@@ -207,7 +207,7 @@ impl Institutions {
             .person(act.person)
             .with(EffectKind::Practice, act.kind.into())
             .with(EffectKind::Watcher, i64::from(if by == watcher::PRESS { watcher::PROSECUTORS } else { by }))
-            .with(EffectKind::Cents, act.amount);
+            .with(EffectKind::Cents, hands.dollars(country, act.amount));
         if act.body != NO_BODY {
             news = news.with(EffectKind::Body, act.body.into());
         }
@@ -354,7 +354,7 @@ impl Institutions {
                         .with(EffectKind::Practice, case.act.kind.into())
                         .with(EffectKind::Worked, 1)
                         .with(EffectKind::Years, case.years.into())
-                        .with(EffectKind::Cents, case.fine)
+                        .with(EffectKind::Cents, hands.dollars(country, case.fine))
                         .with(EffectKind::Level, 1);
                     case.event = hands.scene.write(news);
                     let (person, place) = (case.act.person, case.rank);
@@ -414,7 +414,7 @@ impl Institutions {
             .with(EffectKind::Practice, case.act.kind.into())
             .with(EffectKind::Worked, i64::from(how == outcome::CONVICTED))
             .with(EffectKind::Years, case.years.into())
-            .with(EffectKind::Cents, case.fine)
+            .with(EffectKind::Cents, hands.dollars(country, case.fine))
             .with(EffectKind::Level, 2);
         case.event = hands.scene.write(news);
         let (event, fine, years, amount) = (case.event, case.fine, case.years, case.act.amount);
@@ -463,7 +463,7 @@ impl Institutions {
             .because(Because::Event(cause))
             .about(Topic::Diplomacy)
             .about(Topic::Debt)
-            .with(EffectKind::Cents, amount);
+            .with(EffectKind::Cents, hands.dollars(country, amount));
         if let Some(company) = company {
             news = news.with(EffectKind::Company, company.into());
         }

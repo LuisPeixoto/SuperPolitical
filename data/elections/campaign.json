@@ -305,20 +305,20 @@
  "press": [
   {
    "id": "gazeta",
-   "pt": "Gazeta Central",
-   "en": "Central Gazette",
+   "pt": "Folha da República",
+   "en": "Republic Post",
    "stance": -20
   },
   {
    "id": "canal",
-   "pt": "Canal Seis",
-   "en": "Channel Six",
+   "pt": "Canal Nove",
+   "en": "Channel Nine",
    "stance": 20
   },
   {
    "id": "observatorio",
-   "pt": "O Observatório",
-   "en": "The Observatory",
+   "pt": "O Observador",
+   "en": "The Observer",
    "stance": -45
   },
   {

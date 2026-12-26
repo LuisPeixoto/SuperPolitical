@@ -433,7 +433,14 @@ export const electionsEn = {
     country: "country {value}",
   },
   fall: {
-    titles: ["You lost the election", "Your term ended", "The government fell", "You resigned"],
+    titles: [
+      "You lost the election",
+      "Your term ended",
+      "The government fell",
+      "You resigned",
+      "The parliament approved the end of your government",
+      "A court convicted you",
+    ],
     office: "{office}, {place}",
     how: "How it came to this",
     vote: "Final vote",

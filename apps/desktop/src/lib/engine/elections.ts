@@ -1,4 +1,5 @@
 /** What the engine says about votes, campaigns and causes. The shapes are the ones of crates/sp-session/src/elections.rs. */
+import type { CourtInfo } from "./institutions.ts";
 import type { Day, IndicatorName, PersonCard, PlaceName } from "./types.ts";
 
 export interface Named {
@@ -231,6 +232,7 @@ export interface CareerDetails {
   each: number;
   ladder: LadderStep[];
   held: HeldInfo[];
+  court: CourtInfo | null;
   fall: {
     kind: number;
     seat: number;

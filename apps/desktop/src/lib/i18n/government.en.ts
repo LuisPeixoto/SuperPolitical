@@ -19,6 +19,7 @@ export const governmentEn: typeof governmentPtBR = {
       already: "This was already done.",
       outOfLimits: "The value is beyond the limit.",
       notNow: "It is not the time for this yet.",
+      barred: "A court or the parliament does not let you run now.",
     },
     onlyLook: "You are looking at another government. Who decides here: {name}.",
     noOne: "nobody",

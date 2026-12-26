@@ -4,6 +4,7 @@
   import type { EventInfo } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import { format, game } from "../stores/game.svelte.ts";
+  import { institutions } from "../stores/institutions.svelte.ts";
   import { power } from "../stores/power.svelte.ts";
   import { race } from "../stores/race.svelte.ts";
   import Button from "../ui/Button.svelte";
@@ -23,7 +24,7 @@
   const m = $derived(i18n.m.votes.fall);
   const f = $derived(format());
   // This page has no frame around it, so it asks for the rules by itself.
-  void Promise.all([power.load(), race.load()]).catch(() => (location.hash = "/"));
+  void Promise.all([power.load(), race.load(), institutions.load()]).catch(() => (location.hash = "/"));
   const me = $derived(race.career);
   const fall = $derived(me?.fall);
   let chain = $state.raw<EventInfo[]>([]);
@@ -34,6 +35,9 @@
     if (fall.race !== null)
       void ask("vote", { country: me.country, race: fall.race }).then((found) => (vote = found.race));
   });
+  const court = $derived(me?.court);
+  const ended = $derived(fall?.kind === 4 ? court?.vote : null);
+  const law = $derived(i18n.m.institutions.fall);
   let way = $state("/career");
   const next = $derived(me?.ladder.find((one) => one.seat === fall?.seat)?.vote);
   async function go(to: string) {
@@ -103,6 +107,27 @@
             </Button>{/if}
         </Card>
       {/if}
+      {#if ended}
+        <Card>
+          <CardTitle title={law.vote} />
+          <SegmentedBar
+            label={law.vote}
+            showLabels
+            parts={[
+              {
+                value: ended.votes[0],
+                tone: "critical",
+                label: fill(i18n.m.institutions.justice.for, { count: f.number(ended.votes[0]) }),
+              },
+              {
+                value: ended.votes[2],
+                tone: "positive",
+                label: fill(i18n.m.institutions.justice.withYou, { count: f.number(ended.votes[2]) }),
+              },
+            ]}
+          />
+        </Card>
+      {/if}
       {#if chain.length}
         <Card>
           <CardTitle title={m.how} />
@@ -125,6 +150,19 @@
             rows={[
               { label: m.lostOffice, value: m.today, tone: "critical" },
               { label: m.team, value: m.goes, tone: "critical" },
+              ...(court?.barred
+                ? [
+                    {
+                      label: law.barred,
+                      value: fill(law.barredUntil, { date: date(court.barred) }),
+                      tone: "critical" as const,
+                    },
+                  ]
+                : []),
+              ...(court?.fine ? [{ label: law.fine, value: f.compact(court.fine), tone: "critical" as const }] : []),
+              ...(court?.years
+                ? [{ label: law.prison, value: f.plural(law.prisonOf, court.years), tone: "critical" as const }]
+                : []),
             ]}
           />
         </Card>
@@ -135,6 +173,17 @@
               { label: fill(m.reputation, { place: me.home.name }), value: f.number(me.town), tone: "positive" },
               { label: m.savings, value: f.compact(me.savings) },
               { label: m.strength, value: f.number(me.strength) },
+              ...(court?.open
+                ? [
+                    {
+                      label: law.case,
+                      value: fill(law.open, {
+                        stage: i18n.m.institutions.justice.stages[court.open.stage]!.toLocaleLowerCase(i18n.language),
+                      }),
+                      tone: "warning" as const,
+                    },
+                  ]
+                : []),
             ]}
           />
         </Card>

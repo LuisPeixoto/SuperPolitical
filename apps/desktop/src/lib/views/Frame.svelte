@@ -9,6 +9,7 @@
   import { power } from "../stores/power.svelte.ts";
   import { race } from "../stores/race.svelte.ts";
   import { world } from "../stores/world.svelte.ts";
+  import { institutions } from "../stores/institutions.svelte.ts";
   import { life } from "../stores/life.svelte.ts";
   import type { Settings } from "../stores/settings.svelte.ts";
   import type { Tone } from "../ui/types.ts";
@@ -30,7 +31,7 @@
   $effect(() => {
     void game.month;
     if (!game.open) return;
-    void Promise.all([power.load(), race.load(), world.load(), life.load()]).catch(() => {});
+    void Promise.all([power.load(), race.load(), world.load(), life.load(), institutions.load()]).catch(() => {});
     void (async () => {
       me = await ask("person", { id: null }).catch(() => null);
       game.home = me?.country.id ?? null;
@@ -135,6 +136,7 @@
         { label: m.navGovernment.vote, href: "#/vote" },
         { label: m.nav.budget, href: "#/budget" },
         { label: m.navGovernment.works, href: "#/works" },
+        { label: m.institutions.nav.justice, href: "#/justice" },
         { label: m.navGovernment.crisis, href: "#/crisis" },
         { label: m.navGovernment.state, href: "#/state" },
         ...(power.office?.level === "town" && power.office.governs
@@ -143,6 +145,7 @@
       ],
       politics: [
         { label: m.navGovernment.parties, href: "#/parties" },
+        { label: m.institutions.nav.lobby, href: "#/lobby" },
         { label: m.votes.race.nav.electorate, href: "#/electorate" },
         ...(me ? [{ label: m.votes.race.nav.campaign, href: "#/campaign" }] : []),
         ...(race.campaign ? [{ label: m.votes.race.nav.debate, href: "#/debate" }] : []),
@@ -171,6 +174,7 @@
         { label: m.affairs.nav.forces, href: "#/forces" },
         { label: m.affairs.nav.conflicts, href: "#/conflicts" },
         { label: m.affairs.nav.conflict, href: "#/conflict" },
+        { label: m.institutions.nav.intelligence, href: "#/intelligence" },
       ],
       business: [{ label: m.nav.companies, href: "#/companies" }],
       statistics: [
@@ -180,6 +184,8 @@
       ],
       news: [
         { label: m.news.title, href: "#/news" },
+        { label: m.institutions.nav.media, href: "#/media" },
+        ...(me ? [{ label: m.institutions.nav.network, href: "#/network" }] : []),
         ...(me ? [{ label: m.votes.race.nav.press, href: "#/press" }] : []),
       ],
       character: [

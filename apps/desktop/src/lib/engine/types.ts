@@ -1,4 +1,5 @@
 import type { AffairAnswers, AffairQuestions, DealsInfo, DoorsInfo } from "./affairs.ts";
+import type { InstitutionAnswers, InstitutionQuestions } from "./institutions.ts";
 import type { KnownInfo, LifeAnswers, LifeQuestions, Relative } from "./lives.ts";
 import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
 import type { GovernmentAnswers, GovernmentQuestions } from "./government.ts";
@@ -219,6 +220,16 @@ export interface EventInfo {
   level: number | null;
   score: number | null;
   tool: number | null;
+  /** About institutions, by their numbers in the rules. */
+  practice: number | null;
+  evidence: number | null;
+  watcher: number | null;
+  years: number | null;
+  outlet: number | null;
+  rumour: number | null;
+  goal: number | null;
+  group: number | null;
+  agency: number | null;
 }
 export type Subject =
   | "elections"
@@ -239,7 +250,9 @@ export type Subject =
   | "causes"
   | "diplomacy"
   | "conflicts"
-  | "lives";
+  | "lives"
+  | "justice"
+  | "secrets";
 
 /** The services and the social indicators of a place. Percentages, except where the name says another thing. */
 export interface SocialInfo {
@@ -717,7 +730,8 @@ export type LayerName =
   | "logistics";
 
 type Nothing = Record<string, never>;
-export interface Questions extends GovernmentQuestions, ElectionQuestions, AffairQuestions, LifeQuestions {
+export interface Questions
+  extends GovernmentQuestions, ElectionQuestions, AffairQuestions, LifeQuestions, InstitutionQuestions {
   contract: Nothing;
   data: Nothing;
   names: { west: number; south: number; east: number; north: number; limit: number };
@@ -765,6 +779,10 @@ export interface Questions extends GovernmentQuestions, ElectionQuestions, Affai
 export type Asked = keyof Questions;
 /** The questions about one country as a whole. */
 export type CountryQuestion =
+  | "justice"
+  | "media"
+  | "lobby"
+  | "intelligence"
   | "economy"
   | "budget"
   | "bank"
@@ -779,7 +797,7 @@ export type CountryQuestion =
   | "relations"
   | "forces"
   | "energy";
-export interface Answers extends GovernmentAnswers, ElectionAnswers, AffairAnswers, LifeAnswers {
+export interface Answers extends GovernmentAnswers, ElectionAnswers, AffairAnswers, LifeAnswers, InstitutionAnswers {
   contract: number;
   data: WorldInfo;
   /** Name, longitude, latitude, people, municipality and whether it is a capital. */

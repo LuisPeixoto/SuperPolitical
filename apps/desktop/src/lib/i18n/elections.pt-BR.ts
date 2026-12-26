@@ -433,7 +433,14 @@ export const electionsPtBR = {
     country: "país {value}",
   },
   fall: {
-    titles: ["Você perdeu a eleição", "Seu mandato terminou", "O governo caiu", "Você renunciou"],
+    titles: [
+      "Você perdeu a eleição",
+      "Seu mandato terminou",
+      "O governo caiu",
+      "Você renunciou",
+      "O parlamento aprovou o fim do seu governo",
+      "A Justiça condenou você",
+    ],
     office: "{office}, {place}",
     how: "Como chegou aqui",
     vote: "Votação final",
