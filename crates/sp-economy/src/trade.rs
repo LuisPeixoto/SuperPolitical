@@ -5,7 +5,7 @@ use sp_core::random::stream;
 use sp_core::{Date, ONE, Random, Seed, apportion, codec, part, scale, toward};
 
 use crate::links::Links;
-use crate::nation::{FirstTrade, Nation};
+use crate::nation::{FirstTrade, Nation, STRETCH};
 use crate::sector::Product;
 
 /// What the world remembers of its trade.
@@ -117,6 +117,19 @@ impl Trade {
             while self.strength.iter().any(|strength| strength[product] > STRONGEST) {
                 self.strength.iter_mut().for_each(|strength| strength[product] = (strength[product] + 1) / 2);
             }
+        }
+    }
+
+    /// How strong somebody has to be to sell an amount of a product, when the world buys `asked` of it.
+    pub fn strength_to_sell(&self, product: Product, amount: i64, asked: i64) -> i64 {
+        let all: i64 = self.strength.iter().map(|strength| strength[product.index()]).sum();
+        scale(amount.min(asked), all, asked.max(1)).max(1)
+    }
+
+    /// Who promises more than it can make does not deliver, and loses customers until it can.
+    pub fn lose_customers(&mut self, country: usize, heat: i64) {
+        if heat > STRETCH {
+            self.strength[country].iter_mut().for_each(|strength| *strength = scale(*strength, STRETCH, heat));
         }
     }
 

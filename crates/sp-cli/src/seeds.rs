@@ -132,7 +132,7 @@ fn impossible(world: &World, id: CountryId, faults: &mut Vec<String>) {
     let ago = |series: Series| world.state().statistics.ago(series, id, 0);
     let checks = [
         ("accounts", nation.is_right()),
-        ("production", nation.months[0] > 0 && nation.capacity > 0),
+        ("production", nation.months[0] > 0 && (150_000..=1_500_000).contains(&nation.heat())),
         ("work", (0..=ago(Series::Force)).contains(&ago(Series::Employed))),
         ("prices", (-400_000..60 * ONE).contains(&nation.inflation())),
         ("debt", (0..=12 * ONE).contains(&nation.debt_share())),

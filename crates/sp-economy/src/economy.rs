@@ -163,6 +163,9 @@ impl Economy {
         self.nations.par_iter_mut().enumerate().filter(|(_, nation)| nation.active).for_each(|(country, nation)| {
             nation.settle(&outside.around[country], policy(country), bought[country], sold[country]);
         });
+        for (country, nation) in self.nations.iter().enumerate().filter(|(_, nation)| nation.active) {
+            self.trade.lose_customers(country, nation.heat());
+        }
         self.invest_abroad();
 
         let changes = self.trade.changes;
@@ -212,6 +215,9 @@ impl Economy {
                 );
             }
         }
+        // What the world buys of each product in a month.
+        let asked: [i64; Product::COUNT] =
+            std::array::from_fn(|product| self.nations.iter().map(|nation| nation.imports[product]).sum());
         for id in geography.country_ids() {
             let nation = &mut self.nations[id.index()];
             if !nation.active {
@@ -236,8 +242,10 @@ impl Economy {
                 );
             } else if random.chance(1, 1400) {
                 let product = if random.chance(1, 2) { Product::Fuel } else { Product::Ore };
+                // Even who sold none of it can now sell a part of what the country makes.
+                let least = self.trade.strength_to_sell(product, nation.capacity / 25, asked[product.index()]);
                 let strength = &mut self.trade.strength[id.index()][product.index()];
-                *strength += (*strength / 2).max(nation.capacity / 25);
+                *strength += (*strength / 2).max(least);
                 news.push(
                     News::of(EventKind::MineralsFound, id)
                         .because(Because::Of(Topic::Nature))

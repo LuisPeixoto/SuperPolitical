@@ -20,7 +20,7 @@ const MONTHS: i64 = 12;
 /// Part of the capital that wears out in a year.
 const WEAR: i64 = 50_000;
 /// How much more than what is comfortable a country can produce.
-const STRETCH: i64 = 1_030_000;
+pub const STRETCH: i64 = 1_030_000;
 /// Share of trade in services, which no source of the game gives.
 const SERVICES: i64 = 200_000;
 /// Where regions and towns spend, in thousandths.
@@ -905,7 +905,9 @@ impl Nation {
         let behind = (ONE - ratio(each, 80_000)).clamp(0, ONE);
         let goal = 9_000 + part(24_000, part(behind, around.networks.min(1_300_000)));
         self.progress = toward(self.progress, goal, 180);
-        let learned = self.progress + (around.networks - ONE) / 25 + (around.schooling - ONE) / 20;
+        // A country that had almost no school can have five times more of it, and still nobody learns everything in a year.
+        let better = |now: i64| (now - ONE).clamp(-ONE / 2, ONE / 2);
+        let learned = self.progress + better(around.networks) / 25 + better(around.schooling) / 25;
         let people = ratio(around.force - self.force_before, self.force_before.max(1)).clamp(-20_000, 20_000);
         self.force_before = around.force;
         // Monthly, in billionths, so that small countries do not lose their growth to rounding.
