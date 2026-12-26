@@ -72,6 +72,11 @@ pub mod stream {
     pub const NATURE: u32 = 11;
     pub const BUDGET: u32 = 12;
     pub const MONEY: u32 = 13;
+    pub const PARTIES: u32 = 14;
+    pub const VOTES: u32 = 15;
+    pub const CABINET: u32 = 16;
+    pub const WORKS: u32 = 17;
+    pub const LAWS: u32 = 18;
 }
 
 /// SplitMix64: small, fast, good enough for a game, and the same on every processor.

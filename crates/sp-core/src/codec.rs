@@ -205,6 +205,21 @@ impl<T: Decode, const N: usize> Decode for [T; N] {
     }
 }
 
+impl<A: Encode, B: Encode> Encode for (A, B) {
+    fn encode(&self, out: &mut Writer) {
+        self.0.encode(out);
+        self.1.encode(out);
+    }
+}
+
+impl<A: Decode, B: Decode> Decode for (A, B) {
+    const LEAST: usize = A::LEAST + B::LEAST;
+
+    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        Ok((A::decode(from)?, B::decode(from)?))
+    }
+}
+
 impl Decode for String {
     const LEAST: usize = 8;
 
