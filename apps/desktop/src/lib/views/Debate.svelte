@@ -94,6 +94,7 @@
             }))}
             min={Math.floor(Math.min(...line.flat(), 40) / 10) * 10}
             max={Math.ceil(Math.max(...line.flat(), 60) / 10) * 10}
+            ticks={[30, 50, 70]}
             labels={[m.start, m.now]}
             format={(value) => f.number(value)}
             height={170}
