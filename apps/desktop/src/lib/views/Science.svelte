@@ -47,7 +47,7 @@
           row,
           title: told(rule),
           text: label(one),
-          tone: one.pushed ? ("you" as Tone) : tones[one.state],
+          tone: one.pushed ? ("you" as Tone) : one.state === "closed" ? ("muted" as Tone) : tones[one.state],
           done: one.state === "done",
           needs: rule.needs,
         },

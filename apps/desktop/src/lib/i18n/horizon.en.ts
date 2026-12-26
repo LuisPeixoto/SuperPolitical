@@ -74,7 +74,7 @@ export const horizonEn = {
     dangers: "Expected disasters",
     danger: "Risk",
     where: "Where",
-    chance: "Chance in a year",
+    chance: "Risk",
     cost: "Cost",
     recent: "What already happened",
     noRecent: "No large disaster in the last months.",
