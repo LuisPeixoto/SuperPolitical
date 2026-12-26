@@ -1,0 +1,253 @@
+{
+ "$comment": "Public works. `points` is how much the service of the city gets better when it opens, `cost` is in cents of dollar for each person served and never under `least`, in dollars, and `months` is only the construction. The other stages take the months in `stages`.",
+ "stages": [
+  {
+   "id": "project",
+   "months": 1,
+   "pt": "Projeto",
+   "en": "Project"
+  },
+  {
+   "id": "study",
+   "months": 5,
+   "pt": "Estudo de viabilidade",
+   "en": "Feasibility study"
+  },
+  {
+   "id": "licence",
+   "months": 0,
+   "pt": "Licença ambiental",
+   "en": "Environmental licence"
+  },
+  {
+   "id": "budget",
+   "months": 3,
+   "pt": "Orçamento",
+   "en": "Budget"
+  },
+  {
+   "id": "tender",
+   "months": 4,
+   "pt": "Licitação",
+   "en": "Tender"
+  },
+  {
+   "id": "contract",
+   "months": 2,
+   "pt": "Contrato",
+   "en": "Contract"
+  },
+  {
+   "id": "construction",
+   "months": 0,
+   "pt": "Execução",
+   "en": "Construction"
+  },
+  {
+   "id": "inspection",
+   "months": 2,
+   "pt": "Fiscalização",
+   "en": "Inspection"
+  },
+  {
+   "id": "operation",
+   "months": 0,
+   "pt": "Operação",
+   "en": "Operation"
+  }
+ ],
+ "works": [
+  {
+   "number": 1,
+   "id": "hospital",
+   "pt": "Hospital",
+   "en": "Hospital",
+   "service": "health",
+   "points": 60,
+   "cost": 9000,
+   "least": 20000000,
+   "months": 30,
+   "tier": "region"
+  },
+  {
+   "number": 2,
+   "id": "clinic",
+   "pt": "Posto de saúde",
+   "en": "Clinic",
+   "service": "health",
+   "points": 25,
+   "cost": 2500,
+   "least": 900000,
+   "months": 12,
+   "tier": "town"
+  },
+  {
+   "number": 3,
+   "id": "school",
+   "pt": "Escola",
+   "en": "School",
+   "service": "education",
+   "points": 30,
+   "cost": 3500,
+   "least": 2000000,
+   "months": 14,
+   "tier": "town"
+  },
+  {
+   "number": 4,
+   "id": "university",
+   "pt": "Universidade",
+   "en": "University",
+   "service": "education",
+   "points": 45,
+   "cost": 8000,
+   "least": 60000000,
+   "months": 42,
+   "tier": "nation"
+  },
+  {
+   "number": 5,
+   "id": "road",
+   "pt": "Estrada",
+   "en": "Road",
+   "service": "transport",
+   "points": 55,
+   "cost": 11000,
+   "least": 40000000,
+   "months": 36,
+   "tier": "region"
+  },
+  {
+   "number": 6,
+   "id": "metro",
+   "pt": "Metrô",
+   "en": "Metro",
+   "service": "transport",
+   "points": 90,
+   "cost": 60000,
+   "least": 900000000,
+   "months": 84,
+   "tier": "region"
+  },
+  {
+   "number": 7,
+   "id": "railway",
+   "pt": "Ferrovia",
+   "en": "Railway",
+   "service": "transport",
+   "points": 70,
+   "cost": 25000,
+   "least": 600000000,
+   "months": 72,
+   "tier": "nation"
+  },
+  {
+   "number": 8,
+   "id": "port",
+   "pt": "Porto",
+   "en": "Port",
+   "service": "transport",
+   "points": 60,
+   "cost": 15000,
+   "least": 250000000,
+   "months": 48,
+   "tier": "nation"
+  },
+  {
+   "number": 9,
+   "id": "bridge",
+   "pt": "Ponte",
+   "en": "Bridge",
+   "service": "transport",
+   "points": 40,
+   "cost": 9000,
+   "least": 80000000,
+   "months": 36,
+   "tier": "region"
+  },
+  {
+   "number": 10,
+   "id": "sewers",
+   "pt": "Rede de esgoto",
+   "en": "Sewers",
+   "service": "water",
+   "points": 80,
+   "cost": 16000,
+   "least": 15000000,
+   "months": 40,
+   "tier": "town"
+  },
+  {
+   "number": 11,
+   "id": "solar",
+   "pt": "Parque solar",
+   "en": "Solar park",
+   "service": "energy",
+   "points": 60,
+   "cost": 12000,
+   "least": 120000000,
+   "months": 20,
+   "tier": "nation"
+  },
+  {
+   "number": 12,
+   "id": "dam",
+   "pt": "Hidrelétrica",
+   "en": "Dam",
+   "service": "energy",
+   "points": 75,
+   "cost": 28000,
+   "least": 900000000,
+   "months": 80,
+   "tier": "nation"
+  },
+  {
+   "number": 13,
+   "id": "network",
+   "pt": "Rede de internet",
+   "en": "Internet network",
+   "service": "internet",
+   "points": 70,
+   "cost": 3000,
+   "least": 5000000,
+   "months": 14,
+   "tier": "town"
+  },
+  {
+   "number": 14,
+   "id": "homes",
+   "pt": "Conjunto habitacional",
+   "en": "Housing estate",
+   "service": "housing",
+   "points": 45,
+   "cost": 14000,
+   "least": 12000000,
+   "months": 24,
+   "tier": "town"
+  },
+  {
+   "number": 15,
+   "id": "station",
+   "pt": "Delegacia",
+   "en": "Police station",
+   "service": "safety",
+   "points": 30,
+   "cost": 1800,
+   "least": 1500000,
+   "months": 12,
+   "tier": "town"
+  },
+  {
+   "number": 16,
+   "id": "prison",
+   "pt": "Presídio",
+   "en": "Prison",
+   "service": "safety",
+   "points": 25,
+   "cost": 2500,
+   "least": 30000000,
+   "months": 28,
+   "tier": "region"
+  }
+ ]
+}

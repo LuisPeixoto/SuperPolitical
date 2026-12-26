@@ -1,0 +1,543 @@
+{
+ "$comment": "Decisions against the clock. Each crisis begins with an event of the world. `cost` is a part of the production of a year, in percent, `chance` is how often it works, from 0 to 100, `mood` and `trust` are in thousandths, and `ignore` is what happens when nobody decides in `days`.",
+ "crises": [
+  {
+   "number": 1,
+   "id": "strike",
+   "event": "StrikeBegan",
+   "days": 12,
+   "pt": "Greve geral",
+   "en": "General strike",
+   "ignore": {
+    "mood": -30,
+    "trust": -10,
+    "confidence": -40000
+   },
+   "options": [
+    {
+     "id": "deal",
+     "power": "crisis",
+     "cost": 0.1,
+     "chance": 72,
+     "mood": 12,
+     "trust": 5,
+     "effects": {
+      "wages": 2000
+     },
+     "pt": "Fechar acordo",
+     "en": "Make a deal",
+     "notePt": "Reajuste e mesa permanente com os sindicatos",
+     "noteEn": "A raise and a permanent table with the unions"
+    },
+    {
+     "id": "force",
+     "power": "decree",
+     "cost": 0.03,
+     "chance": 48,
+     "mood": -24,
+     "trust": -15,
+     "effects": {
+      "violence": 20000
+     },
+     "pt": "Usar a força",
+     "en": "Use force",
+     "notePt": "A polícia abre as entradas e afasta os piquetes",
+     "noteEn": "The police opens the gates and removes the pickets"
+    },
+    {
+     "id": "court",
+     "power": "crisis",
+     "cost": 0,
+     "chance": 55,
+     "mood": -4,
+     "trust": 2,
+     "effects": {},
+     "pt": "Pedir à Justiça",
+     "en": "Ask the courts",
+     "notePt": "Um tribunal decide se a greve é legal",
+     "noteEn": "A court decides if the strike is legal"
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "id": "protest",
+   "event": "ProtestsBegan",
+   "days": 15,
+   "pt": "Protestos nas ruas",
+   "en": "Protests in the streets",
+   "ignore": {
+    "mood": -20,
+    "trust": -15,
+    "confidence": -20000
+   },
+   "options": [
+    {
+     "id": "listen",
+     "power": "crisis",
+     "cost": 0.06,
+     "chance": 64,
+     "mood": 16,
+     "trust": 12,
+     "effects": {},
+     "pt": "Receber quem protesta",
+     "en": "Meet who protests",
+     "notePt": "Uma mesa pública com prazos e um primeiro anúncio",
+     "noteEn": "A public table with dates and a first announcement"
+    },
+    {
+     "id": "speech",
+     "power": "crisis",
+     "cost": 0,
+     "chance": 46,
+     "mood": 8,
+     "trust": 4,
+     "effects": {},
+     "pt": "Falar ao país",
+     "en": "Speak to the country",
+     "notePt": "Reconhecer o problema em cadeia nacional",
+     "noteEn": "Recognise the problem in front of everybody"
+    },
+    {
+     "id": "force",
+     "power": "decree",
+     "cost": 0.02,
+     "chance": 40,
+     "mood": -34,
+     "trust": -25,
+     "effects": {
+      "violence": 30000
+     },
+     "pt": "Dispersar",
+     "en": "Disperse",
+     "notePt": "A polícia retira as pessoas das ruas",
+     "noteEn": "The police takes people off the streets"
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "id": "epidemic",
+   "event": "EpidemicBegan",
+   "days": 10,
+   "pt": "Epidemia",
+   "en": "Epidemic",
+   "ignore": {
+    "mood": -25,
+    "trust": -15,
+    "severity": 150
+   },
+   "options": [
+    {
+     "id": "agents",
+     "power": "budget",
+     "cost": 0.15,
+     "chance": 78,
+     "mood": 6,
+     "trust": 8,
+     "effects": {
+      "severity": -250
+     },
+     "pt": "Agentes nas ruas e hospitais de campanha",
+     "en": "Agents on the streets and field hospitals",
+     "notePt": "Procurar os doentes antes que piorem",
+     "noteEn": "Look for the sick before they get worse"
+    },
+    {
+     "id": "close",
+     "power": "decree",
+     "cost": 0.4,
+     "chance": 70,
+     "mood": -14,
+     "trust": 2,
+     "effects": {
+      "severity": -380,
+      "confidence": -40000
+     },
+     "pt": "Fechar escolas e eventos",
+     "en": "Close schools and events",
+     "notePt": "Menos contágio e menos renda por dois meses",
+     "noteEn": "Less contagion and less income for two months"
+    },
+    {
+     "id": "vaccine",
+     "power": "budget",
+     "cost": 0.25,
+     "chance": 58,
+     "mood": 10,
+     "trust": 10,
+     "effects": {
+      "severity": -320
+     },
+     "pt": "Antecipar a vacina",
+     "en": "Bring the vaccine forward",
+     "notePt": "Comprar antes do fim dos testes",
+     "noteEn": "Buy before the tests end"
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "id": "drought",
+   "event": "DroughtBegan",
+   "days": 20,
+   "pt": "Seca",
+   "en": "Drought",
+   "ignore": {
+    "mood": -14,
+    "trust": -8,
+    "confidence": -15000
+   },
+   "options": [
+    {
+     "id": "trucks",
+     "power": "budget",
+     "cost": 0.05,
+     "chance": 80,
+     "mood": 10,
+     "trust": 6,
+     "effects": {
+      "confidence": 10000
+     },
+     "pt": "Água e renda para quem perdeu a safra",
+     "en": "Water and income for who lost the crop",
+     "notePt": "Ajuda direta às famílias do campo",
+     "noteEn": "Direct help to families in the country"
+    },
+    {
+     "id": "credit",
+     "power": "crisis",
+     "cost": 0.08,
+     "chance": 66,
+     "mood": 6,
+     "trust": 2,
+     "effects": {
+      "confidence": 15000
+     },
+     "pt": "Renegociar as dívidas do campo",
+     "en": "Renegotiate the debts of farmers",
+     "notePt": "Mais prazo e juro menor",
+     "noteEn": "More time and lower interest"
+    },
+    {
+     "id": "import",
+     "power": "crisis",
+     "cost": 0.02,
+     "chance": 60,
+     "mood": 2,
+     "trust": 0,
+     "effects": {
+      "prices": -4000
+     },
+     "pt": "Importar comida",
+     "en": "Import food",
+     "notePt": "Segura o preço no mercado",
+     "noteEn": "Holds the price in the shops"
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "id": "food",
+   "event": "FoodCrisis",
+   "days": 20,
+   "pt": "Falta comida no mundo",
+   "en": "The world lacks food",
+   "ignore": {
+    "mood": -16,
+    "trust": -8,
+    "confidence": -10000
+   },
+   "options": [
+    {
+     "id": "stock",
+     "power": "budget",
+     "cost": 0.12,
+     "chance": 74,
+     "mood": 10,
+     "trust": 6,
+     "effects": {
+      "prices": -9000
+     },
+     "pt": "Vender estoques do governo",
+     "en": "Sell government stocks",
+     "notePt": "Baixa o preço por alguns meses",
+     "noteEn": "Lowers the price for some months"
+    },
+    {
+     "id": "tax",
+     "power": "crisis",
+     "cost": 0.15,
+     "chance": 82,
+     "mood": 12,
+     "trust": 4,
+     "effects": {
+      "prices": -7000
+     },
+     "pt": "Tirar o imposto da comida",
+     "en": "Take the tax off food",
+     "notePt": "Alívio na hora, com menos arrecadação",
+     "noteEn": "Relief at once, with less revenue"
+    },
+    {
+     "id": "ban",
+     "power": "decree",
+     "cost": 0,
+     "chance": 58,
+     "mood": 4,
+     "trust": -4,
+     "effects": {
+      "prices": -8000,
+      "confidence": -25000
+     },
+     "pt": "Proibir a exportação de alimentos",
+     "en": "Forbid food exports",
+     "notePt": "Sobra comida aqui e falta dinheiro lá na frente",
+     "noteEn": "Food stays here and money is missing later"
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "id": "energy",
+   "event": "EnergyCrisis",
+   "days": 20,
+   "pt": "Combustível caro no mundo",
+   "en": "Expensive fuel in the world",
+   "ignore": {
+    "mood": -14,
+    "trust": -6,
+    "confidence": -15000
+   },
+   "options": [
+    {
+     "id": "subsidy",
+     "power": "budget",
+     "cost": 0.3,
+     "chance": 84,
+     "mood": 14,
+     "trust": 2,
+     "effects": {
+      "prices": -8000
+     },
+     "pt": "Segurar o preço",
+     "en": "Hold the price",
+     "notePt": "O governo paga a diferença",
+     "noteEn": "The government pays the difference"
+    },
+    {
+     "id": "saving",
+     "power": "decree",
+     "cost": 0,
+     "chance": 56,
+     "mood": -8,
+     "trust": 4,
+     "effects": {
+      "confidence": -20000,
+      "prices": -3000
+     },
+     "pt": "Racionar energia",
+     "en": "Ration energy",
+     "notePt": "Menos consumo por seis meses",
+     "noteEn": "Less use for six months"
+    },
+    {
+     "id": "transport",
+     "power": "budget",
+     "cost": 0.08,
+     "chance": 68,
+     "mood": 8,
+     "trust": 6,
+     "effects": {
+      "prices": -4000
+     },
+     "pt": "Ajudar só transporte e gás de cozinha",
+     "en": "Help only transport and cooking gas",
+     "notePt": "Mais barato e chega a quem precisa",
+     "noteEn": "Cheaper, and reaches who needs it"
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "id": "recession",
+   "event": "RecessionBegan",
+   "days": 30,
+   "pt": "Recessão",
+   "en": "Recession",
+   "ignore": {
+    "mood": -10,
+    "trust": -5,
+    "confidence": -20000
+   },
+   "options": [
+    {
+     "id": "works",
+     "power": "budget",
+     "cost": 0.5,
+     "chance": 66,
+     "mood": 8,
+     "trust": 4,
+     "effects": {
+      "confidence": 35000,
+      "hiring": 4000
+     },
+     "pt": "Acelerar obras",
+     "en": "Speed up works",
+     "notePt": "Contratar já o que está pronto para começar",
+     "noteEn": "Hire now for what is ready to start"
+    },
+    {
+     "id": "tax",
+     "power": "crisis",
+     "cost": 0.4,
+     "chance": 60,
+     "mood": 8,
+     "trust": 2,
+     "effects": {
+      "confidence": 30000
+     },
+     "pt": "Baixar impostos por um ano",
+     "en": "Lower taxes for a year",
+     "notePt": "Mais dinheiro com famílias e empresas",
+     "noteEn": "More money with families and companies"
+    },
+    {
+     "id": "cut",
+     "power": "budget",
+     "cost": -0.4,
+     "chance": 52,
+     "mood": -16,
+     "trust": 4,
+     "effects": {
+      "confidence": 20000
+     },
+     "pt": "Cortar gastos",
+     "en": "Cut spending",
+     "notePt": "Quem empresta ao país se acalma",
+     "noteEn": "Who lends to the country calms down"
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "id": "banks",
+   "event": "BanksRescued",
+   "days": 8,
+   "pt": "Bancos em perigo",
+   "en": "Banks in danger",
+   "ignore": {
+    "mood": -12,
+    "trust": -20,
+    "confidence": -60000
+   },
+   "options": [
+    {
+     "id": "guarantee",
+     "power": "crisis",
+     "cost": 0.2,
+     "chance": 80,
+     "mood": 4,
+     "trust": 8,
+     "effects": {
+      "confidence": 50000
+     },
+     "pt": "Garantir os depósitos",
+     "en": "Guarantee deposits",
+     "notePt": "Ninguém perde o que guardou",
+     "noteEn": "Nobody loses what they saved"
+    },
+    {
+     "id": "sell",
+     "power": "crisis",
+     "cost": 0,
+     "chance": 58,
+     "mood": -4,
+     "trust": 2,
+     "effects": {
+      "confidence": 25000
+     },
+     "pt": "Vender os bancos em crise",
+     "en": "Sell the banks in trouble",
+     "notePt": "Compradores pedem desconto e ajuda",
+     "noteEn": "Buyers ask for a discount and help"
+    },
+    {
+     "id": "state",
+     "power": "decree",
+     "cost": 0.6,
+     "chance": 70,
+     "mood": 6,
+     "trust": 2,
+     "effects": {
+      "confidence": 15000
+     },
+     "pt": "Assumir o controle",
+     "en": "Take control",
+     "notePt": "O Estado vira dono e responsável",
+     "noteEn": "The state becomes owner and responsible"
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "id": "violence",
+   "event": "CrimeSurged",
+   "days": 15,
+   "pt": "Onda de violência",
+   "en": "Wave of violence",
+   "ignore": {
+    "mood": -18,
+    "trust": -14,
+    "confidence": -10000
+   },
+   "options": [
+    {
+     "id": "operation",
+     "power": "crisis",
+     "cost": 0.05,
+     "chance": 55,
+     "mood": 12,
+     "trust": 2,
+     "effects": {
+      "violence": -60000
+     },
+     "pt": "Operação nacional",
+     "en": "National operation",
+     "notePt": "Efeito rápido, que passa em meses",
+     "noteEn": "A fast effect, which goes away in months"
+    },
+    {
+     "id": "intelligence",
+     "power": "crisis",
+     "cost": 0.04,
+     "chance": 68,
+     "mood": 4,
+     "trust": 8,
+     "effects": {
+      "violence": -45000
+     },
+     "pt": "Seguir o dinheiro das facções",
+     "en": "Follow the money of the gangs",
+     "notePt": "Demora mais e dura mais",
+     "noteEn": "Takes longer and lasts longer"
+    },
+    {
+     "id": "youth",
+     "power": "budget",
+     "cost": 0.08,
+     "chance": 72,
+     "mood": 8,
+     "trust": 6,
+     "effects": {
+      "violence": -30000
+     },
+     "pt": "Escola e trabalho para jovens",
+     "en": "School and work for the young",
+     "notePt": "O resultado aparece em anos",
+     "noteEn": "The result shows in years"
+    }
+   ]
+  }
+ ]
+}
