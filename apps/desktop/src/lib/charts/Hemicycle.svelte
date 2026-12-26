@@ -36,6 +36,7 @@
     {#each groups as group, i (i)}<path
         d={group.map((s) => `${path([s])}h0`).join("")}
         stroke={tone(parts[i]!.tone)}
+        style:animation-delay="{i * 60}ms"
       />{/each}
   </svg>
   {#if title}<span class="middle">
@@ -53,6 +54,17 @@
     display: flex;
     justify-content: center;
     min-width: 0;
+  }
+
+  /* A chamber fills from one wing to the other. */
+  path {
+    animation: sit var(--motion-slow) var(--easing) backwards;
+  }
+
+  @keyframes sit {
+    from {
+      opacity: 0;
+    }
   }
 
   svg {

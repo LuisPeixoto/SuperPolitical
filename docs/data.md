@@ -14,7 +14,7 @@ repository and checks each one against `data/sources.json`. The second gives the
 
 | Source | What it gives | Licence |
 |---|---|---|
-| [GeoNames](https://www.geonames.org) | Countries, divisions and inhabited places | CC BY 4.0 |
+| [GeoNames](https://www.geonames.org) | Countries, divisions and inhabited places, with their height and which ones are a part of another | CC BY 4.0 |
 | [World Bank](https://data.worldbank.org) | Population, production, work, prices, trade, public budget, services and safety of each country, in 64 tables | CC BY 4.0 |
 | [Natural Earth](https://www.naturalearthdata.com) | Areas under dispute, names in Portuguese, production where the World Bank has none | Public domain |
 | [IBGE](https://www.ibge.gov.br) | Population, area and production of each municipality of Brazil | Open data, free to reuse with credit (Decree 8.777/2016). To be confirmed in writing before the game is sold |
@@ -44,6 +44,9 @@ A new source needs its licence in `data/sources.json` first.
 
 `data/rules/` has what is not a statistic: names of the divisions, terms and election days, standing of each country, and names to invent people
 from. Every person of the game is fictional.
+
+`data/culture/culture.json` has the faiths, the visitors and the strength of the teams of the first day: round numbers from general knowledge, and not
+statistics.
 
 ## Outlines
 

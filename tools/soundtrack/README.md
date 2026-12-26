@@ -26,8 +26,8 @@ It is a grave political drama, like the screens: dark, slow, in the minor. It ta
 | 09 Posse | Winning an office, transition | |
 | 10 Queda e legado | Fall from office, legacy | |
 
-The tracks are approved. The game does not play them yet: [phase 11](../../docs/phases/11-immersion.md#soundtrack) says which screens each one
-belongs to and how it behaves.
+The tracks are approved, and the game plays them: [phase 11](../../docs/phases/11-immersion.md#soundtrack) says which screens each one belongs to and
+how it behaves. `node tools/encode-music.mjs <folder>` turns what is rendered here into what the game carries.
 
 ## Rendering
 

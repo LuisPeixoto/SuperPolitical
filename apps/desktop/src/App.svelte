@@ -299,6 +299,13 @@
     width: 100%;
     min-width: 0;
     display: flex;
+    animation: open var(--motion-base) var(--easing);
+  }
+
+  @keyframes open {
+    from {
+      opacity: 0;
+    }
   }
 
   .screen > :global(main) {

@@ -6,6 +6,9 @@
 
   /** The maps on screen that are already drawn. The self check moves their camera to count frames. */
   export const drawn = new Set<Camera>();
+
+  /** Where the last map was looking. The next one begins there and flies, so that going from the planet to a city is one movement. */
+  let last: { center: [number, number]; zoom: number } | undefined;
 </script>
 
 <script lang="ts">
@@ -317,13 +320,14 @@
     };
   }
 
+  /** The planet from side to side. */
+  const planet = () => ({ center: [11, 24] as [number, number], zoom: Math.log2(box.clientWidth / 512) });
+
   $effect(() => {
     const view = new MapView({
       container: box,
       style: style(),
-      center: [11, 24],
-      // The planet from side to side.
-      zoom: Math.log2(box.clientWidth / 512),
+      ...(still || !last ? planet() : last),
       minZoom: Math.min(1, Math.log2(box.clientWidth / 512)),
       maxZoom: 13,
       maxPitch: 0,
@@ -353,7 +357,12 @@
     });
     view.on("zoom", () => (level = view.getZoom() >= REGIONS_FROM ? "region" : "country"));
     view.on("render", place);
-    view.on("moveend", () => !still && void writeTowns(view));
+    view.on("moveend", () => {
+      if (still) return;
+      const { lng, lat } = view.getCenter();
+      last = { center: [lng, lat], zoom: view.getZoom() };
+      void writeTowns(view);
+    });
     view.on("click", (event) => pick(view, event.point, event.lngLat));
     if (onpick) view.on("mousemove", "land", () => (view.getCanvas().style.cursor = "pointer"));
     view.on("mouseleave", "land", () => (view.getCanvas().style.cursor = ""));
@@ -643,11 +652,16 @@
   let first = true;
   $effect(() => {
     const [view, one] = [map, focus];
-    if (!view || !one) return;
-    const target = untrack(() => where(one));
+    // Without a place in focus there is nothing to do, unless the map began where another one was.
+    if (!view || (!one && !(first && last && !still))) return;
+    const target = one ? untrack(() => where(one)) : planet();
     if (!target) return;
     const go = { ...target, padding: { top: 0, right: 0, bottom: 0, left: 0, ...untrack(() => padding) } };
-    const calm = document.documentElement.dataset.motion === "reduced" || first;
+    const calm =
+      still ||
+      !last ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.dataset.motion === "reduced";
     if (calm) view.jumpTo(go);
     else view.flyTo({ ...go, duration: 900, essential: true });
     first = false;

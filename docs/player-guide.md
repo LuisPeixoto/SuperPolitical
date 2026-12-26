@@ -141,6 +141,14 @@ Any country has courts and press: choose it at the top. The [institutions guide]
 
 *New game* also lets you begin with a company or as a diplomat. The [markets, science and climate guide](markets-climate-guide.md) explains the rest.
 
+## Around politics
+
+- **World**: the four buttons at the top right change how the land looks. A layer goes over any of them.
+- **A city** says which of its places are districts, how high they are and what the municipality lives from. *Show on the map* paints the kinds you choose.
+- **Society**, *Culture, sport and tourism*: call visitors, open the border to them, give money to culture, receive the team after a cup and the leaders of a
+  faith. Anybody can look; only who governs the country decides.
+- **Settings**, *Music*: one switch. The [immersion guide](immersion-guide.md) explains the rest.
+
 ## Free world
 
 Choose it in *New game*. Click a country, choose a tool, move what you want and *Apply to the world*. *Work it out* shows what would change in two years.
