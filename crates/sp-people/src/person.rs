@@ -58,6 +58,36 @@ codec!(People {
     surnames
 });
 
+/// People as version 0.3.0 wrote them, before anybody had parents or could go on as somebody else.
+pub struct PeopleBefore {
+    countries: Vec<CountryId>,
+    sexes: Vec<Sex>,
+    given: Vec<u16>,
+    family: Vec<u16>,
+    births: Vec<Date>,
+    deaths: Vec<Option<Date>>,
+    origins: Vec<EventId>,
+    player: Option<Player>,
+}
+
+codec!(PeopleBefore { countries, sexes, given, family, births, deaths, origins, player });
+
+impl From<PeopleBefore> for People {
+    fn from(before: PeopleBefore) -> Self {
+        Self {
+            countries: before.countries,
+            sexes: before.sexes,
+            given: before.given,
+            family: before.family,
+            births: before.births,
+            deaths: before.deaths,
+            origins: before.origins,
+            player: before.player,
+            ..Self::default()
+        }
+    }
+}
+
 /// Traits come from the parents, theirs from their own, and so on. Farther than this nobody sees a likeness.
 const GENERATIONS: u8 = 4;
 

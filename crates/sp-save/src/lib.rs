@@ -438,10 +438,15 @@ impl Record {
 
     /// The latest events of a place, the newest first.
     pub fn events_at(&self, place: Place, limit: u32) -> Result<Vec<(EventId, Event)>> {
+        self.events_until(place, Date::from_days(i32::MAX), limit)
+    }
+
+    /// The latest events of a place up to a day, the newest first.
+    pub fn events_until(&self, place: Place, day: Date, limit: u32) -> Result<Vec<(EventId, Event)>> {
         let mut query = self.disk.prepare_cached(
-            "SELECT id, day, kind, place, details FROM events WHERE place = ?1 ORDER BY id DESC LIMIT ?2",
+            "SELECT id, day, kind, place, details FROM events WHERE place = ?1 AND day <= ?2 ORDER BY id DESC LIMIT ?3",
         )?;
-        let events = query.query_map(params![place_key(place), limit], read_event)?;
+        let events = query.query_map(params![place_key(place), day.days(), limit], read_event)?;
         Ok(events.collect::<rusqlite::Result<_>>()?)
     }
 
