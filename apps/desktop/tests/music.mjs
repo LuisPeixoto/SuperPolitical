@@ -19,6 +19,7 @@ const check = (fine, text) => {
 const { browser, address, stop } = await start({ game: true });
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  await context.addInitScript(() => localStorage.setItem("superpolitical.music", "served"));
   const asked = [];
   await context.route("**/music/*.mp3", (route) => {
     const file = new URL(route.request().url()).pathname.split("/").at(-1);

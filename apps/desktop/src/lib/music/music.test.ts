@@ -114,15 +114,13 @@ describe("music", () => {
   it("goes on in silence without the files or without sound", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {});
     const missing = vi.fn();
-    const player = new Player(
-      async () => null,
-      () => fake().sound,
-    );
+    const open = vi.fn(() => fake().sound);
+    const player = new Player(async () => null, open);
     player.onmissing = missing;
     player.turn(true);
     player.want("02");
     await settle();
-    expect([player.playing, missing.mock.calls.length]).toEqual([null, 1]);
+    expect([player.playing, missing.mock.calls.length, open.mock.calls.length]).toEqual([null, 1, 0]);
     const deaf = new Player(
       async () => new ArrayBuffer(1),
       () => {

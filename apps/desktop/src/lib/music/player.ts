@@ -89,11 +89,12 @@ export class Player {
     clearTimeout(this.#rest);
     if (!track || this.#broken.has(name)) return this.#stop(FADE);
     try {
+      const bytes = await this.load(track.file);
+      if (turn !== this.#turn || !this.#on) return;
+      if (!bytes) throw new Error(`${track.file} is not here`);
+      // The sound of the system can take long to open, so it is only touched when there is something to play.
       this.#sound ??= this.open();
       if (this.#hidden) void this.#sound.suspend().catch(() => {});
-      const bytes = await this.load(track.file);
-      if (turn !== this.#turn || !this.#on || !this.#sound) return;
-      if (!bytes) throw new Error(`${track.file} is not here`);
       const buffer = await this.#sound.decodeAudioData(bytes);
       if (turn !== this.#turn || !this.#on || !this.#sound) return;
       this.#stop(FADE);

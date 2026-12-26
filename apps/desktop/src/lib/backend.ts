@@ -40,8 +40,9 @@ const page: Backend = {
   selfCheckWanted: async () => 0,
   finishSelfCheck: async () => {},
   rewrite: async () => null,
-  // Tests and development have it only when their server offers it.
+  // A page has the files only where a test says that somebody serves them.
   music: async (file) => {
+    if (localStorage.getItem("superpolitical.music") !== "served") return null;
     const answer = await fetch(`music/${file}`).catch(() => null);
     return answer?.ok && answer.headers.get("content-type") === "audio/mpeg" ? answer.arrayBuffer() : null;
   },
