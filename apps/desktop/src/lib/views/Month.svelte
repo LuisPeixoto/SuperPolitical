@@ -28,8 +28,12 @@
   let me = $state.raw<PersonDetails | null>(null);
   $effect(() => {
     void game.month;
-    void ask("month", {}).then((found) => (data = found)).catch(() => (location.hash = "/world"));
-    void ask("person", { id: null }).then((found) => (me = found)).catch(() => {});
+    void ask("month", {})
+      .then((found) => (data = found))
+      .catch(() => (location.hash = "/world"));
+    void ask("person", { id: null })
+      .then((found) => (me = found))
+      .catch(() => {});
   });
   /** The headline is the largest thing of the month at home. */
   const headline = $derived.by(() => {
@@ -49,7 +53,7 @@
   {const marks = $derived(axis(data.approval))}
   <main>
     <section class="front">
-      <Symbol size={56} mono />
+      <Symbol size={56} on="accent" />
       <p class="t-lead">{fill(m.range, { from: date(data.from), to: date(data.to) })}</p>
       <h1 class="t-hero">{headline}</h1>
       <p class="t-control-large">{data.home[0] ? story(data.home[0]).text : m.quiet}</p>
@@ -83,7 +87,12 @@
           {#if data.decided.length}
             <Rows items={data.decided} padding={8}>
               {#snippet row(one)}
-                <ItemRow title={actText(one.act)} text={date(one.day)} tag={one.expected ? metricText(one.metric, one.expected) : undefined} tone="you" />
+                <ItemRow
+                  title={actText(one.act)}
+                  text={date(one.day)}
+                  tag={one.expected ? metricText(one.metric, one.expected) : undefined}
+                  tone="you"
+                />
               {/snippet}
             </Rows>
           {:else}<p class="t-base muted">{m.nothing}</p>{/if}
@@ -102,11 +111,16 @@
           <CardTitle title={m.popularity} />
           <LineChart
             label={m.popularity}
-            series={[{ values: data.approval.length > 1 ? data.approval : [data.approval[0] ?? 0, data.approval[0] ?? 0], tone: "you" }]}
+            series={[
+              {
+                values: data.approval.length > 1 ? data.approval : [data.approval[0] ?? 0, data.approval[0] ?? 0],
+                tone: "you",
+              },
+            ]}
             min={marks.min}
             max={marks.max}
             ticks={marks.ticks}
-            labels={[i18n.m.units.inTwelve ?? "", i18n.m.time.today]}
+            labels={[i18n.m.units.inTwelve, i18n.m.time.today]}
             format={(value) => f.percent(value)}
             height={180}
           />
@@ -117,7 +131,11 @@
             rows={[
               { label: m.came, value: f.compact(data.came), tone: "positive" },
               { label: m.went, value: f.compact(data.went), tone: "critical" },
-              { label: m.result, value: f.compact(data.came - data.went), tone: data.came >= data.went ? "positive" : "critical" },
+              {
+                label: m.result,
+                value: f.compact(data.came - data.went),
+                tone: data.came >= data.went ? "positive" : "critical",
+              },
               { label: m.closes, value: m.yes, tone: "positive" },
             ]}
           />

@@ -58,7 +58,15 @@ export interface RulesInfo {
   kinds: LawKind[];
   laws: LawRule[];
   bodies: { number: number; id: string; area: number; share: number; goals: string[]; trade: number; name: Texts }[];
-  works: { number: number; id: string; service: number; level: LevelName; months: number; points: number; name: Texts }[];
+  works: {
+    number: number;
+    id: string;
+    service: number;
+    level: LevelName;
+    months: number;
+    points: number;
+    name: Texts;
+  }[];
   workStages: { id: string; name: Texts }[];
   crises: { number: number; id: string; days: number; ignore: number; name: Texts; options: CrisisOption[] }[];
   asks: { number: number; id: string; service: number; name: Texts; note: Texts; yes: Texts; no: Texts }[];
@@ -147,7 +155,16 @@ export interface GovernmentDetails {
   parties: PartyInfo[];
   ministries: MinistryInfo[];
   bills: BillInfo[];
-  laws: { law: number; kind: number; values: number[]; before: number[]; felt: number; since: Day; until: Day | null; party: number | null }[];
+  laws: {
+    law: number;
+    kind: number;
+    values: number[];
+    before: number[];
+    felt: number;
+    since: Day;
+    until: Day | null;
+    party: number | null;
+  }[];
   crisis: CrisisInfo | null;
   works: number;
   areas: number[];

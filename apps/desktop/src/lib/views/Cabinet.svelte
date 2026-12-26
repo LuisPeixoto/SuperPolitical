@@ -53,7 +53,9 @@
       <Board>
         <ScreenTitle
           title={data.mine ? m.title : fill(m.of, { place: game.name(data.place) })}
-          sub={data.mine ? undefined : fill(i18n.m.power.onlyLook, { name: data.head?.person.name ?? i18n.m.power.noOne })}
+          sub={data.mine
+            ? undefined
+            : fill(i18n.m.power.onlyLook, { name: data.head?.person.name ?? i18n.m.power.noOne })}
         >
           <Figures>
             <Figure label={m.governability} value={f.number(data.governability)} />
@@ -183,11 +185,19 @@
               />
               {#if data.mine && power.can("offer")}
                 {#if one.inside}
-                  <Button size="small" busy={power.busy} onclick={() => power.act({ do: "expel", party: one.at }, m.expelled)}>
+                  <Button
+                    size="small"
+                    busy={power.busy}
+                    onclick={() => power.act({ do: "expel", party: one.at }, m.expelled)}
+                  >
                     {m.expel}
                   </Button>
                 {:else}
-                  <Button size="small" busy={power.busy} onclick={() => power.act({ do: "invite", party: one.at }, m.invited)}>
+                  <Button
+                    size="small"
+                    busy={power.busy}
+                    onclick={() => power.act({ do: "invite", party: one.at }, m.invited)}
+                  >
                     {m.invite}
                   </Button>
                 {/if}

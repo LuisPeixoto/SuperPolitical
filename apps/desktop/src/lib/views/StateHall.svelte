@@ -38,7 +38,8 @@
   );
   /** The capital talks to every region; a region only with the capital. */
   const talks = (id: number) =>
-    own === id || (power.office?.level === "nation" && power.can("negotiate") && game.countryOf(id) === power.office.country);
+    own === id ||
+    (power.office?.level === "nation" && power.can("negotiate") && game.countryOf(id) === power.office.country);
   type Mayor = LocalsDetails["mayors"][number];
 </script>
 
@@ -60,7 +61,9 @@
           <div class="title">
             <Panel kind="float">
               <h1 class="t-title">{data.place.name}</h1>
-              <span class="t-caption muted">{fill(m.sub, { towns: f.number(data.towns), people: people(data.people) })}</span>
+              <span class="t-caption muted">
+                {fill(m.sub, { towns: f.number(data.towns), people: people(data.people) })}
+              </span>
               <Select
                 label={m.choose}
                 hideLabel
@@ -92,13 +95,22 @@
           </header>
           <div class="figures">
             <Card><Figure label={m.revenue} value={f.compact(data.revenue)} /></Card>
-            <Card><Figure label={m.debt} value={f.compact(data.debt)} valueTone={data.debt > data.revenue ? "critical" : undefined} /></Card>
+            <Card>
+              <Figure
+                label={m.debt}
+                value={f.compact(data.debt)}
+                valueTone={data.debt > data.revenue ? "critical" : undefined}
+              />
+            </Card>
             <Card><Figure label={m.cash} value={f.compact(data.cash)} /></Card>
             {#if mine && power.office?.council}
               <Card>
                 <Figure
                   label={m.assembly}
-                  value={fill(i18n.m.hall.councilOf, { inside: power.office.council.inside, members: power.office.council.members })}
+                  value={fill(i18n.m.hall.councilOf, {
+                    inside: power.office.council.inside,
+                    members: power.office.council.members,
+                  })}
                   valueTone="positive"
                 />
               </Card>
@@ -114,10 +126,15 @@
               <CardTitle title={m.talks} />
               <Rows items={(power.rules?.talks ?? []).map((id, topic) => ({ id, topic }))} padding={10}>
                 {#snippet row(talk)}
-                  {const last = $derived(power.office?.talks.find((one) => one.region === chosen && one.topic === talk.topic))}
+                  {const last = $derived(
+                    power.office?.talks.find((one) => one.region === chosen && one.topic === talk.topic),
+                  )}
                   <ItemRow title={m.talkNames[talk.id]![0]} text={m.talkNames[talk.id]![1]}>
                     {#if last}
-                      <Tag text={m.talkStates[last.state]!} tone={(["warning", "positive", "critical"] as Tone[])[last.state]} />
+                      <Tag
+                        text={m.talkStates[last.state]!}
+                        tone={(["warning", "positive", "critical"] as Tone[])[last.state]}
+                      />
                     {:else if talks(chosen)}
                       <Button
                         size="small"
@@ -157,8 +174,22 @@
                 id={(row: Mayor) => String(row.town.id)}
                 onopen={(row: Mayor) => (location.hash = `/hall/${row.town.id}`)}
                 columns={[
-                  { key: "city", label: m.city, width: 48, text: (row: Mayor) => row.town.name, sort: (row: Mayor) => row.town.name },
-                  { key: "support", label: m.support, width: 22, align: "right", text: (row: Mayor) => f.percent(row.approval), sort: (row: Mayor) => row.approval, tone: (row: Mayor) => markTone(row.approval + 8) },
+                  {
+                    key: "city",
+                    label: m.city,
+                    width: 48,
+                    text: (row: Mayor) => row.town.name,
+                    sort: (row: Mayor) => row.town.name,
+                  },
+                  {
+                    key: "support",
+                    label: m.support,
+                    width: 22,
+                    align: "right",
+                    text: (row: Mayor) => f.percent(row.approval),
+                    sort: (row: Mayor) => row.approval,
+                    tone: (row: Mayor) => markTone(row.approval + 8),
+                  },
                   { key: "asks", label: m.asks, width: 30, align: "right", text: (row: Mayor) => m.asksAre[row.asks]! },
                 ]}
               />

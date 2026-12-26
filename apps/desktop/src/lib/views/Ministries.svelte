@@ -48,14 +48,16 @@
       const mark = data.services[service]! / 10;
       return { value: mark, text: f.number(mark) };
     }
-    if (id === "base") return { value: (data.inside[0] * 100) / Math.max(1, data.members[0]), text: f.number(data.inside[0]) };
+    if (id === "base")
+      return { value: (data.inside[0] * 100) / Math.max(1, data.members[0]), text: f.number(data.inside[0]) };
     if (id === "trust") return { value: data.trust, text: f.percent(data.trust) };
     const told = society?.indicators[id as keyof SocietyDetails["indicators"]];
     if (!told) return null;
     const inverse = ["babies", "poverty", "hunger", "idle"].includes(id);
     return {
       value: inverse ? Math.max(4, 100 - told.value * (id === "babies" ? 1 : 2)) : told.value,
-      text: id === "babies" ? fill(i18n.m.units.perThousand ?? "{value}", { value: f.number(told.value, 1) }) : f.percent(told.value, 1),
+      text:
+        id === "babies" ? fill(i18n.m.units.perThousand, { value: f.number(told.value, 1) }) : f.percent(told.value, 1),
     };
   }
   const party = (data: GovernmentDetails, post: MinistryInfo) =>
@@ -100,7 +102,9 @@
           <div class="about">
             <h1 class="t-title">{fill(m.ministry, { name: bodyName(post.body) })}</h1>
             <p class="t-base body">
-              <a href="#/person/{post.minister.id}">{post.minister.name}</a>, {profession(post.minister, { profession: post.profession } as never).toLocaleLowerCase()}, {party(data, post)}
+              <a href="#/person/{post.minister.id}">{post.minister.name}</a>, {profession(post.minister, {
+                profession: post.profession,
+              } as never).toLocaleLowerCase()}, {party(data, post)}
             </p>
             <div class="tags">
               <Tag text={`${m.skill} ${post.skill}`} tone={markTone(post.skill)} />
@@ -111,7 +115,11 @@
           </div>
           <div class="actions">
             {#if data.mine}
-              <Button variant="primary" busy={power.busy} onclick={() => power.act({ do: "mediate", body: post.body }, m.mediated)}>
+              <Button
+                variant="primary"
+                busy={power.busy}
+                onclick={() => power.act({ do: "mediate", body: post.body }, m.mediated)}
+              >
                 {m.mediate}
               </Button>
               <Button busy={power.busy} onclick={() => search(post.body)}>{m.replace}</Button>
@@ -129,7 +137,12 @@
             <CardTitle title={m.goals} />
             {#each about?.goals ?? [] as id (id)}
               {const told = $derived(goal(data, id))}
-              {#if told}<Meter label={m.goalNames[id] ?? id} value={told.value} text={told.text} tone={markTone(told.value)} />{/if}
+              {#if told}<Meter
+                  label={m.goalNames[id] ?? id}
+                  value={told.value}
+                  text={told.text}
+                  tone={markTone(told.value)}
+                />{/if}
             {/each}
             <Meter label={m.record} value={post.record} text={f.number(post.record)} tone={markTone(post.record)} />
           </Card>
@@ -155,7 +168,10 @@
           </Card>
           <Card>
             <CardTitle title={m.others} />
-            <Rows items={data.ministries.filter((one) => one.body !== post.body && one.loyalty < 45).slice(0, 3)} padding={8}>
+            <Rows
+              items={data.ministries.filter((one) => one.body !== post.body && one.loyalty < 45).slice(0, 3)}
+              padding={8}
+            >
               {#snippet row(one)}
                 <PersonRow
                   person={portrait(one.minister)}
@@ -188,7 +204,13 @@
               tone={markTone(one.skill)}
             />
             <Meter small label={m.skill} value={one.skill} text={String(one.skill)} tone={markTone(one.skill)} />
-            <Meter small label={m.loyalty} value={one.loyalty} text={String(one.loyalty)} tone={markTone(one.loyalty)} />
+            <Meter
+              small
+              label={m.loyalty}
+              value={one.loyalty}
+              text={String(one.loyalty)}
+              tone={markTone(one.loyalty)}
+            />
             <Meter small label={m.honest} value={one.honesty} text={String(one.honesty)} tone={markTone(one.honesty)} />
             <Button
               variant="soft"
@@ -205,14 +227,20 @@
       </Rows>
       {#snippet actions()}<Button onclick={() => (asking = null)}>{m.keep}</Button>{/snippet}
     </Dialog>
-    <Dialog open={asking === "create" || asking === "merge" || asking === "close"} title={asking === "merge" ? m.into : m.chooseBody} onclose={() => (asking = null)}>
+    <Dialog
+      open={asking === "create" || asking === "merge" || asking === "close"}
+      title={asking === "merge" ? m.into : m.chooseBody}
+      onclose={() => (asking = null)}
+    >
       {#if asking === "close"}
         <p class="t-base body">{fill(m.confirmClose, { name: bodyName(post.body) })}</p>
       {:else}
         <Rows
           items={asking === "create"
             ? (power.rules?.bodies ?? []).filter((one) => !data.ministries.some((other) => other.body === one.number))
-            : (power.rules?.bodies ?? []).filter((one) => one.number !== post.body && data.ministries.some((other) => other.body === one.number))}
+            : (power.rules?.bodies ?? []).filter(
+                (one) => one.number !== post.body && data.ministries.some((other) => other.body === one.number),
+              )}
           padding={8}
         >
           {#snippet row(one)}
@@ -221,7 +249,10 @@
                 size="small"
                 busy={power.busy}
                 onclick={async () => {
-                  const act = asking === "create" ? { do: "create" as const, body: one.number } : { do: "merge" as const, body: post.body, into: one.number };
+                  const act =
+                    asking === "create"
+                      ? { do: "create" as const, body: one.number }
+                      : { do: "merge" as const, body: post.body, into: one.number };
                   if (await power.act(act, m.changed)) asking = null;
                 }}
               >

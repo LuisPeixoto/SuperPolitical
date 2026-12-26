@@ -87,8 +87,9 @@ export async function start({ game = false } = {}) {
   const server = await serve();
   const { address } = server;
   if (game && program) await play(address);
+  // The pipeline has Chrome. On a computer, the small Chromium of Playwright does the same with much less work.
   const browser = await chromium.launch({
-    channel: "chrome",
+    ...(process.env.CI ? { channel: "chrome" } : {}),
     args: ["--force-color-profile=srgb", "--font-render-hinting=none", "--enable-unsafe-swiftshader"],
   });
   return {

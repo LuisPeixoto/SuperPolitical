@@ -6,6 +6,7 @@
   import Shell from "../shell/Shell.svelte";
   import type { AreaName, HeaderFigure, Section } from "../shell/types.ts";
   import { asDate, format, game } from "../stores/game.svelte.ts";
+  import { power } from "../stores/power.svelte.ts";
   import type { Settings } from "../stores/settings.svelte.ts";
   import type { Tone } from "../ui/types.ts";
   import { changeOf, valueOf } from "../world/economy.ts";
@@ -29,6 +30,7 @@
     void (async () => {
       me = await ask("person", { id: null }).catch(() => null);
       game.home = me?.country.id ?? null;
+      await power.load().catch(() => {});
       numbers = await ask("summary", { country: me?.country.id ?? null }).catch(() => null);
     })();
   });
@@ -86,15 +88,19 @@
   );
   const day = $derived(game.day === undefined ? null : asDate(game.day));
   const date = $derived(day ? { day: format().date(day), time: format().weekday(day) } : undefined);
-  const player = $derived(
-    me
-      ? { person: portrait(me), name: me.name, role: me.alive ? profession(me, me.traits) : m.modes.observer }
-      : undefined,
-  );
+  /** What the player is called: by the office, when there is one. */
+  function duty(me: Answers["person"]): string {
+    if (!me.alive) return m.modes.observer;
+    return power.office
+      ? m.offices[power.office.office as keyof typeof m.offices][me.female ? 0 : 1]!
+      : profession(me, me.traits);
+  }
+  const player = $derived(me ? { person: portrait(me), name: me.name, role: duty(me) } : undefined);
 
   const areas = $derived([
     { id: "world", label: m.areas.world, icon: "world", href: "#/world" },
-    { id: "government", label: m.nav.government, icon: "government", href: "#/budget" },
+    { id: "government", label: m.nav.government, icon: "government", href: "#/cabinet" },
+    { id: "politics", label: m.navGovernment.politics, icon: "politics", href: "#/parties" },
     { id: "economy", label: m.nav.economy, icon: "economy", href: "#/economy" },
     { id: "society", label: m.nav.society, icon: "society", href: "#/society" },
     { id: "business", label: m.nav.business, icon: "business", href: "#/companies" },
@@ -112,7 +118,25 @@
         ...(game.town === null ? [] : [{ label: m.world.city, href: `#/city/${game.town}` }]),
         { label: m.world.history, href: "#/history" },
       ],
-      government: [{ label: m.nav.budget, href: "#/budget" }],
+      government: [
+        ...(power.office?.level === "town"
+          ? power.office.governs
+            ? [{ label: m.navGovernment.hall, href: "#/hall" }]
+            : [{ label: m.navGovernment.council, href: "#/council" }]
+          : []),
+        { label: m.navGovernment.cabinet, href: "#/cabinet" },
+        { label: m.navGovernment.ministries, href: "#/ministries" },
+        { label: m.navGovernment.laws, href: "#/laws" },
+        { label: m.navGovernment.vote, href: "#/vote" },
+        { label: m.nav.budget, href: "#/budget" },
+        { label: m.navGovernment.works, href: "#/works" },
+        { label: m.navGovernment.crisis, href: "#/crisis" },
+        { label: m.navGovernment.state, href: "#/state" },
+        ...(power.office?.level === "town" && power.office.governs
+          ? []
+          : [{ label: m.navGovernment.hall, href: "#/hall" }]),
+      ],
+      politics: [{ label: m.navGovernment.parties, href: "#/parties" }],
       economy: [
         { label: m.nav.dashboard, href: "#/economy" },
         { label: m.nav.bank, href: "#/bank" },
@@ -125,7 +149,10 @@
         { label: m.nav.migration, href: "#/migration" },
       ],
       business: [{ label: m.nav.companies, href: "#/companies" }],
-      statistics: [{ label: m.nav.indicator, href: "#/indicator" }],
+      statistics: [
+        { label: m.nav.indicator, href: "#/indicator" },
+        ...(me ? [{ label: m.navGovernment.decisions, href: "#/decisions" }] : []),
+      ],
       news: [{ label: m.news.title, href: "#/news" }],
       character: [{ label: m.profile.title, href: "#/me" }],
       settings: [

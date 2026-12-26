@@ -66,7 +66,9 @@
   {#snippet children(data)}
     {const kind = $derived(data.crisis ? rule(data.crisis) : undefined)}
     {#if !data.crisis || !kind}
-      <div class="alone"><EmptyState title={m.none} text={m.noneText} icon="government"><CountryPicker /></EmptyState></div>
+      <div class="alone">
+        <EmptyState title={m.none} text={m.noneText} icon="government"><CountryPicker /></EmptyState>
+      </div>
     {:else}
       {const crisis = $derived(data.crisis)}
       {const left = $derived(Math.max(0, crisis.due - (game.day ?? crisis.due)))}
@@ -74,14 +76,22 @@
         <div class="stage">
           <WorldMap
             label={said(kind.name)}
-            layer={kind.id === "violence" ? "violence" : kind.id === "epidemic" ? "health" : kind.id === "strike" || kind.id === "recession" ? "idle" : "mood"}
+            layer={kind.id === "violence"
+              ? "violence"
+              : kind.id === "epidemic"
+                ? "health"
+                : kind.id === "strike" || kind.id === "recession"
+                  ? "idle"
+                  : "mood"}
             only={data.place.id}
             selected={{ kind: "country", id: data.place.id }}
             focus={{ kind: "country", id: data.place.id }}
           />
           <div class="title">
             <Panel kind="float">
-              <span class="t-caption critical">{fill(m.day, { count: (game.day ?? crisis.since) - crisis.since + 1 })}</span>
+              <span class="t-caption critical">
+                {fill(m.day, { count: (game.day ?? crisis.since) - crisis.since + 1 })}
+              </span>
               <h1 class="t-title">{said(kind.name)}</h1>
               <CountryPicker />
             </Panel>
@@ -91,8 +101,15 @@
           <CardTitle title={m.room} note={data.mine ? f.plural(m.decideIn, left) : m.noOne} />
           <div class="four">
             {#each room(data, kind.id) as post (post.body)}
-              <PortraitCard person={portrait(post.minister)} name={post.minister.name} role={bodyName(post.body)} height={150}>
-                <span class="t-caption advice">{fill(m.advises, { option: said(advice(post, kind.options)?.name) })}</span>
+              <PortraitCard
+                person={portrait(post.minister)}
+                name={post.minister.name}
+                role={bodyName(post.body)}
+                height={150}
+              >
+                <span class="t-caption advice">
+                  {fill(m.advises, { option: said(advice(post, kind.options)?.name) })}
+                </span>
               </PortraitCard>
             {/each}
           </div>
@@ -105,12 +122,25 @@
                 <KeyValues
                   height={34}
                   rows={[
-                    { label: m.cost, value: option.cost ? f.compact((crisis.year * option.cost) / 100) : m.free, tone: option.cost > 0 ? "critical" : "positive" },
+                    {
+                      label: m.cost,
+                      value: option.cost ? f.compact((crisis.year * option.cost) / 100) : m.free,
+                      tone: option.cost > 0 ? "critical" : "positive",
+                    },
                     { label: m.mood, value: f.signed(option.mood), tone: option.mood >= 0 ? "positive" : "critical" },
-                    { label: m.trust, value: f.signed(option.trust), tone: option.trust >= 0 ? "positive" : "critical" },
+                    {
+                      label: m.trust,
+                      value: f.signed(option.trust),
+                      tone: option.trust >= 0 ? "positive" : "critical",
+                    },
                   ]}
                 />
-                <Meter label={m.chance} value={option.chance} text={f.percent(option.chance)} tone={option.chance > 65 ? "positive" : "warning"} />
+                <Meter
+                  label={m.chance}
+                  value={option.chance}
+                  text={f.percent(option.chance)}
+                  tone={option.chance > 65 ? "positive" : "warning"}
+                />
                 {#if data.mine}
                   <Button
                     variant={option === best(kind.options) ? "primary" : "secondary"}
@@ -131,10 +161,13 @@
               {#if chain.length}
                 <CauseChain
                   label={m.live}
-                  causes={[...chain].reverse().slice(-4).map((one, at, all) => {
-                    const { title, icon, tone } = story(one, all[at - 1]);
-                    return { icon, tone, text: title };
-                  })}
+                  causes={[...chain]
+                    .reverse()
+                    .slice(-4)
+                    .map((one, at, all) => {
+                      const { title, icon, tone } = story(one, all[at - 1]);
+                      return { icon, tone, text: title };
+                    })}
                 />
               {/if}
             </Card>

@@ -1,9 +1,10 @@
 <script lang="ts">
   import { ask } from "../engine/client.ts";
   import type { TraitsInfo } from "../engine/types.ts";
-  import { i18n } from "../i18n/index.svelte.ts";
+  import { fill, i18n } from "../i18n/index.svelte.ts";
   import { draft } from "../stores/draft.svelte.ts";
   import { format, game } from "../stores/game.svelte.ts";
+  import { power } from "../stores/power.svelte.ts";
   import Button from "../ui/Button.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import Chips from "../ui/Chips.svelte";
@@ -98,6 +99,18 @@
     const others = spent - draft.traits.skills[index]!;
     draft.traits.skills[index] = Math.max(0, Math.min(100, value, POINTS - others));
   }
+  // Offices reached by vote. A minister is chosen by somebody else, and nobody begins below the age of the law.
+  void power.load().catch(() => {});
+  const offices = $derived((power.rules?.offices ?? []).filter((one) => one.elected));
+  const office = $derived(offices.find((one) => one.id === draft.office));
+  const young = $derived(office !== undefined && draft.age < office.least);
+  const starts = $derived([
+    { value: "", label: i18n.m.start.none },
+    ...offices.map(({ id }) => ({
+      value: id,
+      label: i18n.m.offices[id as keyof typeof i18n.m.offices][draft.female ? 0 : 1]!,
+    })),
+  ]);
   const named = $derived(draft.given.trim() !== "" && draft.family.trim() !== "");
 </script>
 
@@ -234,6 +247,17 @@
             onchange={(value) => (draft.traits!.degree = Number(value))}
           />
         </div>
+        <Select
+          label={i18n.m.start.office}
+          options={starts}
+          value={draft.office ?? ""}
+          onchange={(value) => (draft.office = value || null)}
+        />
+        <p class={["t-detail", { muted: !young, young }]}>
+          {#if young}{fill(i18n.m.start.tooYoung, { age: office?.least ?? 18 })}{:else}
+            {i18n.m.start.texts[office?.id ?? ""] ?? i18n.m.start.noneText}
+          {/if}
+        </p>
         <CardTitle title={m.beliefs} />
         <div class="two">
           {#each words.beliefs as label, i (i)}
@@ -269,7 +293,7 @@
             variant="primary"
             size="large"
             full
-            disabled={!named}
+            disabled={!named || young}
             title={named ? undefined : m.noName}
             href="#/creating"
           >
@@ -344,6 +368,10 @@
     flex: 8 1 0;
     border-left: 1px solid var(--line);
     padding-right: var(--space-40);
+  }
+
+  .young {
+    color: var(--critical);
   }
 
   .group {

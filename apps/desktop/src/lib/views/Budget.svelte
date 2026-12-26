@@ -7,6 +7,7 @@
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import Board from "../shell/Board.svelte";
   import { asDate, format, game } from "../stores/game.svelte.ts";
+  import { power } from "../stores/power.svelte.ts";
   import Bar from "../ui/Bar.svelte";
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
@@ -15,6 +16,7 @@
   import KeyValues from "../ui/KeyValues.svelte";
   import Legend from "../ui/Legend.svelte";
   import Panel from "../ui/Panel.svelte";
+  import Stepper from "../ui/Stepper.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import { tone, type Tone } from "../ui/types.ts";
   import Bars from "../world/Bars.svelte";
@@ -48,6 +50,10 @@
     const id = game.subject;
     followDecisions(String(id), () => ask("events", { kind: "country", id, limit: 40, only: ["economy", "years"] }));
   });
+  /** Only the head of the government moves the money, up to 15% of each area in a year. */
+  const mine = $derived(
+    power.can("budget") && power.office?.level === "nation" && power.office.country === game.subject,
+  );
   const amount = (data: BudgetDetails, value: number) => format().money(value, data.money.code);
   const signed = (data: BudgetDetails, value: number) =>
     `${value > 0 ? "+" : ""}${format().money(value, data.money.code)}`;
@@ -97,7 +103,24 @@
                       <span class="area"><Icon name={icons[one.area]!} size={17} />{lists.areas[one.area]}</span>
                     </th>
                     <td class="weight"><Bar value={(one.own / most) * 100} tone="you" size="large" /></td>
-                    <td class="right numbers">{amount(data, one.own)}</td>
+                    <td class="right numbers">
+                      {#if mine}
+                        <Stepper
+                          label={lists.areas[one.area]!}
+                          value={power.office?.moved[one.area] ?? 0}
+                          text={amount(data, one.own)}
+                          min={-150}
+                          max={150}
+                          step={25}
+                          onchange={(value) =>
+                            power.act({
+                              do: "budget",
+                              area: one.area,
+                              change: value - (power.office?.moved[one.area] ?? 0),
+                            })}
+                        />
+                      {:else}{amount(data, one.own)}{/if}
+                    </td>
                     <td
                       class="right numbers"
                       style:color={tone(change > 0 ? "positive" : change < 0 ? "critical" : "muted")}

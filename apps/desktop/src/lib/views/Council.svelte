@@ -33,7 +33,9 @@
   let me = $state.raw<PersonDetails | null>(null);
   $effect(() => {
     void game.month;
-    void engine("person", { id: null }).then((found) => (me = found)).catch(() => (me = null));
+    void engine("person", { id: null })
+      .then((found) => (me = found))
+      .catch(() => (me = null));
   });
   const rule = (kind: number) => power.rules?.asks.find((one) => one.number === kind);
   const strange = (value: number): [string, Tone] =>
@@ -65,7 +67,7 @@
           label: m.party,
           value: office.party === null ? m.noParty : partyName(council.parties[office.party]?.kind ?? null),
         },
-        { label: m.fame, value: fill(i18n.m.units.percent, { value: f.number(office.fame) }) },
+        { label: m.fame, value: fill(i18n.m.measures.percent, { value: f.number(office.fame) }) },
         { label: i18n.m.power.capital, value: f.number(office.capital) },
       ]}
     />
@@ -114,7 +116,11 @@
             {#snippet row(one)}
               <ItemRow title={said(rule(one.kind)?.name)} text={said(rule(one.kind)?.note)}>
                 {#if power.can("listen")}
-                  <Button size="small" busy={power.busy} onclick={() => power.act({ do: "answer", ask: one.number, yes: true }, i18n.m.hall.answered)}>
+                  <Button
+                    size="small"
+                    busy={power.busy}
+                    onclick={() => power.act({ do: "answer", ask: one.number, yes: true }, i18n.m.hall.answered)}
+                  >
                     {said(rule(one.kind)?.yes)}
                   </Button>
                 {/if}
@@ -128,7 +134,12 @@
       <Card>
         <CardTitle title={m.ideas} />
         <LocalView kind="town" id={office.place.id}>
-          {#snippet children(data)}<LocalLaws {data} mine={power.can("propose")} label={m.propose} done={i18n.m.hall.proposed} />{/snippet}
+          {#snippet children(data)}<LocalLaws
+              {data}
+              mine={power.can("propose")}
+              label={m.propose}
+              done={i18n.m.hall.proposed}
+            />{/snippet}
         </LocalView>
       </Card>
       <Card>
@@ -137,8 +148,15 @@
           {#snippet row(one)}
             {const found = $derived(office.found.find((line) => line.contract === one.contract))}
             <ItemRow title={m.contracts[one.id] ?? one.id} text={found ? date(found.day) : undefined}>
-              {#if found}<Tag text={strange(found.strange)[0]} tone={strange(found.strange)[1]} />{:else if power.can("inspect")}
-                <Button size="small" busy={power.busy} onclick={() => power.act({ do: "inspect", contract: one.contract }, m.looked)}>
+              {#if found}<Tag
+                  text={strange(found.strange)[0]}
+                  tone={strange(found.strange)[1]}
+                />{:else if power.can("inspect")}
+                <Button
+                  size="small"
+                  busy={power.busy}
+                  onclick={() => power.act({ do: "inspect", contract: one.contract }, m.looked)}
+                >
                   {m.look}
                 </Button>
               {/if}

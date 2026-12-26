@@ -29,7 +29,7 @@ export const governmentPtBR = {
     legislator: ["Parlamentar", "Parlamentar"],
     minister: ["Ministra", "Ministro"],
   },
-  units: {
+  measures: {
     percent: "{value}%",
     months: "{value} meses",
     hours: "{value} horas",
@@ -547,6 +547,7 @@ export const governmentPtBR = {
     } as Record<string, string>,
   },
   month: {
+    ready: "O mês terminou",
     title: "Resumo do mês",
     range: "{from} a {to}",
     quiet: "Um mês sem grandes sustos.",
@@ -604,7 +605,6 @@ export const governmentPtBR = {
   },
   safetyRules: {
     title: "O que o governo decide",
-    officers: "Policiais pagos pelo país",
     open: "Mudar as leis de segurança",
   },
   /** Title and text of the news of each kind, by its number. */
@@ -628,6 +628,10 @@ export const governmentPtBR = {
     53: ["Governos em choque: {place}", "A capital e o governo local não se entendem."],
     54: ["Você decidiu: {place}", "A decisão ficou registrada em Minhas decisões."],
   } as Record<number, [string, string]>,
-  crisisWords: { ignored: "Ninguém decidiu a tempo.", worked: "{option}. Deu certo.", failed: "{option}. Não deu certo." },
+  crisisWords: {
+    ignored: "Ninguém decidiu a tempo.",
+    worked: "{option}. Deu certo.",
+    failed: "{option}. Não deu certo.",
+  },
   subjectsOfPower: { laws: "Leis", government: "Governo", works: "Obras", mine: "Suas decisões" },
 };

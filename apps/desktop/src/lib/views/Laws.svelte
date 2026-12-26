@@ -30,6 +30,9 @@
   import { effectText, effectTone, leverName, parameterText } from "../world/power.ts";
   import { date, people, portrait } from "../world/text.ts";
 
+  /** The number of the law that the address asks for. */
+  let { law: asked }: { law: number | null } = $props();
+
   /** The laws of a country and what would happen if one of them changed (LEI-01, LEI-02, LEI-04, LEI-05, LEI-12). */
   const m = $derived(i18n.m.laws);
   const f = $derived(format());
@@ -46,6 +49,10 @@
 
   const national = $derived((power.rules?.laws ?? []).filter((law) => law.level === "nation"));
   const law = $derived<LawRule | undefined>(national.find((one) => one.number === number));
+  $effect(() => {
+    const found = power.rules?.laws.find((one) => one.number === asked && one.level === "nation");
+    if (found) [area, number, trying, kind] = [found.area, found.number, null, null];
+  });
   const kindNow = $derived(kind !== null && law?.kinds.includes(kind) ? kind : (law?.kinds[0] ?? 3));
   const kindRule = $derived(power.rules?.kinds.find((one) => one.number === kindNow));
   const mine = $derived(power.office?.level === "nation" && power.office.country === game.subject);
@@ -70,10 +77,15 @@
   function open(one: LawRule) {
     [number, trying, kind] = [one.number, null, null];
   }
-  const reaction = (mood: number): number => (mood > 1.2 ? 0 : mood > 0.15 ? 1 : mood > -0.15 ? 2 : mood > -1.2 ? 3 : 4);
+  const reaction = (mood: number): number =>
+    mood > 1.2 ? 0 : mood > 0.15 ? 1 : mood > -0.15 ? 2 : mood > -1.2 ? 3 : 4;
   const shades: Tone[] = ["positive", "positive", "muted", "critical", "critical"];
   const sure = (margin: number): [string, Tone] =>
-    margin < 32 ? [m.confidence[0]!, "positive"] : margin < 58 ? [m.confidence[1]!, "warning"] : [m.confidence[2]!, "critical"];
+    margin < 32
+      ? [m.confidence[0]!, "positive"]
+      : margin < 58
+        ? [m.confidence[1]!, "warning"]
+        : [m.confidence[2]!, "critical"];
   type Group = PreviewDetails["groups"][number];
   async function send() {
     const act = { do: "propose" as const, law: number, kind: kindNow, values: trying ?? shown };
@@ -140,7 +152,11 @@
           </ScreenTitle>
           <div class="pair">
             <Card>
-              <CardTitle title={m.changes} note={line ? fill(m.in_force, { date: date(line.since) }) : undefined} small />
+              <CardTitle
+                title={m.changes}
+                note={line ? fill(m.in_force, { date: date(line.since) }) : undefined}
+                small
+              />
               {#each law.parameters as parameter, at (parameter.id)}
                 <Slider
                   label={said(parameter.name)}
@@ -218,8 +234,22 @@
                 rowHeight={31}
                 columns={[
                   { key: "name", label: m.group, width: 34, text: (row: Group) => i18n.m.lists.groups[row.group]! },
-                  { key: "effect", label: m.effect, width: 24, align: "right", text: (row: Group) => f.signed(row.mood), sort: (row: Group) => row.mood },
-                  { key: "size", label: m.size, width: 18, align: "right", text: (row: Group) => people(row.people), sort: (row: Group) => row.people },
+                  {
+                    key: "effect",
+                    label: m.effect,
+                    width: 24,
+                    align: "right",
+                    text: (row: Group) => f.signed(row.mood),
+                    sort: (row: Group) => row.mood,
+                  },
+                  {
+                    key: "size",
+                    label: m.size,
+                    width: 18,
+                    align: "right",
+                    text: (row: Group) => people(row.people),
+                    sort: (row: Group) => row.people,
+                  },
                   {
                     key: "reaction",
                     label: m.reaction,
@@ -298,8 +328,21 @@
                     width: 25,
                     text: (row) => said(power.rules?.kinds.find((rule) => rule.number === row.kind)?.name),
                   },
-                  { key: "since", label: i18n.m.decisions.date, width: 20, align: "right", text: (row) => date(row.since), sort: (row) => row.since },
-                  { key: "felt", label: i18n.m.works.progress, width: 15, align: "right", text: (row) => f.percent(row.felt) },
+                  {
+                    key: "since",
+                    label: i18n.m.decisions.date,
+                    width: 20,
+                    align: "right",
+                    text: (row) => date(row.since),
+                    sort: (row) => row.since,
+                  },
+                  {
+                    key: "felt",
+                    label: i18n.m.works.progress,
+                    width: 15,
+                    align: "right",
+                    text: (row) => f.percent(row.felt),
+                  },
                 ]}
               />
             </Card>

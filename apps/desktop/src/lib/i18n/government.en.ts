@@ -30,7 +30,7 @@ export const governmentEn: typeof governmentPtBR = {
     legislator: ["Member of parliament", "Member of parliament"],
     minister: ["Minister", "Minister"],
   },
-  units: {
+  measures: {
     percent: "{value}%",
     months: "{value} months",
     hours: "{value} hours",
@@ -548,6 +548,7 @@ export const governmentEn: typeof governmentPtBR = {
     },
   },
   month: {
+    ready: "The month ended",
     title: "Summary of the month",
     range: "{from} to {to}",
     quiet: "A month without big surprises.",
@@ -605,7 +606,6 @@ export const governmentEn: typeof governmentPtBR = {
   },
   safetyRules: {
     title: "What the government decides",
-    officers: "Officers paid by the country",
     open: "Change the laws of safety",
   },
   storiesOfPower: {

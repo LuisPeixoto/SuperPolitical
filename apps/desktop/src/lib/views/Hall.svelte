@@ -53,11 +53,19 @@
       {const division = $derived(shares ?? data.choice ?? [])}
       <Panel width={360} edge="right" label={data.place.name}>
         {#if data.holder}
-          <Portrait person={portrait(data.holder.person)} name={data.holder.person.name} shape="photo" size={324} height={300} />
+          <Portrait
+            person={portrait(data.holder.person)}
+            name={data.holder.person.name}
+            shape="photo"
+            size={324}
+            height={300}
+          />
           <div>
             <h2 class="t-card-title">{fill(m.hall, { place: data.place.name })}</h2>
             <p class="t-caption muted">
-              <a href="#/person/{data.holder.person.id}">{data.holder.person.name}</a>, {i18n.m.offices.mayor[data.holder.person.female ? 0 : 1]!.toLocaleLowerCase()}
+              <a href="#/person/{data.holder.person.id}">{data.holder.person.name}</a>, {i18n.m.offices.mayor[
+                data.holder.person.female ? 0 : 1
+              ]!.toLocaleLowerCase()}
             </p>
           </div>
         {/if}
@@ -116,7 +124,11 @@
                     >
                       {said(rule?.yes)}
                     </Button>
-                    <Button full busy={power.busy} onclick={() => power.act({ do: "answer", ask: one.number, yes: false }, m.answered)}>
+                    <Button
+                      full
+                      busy={power.busy}
+                      onclick={() => power.act({ do: "answer", ask: one.number, yes: false }, m.answered)}
+                    >
                       {said(rule?.no)}
                     </Button>
                   </div>
@@ -174,7 +186,14 @@
                 id={(row) => row.name + row.people}
                 columns={[
                   { key: "name", label: m.quarter, width: 65, text: (row) => row.name },
-                  { key: "people", label: i18n.m.place.people, width: 35, align: "right", text: (row) => people(row.people), sort: (row) => row.people },
+                  {
+                    key: "people",
+                    label: i18n.m.place.people,
+                    width: 35,
+                    align: "right",
+                    text: (row) => people(row.people),
+                    sort: (row) => row.people,
+                  },
                 ]}
               />
             </Card>

@@ -35,8 +35,7 @@
   let data = $state.raw<BillDetails | null>(null);
   const local = $derived((power.office?.bills ?? []).some((bill) => bill.number === number));
   const mine = $derived(
-    power.office !== null &&
-      (local || (power.office.level === "nation" && power.office.country === game.subject)),
+    power.office !== null && (local || (power.office.level === "nation" && power.office.country === game.subject)),
   );
   const chosen = $derived(
     bills?.find((bill) => bill.number === number)?.number ?? (local ? number : (bills?.[0]?.number ?? null)),
@@ -65,7 +64,7 @@
   });
   type Row = BillDetails["rows"][number];
   const kindOf = (bill: BillDetails) => power.rules?.kinds.find((kind) => kind.number === bill.kind);
-  const state = (row: Row): [string, Tone] => {
+  const situation = (row: Row): [string, Tone] => {
     const at = Math.min(4, Math.floor(leaning(row.count) / 20));
     return [m.states[at]!, (["critical", "critical", "warning", "positive", "positive"] as const)[at]!];
   };
@@ -148,9 +147,30 @@
           rowHeight={30}
           columns={[
             { key: "name", label: m.party, width: 43, text: (row: Row) => partyName(row.kind) },
-            { key: "yes", label: m.yes, width: 19, align: "right", text: (row: Row) => String(row.count.yes), sort: (row: Row) => row.count.yes },
-            { key: "open", label: m.open, width: 21, align: "right", text: (row: Row) => String(row.count.open), sort: (row: Row) => row.count.open },
-            { key: "no", label: m.no, width: 17, align: "right", text: (row: Row) => String(row.count.no), sort: (row: Row) => row.count.no },
+            {
+              key: "yes",
+              label: m.yes,
+              width: 19,
+              align: "right",
+              text: (row: Row) => String(row.count.yes),
+              sort: (row: Row) => row.count.yes,
+            },
+            {
+              key: "open",
+              label: m.open,
+              width: 21,
+              align: "right",
+              text: (row: Row) => String(row.count.open),
+              sort: (row: Row) => row.count.open,
+            },
+            {
+              key: "no",
+              label: m.no,
+              width: 17,
+              align: "right",
+              text: (row: Row) => String(row.count.no),
+              sort: (row: Row) => row.count.no,
+            },
           ]}
         />
       </Card>
@@ -200,7 +220,7 @@
     <CardTitle title={m.who} />
     <Rows items={deciding(bill)} padding={12}>
       {#snippet row(one)}
-        {const [word, shade] = $derived(state(one))}
+        {const [word, shade] = $derived(situation(one))}
         <div class="leader">
           <PersonRow
             person={portrait(one.leader!)}
@@ -285,7 +305,11 @@
         </div>
       {:else if power.can("vote")}
         <div class="two">
-          <Button full busy={power.busy} onclick={() => power.act({ do: "vote", bill: bill.number, yes: false }, m.voted)}>
+          <Button
+            full
+            busy={power.busy}
+            onclick={() => power.act({ do: "vote", bill: bill.number, yes: false }, m.voted)}
+          >
             {m.mineNo}
           </Button>
           <Button

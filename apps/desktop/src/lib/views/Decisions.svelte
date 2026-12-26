@@ -44,7 +44,9 @@
     const event = one?.event;
     if (event !== undefined) followChain(String(event), () => ask("event", { id: event }));
   });
-  const measured = $derived((data?.decisions ?? []).filter((line) => ["right", "mixed", "wrong"].includes(verdict(line))));
+  const measured = $derived(
+    (data?.decisions ?? []).filter((line) => ["right", "mixed", "wrong"].includes(verdict(line))),
+  );
   const right = $derived(measured.filter((line) => verdict(line) === "right").length);
 </script>
 
@@ -62,7 +64,10 @@
           value={measured.length ? f.percent((right * 100) / measured.length) : "—"}
           valueTone={right * 2 >= measured.length ? "positive" : "warning"}
         />
-        <Figure label={m.waiting} value={f.number(data.decisions.filter((line) => verdict(line) === "waiting").length)} />
+        <Figure
+          label={m.waiting}
+          value={f.number(data.decisions.filter((line) => verdict(line) === "waiting").length)}
+        />
       </Figures>
       <Button href="#/month">{m.summary}</Button>
     </ScreenTitle>
@@ -71,7 +76,10 @@
         <CardTitle title={m.history}>
           <Chips
             label={m.history}
-            options={(["all", "laws", "money", "people", "works"] as const).map((value) => ({ value, label: m.filters[value] }))}
+            options={(["all", "laws", "money", "people", "works"] as const).map((value) => ({
+              value,
+              label: m.filters[value],
+            }))}
             value={filter}
             onchange={(value) => (filter = value)}
           />
@@ -83,10 +91,26 @@
           height={430}
           onopen={(row: DecisionInfo) => (chosen = row.number)}
           columns={[
-            { key: "date", label: m.date, width: 16, text: (row: DecisionInfo) => date(row.day), sort: (row: DecisionInfo) => row.day },
+            {
+              key: "date",
+              label: m.date,
+              width: 16,
+              text: (row: DecisionInfo) => date(row.day),
+              sort: (row: DecisionInfo) => row.day,
+            },
             { key: "decision", label: m.decision, width: 33, text: (row: DecisionInfo) => actText(row.act) },
-            { key: "expected", label: m.expected, width: 19, text: (row: DecisionInfo) => (row.expected ? metricText(row.metric, row.expected) : "") },
-            { key: "seen", label: m.seen, width: 19, text: (row: DecisionInfo) => (row.seen === null ? "" : metricText(row.metric, row.seen)) },
+            {
+              key: "expected",
+              label: m.expected,
+              width: 19,
+              text: (row: DecisionInfo) => (row.expected ? metricText(row.metric, row.expected) : ""),
+            },
+            {
+              key: "seen",
+              label: m.seen,
+              width: 19,
+              text: (row: DecisionInfo) => (row.seen === null ? "" : metricText(row.metric, row.seen)),
+            },
             {
               key: "result",
               label: m.result,
@@ -104,17 +128,24 @@
           <KeyValues
             rows={[
               { label: m.expected, value: one.expected ? metricText(one.metric, one.expected) : "—" },
-              { label: m.seen, value: one.seen === null ? "—" : metricText(one.metric, one.seen), tone: verdictTone[verdict(one)] },
+              {
+                label: m.seen,
+                value: one.seen === null ? "—" : metricText(one.metric, one.seen),
+                tone: verdictTone[verdict(one)],
+              },
             ]}
           />
           {#if chain.length}
             <Timeline
               label={m.after}
               direction="column"
-              moments={[...chain].reverse().slice(-5).map((event, at, all) => {
-                const { title, text, tone } = story(event, all[at - 1]);
-                return { when: ago(event.day), title, text, tone };
-              })}
+              moments={[...chain]
+                .reverse()
+                .slice(-5)
+                .map((event, at, all) => {
+                  const { title, text, tone } = story(event, all[at - 1]);
+                  return { when: ago(event.day), title, text, tone };
+                })}
             />
           {/if}
         </Card>

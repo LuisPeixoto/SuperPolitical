@@ -7,7 +7,7 @@ import type { Part, Tone } from "../ui/types.ts";
 export function parameterText(parameter: LawParameter, value: number): string {
   const f = format();
   const digits = parameter.step % 1000 ? 1 : 0;
-  const units = i18n.m.units as Record<string, string>;
+  const units = i18n.m.measures as Record<string, string>;
   return fill(units[parameter.unit] ?? "{value}", { value: f.number(value / 1000, digits) });
 }
 

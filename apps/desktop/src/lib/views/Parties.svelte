@@ -49,12 +49,52 @@
             id={(row: PartyInfo) => String(row.at)}
             onopen={(row: PartyInfo) => (chosen = row.at)}
             columns={[
-              { key: "name", label: i18n.m.vote.party, width: 27, text: (row: PartyInfo) => partyName(row.kind), sort: (row: PartyInfo) => partyName(row.kind) },
-              { key: "ideology", label: m.ideology, width: 27, text: (row: PartyInfo) => `${m.spectrum[spectrum(row)]}, ${current(row).toLocaleLowerCase()}`, sort: (row: PartyInfo) => row.economy },
-              { key: "seats", label: m.seats, width: 11, align: "right", text: (row: PartyInfo) => f.number(row.seats[0]), sort: (row: PartyInfo) => row.seats[0] },
-              { key: "liked", label: m.liked, width: 11, align: "right", text: (row: PartyInfo) => f.percent(row.liked), sort: (row: PartyInfo) => row.liked },
-              { key: "funds", label: m.funds, width: 11, align: "right", text: (row: PartyInfo) => f.compact(row.funds), sort: (row: PartyInfo) => row.funds },
-              { key: "side", label: m.side, width: 13, align: "right", text: (row: PartyInfo) => m.sides[sideOf(row)], tone: (row: PartyInfo) => sideTone[sideOf(row)] },
+              {
+                key: "name",
+                label: i18n.m.vote.party,
+                width: 27,
+                text: (row: PartyInfo) => partyName(row.kind),
+                sort: (row: PartyInfo) => partyName(row.kind),
+              },
+              {
+                key: "ideology",
+                label: m.ideology,
+                width: 27,
+                text: (row: PartyInfo) => `${m.spectrum[spectrum(row)]}, ${current(row).toLocaleLowerCase()}`,
+                sort: (row: PartyInfo) => row.economy,
+              },
+              {
+                key: "seats",
+                label: m.seats,
+                width: 11,
+                align: "right",
+                text: (row: PartyInfo) => f.number(row.seats[0]),
+                sort: (row: PartyInfo) => row.seats[0],
+              },
+              {
+                key: "liked",
+                label: m.liked,
+                width: 11,
+                align: "right",
+                text: (row: PartyInfo) => f.percent(row.liked),
+                sort: (row: PartyInfo) => row.liked,
+              },
+              {
+                key: "funds",
+                label: m.funds,
+                width: 11,
+                align: "right",
+                text: (row: PartyInfo) => f.compact(row.funds),
+                sort: (row: PartyInfo) => row.funds,
+              },
+              {
+                key: "side",
+                label: m.side,
+                width: 13,
+                align: "right",
+                text: (row: PartyInfo) => m.sides[sideOf(row)],
+                tone: (row: PartyInfo) => sideTone[sideOf(row)],
+              },
             ]}
           />
         </Card>
@@ -79,7 +119,12 @@
           <Card>
             <CardTitle title={partyName(one.kind)} note={partyShort(one.kind)} />
             <p class="t-detail muted">{fill(m.detail, { year: one.founded, members: people(one.members) })}</p>
-            <Meter label={m.near} value={one.bond} text={f.number(one.bond)} tone={one.bond > 60 ? "positive" : one.bond > 40 ? "warning" : "critical"} />
+            <Meter
+              label={m.near}
+              value={one.bond}
+              text={f.number(one.bond)}
+              tone={one.bond > 60 ? "positive" : one.bond > 40 ? "warning" : "critical"}
+            />
             <Meter label={m.liked} value={one.liked} text={f.percent(one.liked, 1)} tone="party-1" />
             {#if one.leader}
               <PersonRow
@@ -111,7 +156,9 @@
             <CardTitle title={m.history} />
             <Bars
               tone="party-1"
-              rows={one.past.slice(0, 7).map(([year, seats]) => ({ label: String(year), value: seats, text: f.number(seats) }))}
+              rows={one.past
+                .slice(0, 7)
+                .map(([year, seats]) => ({ label: String(year), value: seats, text: f.number(seats) }))}
             />
             <p class="t-detail muted">
               {fill(m.share, { value: f.number((one.seats[0] * 100) / Math.max(1, data.members[0]), 1) })}

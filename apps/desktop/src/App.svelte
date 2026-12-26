@@ -36,6 +36,8 @@
   const inGame = [
     ...["world", "country", "region", "city", "history", "news", "person", "me", "observer", "search"],
     ...["economy", "bank", "trade", "budget", "companies", "society", "services", "safety", "migration", "indicator"],
+    ...["cabinet", "ministries", "laws", "vote", "works", "crisis", "state", "hall", "council", "parties"],
+    ...["decisions", "month"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -59,6 +61,20 @@
     services: ["society", () => import("$lib/views/Services.svelte")],
     safety: ["society", () => import("$lib/views/Safety.svelte")],
     migration: ["society", () => import("$lib/views/Migration.svelte")],
+    cabinet: ["government", () => import("$lib/views/Cabinet.svelte")],
+    works: ["government", () => import("$lib/views/Works.svelte")],
+    crisis: ["government", () => import("$lib/views/CrisisRoom.svelte")],
+    council: ["government", () => import("$lib/views/Council.svelte")],
+    parties: ["politics", () => import("$lib/views/Parties.svelte")],
+    decisions: ["statistics", () => import("$lib/views/Decisions.svelte")],
+  };
+  /** The screens of the government that open one thing by its number: a law, a ministry, a region, a city. */
+  const oneOf: Record<string, [string, () => Promise<{ default: any }>]> = {
+    laws: ["law", () => import("$lib/views/Laws.svelte")],
+    vote: ["number", () => import("$lib/views/Vote.svelte")],
+    ministries: ["body", () => import("$lib/views/Ministries.svelte")],
+    state: ["region", () => import("$lib/views/StateHall.svelte")],
+    hall: ["town", () => import("$lib/views/Hall.svelte")],
   };
   const indicator = $derived(indicatorNames.find((name) => name === second) ?? "inflation");
 
@@ -89,6 +105,17 @@
       });
     });
   });
+  // After a whole month was asked for, the summary of it is one click away.
+  let month: string | undefined;
+  $effect(() => {
+    if (game.pulse.advancing) return;
+    const now = game.month;
+    if (month !== undefined && now !== undefined && now !== month && game.speedNow === 0 && game.home !== null)
+      toasts.show(m.month.ready, {
+        action: { label: m.month.title, run: () => (location.hash = "/month") },
+      });
+    month = now;
+  });
   let warned = "";
   $effect(() => {
     const problem = game.saveProblem;
@@ -108,7 +135,7 @@
   {#await load() then { default: View }}<div class="screen" {@attach opened}><View /></div>{/await}
 {/snippet}
 
-{#key area === "news" || area === "indicator" || area === "country" || area === "region" ? area.replace("region", "country") : router.path}
+{#key area === "news" || area === "ministries" || area === "laws" || area === "indicator" || area === "country" || area === "region" ? area.replace("region", "country") : router.path}
   {#if demo}
     {#await import("$lib/demo/Demo.svelte") then { default: Demo }}<div class="screen" {@attach opened}>
         <Demo screen={demo} />
@@ -145,6 +172,10 @@
     {@render framed("world", "#/history", () => import("$lib/views/History.svelte"), {})}
   {:else if area && about[area]}
     {@render framed(about[area][0], `#/${area}`, about[area][1], {})}
+  {:else if area && oneOf[area]}
+    {@render framed("government", `#/${area}`, oneOf[area][1], { [oneOf[area][0]]: id })}
+  {:else if area === "month"}
+    {@render alone(() => import("$lib/views/Month.svelte"))}
   {:else if area === "indicator"}
     {@render framed("statistics", "#/indicator", () => import("$lib/views/Indicator.svelte"), { name: indicator })}
   {:else if area === "news"}

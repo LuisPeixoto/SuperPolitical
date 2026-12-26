@@ -18,7 +18,9 @@ export type Group = "laws" | "money" | "people" | "works";
 export function groupOf(act: Act): Group {
   if (["build", "unblock"].includes(act.do)) return "works";
   if (["budget", "divide", "offer", "negotiate", "answer"].includes(act.do)) return "money";
-  if (["search", "appoint", "dismiss", "power", "create", "merge", "close", "invite", "expel", "mediate"].includes(act.do))
+  if (
+    ["search", "appoint", "dismiss", "power", "create", "merge", "close", "invite", "expel", "mediate"].includes(act.do)
+  )
     return "people";
   return "laws";
 }

@@ -34,8 +34,9 @@
   let town = $state.raw<FoundPlace | null>(null);
   const icons = ["health", "education", "infrastructure", "environment", "energy", "world", "safety", "social"];
   const rule = (number: number) => power.rules?.works.find((one) => one.number === number);
-  const shade = (work: WorkInfo): Tone => (work.trouble >= 2 ? "critical" : work.trouble || work.late > 3 ? "warning" : "positive");
-  const state = (work: WorkInfo): string =>
+  const shade = (work: WorkInfo): Tone =>
+    work.trouble >= 2 ? "critical" : work.trouble || work.late > 3 ? "warning" : "positive";
+  const situation = (work: WorkInfo): string =>
     work.trouble === 0 && work.late > 3 ? f.plural(m.lateBy, work.late) : m.troubles[work.trouble]!;
   const year = (day: number) => String(asDate(day).getUTCFullYear());
   /** A country works on what is large; who governs a place sees everything there. */
@@ -123,10 +124,12 @@
                       </button>
                     </th>
                     <td>{said(power.rules?.workStages[one.stage]?.name)}</td>
-                    <td class="wide"><Bar value={one.stage < 6 ? one.stage * 2 : one.done} tone={shade(one)} size="large" /></td>
+                    <td class="wide">
+                      <Bar value={one.stage < 6 ? one.stage * 2 : one.done} tone={shade(one)} size="large" />
+                    </td>
                     <td class="right numbers">{f.compact(one.cost + one.extra)}</td>
                     <td class="right numbers">{year(one.opens)}</td>
-                    <td class="right" style:color={tone(shade(one))}>{state(one)}</td>
+                    <td class="right" style:color={tone(shade(one))}>{situation(one)}</td>
                   </tr>
                 {/each}
               </tbody>
@@ -137,12 +140,13 @@
           <div class="pair">
             <Card>
               <CardTitle title={`${workName(work.kind)}, ${work.town.name}`} small>
-                <Tag text={state(work)} tone={shade(work)} />
+                <Tag text={situation(work)} tone={shade(work)} />
               </CardTitle>
               <ol>
                 {#each power.rules?.workStages ?? [] as stage, at (stage.id)}
                   <li class="t-base">
-                    <i style:background={tone(at < work.stage ? "positive" : at === work.stage ? shade(work) : "off")}></i>
+                    <i style:background={tone(at < work.stage ? "positive" : at === work.stage ? shade(work) : "off")}
+                    ></i>
                     <span>{said(stage.name)}</span>
                     <span class="t-caption muted">{at === work.stage && at === 6 ? f.percent(work.done) : ""}</span>
                   </li>
@@ -152,7 +156,11 @@
                 height={32}
                 rows={[
                   { label: m.initial, value: f.compact(work.cost) },
-                  { label: m.added, value: work.extra ? `+${f.compact(work.extra)}` : "0", tone: work.extra > work.cost * 0.1 ? "critical" : "ink" },
+                  {
+                    label: m.added,
+                    value: work.extra ? `+${f.compact(work.extra)}` : "0",
+                    tone: work.extra > work.cost * 0.1 ? "critical" : "ink",
+                  },
                   { label: m.paid, value: f.compact(work.paid) },
                   { label: m.served, value: people(work.served) },
                   { label: m.builder, value: work.company ? companyName(work.company) : m.direct },
@@ -183,10 +191,16 @@
         {/if}
         <div class="figures">
           <Card>
-            <Figure label={m.invested} value={f.compact(data.invested)} change={fill(m.ofBudget, { value: f.compact(data.budget) })} />
+            <Figure
+              label={m.invested}
+              value={f.compact(data.invested)}
+              change={fill(m.ofBudget, { value: f.compact(data.budget) })}
+            />
           </Card>
           <Card><Figure label={m.jobs} value={people(data.jobs)} /></Card>
-          <Card><Figure label={m.worn} value={f.number(data.worn)} valueTone={data.worn ? "critical" : undefined} /></Card>
+          <Card>
+            <Figure label={m.worn} value={f.number(data.worn)} valueTone={data.worn ? "critical" : undefined} />
+          </Card>
           <Card><Figure label={m.opened} value={f.number(data.openedThisYear)} /></Card>
         </div>
       </div>
@@ -208,7 +222,8 @@
           disabled={!town}
           busy={power.busy}
           onclick={async () => {
-            if (town && (await power.act({ do: "build", work: Number(kind), town: town.id }, m.begun))) planning = false;
+            if (town && (await power.act({ do: "build", work: Number(kind), town: town.id }, m.begun)))
+              planning = false;
           }}
         >
           {m.begin}
