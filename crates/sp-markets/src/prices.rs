@@ -15,6 +15,8 @@ const DAYS: usize = 31;
 const MONTHS: usize = 61;
 /// The points of every index on the first day.
 pub const POINTS: i64 = 100_000;
+/// Billions of times what a bond is worth on its first day. A price stops here instead of breaking the sums that use it.
+const CEILING: i64 = 1 << 46;
 
 /// A price and what it was, the newest first.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -31,7 +33,9 @@ impl Price {
         Self { now, days: vec![now], months: vec![now] }
     }
 
+    /// Keeps it in a range that every sum can hold, even after a life of runaway prices.
     fn note(&mut self, month: bool) {
+        self.now = self.now.clamp(1, CEILING);
         self.days.insert(0, self.now);
         self.days.truncate(DAYS);
         if month {
@@ -53,7 +57,7 @@ impl Price {
 
     fn fits(&self) -> bool {
         self.now > 0
-            && self.now < 1 << 52
+            && self.now <= CEILING
             && self.days.len() <= DAYS
             && self.months.len() <= MONTHS
             && self.days.iter().chain(&self.months).all(|&one| one > 0)
@@ -193,7 +197,7 @@ impl Markets {
             let mut random = hands.scene.random(stream::MARKETS, at as u32 | 1 << 26);
             // Once in a while everybody wants one, or nobody does.
             let mania = if random.chance(1, 160) { draw(&mut random, 240_000) } else { 0 };
-            one.now = (one.now + part(one.now, draw(&mut random, rule.moves * 100) + mania + 120)).clamp(1, 1 << 50);
+            one.now = (one.now + part(one.now, draw(&mut random, rule.moves * 100) + mania + 120)).max(1);
             one.note(month);
         }
     }
@@ -256,5 +260,25 @@ impl Markets {
             && self.goods.len() == market_rules().goods.len()
             && self.coins.len() == market_rules().coins.len()
             && self.goods.iter().chain(&self.coins).all(Price::fits)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_price_never_leaves_what_the_sums_can_hold() {
+        let mut price = Price::new(10_000);
+        for day in 0..200 * 365 {
+            // The dearest interest there is, for two hundred years.
+            price.now += part(price.now, 900_000) / 365;
+            price.note(day % 30 == 0);
+        }
+        assert_eq!(price.now, CEILING);
+        assert!(price.fits());
+        price.now = -5;
+        price.note(false);
+        assert_eq!((price.now, price.fits()), (1, true));
     }
 }
