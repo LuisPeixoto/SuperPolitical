@@ -1,6 +1,6 @@
 # Player guide
 
-What you can do in version 0.4.0. Money and people move by themselves, and any number says why. There is no office to win yet: you watch the world, or
+What you can do today. Money and people move by themselves, and any number says why. There is no office to win yet: you watch the world, or
 live in it as somebody without power.
 
 ## Start

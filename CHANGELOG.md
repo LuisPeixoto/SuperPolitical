@@ -4,11 +4,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-## [0.4.0] - 2026-12-26
+Phases 4 to 12 are released together, in 1.0.0.
 
-Economy and society: money and people behave, and any number opens to say why. There is no office to win yet.
+### Economy and society (phase 4)
 
-### Added
+Money and people behave, and any number opens to say why.
+
+#### Added
 
 - Accounts that close every month: families, companies, banks, governments and the world pay each other, and nothing comes from nowhere.
 - Prices, interest, credit, exchange rates and 154 currencies, with central banks that have a target and a banker with a name.
@@ -21,7 +23,7 @@ Economy and society: money and people behave, and any number opens to say why. T
 - Seven numbers of your country always at the top, new kinds of news, and time that stops at a crisis.
 - The [economy guide](docs/economy-guide.md), and a hundred worlds that live thirty years every night to look for impossible values.
 
-### Changed
+#### Changed
 
 - Panels show the numbers of today, and the city shows its people, what it lives from and what reaches its houses.
 - Whoever governs well is chosen again more often, and a government without support can fall.
