@@ -4,7 +4,7 @@ use sp_core::codec;
 use sp_core::random::stream;
 use sp_core::{CountryId, Date, EventId, ONE, PersonId, Place, RegionId, apportion, part, ratio, scale};
 use sp_government::act::council_size;
-use sp_government::{Governments, Level, Parliament, Scene};
+use sp_government::{Governments, Level, Parliament, Scene, View};
 use sp_politics::Tier;
 use sp_politics::system::{
     HeadSystem, House, HouseKind, Method, Outcome, System, by_region, decide, elect_house, seats, system,
@@ -79,7 +79,7 @@ impl Seat {
     }
 
     /// Where somebody who lives in a town would work.
-    pub fn place(self, scene: &Scene<'_>, town: sp_core::MunicipalityId) -> Place {
+    pub fn place(self, scene: &View<'_>, town: sp_core::MunicipalityId) -> Place {
         let geography = scene.geography;
         match self {
             Self::Head | Self::Legislator | Self::Senator => Place::Country(geography.country_of(town)),
@@ -141,9 +141,11 @@ pub struct Round {
     pub towns: Vec<(u8, u16)>,
     /// The number of the first of those towns.
     pub first: u32,
+    /// How the count went: how much was counted and the share of each runner, in thousandths. Small places send their boxes first.
+    pub line: Vec<Vec<u16>>,
 }
 
-codec!(Round { day, runners, votes, blank, absent, regions, crowds, towns, first });
+codec!(Round { day, runners, votes, blank, absent, regions, crowds, towns, first, line });
 
 /// What the player got in a list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -350,7 +352,7 @@ impl Race {
     }
 
     /// The places where people vote for it, large or small.
-    pub fn units(&self, scene: &Scene<'_>, small: bool) -> Vec<Unit> {
+    pub fn units(&self, scene: &View<'_>, small: bool) -> Vec<Unit> {
         let system = system(&scene.geography.country(self.country).code);
         let places = match self.place {
             Place::Country(_) if !small => voters::regions(scene, self.country),
@@ -362,7 +364,7 @@ impl Race {
     }
 
     /// What the vote would be today, without luck: the share of each one who stands, in millionths.
-    pub fn today(&self, scene: &Scene<'_>) -> (Vec<u8>, Count) {
+    pub fn today(&self, scene: &View<'_>) -> (Vec<u8>, Count) {
         let among = self.standing();
         let system = system(&scene.geography.country(self.country).code);
         let climate = voters::climate(scene, self.country);
@@ -375,7 +377,7 @@ impl Race {
     }
 
     /// An institute asks some people. What it finds is close to the truth, by its sample and by who pays it.
-    pub fn ask(&mut self, scene: &Scene<'_>, institute: u8) {
+    pub fn ask(&mut self, scene: &View<'_>, institute: u8) {
         let Some(rule) = election_rules().campaign.institutes.get(usize::from(institute)) else { return };
         let (among, count) = self.today(scene);
         let all = count.votes.iter().sum::<u64>().max(1) as i64;
@@ -401,7 +403,7 @@ impl Race {
         });
     }
 
-    fn luck(&self, scene: &Scene<'_>, unit: &Unit, among: &[u8], small: bool) -> Vec<i64> {
+    fn luck(&self, scene: &View<'_>, unit: &Unit, among: &[u8], small: bool) -> Vec<i64> {
         among
             .iter()
             .map(|&at| {
@@ -417,7 +419,7 @@ impl Race {
     }
 
     /// The day of the vote. `closely` keeps what happened in each town.
-    pub fn vote(&mut self, scene: &Scene<'_>, closely: bool) -> Option<Outcome> {
+    pub fn vote(&mut self, scene: &View<'_>, closely: bool) -> Option<Outcome> {
         let among = self.standing();
         let rule = system(&scene.geography.country(self.country).code);
         let climate = voters::climate(scene, self.country);
@@ -435,9 +437,11 @@ impl Race {
             towns: Vec::new(),
             first: units.first().map_or(0, |unit| unit.entity),
             runners: among.clone(),
+            line: Vec::new(),
         };
         let runners = self.runners(&among);
         let mut sum = Count::default();
+        let mut boxes: Vec<(u64, Vec<u64>)> = Vec::new();
         for unit in &units {
             let luck = self.luck(scene, unit, &among, small);
             let here = voters::count(unit, rule, &climate, &runners, &luck);
@@ -458,7 +462,9 @@ impl Race {
                 round.towns.push((best as u8, (here.votes[best] * 1000 / valid.max(1)) as u16));
             }
             sum.add(&here);
+            boxes.push((here.votes.iter().sum(), here.votes));
         }
+        round.line = progress(boxes);
         (round.votes, round.blank, round.absent) = (sum.votes, sum.blank, sum.absent);
         round.votes.resize(among.len(), 0);
         let outcome = self.decide(scene, rule, &round);
@@ -466,7 +472,7 @@ impl Race {
         outcome
     }
 
-    fn decide(&self, scene: &Scene<'_>, rule: &System, round: &Round) -> Option<Outcome> {
+    fn decide(&self, scene: &View<'_>, rule: &System, round: &Round) -> Option<Outcome> {
         let kind = match self.seat() {
             _ if self.rounds.len() == 1 => HeadSystem::Plurality,
             Seat::Head => rule.head,
@@ -499,7 +505,7 @@ impl Race {
     }
 
     /// The seats of a list and where the player ended in it.
-    pub fn count_list(&mut self, scene: &Scene<'_>, parliament: &Parliament, strength: i64) {
+    pub fn count_list(&mut self, scene: &View<'_>, parliament: &Parliament, strength: i64) {
         let Some(you) = self.you else { return };
         self.vote(scene, false);
         let Some(round) = self.rounds.last() else { return };
@@ -541,7 +547,7 @@ impl Race {
     }
 
     /// The region where the player asks for votes, for an office that represents one.
-    pub fn home_region(&self, scene: &Scene<'_>) -> RegionId {
+    pub fn home_region(&self, scene: &View<'_>) -> RegionId {
         scene.people.player().map_or(RegionId(0), |player| scene.geography.municipalities.regions[player.home.index()])
     }
 
@@ -560,6 +566,25 @@ impl Race {
     }
 }
 
+/// The count in twenty steps, from the smallest places to the largest ones.
+fn progress(mut boxes: Vec<(u64, Vec<u64>)>) -> Vec<Vec<u16>> {
+    boxes.sort_by_key(|(all, _)| *all);
+    let whole: u64 = boxes.iter().map(|(all, _)| *all).sum::<u64>().max(1);
+    let mut sums = vec![0_u64; boxes.first().map_or(0, |(_, votes)| votes.len())];
+    let (mut counted, mut line) = (0, Vec::new());
+    for (all, votes) in boxes {
+        counted += all;
+        sums.iter_mut().zip(votes).for_each(|(sum, votes)| *sum += votes);
+        if counted * 20 / whole > line.len() as u64 {
+            let part = |votes: u64| (votes * 1000 / counted.max(1)) as u16;
+            line.push(
+                std::iter::once((counted * 1000 / whole) as u16).chain(sums.iter().map(|&sum| part(sum))).collect(),
+            );
+        }
+    }
+    line
+}
+
 /// How much somebody answers for how things are.
 fn record(own: bool, again: bool, inside: bool, seat: Seat) -> i16 {
     match (own, again) {
@@ -571,7 +596,7 @@ fn record(own: bool, again: bool, inside: bool, seat: Seat) -> i16 {
 }
 
 fn members_of_region(
-    scene: &Scene<'_>,
+    scene: &View<'_>,
     parliament: &Parliament,
     country: CountryId,
     house: &House,
@@ -585,7 +610,7 @@ fn members_of_region(
 
 /// The two houses of a country that votes today, by the votes of its parties in each region.
 pub fn elect_parliament(
-    scene: &Scene<'_>,
+    scene: &View<'_>,
     governments: &Governments,
     country: CountryId,
     push: Option<(u8, [i64; CROWDS])>,

@@ -208,9 +208,9 @@ fn a_party_is_founded_with_names_and_money() {
         monthly: 100_000,
     };
     assert_eq!(world.step(&found).unwrap_err(), Refusal::NoMoney);
-    world.with_elections(|elections, _, _| elections.career.as_mut().unwrap().savings = 4_000_000_000_00);
+    world.with_elections(|elections, _, _| elections.career.as_mut().unwrap().savings = 400_000_000_000);
     world.step(&found).unwrap();
-    world.step(&Step::Street { monthly: 600_000_00 }).unwrap();
+    world.step(&Step::Street { monthly: 60_000_000 }).unwrap();
     live(&mut world, 900);
     let career = world.state().elections.career.as_ref().unwrap();
     assert!(career.founding.is_none() && career.leads, "{:?}", career.founding);

@@ -4,7 +4,7 @@
 use sp_core::codec;
 use sp_core::random::stream;
 use sp_core::{Because, CountryId, Date, EffectKind, EventId, EventKind, News, ONE, Topic, scale, toward};
-use sp_government::{Governments, Scene};
+use sp_government::{Governments, Scene, View};
 use sp_society::Service;
 
 use crate::rules::{Cause, election_rules};
@@ -46,7 +46,7 @@ pub struct Movement {
 codec!(Movement { number, cause, country, name, strength, people, stage, since, shown, bond, led, event });
 
 /// How much the world gives a cause reasons to exist, from 0 to 100.
-pub fn reason(scene: &Scene<'_>, country: CountryId, cause: &Cause) -> i64 {
+pub fn reason(scene: &View<'_>, country: CountryId, cause: &Cause) -> i64 {
     let climate = &scene.society.climates[country.index()];
     let nation = &scene.economy.nations[country.index()];
     let offer = |service: Service| (640 - i64::from(climate.average.offer[service.index()])) / 5;
@@ -60,7 +60,7 @@ pub fn reason(scene: &Scene<'_>, country: CountryId, cause: &Cause) -> i64 {
         "safety" => offer(Service::Safety),
         "prices" => (nation.inflation() - 40_000) / 1_200,
         "jobs" => (nation.idle() - 60_000) / 1_500,
-        "taxes" => 22 + nation.deficit().signum() as i64 * 6,
+        "taxes" => 22 + nation.deficit().signum() * 6,
         _ => (520 - climate.trust) / 4,
     };
     (force.clamp(0, 70) + anger.clamp(-20, 40) + 12).clamp(0, 100)
@@ -83,18 +83,18 @@ pub fn month(
             continue;
         }
         let Some(cause) = random.pick(&rules.causes) else { continue };
-        let strong = reason(scene, country, cause);
+        let strong = reason(&scene.view(), country, cause);
         if strong < 24 || list.iter().any(|one| one.country == country && one.cause == cause.number) {
             continue;
         }
         begin(scene, list, next, country, cause, strong * 3, String::new(), 400);
     }
     let mut faded = Vec::new();
-    for at in 0..list.len() {
-        let one = list[at].clone();
+    for (at, movement) in list.iter_mut().enumerate() {
+        let one = movement.clone();
         let Some(cause) = rules.cause(one.cause) else { continue };
         let mut random = scene.random(stream::MOVEMENTS, one.number | 1 << 30);
-        let goal = reason(scene, one.country, cause) * 9 + if one.led { 160 } else { 0 };
+        let goal = reason(&scene.view(), one.country, cause) * 9 + if one.led { 160 } else { 0 };
         let luck = i64::from(random.below(61)) - 30;
         let trust = scene.society.climates[one.country.index()].trust;
         let strength = (toward(one.strength, goal, 9) + luck).clamp(0, 1000);
@@ -105,7 +105,6 @@ pub fn month(
             520.. => Stage::Streets,
             _ => Stage::Grows,
         };
-        let movement = &mut list[at];
         movement.strength = strength;
         movement.people = scale(crowd, strength * strength / 1000, 26_000).max(200);
         movement.stage = stage as u8;

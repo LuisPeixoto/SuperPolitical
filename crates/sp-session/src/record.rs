@@ -47,6 +47,10 @@ enum Subject {
     Works,
     /// What the player decided.
     Mine,
+    /// Campaigns, second rounds, winners, debates and parties.
+    Races,
+    /// People who organize for a cause.
+    Causes,
 }
 
 #[derive(Deserialize)]
@@ -104,7 +108,18 @@ fn subject(kind: EventKind) -> Option<Subject> {
         | EventKind::LevelsAgreed
         | EventKind::LevelsClashed => Some(Subject::Government),
         EventKind::WorkBegan | EventKind::WorkStopped | EventKind::WorkOpened => Some(Subject::Works),
-        EventKind::PlayerDecided => Some(Subject::Mine),
+        EventKind::PlayerDecided | EventKind::OfficeLost | EventKind::PressHeard | EventKind::CampaignFined => {
+            Some(Subject::Mine)
+        }
+        EventKind::CampaignBegan
+        | EventKind::RaceDecided
+        | EventKind::RunoffCalled
+        | EventKind::PartyFounded
+        | EventKind::PartySwitched
+        | EventKind::PartyLed
+        | EventKind::DebateHeld
+        | EventKind::CandidacyDeclared => Some(Subject::Races),
+        EventKind::MovementBegan | EventKind::MovementMarched | EventKind::MovementFaded => Some(Subject::Causes),
     }
 }
 
@@ -128,7 +143,8 @@ pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
         "sector": amount(EffectKind::Sector), "notch": amount(EffectKind::Notch), "companies": companies,
         "law": amount(EffectKind::Law), "party": amount(EffectKind::Party), "yes": amount(EffectKind::Yes), "no": amount(EffectKind::No),
         "body": amount(EffectKind::Body), "work": amount(EffectKind::Work), "choice": amount(EffectKind::Choice), "crisis": amount(EffectKind::Crisis),
-        "worked": amount(EffectKind::Worked).map(|worked| worked == 1),
+        "cause": amount(EffectKind::Cause), "seat": amount(EffectKind::Seat), "second": share(EffectKind::Second),
+        "other": event.people.get(1).copied().and_then(known), "worked": amount(EffectKind::Worked).map(|worked| worked == 1),
         "id": id.0, "day": event.day.days(), "kind": event.kind as u16, "place": name(world.geography(), event.place),
         "person": event.people.first().copied().and_then(known), "tier": amount(EffectKind::Tier), "offices": amount(EffectKind::Offices),
         "age": amount(EffectKind::Age), "left": amount(EffectKind::Vacancy).and_then(|id| u32::try_from(id).ok()).map(PersonId).and_then(known),
@@ -152,6 +168,7 @@ fn is_large(world: &World, event: &Event) -> bool {
                 | Subject::Laws
                 | Subject::Government
                 | Subject::Works
+                | Subject::Causes
         )
     );
     !everyday || world.state().population.of_towns(world.geography().municipalities_of(id)) >= FEW

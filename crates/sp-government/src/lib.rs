@@ -12,5 +12,5 @@ pub use act::{Act, Decision, Me, Metric, Refusal};
 pub use law::{Bill, InForce};
 pub use parliament::{Parliament, Party, Tally};
 pub use rules::{Level, Lever, Power, Rules, rules};
-pub use run::Scene;
+pub use run::{Scene, View};
 pub use state::{Government, Governments, Ministry, Work};

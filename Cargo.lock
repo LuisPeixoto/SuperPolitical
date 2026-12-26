@@ -3504,6 +3504,7 @@ dependencies = [
  "serde_json",
  "sp-core",
  "sp-economy",
+ "sp-elections",
  "sp-engine",
  "sp-geo",
  "sp-government",

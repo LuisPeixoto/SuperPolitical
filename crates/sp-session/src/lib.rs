@@ -3,6 +3,7 @@
 //! The interface asks by name and gets JSON or, for what is long, plain numbers. It never calculates anything about the world.
 
 mod economy;
+mod elections;
 mod figures;
 mod government;
 mod indicator;
@@ -12,6 +13,7 @@ mod people;
 mod places;
 mod play;
 mod record;
+mod reports;
 mod search;
 mod society;
 
@@ -29,7 +31,7 @@ pub use library::Creating;
 pub use play::Play;
 
 /// Goes up when the questions or the answers change, so an interface never talks to an engine it does not know.
-pub const CONTRACT: u32 = 3;
+pub const CONTRACT: u32 = 4;
 
 static WORLD: &[u8] = include_bytes!("../../../data/world.pack");
 static SHAPES: &[u8] = include_bytes!("../../../data/shapes.pack");
@@ -159,6 +161,14 @@ impl Session {
             "decisions" => self.decisions().and_then(json),
             "month" => self.month_of_mine().and_then(json),
             "act" => self.act(&arguments).and_then(json),
+            "report" => self.report(&read(arguments)?).and_then(json),
+            "electionRules" => json(crate::elections::rules()),
+            "vote" => self.vote(read(arguments)?).and_then(json),
+            "electorate" => self.electorate(read(arguments)?).and_then(json),
+            "career" => self.career().and_then(json),
+            "campaign" => self.campaign().and_then(json),
+            "movements" => self.movements(read(arguments)?).and_then(json),
+            "step" => self.take_step(&arguments).and_then(json),
             "past" => self.past(read(arguments)?).and_then(json),
             "search" => self.search(read(arguments)?).and_then(json),
             _ => Err(format!("The engine does not know the question “{name}”.")),

@@ -34,6 +34,29 @@ pub struct Scene<'a> {
     pub day: Date,
 }
 
+/// The same without the right to change anything, for whoever only looks.
+#[derive(Clone, Copy)]
+pub struct View<'a> {
+    pub geography: &'a Geography,
+    pub population: &'a Population,
+    pub people: &'a People,
+    pub offices: &'a Offices,
+    pub economy: &'a Economy,
+    pub society: &'a Society,
+    pub seed: Seed,
+    pub day: Date,
+}
+
+impl View<'_> {
+    pub fn random(&self, stream: u32, entity: u32) -> Random {
+        Random::new(self.seed, stream, entity, self.day)
+    }
+
+    pub fn traits(&self, person: PersonId) -> Traits {
+        self.people.traits(self.geography, self.seed, person)
+    }
+}
+
 /// What each area of the laws is about, for whoever looks for causes.
 const TOPICS: [Topic; 12] = [
     Topic::Production,
@@ -55,6 +78,19 @@ const FOR_WORKS: i64 = 450_000;
 const ENOUGH_LAWS: usize = 80;
 
 impl Scene<'_> {
+    pub fn view(&self) -> View<'_> {
+        View {
+            geography: self.geography,
+            population: self.population,
+            people: self.people,
+            offices: self.offices,
+            economy: self.economy,
+            society: self.society,
+            seed: self.seed,
+            day: self.day,
+        }
+    }
+
     pub fn random(&self, stream: u32, entity: u32) -> Random {
         Random::new(self.seed, stream, entity, self.day)
     }

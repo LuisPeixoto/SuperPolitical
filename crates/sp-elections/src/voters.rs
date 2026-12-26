@@ -5,7 +5,7 @@ use std::ops::Range;
 
 use sp_core::random::stream;
 use sp_core::{CountryId, Date, ONE, Random, RegionId, Seed, part, ratio, scale};
-use sp_government::Scene;
+use sp_government::View;
 use sp_people::{GROUPS, Group};
 use sp_politics::system::System;
 use sp_society::mood::{self, Crowd};
@@ -169,7 +169,7 @@ fn too_young(system: &System) -> i64 {
 }
 
 /// The places of a country, or of a part of it, with their voters.
-pub fn units(scene: &Scene<'_>, country: CountryId, system: &System, places: &[(usize, Range<usize>)]) -> Vec<Unit> {
+pub fn units(scene: &View<'_>, country: CountryId, system: &System, places: &[(usize, Range<usize>)]) -> Vec<Unit> {
     let climate = &scene.society.climates[country.index()];
     let workers: i64 =
         [Crowd::Formal, Crowd::Informal, Crowd::Servant, Crowd::Farmer].iter().map(|&c| climate.sizes[c.index()]).sum();
@@ -211,7 +211,7 @@ fn shift(seed: Seed, region: RegionId, share: i64) -> [i64; 2] {
 }
 
 /// The regions of a country, each as one place.
-pub fn regions(scene: &Scene<'_>, country: CountryId) -> Vec<(usize, Range<usize>)> {
+pub fn regions(scene: &View<'_>, country: CountryId) -> Vec<(usize, Range<usize>)> {
     scene
         .geography
         .regions_of(country)
@@ -221,12 +221,12 @@ pub fn regions(scene: &Scene<'_>, country: CountryId) -> Vec<(usize, Range<usize
 }
 
 /// The towns of a country or of a region, each as one place.
-pub fn towns(scene: &Scene<'_>, country: CountryId, inside: Range<usize>) -> Vec<(usize, Range<usize>)> {
+pub fn towns(scene: &View<'_>, country: CountryId, inside: Range<usize>) -> Vec<(usize, Range<usize>)> {
     let first = scene.geography.regions_of(country).start;
     inside.map(|town| (scene.geography.municipalities.regions[town].index() - first, town..town + 1)).collect()
 }
 
-pub fn climate(scene: &Scene<'_>, country: CountryId) -> Climate {
+pub fn climate(scene: &View<'_>, country: CountryId) -> Climate {
     let climate = &scene.society.climates[country.index()];
     Climate { mood: climate.mood, trust: climate.trust }
 }

@@ -13,7 +13,7 @@ use sp_core::{
     Because, CountryId, Date, EffectKind, Event, EventId, EventKind, News, PersonId, Place, Topic, part, toward,
 };
 use sp_geo::Geography;
-use sp_government::{Governments, Scene};
+use sp_government::{Governments, Scene, View};
 use sp_politics::Tier;
 use sp_politics::system::Outcome;
 
@@ -53,7 +53,7 @@ codec!(Elections { races, career, movements, next });
 
 impl Elections {
     /// The people of each region of a country.
-    pub fn weights(&self, scene: &Scene<'_>, country: CountryId) -> Vec<u64> {
+    pub fn weights(&self, scene: &View<'_>, country: CountryId) -> Vec<u64> {
         voters::regions(scene, country).into_iter().map(|(_, towns)| scene.population.of_towns(towns)).collect()
     }
 
@@ -85,7 +85,7 @@ impl Elections {
                 career.hold = 420;
             }
         }
-        let weights = self.weights(scene, country);
+        let weights = self.weights(&scene.view(), country);
         if let Some(me) = &mut governments.me {
             me.fame = career.known(scene.geography, me.place, &weights);
             career.synced = me.fame;
@@ -124,7 +124,7 @@ impl Elections {
             for seat in [Seat::Head, Seat::Governor, Seat::Mayor] {
                 let place = match (seat, mine) {
                     (Seat::Head, _) => Place::Country(country),
-                    (_, Some(town)) => seat.place(scene, town),
+                    (_, Some(town)) => seat.place(&scene.view(), town),
                     _ => continue,
                 };
                 let rule = seat.tier().rule(&scene.geography.country(country).offices);
@@ -143,7 +143,7 @@ impl Elections {
     /// Counts the votes of today, before anybody takes an office.
     pub fn count(&mut self, scene: &mut Scene<'_>, governments: &mut Governments) -> Vec<Order> {
         let mut orders = Vec::new();
-        self.dress(scene, governments);
+        self.dress(&scene.view(), governments);
         for country in scene.lived() {
             let votes = scene.geography.country(country).offices.legislature.vote;
             if votes.is_some_and(|vote| vote.is_on(scene.day)) {
@@ -153,7 +153,7 @@ impl Elections {
                         Some((career.party?, std::array::from_fn(|crowd| i64::from(campaign.push[crowd]))))
                     },
                 );
-                if let Some((seats, _)) = race::elect_parliament(scene, governments, country, push) {
+                if let Some((seats, _)) = race::elect_parliament(&scene.view(), governments, country, push) {
                     governments.nations[country.index()].elected = Some(seats);
                 }
             }
@@ -167,12 +167,12 @@ impl Elections {
             if !race.seat().governs() {
                 let career = self.career.as_ref();
                 let strength = career.map_or(50, |career| list_strength(career, race));
-                race.count_list(scene, &governments.nations[race.country.index()].parliament, strength);
+                race.count_list(&scene.view(), &governments.nations[race.country.index()].parliament, strength);
                 self.after_list(scene, at);
                 continue;
             }
             // Who chooses the head through the parliament looks at the seats.
-            let outcome = race.vote(scene, home == Some(race.country));
+            let outcome = race.vote(&scene.view(), home == Some(race.country));
             let head = race.seat() == Seat::Head;
             let system = sp_politics::system::system(&scene.geography.country(race.country).code);
             let by_seats = head && system.head == sp_politics::system::HeadSystem::Parliament;
@@ -340,7 +340,7 @@ impl Elections {
     }
 
     /// What the player looks like to voters today, from who knows them, what they said and what they spend.
-    pub(crate) fn dress(&mut self, scene: &Scene<'_>, governments: &Governments) {
+    pub(crate) fn dress(&mut self, scene: &View<'_>, governments: &Governments) {
         let Some(career) = &self.career else { return };
         let Some(campaign) = &career.campaign else { return };
         let Some(race) = self.races.iter_mut().find(|race| race.number == campaign.race) else { return };
@@ -410,9 +410,9 @@ impl Elections {
         self.listen(scene, governments, news, &mut orders);
         if of_month == 5 {
             self.open_races(scene, governments);
-            self.forget(scene);
+            self.forget(&scene.view());
         }
-        self.dress(scene, governments);
+        self.dress(&scene.view(), governments);
         let week = scene.day.days().rem_euclid(7) == 1;
         let home = self.home(scene.geography);
         let institutes = election_rules().campaign.institutes.len() as u32 - 1;
@@ -423,10 +423,10 @@ impl Elections {
             let left = race.next().days() - scene.day.days();
             let turn = (scene.day.days().rem_euclid(7 * institutes as i32) / 7) as u8;
             if (week && left < 80) || (of_month == 6 && left >= 80) {
-                race.ask(scene, turn);
+                race.ask(&scene.view(), turn);
             }
             if week {
-                drift(scene, race);
+                drift(&scene.view(), race);
             }
         }
         self.campaign_day(scene, week);
@@ -535,7 +535,7 @@ impl Elections {
             governments.take_office(scene, career.person, seat.id(), place, event);
         }
         let country = career.country(scene.geography);
-        let weights = voters::regions(scene, country)
+        let weights = voters::regions(&scene.view(), country)
             .into_iter()
             .map(|(_, towns)| scene.population.of_towns(towns))
             .collect::<Vec<_>>();
@@ -561,8 +561,10 @@ impl Elections {
     fn leave(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, news: &[(EventId, Event)]) {
         let country = self.home(scene.geography);
         let Some((career, country)) = self.career.as_mut().zip(country) else { return };
-        let weights: Vec<u64> =
-            voters::regions(scene, country).into_iter().map(|(_, towns)| scene.population.of_towns(towns)).collect();
+        let weights: Vec<u64> = voters::regions(&scene.view(), country)
+            .into_iter()
+            .map(|(_, towns)| scene.population.of_towns(towns))
+            .collect();
         if let Some(me) = &mut governments.me {
             // What was done in the office is known here, and what was done outside is known there.
             let changed = me.fame - career.synced;
@@ -668,7 +670,7 @@ impl Elections {
     }
 
     /// Keeps what somebody may still look at.
-    fn forget(&mut self, scene: &Scene<'_>) {
+    fn forget(&mut self, scene: &View<'_>) {
         let home = self.home(scene.geography);
         let today = scene.day;
         let mut seen: Vec<(CountryId, u8, Place)> = Vec::new();
@@ -724,7 +726,7 @@ impl Elections {
             - scene.geography.regions_of(scene.geography.country_of(career.home)).start;
         let whole = matches!(race.place, Place::Country(_)) && race.seat() == Seat::Head;
         if campaign.auto {
-            plan(scene, campaign, regions, home, whole);
+            plan(&scene.view(), campaign, regions, home, whole);
         }
         // How far words go in a large place.
         let wide = if whole { 9 } else { 4 };
@@ -794,7 +796,7 @@ impl Elections {
             if campaign.offers.len() < 3 {
                 let fame = i64::from(career.regions[home].max(career.town));
                 campaign.offers.push(offer(
-                    scene,
+                    &scene.view(),
                     number.wrapping_mul(64) + scene.day.days().unsigned_abs(),
                     campaign.limit,
                     fame,
@@ -840,7 +842,7 @@ impl Elections {
         }
     }
 
-    pub(crate) fn next_debate(&self, scene: &Scene<'_>, number: u32, day: Date) -> Debate {
+    pub(crate) fn next_debate(&self, scene: &View<'_>, number: u32, day: Date) -> Debate {
         let count = self.race(number).map_or(2, |race| race.candidates.len());
         Debate {
             day,
@@ -870,7 +872,7 @@ impl Elections {
         let at = debate.said.len();
         let number = *debate.questions.get(at).ok_or(Gone)?;
         let answer = reply(number, choice as u8)?;
-        let mut said = say(scene, number, choice as u8, answer, at as u32);
+        let mut said = say(&scene.view(), number, choice as u8, answer, at as u32);
         if said.right
             && answer.kind == "attack"
             && scene.random(stream::CAREER, 21 + at as u32).chance(tone as u32 / 4, 100)
@@ -969,6 +971,9 @@ impl Elections {
                 })
                 && race.rounds.iter().all(|round| {
                     let runners = round.runners.len();
+                    if round.line.iter().any(|point| point.len() != runners + 1) {
+                        return false;
+                    }
                     round.runners.iter().all(|&at| usize::from(at) < count)
                         && round.votes.len() == runners
                         && round.crowds.len() == CROWDS
@@ -1018,7 +1023,7 @@ fn raise(points: &mut i16, more: i64, most: i64) {
 }
 
 /// The others also campaign, better or worse, week by week.
-fn drift(scene: &Scene<'_>, race: &mut Race) {
+fn drift(scene: &View<'_>, race: &mut Race) {
     let (number, you) = (race.number, race.you);
     let richest = race.candidates.iter().map(|one| one.money).max().unwrap_or(1).max(1);
     for (at, one) in race.candidates.iter_mut().enumerate().filter(|(at, _)| Some(*at as u8) != you) {
@@ -1034,7 +1039,7 @@ fn drift(scene: &Scene<'_>, race: &mut Race) {
 }
 
 /// Fills the next days when the player does not want to.
-fn plan(scene: &Scene<'_>, campaign: &mut career::Campaign, regions: usize, home: usize, whole: bool) {
+fn plan(scene: &View<'_>, campaign: &mut career::Campaign, regions: usize, home: usize, whole: bool) {
     let rules = &election_rules().campaign;
     let rest = rules.stops.iter().position(|stop| stop.tired < 0).unwrap_or(0) as u8;
     for ahead in 0..7 {

@@ -16,7 +16,7 @@ use sp_economy::{Area, Around, Companies, Economy, Links, Outside, Sector};
 use sp_elections::{Elections, Order as Consequence, Step};
 use sp_geo::{Field, Geography};
 use sp_government::law::Floor;
-use sp_government::{Act, Governments, Parliament, Refusal, Scene, rules};
+use sp_government::{Act, Governments, Parliament, Refusal, Scene, View, rules};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
@@ -263,6 +263,21 @@ impl World {
             offices.install(&mut today, place, person, BEGAN);
         }
         self.with_governments(|governments, scene| governments.take_office(scene, person, office, place, BEGAN));
+    }
+
+    /// Everything a vote or a government looks at.
+    pub fn view(&self) -> View<'_> {
+        let State { population, people, offices, economy, society, .. } = &self.state;
+        View {
+            geography: &self.geography,
+            population,
+            people,
+            offices,
+            economy,
+            society,
+            seed: self.seed,
+            day: self.today,
+        }
     }
 
     fn with_governments<T>(&mut self, work: impl FnOnce(&mut Governments, &mut Scene<'_>) -> T) -> T {
