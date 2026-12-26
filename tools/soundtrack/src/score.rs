@@ -58,6 +58,10 @@ pub fn up(p: &Part, semis: i32) -> Part {
     p.iter().map(|n| Note { n: n.n + semis as f32, ..*n }).collect()
 }
 
+pub fn vel(p: &Part, g: f32) -> Part {
+    p.iter().map(|n| Note { v: (n.v * g).min(1.0), ..*n }).collect()
+}
+
 /// Shortens every note, for a detached way of playing.
 pub fn stac(p: &Part, k: f64) -> Part {
     p.iter().map(|n| Note { d: n.d * k, ..*n }).collect()

@@ -35,6 +35,16 @@ fn main() -> std::io::Result<()> {
         let lufs = song.lufs;
         return dsp::write_wav(&dir.join(format!("{name}.wav")), &song.solo(inst, bar(from), bar(to), lufs).render().0);
     }
+    if only == ["sketches"] {
+        for (name, song) in tracks::sketches() {
+            let path = dir.join(format!("{name}.wav"));
+            if !path.exists() {
+                dsp::write_wav(&path, &song.render().0)?;
+                println!("{name}");
+            }
+        }
+        return Ok(());
+    }
     if only == ["solos"] {
         for (name, track, inst, from, to, lufs) in tracks::SOLOS {
             let path = dir.join(format!("{name}.wav"));

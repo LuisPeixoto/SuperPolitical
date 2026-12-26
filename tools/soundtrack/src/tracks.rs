@@ -155,6 +155,55 @@ fn grow(b: f64, bars: f64, v: f32) -> Note {
     Note { t: bar(b), d: bar(bars), n: 60.0, v }
 }
 
+/// The entrance of the theme, at 0:33 of the first track, played by different hands over the same quiet floor. For choosing
+/// an instrument before the ten tracks change.
+pub fn sketches() -> Vec<(&'static str, Song)> {
+    let h = turns(&[('c', 0)], 0.0);
+    let theme = voice_at(0.0, 0, 0.8);
+    let low = voice_at(0.0, -12, 0.8);
+    // A plucked melody in octaves, the thumb softer than the finger.
+    let octaves = |v: f32| -> Vec<Part> {
+        let sung: Part = phrase(&theme).iter().map(|n| Note { d: n.d + 2.0, v: n.v * v, ..*n }).collect();
+        vec![sung.clone(), up(&vel(&sung, 0.6), -12)]
+    };
+    // What the hand does while the melody waits.
+    let fill = |v: f32| pattern(&h, 3, 50, 64, 40, "......0...1...2.", 7.0, v);
+    // One finger, eight times in each beat, so that a plucked note can be held.
+    let tremolo: Part = phrase(&theme)
+        .iter()
+        .flat_map(|n| {
+            (0..(n.d * 2.0) as usize).map(|i| {
+                let x = i as f32 / (n.d * 2.0) as f32;
+                Note { t: n.t + i as f64 * 0.5, d: 0.9, n: n.n, v: n.v * (0.55 + 0.25 * (std::f32::consts::PI * x).sin()) * if i == 0 { 1.3 } else { 1.0 } }
+            })
+        })
+        .collect();
+    let thumb = pattern(&h, 3, 50, 62, 38, "b...0...1...2...", 9.0, 0.5);
+    let sing = |inst, level, hall, p: &Part| Stem::new(inst, level, 0.0, hall, vec![p.clone()]);
+    let options: Vec<(&'static str, Vec<Stem>)> = vec![
+        ("1-violao", vec![Stem::new("nylon", -19.5, 0.0, 0.32, [octaves(1.0), vec![fill(0.34)]].concat()).eq(60.0, 0.0)]),
+        ("2-violao-tremolo", vec![Stem::new("nylon", -20.5, 0.08, 0.36, vec![tremolo]).eq(120.0, 0.0), Stem::new("nylon", -24.0, -0.2, 0.32, vec![thumb]).eq(60.0, 0.0)]),
+        ("3-violao-e-piano-de-cauda", vec![Stem::new("nylon", -21.0, -0.2, 0.32, octaves(1.0)).eq(60.0, 0.0), Stem::new("piano", -22.5, 0.15, 0.4, vec![grand(&low)])]),
+        ("4-violao-e-murmurio", vec![Stem::new("nylon", -20.0, 0.0, 0.32, octaves(1.0)).eq(60.0, 0.0), Stem::new("hum", -25.5, 0.0, 0.7, lines(&h, 4, 50, 69, 0.6)).eq(110.0, 3000.0)]),
+        ("5-viola-de-aco", vec![Stem::new("steel", -20.0, 0.0, 0.36, [octaves(0.8), vec![fill(0.3)]].concat()).eq(60.0, 5500.0)]),
+        ("6-piano-de-cauda", vec![sing("piano", -19.5, 0.42, &grand(&low))]),
+        ("7-piano-abafado", vec![sing("felt", -19.5, 0.42, &grand(&low))]),
+        ("8-harpa", vec![Stem::new("harp", -19.5, 0.0, 0.42, [octaves(1.0), vec![fill(0.4)]].concat())]),
+        ("9-trompas", vec![sing("horns", -20.5, 0.6, &low).eq(80.0, 2500.0)]),
+        ("10-murmurio-e-piano", vec![sing("hum", -21.5, 0.6, &theme).eq(120.0, 3500.0), sing("piano", -22.5, 0.42, &grand(&low))]),
+    ];
+    options
+        .into_iter()
+        .map(|(name, mut stems)| {
+            stems.push(Stem::new("heart", -27.0, 0.0, 0.25, vec![heart(0.0, TURN, 0.7)]));
+            stems.push(Stem::new("felt", -26.0, 0.0, 0.5, vec![ground(&h, 26, 0.45)]));
+            stems.push(Stem::new("bass", -26.0, 0.0, 0.12, vec![ground(&h, 28, 0.55)]));
+            let song = Song { tempo: vec![(0.0, 61.0), (bar(6.0), 62.0), (bar(8.0), 56.0)], swing: STRAIGHT, len: bar(TURN), loops: false, hall: (3.4, 3800.0, 1.2), lufs: -18.0, stems };
+            (name, song)
+        })
+        .collect()
+}
+
 /// Main menu. The chain alone in the dark, one voice over it, then everybody, then the voice alone again.
 fn main_theme() -> Song {
     let h = turns(&[('c', 0), ('c', 0), ('s', 0), ('c', 0), ('s', 0), ('c', 0)], 0.0);
