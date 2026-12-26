@@ -1,8 +1,10 @@
 /** The first language of the game. Every other catalogue has exactly these keys. */
 import { economyPtBR } from "./economy.pt-BR.ts";
+import { governmentPtBR } from "./government.pt-BR.ts";
 
 export const ptBR = {
   ...economyPtBR,
+  ...governmentPtBR,
   app: { name: "Superpolitical", loading: "Abrindo o jogo" },
   areas: {
     world: "Mundo",
@@ -474,6 +476,7 @@ export const ptBR = {
       society: "Sociedade",
       nature: "Natureza",
       rates: "Juros",
+      ...governmentPtBR.subjectsOfPower,
     },
     why: "Por que isso aconteceu",
     chain: { one: "{count} passo", other: "cadeia de {count} passos" },

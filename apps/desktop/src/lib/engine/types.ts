@@ -1,3 +1,5 @@
+import type { GovernmentAnswers, GovernmentQuestions } from "./government.ts";
+
 // What the interface asks the engine and what it answers. The other side is crates/sp-session.
 import type { Looks } from "../ui/face.ts";
 
@@ -182,6 +184,16 @@ export interface EventInfo {
   sector: number | null;
   notch: number | null;
   companies: CompanyInfo[];
+  /** Numbers of the rules: a law, a party, a ministry, a kind of work, a crisis and what was chosen in it. */
+  law: number | null;
+  party: number | null;
+  body: number | null;
+  work: number | null;
+  crisis: number | null;
+  choice: number | null;
+  yes: number | null;
+  no: number | null;
+  worked: boolean | null;
 }
 export type Subject =
   | "elections"
@@ -193,7 +205,11 @@ export type Subject =
   | "companies"
   | "society"
   | "nature"
-  | "rates";
+  | "rates"
+  | "laws"
+  | "government"
+  | "works"
+  | "mine";
 
 /** The services and the social indicators of a place. Percentages, except where the name says another thing. */
 export interface SocialInfo {
@@ -554,6 +570,8 @@ export interface Character {
   town: number;
   traits: TraitsInfo;
   mortal: boolean;
+  /** The office to begin with, by its name in the rules. */
+  office?: string | null;
 }
 
 export interface SavedGame {
@@ -643,7 +661,7 @@ export type LayerName =
   | "moves";
 
 type Nothing = Record<string, never>;
-export interface Questions {
+export interface Questions extends GovernmentQuestions {
   contract: Nothing;
   data: Nothing;
   names: { west: number; south: number; east: number; north: number; limit: number };
@@ -691,8 +709,18 @@ export interface Questions {
 export type Asked = keyof Questions;
 /** The questions about one country as a whole. */
 export type CountryQuestion =
-  "economy" | "budget" | "bank" | "trade" | "companies" | "society" | "services" | "safety" | "migration";
-export interface Answers {
+  | "economy"
+  | "budget"
+  | "bank"
+  | "trade"
+  | "companies"
+  | "society"
+  | "services"
+  | "safety"
+  | "migration"
+  | "government"
+  | "works";
+export interface Answers extends GovernmentAnswers {
   contract: number;
   data: WorldInfo;
   /** Name, longitude, latitude, people, municipality and whether it is a capital. */
