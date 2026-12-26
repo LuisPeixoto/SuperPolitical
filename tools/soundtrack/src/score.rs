@@ -313,5 +313,3 @@ impl Clock {
 }
 
 pub const STRAIGHT: [f64; 4] = [0.0, 1.0, 2.0, 3.0];
-/// The way a Brazilian hand leans on the sixteenths.
-pub const SAMBA: [f64; 4] = [0.0, 1.10, 1.96, 2.90];

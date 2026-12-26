@@ -637,6 +637,48 @@ fn drum(kind: &str, n: f32, dur: f32, v: f32, rng: &mut Rng) -> Stereo {
             }
             wide(m, 0.0)
         }
+        // A heart behind a wall.
+        "heart" => {
+            let mut m = secs(0.9);
+            skin(&mut m, 46.0, 0.45, 1.0 * v, 0.5);
+            skin(&mut m, 74.0, 0.3, 0.35 * v, 0.22);
+            burst(&mut m, 150.0, 0.7, 0.4 * v, 0.05, rng);
+            fade_in(&mut m, 0.004);
+            wide(m, 0.0)
+        }
+        // The hand of a clock, in another room.
+        "tick" => {
+            let mut m = secs(0.09);
+            ring(&mut m, 1850.0, 0.20 * v, 0.022, 0.0);
+            ring(&mut m, 3120.0, 0.12 * v, 0.014, 0.0);
+            burst(&mut m, 2600.0, 1.2, 0.7 * v, 0.010, rng);
+            wide(m, 0.0)
+        }
+        // A deep bell: its hum is an octave below, and its third is minor.
+        "bell" => {
+            let mut s = Stereo::new((7.0 * SR) as usize);
+            for (k, (r, a, t)) in [(0.5, 0.5, 6.5), (1.0, 0.6, 5.0), (1.2, 0.45, 3.6), (1.5, 0.25, 2.6), (2.0, 0.55, 2.8), (2.67, 0.22, 1.6), (3.01, 0.18, 1.3), (4.1, 0.12, 0.8)].into_iter().enumerate() {
+                let side = if k % 2 == 0 { 0.6 } else { 0.4 };
+                ring(&mut s.l, f * r * 0.9994, a * v * side, t, 0.0);
+                ring(&mut s.r, f * r * 1.0006, a * v * (1.0 - side), t, 0.0);
+            }
+            fade_in(&mut s.l, 0.003);
+            fade_in(&mut s.r, 0.003);
+            s
+        }
+        // An electric pulse, round and dark.
+        "pulse" => {
+            let mut m = vec![0f32; ((dur + 0.4) * SR) as usize];
+            for k in 1..=16 {
+                let h = k as f32;
+                let a = h.powf(-0.9) / (1.0 + (f * h / (130.0 + 320.0 * v)).powi(2)) * v;
+                ring(&mut m, f * h * 1.0015, a * 0.5, 2.6 / (1.0 + 0.35 * h), 0.0);
+                ring(&mut m, f * h * 0.9985, a * 0.5, 2.6 / (1.0 + 0.35 * h), 0.5);
+            }
+            fade_in(&mut m, 0.008);
+            damp(&mut m, dur, 0.15);
+            wide(m, 0.0)
+        }
         // A cymbal struck once.
         "crash" | "ride" => {
             let long = if kind == "crash" { 4.0 } else { 1.4 };

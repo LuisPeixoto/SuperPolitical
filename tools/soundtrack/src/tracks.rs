@@ -1,5 +1,11 @@
-//! The music. Everything grows from one idea of four notes: the leap of a fifth, D A, and its answer, G A, in the
-//! rhythm 3 + 3 + 2 of Brazilian music. One voice that rises above the others: the orange dot of the symbol.
+//! The music, taken from what the game is about.
+//!
+//! - *The world advances without you*: a low pulse that never stops.
+//! - *Cause before event*: `CHAIN`, a bass of eight notes that goes down, each one pulling the next. Every track has it.
+//! - *One orange dot among hundreds*: `VOICE`, a cello alone against the mass of strings, low brass and choir.
+//! - *Rise, fall and legacy*: the voice leaps and falls back by half a step. A minor sixth, a major sixth, an octave: each
+//!   leap wants more, and the phrase ends lower than it began.
+//! - *The State*: `STATE`, a chorale that belongs to nobody.
 
 use crate::mix::{Song, Stem};
 use crate::score::*;
@@ -10,31 +16,31 @@ pub fn all() -> Vec<(&'static str, Make)> {
     vec![
         ("01-tema-principal", main_theme as Make),
         ("02-um-mundo-que-nao-espera", world),
-        ("03-praca-da-matriz", town),
+        ("03-primeiro-mandato", first_term),
         ("04-gabinete", cabinet),
-        ("05-corpo-a-corpo", campaign),
+        ("05-campanha", campaign),
         ("06-noite-de-apuracao", election),
         ("07-sala-de-crise", crisis),
-        ("08-bastidores", backstage),
+        ("08-dossie", dossier),
         ("09-posse", inauguration),
-        ("10-legado", legacy),
+        ("10-queda-e-legado", legacy),
     ]
 }
 
 const B: f64 = 16.0;
+/// Bars in one turn of the chain.
+const TURN: f64 = 8.0;
 
-/// The theme: eight bars that ask.
-const ASK: &str = "D4:3 A4:3 G4:2 A4:8 | C5:3 A4:3 G4:2 F4:4 G4:4 | G4:3 D5:3 C5:2 D5:6 E5:2 | F5!:3 E5:3 C#5:2 A4:8 |
-    D4:3 A4:3 G4:2 A4:8 | C5:3 E5:3 D5:2 C5:8 | D5:3 C5:3 Bb4:2 A4:3 G4:3 F4:2 | E4:4 C#4:4 D4:8";
-const ASK_CH: &str = "Dm9:16 Bbmaj7:16 Gm9:16 A7:16 Dm9:16 Fmaj7:16 Bbmaj7:8 Gm7:8 A7:8 Dm:8";
-/// Its answer: eight bars that hope, in the relative major.
-const HOPE: &str = "A4:6 C5:2 F5:8 | E5:3 D5:3 C5:2 G4:8 | F4:6 A4:2 D5:8 | C5:3 Bb4:3 A4:2 F4:8 |
-    Bb4:6 D5:2 G5!:8 | F5:3 E5:3 D5:2 E5:8 | F5:3 E5:3 D5:2 C5:3 Bb4:3 A4:2 | D5:8 C#5:8";
-const HOPE_CH: &str = "Fmaj9:16 C/E:16 Dm9:16 Bbmaj9:16 Gm9:16 A7/C#:16 Bbmaj7:8 Gm6:8 A7sus4:8 A7:8";
-/// The theme in the major, for the days when it comes true.
-const JOY: &str = "D4:3 A4:3 G4:2 A4:8 | B4:3 A4:3 G4:2 F#4:4 G4:4 | G4:3 D5:3 C#5:2 D5:6 E5:2 | F#5!:3 E5:3 C#5:2 A4:8 |
-    D4:3 A4:3 G4:2 A4:8 | C#5:3 E5:3 D5:2 C#5:8 | D5:3 C#5:3 B4:2 A4:3 G4:3 F#4:2 | E4:4 C#4:4 D4:8";
-const JOY_CH: &str = "D:16 Gmaj7:16 Em7:16 A7:16 D/F#:16 F#m7:16 Bm7:8 G:8 A7:8 D:8";
+const CHAIN: &str = "Dm:16 Dm/C:16 G/B:16 Bbmaj7:16 Dm/A:16 Gm:16 Ebmaj7:16 A7:16";
+const VOICE: &str = "D4:4 Bb4!:8 A4:4 | F4:12 E4:4 | D4:4 B4!:8 A4:4 | D5:6 C5:2 A4:8 | D4:4 D5!:8 C5:4 | Bb4:12 A4:4 | G4:6 Bb4:6 A4:4 | G4:4 E4:4 C#4:8";
+/// What the others sing over the voice, long and high.
+const ABOVE: &str = "F5:16 | F5:8 E5:8 | D5:16 | D5:8 F5:8 | A5:16 | G5:16 | G5:8 D5:8 | E5:8 C#5:8";
+const STATE_CH: &str = "Bb:16 F/A:16 Gm:16 D/F#:16 Gm:16 Ebmaj7:16 Cm7:16 A7sus4:8 A7:8";
+const STATE: &str = "F4:12 G4:4 | A4:8 F4:8 | G4:12 A4:4 | A4:8 F#4:8 | Bb4:12 C5:4 | D5!:8 Bb4:8 | C5:6 Bb4:6 G4:4 | A4:8 C#5:8";
+
+/// Rhythms. The old 3 + 3 + 2 of the country is still there, but under the floor.
+const LOW: &str = "0..0..0.0..0..0.";
+const DRIVE: &str = "0.00.00.0.00.01.";
 
 fn chords(t: &str, start: f64, semis: i32) -> Vec<Chord> {
     let mut c = prog(t, start);
@@ -45,547 +51,426 @@ fn chords(t: &str, start: f64, semis: i32) -> Vec<Chord> {
     c
 }
 
-fn cat(v: &[Vec<Chord>]) -> Vec<Chord> {
-    v.concat()
+fn bar(b: f64) -> f64 {
+    b * B
 }
 
-/// A bass line: a rhythm over the roots. `x` root, `5` fifth, `8` octave, `n` the step into the next root.
-fn walk(ch: &[Chord], lo: i32, pat: &str, v: f32) -> Part {
-    let pat: Vec<char> = pat.chars().filter(|c| !c.is_whitespace()).collect();
-    let t0 = ch[0].t;
-    let mut out: Part = vec![];
-    for (i, c) in ch.iter().enumerate() {
-        let root = bass_of(c, lo);
-        let next = ch.get(i + 1).map_or(root, |n| bass_of(n, lo));
-        for s in 0..c.d as usize {
-            let t = c.t + s as f64;
-            let n = match pat[(t - t0) as usize % pat.len()] {
-                'x' => root,
-                '5' => {
-                    if c.tones.contains(&((root + 7) % 12)) { if root + 7 > lo + 14 { root - 5 } else { root + 7 } } else { root }
-                }
-                '8' => root + 12,
-                'n' => if next > root { next - 1 } else if next < root { next + 1 } else { root + 12 },
-                _ => continue,
-            };
-            if let Some(l) = out.last_mut() {
-                l.d = (t - l.t).min(l.d);
-            }
-            out.push(Note { t, d: c.d - s as f64, n: n as f32, v });
-        }
+/// One turn of the piece: the chain (`c`) or the State (`s`), some semitones away from home.
+fn turns(plan: &[(char, i32)], start: f64) -> Vec<Chord> {
+    let mut out = vec![];
+    for (i, (k, semis)) in plan.iter().enumerate() {
+        out.extend(chords(if *k == 'c' { CHAIN } else { STATE_CH }, start + bar(TURN) * i as f64, *semis));
     }
     out
 }
 
-fn hits(list: &[(f64, f32, f32)], d: f64) -> Part {
-    list.iter().map(|(t, n, v)| Note { t: *t, d, n: *n, v: *v }).collect()
+fn cut(h: &[Chord], a: f64, b: f64) -> Vec<Chord> {
+    h.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect()
 }
 
 fn note(t: f64, d: f64, n: &str, v: f32) -> Note {
     Note { t, d, n: pitch(n) as f32, v }
 }
 
-// ------------------------------------------------------------------------------------------------------------
+fn hits(list: &[(f64, &str, f32)], d: f64) -> Part {
+    list.iter().map(|(b, n, v)| note(bar(*b), d, n, *v)).collect()
+}
 
-/// Main menu. A guitar alone, a cello that asks, and the whole country answering.
+fn voice_at(b: f64, semis: i32, v: f32) -> Part {
+    up(&mel(VOICE, bar(b), v, B), semis)
+}
+fn above_at(b: f64, semis: i32, v: f32) -> Part {
+    up(&mel(ABOVE, bar(b), v, B), semis)
+}
+fn state_at(b: f64, semis: i32, v: f32) -> Part {
+    up(&mel(STATE, bar(b), v, B), semis)
+}
+
+/// The chain itself, one long note for each link.
+fn ground(ch: &[Chord], lo: i32, v: f32) -> Part {
+    ch.iter().map(|c| Note { t: c.t, d: c.d, n: bass_of(c, lo) as f32, v }).collect()
+}
+
+/// The same bass, repeated with a rhythm: the pulse under the floor.
+fn throb(ch: &[Chord], lo: i32, pat: &str, d: f64, v: f32) -> Part {
+    pattern(ch, 1, lo, lo + 23, lo, &pat.replace('x', "b"), d, v)
+}
+
+/// Low, short bows.
+fn bows(ch: &[Chord], lo: i32, hi: i32, pat: &str, v: f32) -> Part {
+    stac(&pattern(ch, 3, lo, hi, lo, pat, 1.0, v), 0.7)
+}
+
+/// Two beats of a heart, once in each bar.
+fn heart(a: f64, b: f64, v: f32) -> Part {
+    grid(bar(a), bar(b - a), "x..o............", 33.0, v)
+}
+
+/// The day that passes.
+fn clock(a: f64, b: f64, pat: &str, v: f32) -> Part {
+    grid(bar(a), bar(b - a), pat, 60.0, v)
+}
+
+fn grow(b: f64, bars: f64, v: f32) -> Note {
+    Note { t: bar(b), d: bar(bars), n: 60.0, v }
+}
+
+/// Main menu. The chain alone in the dark, one voice over it, then everybody, then the voice alone again.
 fn main_theme() -> Song {
-    let bar = |b: f64| b * B;
-    // 0 intro, 4 ask, 12 ask again, 20 hope, 28 breath, 32 tutti, 40 hope in full, 48 coda, 54 end
-    let intro = "Dm9:16 Bbmaj7:16 Gm9:16 A7sus4:8 A7:8";
-    let coda = "Bbmaj9:16 Gm9:16 Dm9/A:16 A7:16 Dadd9:32";
-    let harm = cat(&[
-        chords(intro, 0.0, 0), chords(ASK_CH, bar(4.0), 0), chords(ASK_CH, bar(12.0), 0), chords(HOPE_CH, bar(20.0), 0),
-        chords("Dm9:16 Bbmaj9:16 Gm9:16 A7sus4:8 A7:8", bar(28.0), 0), chords(ASK_CH, bar(32.0), 0),
-        chords(HOPE_CH, bar(40.0), 0), chords(coda, bar(48.0), 0),
-    ]);
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    let ask = |b: f64, v: f32| mel(ASK, bar(b), v, B);
-    let hope = |b: f64, v: f32| mel(HOPE, bar(b), v, B);
-    let counter = "A4:16 | A4:8 D5:8 | Bb4:16 | C#5:8 E5:8 | F5:16 | E5:8 C5:8 | D5:8 Bb4:8 | A4:16";
-    let counter2 = "C5:16 | C5:8 E5:8 | D5:8 F5:8 | D5:16 | D5:8 Bb4:8 | C#5:16 | D5:8 Bb4:8 | A4:8 G4:8";
-
-    let guitar = pattern(&from(0.0, 32.0), 4, 55, 74, 40, "b..1.2.3 ..2.1.2.", 7.0, 0.62);
-    let guitar2 = pattern(&from(32.0, 48.0), 4, 55, 74, 40, "b.12B.21 b.32B.12", 4.0, 0.55);
-    let guitar3 = pattern(&from(48.0, 53.0), 4, 55, 74, 40, "b..1.2.3 ..2.1.2.", 8.0, 0.55);
-    let last = vec![note(bar(53.0), 16.0, "D2", 0.55), note(bar(53.0) + 0.3, 16.0, "A3", 0.4), note(bar(53.0) + 0.6, 16.0, "F#4", 0.42), note(bar(53.0) + 0.9, 16.0, "E4", 0.35)];
-
-    let motif = "D5:3 A5:3 G5:2 A5:8 | r:16 | D5:3 A5:3 G5:2 A5:8 | r:16";
+    let h = turns(&[('c', 0), ('c', 0), ('s', 0), ('c', 0), ('s', 0), ('c', 0)], 0.0);
+    let end = bar(48.0);
     let piano = join(&[
-        mel(motif, bar(0.0), 0.34, B),
-        pattern(&from(20.0, 28.0), 4, 60, 79, 38, "b...0123 4.3.2.1.", 9.0, 0.44),
-        // The breath: the piano says it alone.
-        mel("D5:3 A5:3 G5:2 A5:8 | C6:3 A5:3 G5:2 F5:4 G5:4 | G5:3 D6:3 C6:2 D6:8 | E6:8 C#6:8", bar(28.0), 0.52, B),
-        pattern(&from(28.0, 32.0), 3, 55, 69, 38, "b...1.2. 0...1.2.", 12.0, 0.34),
-        pattern(&from(32.0, 48.0), 4, 58, 77, 38, "X..x..x. ..x..x..", 3.0, 0.56),
-        mel("D5:3 A5:3 G5:2 A5:8 | r:16 | D5:3 A5:3 G5:2 A5:8 | r:16 | D5:4 A5:4 G5:4 A5:4 | F#6:16", bar(48.0), 0.36, B),
+        ground(&cut(&h, 0.0, 16.0), 26, 0.52), ground(&cut(&h, 0.0, 8.0), 38, 0.34),
+        mel("r:4 D5:4 Bb5:8 | A5:16 | r:4 D5:4 B5:8 | A5:16 | r:16 | r:16 | r:16 | r:16", 0.0, 0.34, B),
+        ground(&cut(&h, 40.0, 48.0), 26, 0.45),
+        mel("D5:4 Bb5:8 A5:4 | F5:12 E5:4 | D5:4 B5:8 A5:4 | A5:16 | D5:4 D6:8 C6:4 | Bb5:12 A5:4 | r:16 | r:16", bar(40.0), 0.38, B),
+        vec![note(end, 32.0, "D1", 0.5), note(end, 32.0, "D2", 0.4), note(end + 2.0, 30.0, "A2", 0.26)],
     ]);
-    let cello = join(&[up(&ask(4.0, 0.80), -12), up(&ask(12.0, 0.78), -12), up(&mel(counter2, bar(20.0), 0.6, B), -12),
-        up(&mel("D4:3 A4:3 G4:2 A4:8 | r:16 | D4:3 A4:3 G4:2 A4:8 | E4:8 C#4:8 | D4:16 | r:16", bar(48.0), 0.72, B), -12)]);
-    let flute = join(&[mel(counter, bar(12.0), 0.55, B), up(&mel(counter2, bar(40.0), 0.7, B), 12)]);
-    let vln = join(&[hope(20.0, 0.72), up(&ask(32.0, 0.86), 12), hope(40.0, 0.92)]);
-    let vln2 = join(&[up(&hope(40.0, 0.9), 12)]);
-    let horns = join(&[up(&mel(counter, bar(32.0), 0.75, B), -12), up(&hope(40.0, 0.72), -12)]);
-    let tpt = ask(32.0, 0.78);
-    let mut pads = vec![];
-    for l in lines(&from(4.0, 20.0), 4, 52, 72, 0.5) { pads.push(l) }
-    for (p, l) in pads.iter_mut().zip(lines(&from(20.0, 28.0), 4, 52, 74, 0.6)) { p.extend(l) }
-    for (p, l) in pads.iter_mut().zip(lines(&from(28.0, 53.0), 4, 53, 74, 0.75)) { p.extend(l) }
-    let bass = join(&[
-        walk(&from(4.0, 12.0), 28, "x.......x.......", 0.55), walk(&from(12.0, 28.0), 28, "x.....x.5.....n.", 0.68),
-        walk(&from(32.0, 48.0), 28, "x..x..8.5..x..n.", 0.8), walk(&from(48.0, 53.0), 28, "x...............", 0.5),
-    ]);
-    let low = walk(&from(28.0, 53.0), 33, "x.......x.......", 0.8);
-    let choir = lines(&from(40.0, 50.0), 4, 57, 79, 0.7);
-    let surdo = join(&[grid(bar(12.0), 8.0 * B, "o.......X.......", 34.0, 0.62), grid(bar(20.0), 8.0 * B, "o...o...X.....o.", 34.0, 0.7),
-        grid(bar(32.0), 16.0 * B, "x..oo...X..o..x.", 34.0, 0.95)]);
-    let shaker = join(&[grid(bar(12.0), 16.0 * B, "xooxooxo xooxooxo", 60.0, 0.6), grid(bar(32.0), 16.0 * B, "XooxooXo XooxooXo", 60.0, 0.9)]);
-    let tamb = join(&[grid(bar(24.0), 4.0 * B, "x..x..x. ..x.x...", 60.0, 0.4), grid(bar(32.0), 16.0 * B, "X.x.XX.x .X.x.XX.", 60.0, 0.7)]);
-    let timp = hits(&[(bar(20.0), 41.0, 0.5), (bar(31.0) + 8.0, 45.0, 0.45), (bar(31.0) + 12.0, 45.0, 0.6), (bar(31.0) + 14.0, 45.0, 0.75), (bar(32.0), 38.0, 1.0),
-        (bar(35.0), 45.0, 0.8), (bar(36.0), 38.0, 0.9), (bar(39.0), 45.0, 0.85), (bar(39.0) + 8.0, 38.0, 0.9), (bar(39.0) + 14.0, 40.0, 0.8),
-        (bar(40.0), 41.0, 1.0), (bar(42.0), 38.0, 0.8), (bar(44.0), 43.0, 0.9), (bar(47.0), 45.0, 0.8), (bar(47.0) + 8.0, 45.0, 0.9), (bar(48.0), 46.0, 0.8)], 8.0);
-    let swells = vec![Note { t: bar(19.0), d: 16.0, n: 60.0, v: 0.5 }, Note { t: bar(31.0), d: 16.0, n: 60.0, v: 0.9 }, Note { t: bar(39.0), d: 16.0, n: 60.0, v: 0.8 }];
-    let crash = hits(&[(bar(32.0), 60.0, 0.8), (bar(40.0), 60.0, 0.9)], 16.0);
-
+    let cello = join(&[voice_at(8.0, -12, 0.85), voice_at(24.0, -12, 0.85), state_at(32.0, -12, 0.8),
+        mel("r:16 | r:16 | r:16 | r:16 | r:16 | r:16 | G3:6 Bb3:6 A3:4 | G3:4 E3:4 C#3:8", bar(40.0), 0.7, B), vec![note(end, 28.0, "D3", 0.6)]]);
+    let violins = join(&[above_at(24.0, 0, 0.8), state_at(32.0, 12, 0.95)]);
+    let tenor = join(&[voice_at(24.0, 0, 0.95)]);
+    let horns = join(&[state_at(16.0, -12, 0.62), voice_at(24.0, -12, 0.85), state_at(32.0, 0, 0.9)]);
+    let pads = lines(&cut(&h, 8.0, 48.0), 4, 48, 67, 0.7);
+    let choir = lines(&cut(&h, 24.0, 40.0), 4, 53, 72, 0.7);
+    let brass = lines(&cut(&h, 32.0, 40.0), 3, 43, 60, 0.75);
+    let low = ground(&cut(&h, 8.0, 48.0), 28, 0.8);
+    let ost = join(&[bows(&cut(&h, 16.0, 24.0), 38, 55, LOW, 0.55), bows(&cut(&h, 24.0, 40.0), 38, 55, DRIVE, 0.8)]);
+    let surdo = join(&[grid(bar(16.0), bar(8.0), "x...............", 33.0, 0.5), grid(bar(24.0), bar(16.0), "X.....x.x.....x.", 33.0, 0.85)]);
+    let timp = hits(&[(23.0, "A2", 0.4), (23.5, "A2", 0.6), (23.75, "A2", 0.8), (24.0, "D2", 1.0), (28.0, "A2", 0.8), (31.0, "A2", 0.8), (31.5, "A2", 0.9), (31.75, "A2", 0.95),
+        (32.0, "Bb2", 1.0), (34.0, "G2", 0.8), (36.0, "G2", 0.9), (39.0, "A2", 0.95), (39.5, "A2", 0.8), (40.0, "D2", 0.9)], 12.0);
     Song {
-        tempo: vec![(0.0, 80.0), (bar(4.0), 84.0), (bar(27.0), 87.0), (bar(28.0), 80.0), (bar(31.0), 80.0), (bar(32.0), 90.0), (bar(47.0), 90.0), (bar(48.0), 82.0), (bar(51.0), 76.0), (bar(53.0), 58.0)],
-        swing: [0.0, 1.03, 2.0, 2.98], len: bar(54.0), loops: false, hall: (2.6, 5200.0, 1.0), lufs: -16.0,
+        tempo: vec![(0.0, 60.0), (bar(16.0), 63.0), (bar(23.0), 63.0), (bar(24.0), 66.0), (bar(38.0), 66.0), (bar(40.0), 58.0), (bar(46.0), 54.0), (end, 48.0)],
+        swing: STRAIGHT, len: bar(50.0), loops: false, hall: (3.4, 3800.0, 1.2), lufs: -17.0,
         stems: vec![
-            Stem::new("nylon", -23.0, -0.25, 0.22, vec![guitar, guitar2, guitar3, last]).eq(75.0, 0.0),
-            Stem::new("piano", -25.0, 0.18, 0.30, vec![piano]).eq(60.0, 0.0),
-            Stem::new("cello", -20.5, 0.08, 0.32, vec![cello]).swell(&[(bar(4.0), 0.7), (bar(8.0), 0.9), (bar(19.0), 1.0), (bar(48.0), 0.85), (bar(52.0), 0.7), (bar(53.0), 0.25)]),
-            Stem::new("flute", -26.5, 0.3, 0.42, vec![flute]).eq(200.0, 0.0),
-            Stem::new("violins", -21.0, -0.35, 0.38, vec![vln]).eq(180.0, 0.0).swell(&[(bar(20.0), 0.6), (bar(27.0), 0.85), (bar(32.0), 1.0)]),
-            Stem::new("violins", -25.0, -0.2, 0.42, vec![vln2]).eq(250.0, 0.0),
-            Stem::new("violas", -25.5, 0.2, 0.42, pads).eq(140.0, 0.0)
-                .swell(&[(bar(4.0), 0.25), (bar(8.0), 0.5), (bar(20.0), 0.75), (bar(27.0), 0.9), (bar(28.0), 0.5), (bar(31.0), 0.6), (bar(32.0), 1.0), (bar(47.0), 1.0), (bar(52.0), 0.5), (bar(53.0), 0.1)]),
-            Stem::new("horns", -23.5, 0.3, 0.5, vec![horns]).eq(90.0, 0.0),
-            Stem::new("trumpets", -26.0, 0.15, 0.48, vec![tpt]).eq(150.0, 0.0),
-            Stem::new("choir", -26.5, 0.0, 0.6, choir).eq(200.0, 0.0).swell(&[(bar(40.0), 0.7), (bar(44.0), 1.0), (bar(48.0), 0.8), (bar(50.0), 0.15)]),
-            Stem::new("bass", -23.5, 0.0, 0.06, vec![bass]),
-            Stem::new("basses", -25.5, 0.25, 0.25, vec![low]).swell(&[(bar(28.0), 0.4), (bar(31.0), 0.6), (bar(32.0), 1.0), (bar(47.0), 1.0), (bar(49.0), 0.6), (bar(53.0), 0.2)]),
-            Stem::new("surdo", -25.0, 0.0, 0.18, vec![surdo]),
-            Stem::new("shaker", -34.0, 0.45, 0.15, vec![shaker]),
-            Stem::new("tamborim", -34.0, -0.5, 0.25, vec![tamb]),
-            Stem::new("timpani", -26.0, 0.1, 0.4, vec![timp]),
-            Stem::new("swell", -30.0, 0.0, 0.3, vec![swells]).eq(400.0, 0.0),
-            Stem::new("crash", -32.0, -0.2, 0.3, vec![crash]).eq(300.0, 0.0),
+            Stem::new("heart", -25.0, 0.0, 0.25, vec![heart(0.0, 24.0, 0.7), heart(40.0, 50.0, 0.6)]),
+            Stem::new("felt", -23.0, 0.0, 0.5, vec![piano]),
+            Stem::new("drone", -31.0, 0.0, 0.4, vec![vec![note(0.0, bar(8.0), "D2", 0.7)]]),
+            Stem::new("cello", -19.5, -0.05, 0.4, vec![cello]).swell(&[(bar(8.0), 0.6), (bar(12.0), 0.85), (bar(24.0), 1.0), (end, 0.8), (bar(49.7), 0.05)]),
+            Stem::new("violins", -23.0, -0.3, 0.5, vec![violins]).eq(200.0, 7000.0),
+            Stem::new("violas", -22.0, 0.15, 0.45, vec![tenor]).eq(150.0, 6000.0),
+            Stem::new("violas", -26.0, 0.1, 0.55, pads).eq(100.0, 3200.0)
+                .swell(&[(bar(8.0), 0.15), (bar(12.0), 0.5), (bar(16.0), 0.6), (bar(23.0), 0.8), (bar(24.0), 1.0), (bar(39.0), 1.0), (bar(41.0), 0.4), (bar(48.0), 0.15)]),
+            Stem::new("horns", -21.5, 0.25, 0.55, vec![horns]).eq(80.0, 0.0),
+            Stem::new("trombones", -24.0, 0.2, 0.45, brass).eq(60.0, 0.0),
+            Stem::new("choir", -26.0, 0.0, 0.7, choir).eq(180.0, 5000.0).swell(&[(bar(24.0), 0.4), (bar(31.0), 0.8), (bar(32.0), 1.0), (bar(40.0), 0.9)]),
+            Stem::new("basses", -23.0, 0.0, 0.3, vec![low]).swell(&[(bar(8.0), 0.4), (bar(16.0), 0.7), (bar(24.0), 1.0), (bar(39.0), 1.0), (bar(41.0), 0.5), (bar(48.0), 0.3)]),
+            Stem::new("spiccato", -25.0, -0.15, 0.3, vec![ost]).eq(60.0, 5000.0),
+            Stem::new("surdo", -24.5, 0.0, 0.3, vec![surdo]),
+            Stem::new("timpani", -24.0, 0.1, 0.45, vec![timp]),
+            Stem::new("swell", -31.0, 0.0, 0.4, vec![vec![grow(22.0, 2.0, 0.8), grow(31.0, 1.0, 1.0)]]).eq(300.0, 7000.0),
         ],
     }
 }
 
-/// The map and the observer. The planet turning, with the theme heard from very far.
+/// The map. Night over the planet; every link of the chain takes two bars, and the days pass.
 fn world() -> Song {
-    let bar = |b: f64| b * B;
-    let a = "Fmaj7#11:32 Em7:32 Dm9:32 Am9:32";
-    let b = "Bbmaj7#11:32 Am7:32 Gm9:32 Asus4:16 A7:16";
-    let harm = cat(&[chords(a, 0.0, 0), chords(a, bar(8.0), 0), chords(b, bar(16.0), 0), chords(a, bar(24.0), 0), chords(b, bar(32.0), 0)]);
-    let len = bar(40.0);
-    let hum = lines(&harm, 4, 55, 74, 0.6);
-    let strings = lines(&harm[4..], 3, 64, 81, 0.5);
-    let marimba = pattern(&harm, 4, 57, 76, 45, "0..1..2. 3..2..1. 0..2..1. 3..1..2.", 3.0, 0.42);
-    let harp = pattern(&harm[8..12], 4, 57, 76, 45, "b.0.1.2.3.4.5.6. 7...6...5...4...", 14.0, 0.45);
-    // The four notes at half speed, passing from one to another.
+    let slow = |s: f64| -> Vec<Chord> {
+        prog("Dm9:32 Dm/C:32 G/B:32 Bbmaj7:32 Dm/A:32 Gm9:32 Ebmaj7:32 A7sus4:16 A7:16", s)
+    };
+    let h = [slow(0.0), slow(bar(16.0))].concat();
+    let len = bar(32.0);
+    let hum = lines(&h, 4, 50, 69, 0.6);
+    let air = lines(&h, 2, 72, 84, 0.45);
     let piano = join(&[
-        mel("r:8 A4:6 E5:6 D5:4 E5:8 | r:8 G4:6 D5:6 C5:4 D5:8 | r:8 D4:6 A4:6 G4:4 A4:8 | C5:6 B4:6 G4:4 E4:16", 0.0, 0.42, 32.0),
-        mel("r:32 | r:24 B5:4 D6:4 | r:32 | r:16 E5:4 G5:4 B5:8", bar(8.0), 0.33, 32.0),
-        mel("r:8 A4:6 E5:6 D5:4 E5:8 | r:8 G4:6 D5:6 C5:4 D5:8 | r:8 D4:6 A4:6 G4:4 A4:8 | C5:6 B4:6 G4:4 E4:16", bar(24.0), 0.42, 32.0),
+        mel("r:8 D4:8 Bb4:16 | A4:32 | r:8 D4:8 B4:16 | A4:32 | r:8 A4:8 F5:16 | D5:32 | r:8 G4:8 D5:16 | r:32", 0.0, 0.42, 32.0),
+        mel("r:32 | r:16 F5:8 E5:8 | r:32 | r:16 C5:8 A4:8 | r:32 | r:16 Bb4:8 A4:8 | r:32 | r:32", bar(16.0), 0.34, 32.0),
+        ground(&h, 26, 0.36),
     ]);
-    let flute = mel("F5:6 E5:6 D5:4 A4:16 | C5:6 B4:6 A4:4 E4:8 G4:8 | Bb4:6 D5:6 A5:4 G5:12 F5:4 | E5:16 C#5:16", bar(16.0), 0.6, 32.0);
-    let cello = join(&[
-        up(&mel("D4:6 A4:6 G4:4 A4:16 | r:32 | D4:6 A4:6 G4:4 A4:12 C5:4 | B4:16 A4:16", bar(8.0), 0.5, 32.0), -12),
-        up(&mel("F4:6 E4:6 D4:4 A3:16 | C4:6 E4:6 G4:4 E4:16 | D4:6 Bb4:6 A4:4 G4:12 F4:4 | E4:16 C#4:16", bar(32.0), 0.65, 32.0), 0),
-    ]);
-    let vib = join(&[pattern(&harm[4..8], 4, 65, 84, 45, "........3....... ....2.......1...", 16.0, 0.4), pattern(&harm[16..], 4, 65, 84, 45, "3.....2.....1... ....2.....3.....", 14.0, 0.42)]);
-    let bass = walk(&harm, 29, "x............... ..........x.....", 0.55);
-    let surdo = grid(bar(8.0), bar(32.0), "x............... ..........o.....", 33.0, 0.5);
-    let shaker = join(&[grid(bar(8.0), bar(8.0), "x.o.o.x.o.o.x.o.", 60.0, 0.4), grid(bar(24.0), bar(16.0), "x.o.o.x.o.o.x.o.", 60.0, 0.5)]);
+    let horn = up(&mel("r:32 | F4:24 E4:8 | r:32 | D4:16 C4:16 | r:32 | Bb4:24 A4:8 | r:32 | r:32", 0.0, 0.5, 32.0), -12);
+    // The voice, twice as slow, as if from orbit.
+    let cello = up(&mel("D4:8 Bb4:16 A4:8 | F4:24 E4:8 | D4:8 B4:16 A4:8 | D5:12 C5:4 A4:16 | D4:8 D5:16 C5:8 | Bb4:24 A4:8 | G4:12 Bb4:12 A4:8 | G4:16 E4:16", bar(16.0), 0.7, 32.0), -12);
     Song {
-        tempo: vec![(0.0, 76.0)], swing: STRAIGHT, len, loops: true, hall: (4.2, 4200.0, 1.25), lufs: -19.0,
+        tempo: vec![(0.0, 66.0)], swing: STRAIGHT, len, loops: true, hall: (4.6, 3200.0, 1.35), lufs: -20.0,
         stems: vec![
-            Stem::new("hum", -24.0, 0.0, 0.7, hum).eq(150.0, 0.0).swell(&[(0.0, 0.8), (bar(8.0), 0.6), (bar(16.0), 0.9), (bar(23.0), 1.0), (bar(26.0), 0.65), (bar(38.0), 1.0), (bar(40.0), 0.8)]),
-            Stem::new("violins", -29.0, 0.0, 0.8, strings).eq(250.0, 7000.0),
-            Stem::new("marimba", -26.0, -0.3, 0.35, vec![marimba]),
-            Stem::new("harp", -26.0, 0.35, 0.5, vec![harp]),
-            Stem::new("felt", -22.0, 0.0, 0.45, vec![piano]).eq(60.0, 0.0),
-            Stem::new("flute", -23.5, 0.2, 0.55, vec![flute]).eq(200.0, 0.0),
-            Stem::new("cello", -22.5, -0.12, 0.5, vec![cello]),
-            Stem::new("vibes", -28.0, 0.4, 0.5, vec![vib]),
-            Stem::new("bass", -25.0, 0.0, 0.1, vec![bass]),
-            Stem::new("surdo", -29.0, 0.0, 0.3, vec![surdo]),
-            Stem::new("shaker", -38.0, -0.4, 0.3, vec![shaker]),
+            Stem::new("hum", -24.0, 0.0, 0.8, hum).eq(110.0, 3500.0).swell(&[(0.0, 0.7), (bar(8.0), 0.9), (bar(16.0), 0.7), (bar(26.0), 1.0), (len, 0.7)]),
+            Stem::new("violins", -33.0, 0.0, 0.9, air).eq(300.0, 5000.0),
+            Stem::new("drone", -27.0, 0.0, 0.4, vec![ground(&h, 33, 0.7)]),
+            Stem::new("felt", -23.0, 0.05, 0.65, vec![piano]),
+            Stem::new("horns", -27.0, 0.3, 0.8, vec![horn]).eq(80.0, 2500.0),
+            Stem::new("cello", -22.0, -0.1, 0.6, vec![cello]),
+            Stem::new("pulse", -25.0, 0.0, 0.12, vec![throb(&h, 26, "x.......x.......", 5.0, 0.5)]),
+            Stem::new("heart", -28.0, 0.0, 0.3, vec![heart(0.0, 32.0, 0.6)]),
+            Stem::new("tick", -42.0, 0.3, 0.5, vec![clock(0.0, 32.0, "x.......o.......", 0.5)]),
         ],
     }
 }
 
-/// The small town and its council: a choro on the bandstand of the square.
-fn town() -> Song {
-    let bar = |b: f64| b * B;
-    let a = "G4:3 D5:3 C5:2 D5:4 B4:2 D5:2 | E5:3 D5:3 B4:2 G#4:2 B4:2 D5:2 E5:2 | C5:3 E5:3 D5:2 C5:2 B4:2 A4:2 C5:2 | F#4:2 A4:2 C5:2 E5:2 D5:6 r:2 |
-        G4:3 D5:3 C5:2 D5:4 G5:4 | E5:2 G5:2 E5:2 C5:2 Eb5:2 C5:2 A4:2 G4:2 | B4:3 D5:3 G5:2 G#4:2 B4:2 D5:2 E5:2 | C#5:2 E5:2 C5:2 F#4:2 G4:6 r:2";
-    let a_ch = "G6:16 E7/G#:16 Am7:16 D7:16 G6:16 C:8 Cm6:8 G/D:8 E7:8 A7:4 D7:4 G6:8";
-    let b = "B4:3 E5:3 F#5:2 G5:6 F#5:2 | F#5:3 D#5:3 B4:2 A4:6 r:2 | C5:3 E5:3 F#5:2 A5:4 G5:2 F#5:2 | E5:3 B4:3 G4:2 B4:6 r:2 |
-        D5:2 E5:2 G#4:2 B4:2 D5:6 C5:2 | C5:2 E5:2 A5:4 Eb5:2 C5:2 A4:4 | B4:3 D5:3 G5:2 E5:2 D5:2 B4:2 G#4:2 | C#5:2 E5:2 G5:4 F#5:2 D5:2 C5:2 A4:2";
-    let b_ch = "Em:16 B7/D#:16 Am6:16 Em:16 E7/G#:16 Am7:8 Cm6:8 G/D:8 E7:8 A7:8 D7:8";
-    let cp = "B4:8 G4:8 | G#4:8 E4:8 | E4:4 A4:4 G4:8 | C5:4 A4:4 F#4:2 G4:2 A4:2 F#4:2 | B4:8 B4:2 A4:2 G4:4 | C5:8 A4:4 Eb4:4 | D4:4 G4:4 E4:4 G#4:4 | G4:4 F#4:4 G4:8";
-    let harm = cat(&[chords("G6:16 A7:8 D7:8", 0.0, 0), chords(a_ch, bar(2.0), 0), chords(a_ch, bar(10.0), 0), chords(b_ch, bar(18.0), 0), chords(a_ch, bar(26.0), 0)]);
-    let clar = join(&[mel(a, bar(2.0), 0.7, B), mel(cp, bar(10.0), 0.5, B), mel(b, bar(18.0), 0.74, B), mel(a, bar(26.0), 0.72, B)]);
-    let flute = join(&[up(&mel(a, bar(10.0), 0.7, B), 12), up(&mel(a, bar(26.0), 0.66, B), 12)]);
-    // The seven-string guitar and its running basses.
-    let bass_a = "G2:4 B2:4 D3:2 B2:2 A2:2 G2:2 | G#2:4 B2:4 E3:2 D3:2 B2:2 G#2:2 | A2:4 C3:4 E3:2 D3:2 C3:2 A2:2 | D3:2 C3:2 B2:2 A2:2 F#2:2 E2:2 D2:4 |
-        G2:4 B2:4 D3:2 G3:2 F3:2 D3:2 | C3:4 E3:4 C3:4 Eb3:4 | D3:4 G2:4 E2:4 G#2:4 | A2:4 D2:4 G2:4 D2:2 F#2:2";
-    let bass_b = "E2:4 B2:4 G2:2 A2:2 B2:4 | D#2:4 F#2:4 B2:2 A2:2 G2:2 F#2:2 | A2:4 C3:4 E3:2 D3:2 C3:2 B2:2 | E2:4 B2:4 E3:2 D3:2 C3:2 B2:2 |
-        G#2:4 B2:4 E3:2 D3:2 B2:2 G#2:2 | A2:4 E3:4 C3:4 Eb3:4 | D3:4 G2:4 E2:2 F#2:2 G#2:4 | A2:4 C#3:4 D3:2 C3:2 B2:2 A2:2";
-    let seven = join(&[mel("G2:4 B2:4 D3:2 E3:2 F#3:2 G3:2 | A2:4 C#3:4 D3:2 C3:2 B2:2 A2:2", 0.0, 0.66, B), mel(bass_a, bar(2.0), 0.62, B), mel(bass_a, bar(10.0), 0.64, B), mel(bass_b, bar(18.0), 0.66, B), mel(bass_a, bar(26.0), 0.68, B),
-        vec![note(bar(34.0), 12.0, "G2", 0.7), note(bar(34.0) + 0.1, 12.0, "D3", 0.5)]]);
-    let comp = pattern(&harm, 3, 55, 69, 40, "..x...x...x.x.x.", 1.6, 0.42);
-    let mut cavaco = pattern(&harm[1..], 4, 62, 77, 40, "x.XX.Xx. XX.X.xX.", 0.9, 0.5);
-    cavaco.extend(["G4", "B4", "D5", "G5"].iter().enumerate().map(|(i, n)| note(bar(34.0) + i as f64 * 0.12, 8.0, n, 0.55)));
-    let mut pand = vec![];
-    for (p, n, v) in [("X.......X.......", 60.0, 0.75), ("..o.o.o.o.o.o.o.", 61.0, 0.6), (".o.x.o.x.o.x.o.x", 61.0, 0.55), ("....x.......X...", 62.0, 0.6)] {
-        pand.push(grid(bar(1.0), bar(33.0), p, n, v));
-    }
-    pand.push(vec![Note { t: bar(34.0), d: 2.0, n: 60.0, v: 0.8 }, Note { t: bar(34.0), d: 2.0, n: 62.0, v: 0.7 }]);
-    let end = vec![note(bar(34.0), 8.0, "G4", 0.6)];
-    let end_f = vec![note(bar(34.0), 8.0, "D6", 0.55)];
+/// A councillor in a small city: a guitar, a piano, a cello. Small means, long wish.
+fn first_term() -> Song {
+    let h = turns(&[('c', 0), ('c', 0), ('s', 0), ('c', 0)], bar(2.0));
+    let guitar = join(&[
+        vec![note(0.0, 16.0, "D2", 0.6), note(4.0, 12.0, "A2", 0.42), note(8.0, 10.0, "F3", 0.42), note(16.0, 16.0, "D2", 0.5), note(20.0, 12.0, "A2", 0.4), note(24.0, 10.0, "E3", 0.4)],
+        pattern(&cut(&h, 2.0, 26.0), 3, 50, 65, 40, "b...0...1.2.1...", 11.0, 0.52),
+        pattern(&cut(&h, 26.0, 34.0), 3, 50, 65, 40, "b.......1...2...", 13.0, 0.44),
+    ]);
+    let piano = join(&[voice_at(2.0, 12, 0.42), ground(&cut(&h, 18.0, 34.0), 26, 0.34), mel("r:16 | r:8 E5:8 | r:16 | r:8 A5:8 | r:16 | r:8 A5:8 | r:16 | r:16", bar(10.0), 0.3, B),
+        mel("D5:4 Bb5:8 A5:4 | F5:12 E5:4 | D5:4 B5:8 A5:4 | r:16 | r:16 | r:16 | r:16 | r:16", bar(26.0), 0.36, B), vec![note(bar(34.0), 30.0, "D2", 0.4), note(bar(34.0) + 1.0, 30.0, "A2", 0.3)]]);
+    let cello = join(&[voice_at(10.0, -12, 0.8), state_at(18.0, -12, 0.75),
+        mel("r:16 | r:16 | r:16 | D4:6 C4:2 A3:8 | D3:4 D4:8 C4:4 | Bb3:12 A3:4 | G3:6 Bb3:6 A3:4 | G3:4 E3:4 C#3:8", bar(26.0), 0.7, B), vec![note(bar(34.0), 26.0, "D3", 0.55)]]);
+    let pads = lines(&cut(&h, 10.0, 34.0), 4, 50, 69, 0.55);
+    let end = bar(34.0);
     Song {
-        tempo: vec![(0.0, 82.0), (bar(1.0), 86.0), (bar(33.0), 86.0), (bar(33.5), 74.0), (bar(34.0), 66.0)], swing: SAMBA, len: bar(35.0), loops: false, hall: (1.3, 5200.0, 0.7), lufs: -17.0,
+        tempo: vec![(0.0, 60.0), (bar(2.0), 64.0), (bar(9.0), 62.0), (bar(10.0), 66.0), (bar(24.0), 68.0), (bar(26.0), 60.0), (bar(33.0), 54.0), (end, 48.0)],
+        swing: STRAIGHT, len: bar(36.0), loops: false, hall: (2.4, 3800.0, 0.95), lufs: -19.0,
         stems: vec![
-            Stem::new("clarinet", -20.5, -0.12, 0.2, vec![clar, end]).eq(120.0, 0.0),
-            Stem::new("flute", -23.0, 0.25, 0.22, vec![flute, end_f]).eq(250.0, 0.0),
-            Stem::new("nylon", -21.5, 0.12, 0.12, vec![seven]).eq(60.0, 0.0),
-            Stem::new("nylon", -27.0, -0.35, 0.14, vec![comp]).eq(120.0, 0.0),
-            Stem::new("cavaco", -28.0, 0.5, 0.14, vec![cavaco]).eq(200.0, 0.0),
-            Stem::new("pandeiro", -27.5, -0.2, 0.12, pand),
+            Stem::new("nylon", -23.0, -0.25, 0.3, vec![guitar]).eq(60.0, 5000.0),
+            Stem::new("felt", -21.5, 0.15, 0.4, vec![piano]),
+            Stem::new("cello", -20.0, 0.0, 0.42, vec![cello]).swell(&[(bar(10.0), 0.7), (bar(18.0), 0.9), (bar(24.0), 1.0), (bar(29.0), 0.8), (end, 0.7), (bar(35.6), 0.05)]),
+            Stem::new("violas", -27.5, 0.1, 0.6, pads).eq(110.0, 3000.0).swell(&[(bar(10.0), 0.1), (bar(14.0), 0.5), (bar(18.0), 0.8), (bar(25.0), 1.0), (bar(27.0), 0.5), (bar(34.0), 0.1)]),
+            Stem::new("basses", -27.0, 0.0, 0.3, vec![ground(&cut(&h, 18.0, 34.0), 28, 0.7)]).swell(&[(bar(18.0), 0.6), (bar(25.0), 1.0), (bar(34.0), 0.4)]),
+            Stem::new("heart", -29.0, 0.0, 0.3, vec![heart(10.0, 34.0, 0.55)]),
         ],
     }
 }
 
-/// The daily work of power: a dry, clever clockwork of plucked strings.
+/// Government at work: who to trust, how many votes, how many days. Nobody raises their voice.
 fn cabinet() -> Song {
-    let bar = |b: f64| b * B;
-    let a = "r:2 D4:2 G4:2 A4:2 Bb4:3 A4:1 G4:4 | r:2 D4:2 G4:2 A4:2 Bb4:3 C5:1 C#5:4 | D5:3 C5:3 Bb4:2 A4:4 G4:4 | F#4:2 A4:2 C5:2 Eb5:2 D5:6 r:2 |
-        r:2 D4:2 G4:2 A4:2 Bb4:3 A4:1 G4:4 | r:2 Eb4:2 G4:2 Bb4:2 Eb5:3 D5:1 C5:4 | A4:2 C5:2 Eb5:2 C5:2 D5:3 Bb4:3 G4:2 | A4:3 F#4:3 D4:2 G4:6 r:2";
-    let a_ch = "Gm6:16 Gm6/E:16 Gm7:8 Cm6:8 D7b9:16 Gm6:16 Cm7/Eb:16 Am7b5:8 Gm/D:8 D7b9:8 Gm6:8";
-    let c_ch = "Ebmaj7#11:16 D7b9:16 Gm9:16 E7:16 Ebmaj7#11:16 D7b9:16 Gm9:16 Am7b5:8 D7b9:8";
-    let intro = "Gm6:16 Gm6/E:16 Gm6:16 D7b9:16";
-    let harm = cat(&[chords(intro, 0.0, 0), chords(a_ch, bar(4.0), 0), chords(a_ch, bar(12.0), 0), chords(HOPE_CH, bar(20.0), 5), chords(c_ch, bar(28.0), 0), chords(a_ch, bar(36.0), 0)]);
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    let pizz = join(&[pattern(&from(0.0, 20.0), 4, 55, 74, 43, "b.1.B.2.b.1.3.2.", 1.5, 0.6), pattern(&from(20.0, 28.0), 4, 57, 76, 43, "0.1.2.3.2.1.3.1.", 1.5, 0.45), pattern(&from(28.0, 44.0), 4, 55, 74, 43, "b.1.B.2.b.1.3.2.", 1.5, 0.6)]);
-    let clar = join(&[stac(&mel(a, bar(4.0), 0.7, B), 0.82), mel("r:16 | r:8 A4:4 C#5:4 | Bb4:8 Eb4:8 | C5:8 A4:8 | r:16 | G4:8 Bb4:8 | C5:8 Bb4:8 | F#4:8 G4:8", bar(12.0), 0.45, B), stac(&mel(a, bar(36.0), 0.74, B), 0.82)]);
-    let bsn = join(&[up(&stac(&mel(a, bar(12.0), 0.72, B), 0.8), -12), up(&stac(&mel(a, bar(36.0), 0.6, B), 0.8), -12)]);
-    let vln = up(&mel(HOPE, bar(20.0), 0.7, B), 5);
-    let pads = lines(&from(20.0, 28.0), 4, 55, 74, 0.6);
-    let vib = join(&[
-        // The motif upside down: the fall instead of the leap.
-        mel("G5:3 D5:3 Eb5:2 D5:8 | C5:3 F#4:3 G4:2 F#4:8 | Bb4:3 F5:3 Eb5:2 D5:4 A4:4 | G#4:6 B4:2 D5:8 | G5:3 D5:3 Eb5:2 D5:8 | C5:3 F#4:3 G4:2 A4:8 | Bb4:3 A5:3 G5:2 F5:4 D5:4 | C5:4 Eb5:4 F#5:8", bar(28.0), 0.55, B),
+    let h = turns(&[('c', 0), ('c', 0), ('s', 0), ('c', 0), ('c', 0)], 0.0);
+    let len = bar(40.0);
+    let ost = join(&[bows(&cut(&h, 0.0, 8.0), 38, 53, "0..0..0.....0...", 0.5), bows(&cut(&h, 8.0, 16.0), 38, 53, "0..0..0.0..0..1.", 0.6), bows(&cut(&h, 16.0, 32.0), 38, 53, "0.00..0.0.00..1.", 0.68), bows(&cut(&h, 32.0, 40.0), 38, 53, "0..0..0.....0...", 0.5)]);
+    let piano = join(&[
+        // Two notes that do not agree, and a silence to see who speaks first.
+        mel("r:6 A3:10 | r:6 E4:2 F4:8 | r:6 B3:10 | r:6 C4:2 A3:8 | r:6 F4:10 | r:6 D4:2 Bb3:8 | r:6 G3:10 | r:6 E4:2 C#4:8", 0.0, 0.42, B),
+        mel("r:16 | r:12 E5:2 F5:2 | r:16 | r:12 A4:2 C5:2 | r:16 | r:12 A4:2 Bb4:2 | r:16 | r:12 C#5:2 E5:2", bar(8.0), 0.36, B),
+        mel("r:6 A3:10 | r:6 E4:2 F4:8 | r:6 B3:10 | r:6 C4:2 A3:8 | r:6 F4:10 | r:6 D4:2 Bb3:8 | r:6 G3:10 | r:6 E4:2 C#4:8", bar(32.0), 0.42, B),
+        ground(&h, 26, 0.42),
     ]);
-    let piano = join(&[pattern(&from(28.0, 36.0), 3, 60, 74, 43, "..x..x.. ..x...x.", 1.2, 0.42), pattern(&from(36.0, 44.0), 3, 60, 76, 43, "....x..x ....x...", 1.0, 0.45)]);
-    let bass = join(&[walk(&from(4.0, 20.0), 31, "x...5...x...5.n.", 0.6), walk(&from(20.0, 28.0), 31, "x.....x.5.....n.", 0.62), walk(&from(28.0, 44.0), 31, "x...5...x...5.n.", 0.66)]);
-    let tick = join(&[grid(0.0, bar(44.0), "x...o...x...o...", 84.0, 0.5), grid(0.0, bar(44.0), "..o...o...o...oo", 79.0, 0.45)]);
-    let rim = join(&[grid(bar(12.0), bar(8.0), "..x..x....x.x...", 60.0, 0.5), grid(bar(28.0), bar(16.0), "..x..x....x.x...", 60.0, 0.55)]);
-    let brush = grid(bar(4.0), bar(40.0), "....x.......x...", 60.0, 0.5);
+    let cello = join(&[up(&mel("r:16 | A4:12 G4:4 | r:16 | F4:12 E4:4 | r:16 | D4:12 C4:4 | Bb3:8 D4:8 | C#4:16", bar(8.0), 0.6, B), -12), voice_at(24.0, -12, 0.75)]);
+    let horns = state_at(16.0, -12, 0.55);
+    let violins = join(&[mel("r:16 | r:16 | r:16 | A5:16 | r:16 | Bb5:16 | r:16 | A5:8 G5:8", bar(16.0), 0.4, B), above_at(24.0, 0, 0.55)]);
+    let pads = lines(&cut(&h, 8.0, 40.0), 4, 48, 65, 0.6);
     Song {
-        tempo: vec![(0.0, 102.0)], swing: [0.0, 1.05, 2.0, 3.0], len: bar(44.0), loops: true, hall: (1.5, 5000.0, 0.75), lufs: -18.5,
+        tempo: vec![(0.0, 80.0)], swing: STRAIGHT, len, loops: true, hall: (2.0, 3400.0, 0.9), lufs: -19.5,
         stems: vec![
-            Stem::new("pizz", -22.0, -0.2, 0.25, vec![pizz]).eq(70.0, 0.0),
-            Stem::new("clarinet", -21.5, 0.15, 0.25, vec![clar]).eq(120.0, 0.0),
-            Stem::new("bassoon", -23.0, 0.3, 0.25, vec![bsn]).eq(60.0, 0.0),
-            Stem::new("violins", -21.5, -0.25, 0.4, vec![vln]).eq(180.0, 0.0),
-            Stem::new("violas", -26.0, 0.2, 0.4, pads).eq(140.0, 0.0),
-            Stem::new("vibes", -23.0, 0.2, 0.35, vec![vib]),
-            Stem::new("piano", -26.5, -0.1, 0.2, vec![piano]).eq(120.0, 0.0),
-            Stem::new("bass", -23.5, 0.0, 0.06, vec![bass]),
-            Stem::new("wood", -33.0, 0.4, 0.2, vec![tick]),
-            Stem::new("rim", -33.0, -0.4, 0.2, vec![rim]),
-            Stem::new("brush", -35.0, 0.0, 0.15, vec![brush]),
+            Stem::new("spiccato", -23.0, -0.15, 0.25, vec![ost]).eq(60.0, 3800.0),
+            Stem::new("felt", -22.5, 0.12, 0.4, vec![piano]),
+            Stem::new("cello", -21.5, 0.0, 0.4, vec![cello]),
+            Stem::new("horns", -24.5, 0.25, 0.5, vec![horns]).eq(80.0, 2500.0),
+            Stem::new("violins", -28.0, -0.3, 0.6, vec![violins]).eq(250.0, 5000.0),
+            Stem::new("violas", -28.0, 0.15, 0.55, pads).eq(110.0, 2800.0).swell(&[(bar(8.0), 0.15), (bar(12.0), 0.6), (bar(24.0), 1.0), (bar(32.0), 0.8), (bar(39.5), 0.05)]),
+            Stem::new("pulse", -23.0, 0.0, 0.08, vec![throb(&h, 26, "x.....x.........", 3.0, 0.6)]),
+            Stem::new("tick", -37.0, 0.35, 0.3, vec![clock(0.0, 40.0, "x...o...x...o...", 0.6)]),
+            Stem::new("heart", -28.0, 0.0, 0.2, vec![heart(8.0, 40.0, 0.6)]),
         ],
     }
 }
 
-/// Campaign: a baião on the back of a truck, from town to town.
+/// Sixty-two days to the vote: conviction, not a party. The country's rhythm, on low drums.
 fn campaign() -> Song {
-    let bar = |b: f64| b * B;
-    let a = "D5:3 A5:3 G5:2 A5:4 F#5:2 G5:2 | A5:3 C6:3 B5:2 A5:6 r:2 | B5:3 A5:3 G5:2 F#5:2 G5:2 A5:4 | F#5:3 E5:3 D5:2 A4:6 r:2 |
-        D5:3 A5:3 G5:2 A5:4 F#5:2 G5:2 | G5:3 E5:3 C5:2 E5:4 G5:4 | B5:2 A5:2 G5:2 D5:2 E5:2 G5:2 A5:2 C#6:2 | D6!:3 A5:3 F#5:2 D5:6 r:2";
-    let a_ch = "D:16 D7:16 G:16 D:16 D:16 C:16 G:8 A7:8 D:16";
-    let b = "B4:6 D5:2 G5:8 | F#5:3 E5:3 D5:2 A4:8 | G4:6 B4:2 E5:8 | D5:3 C5:3 B4:2 G4:8 | C5:6 E5:2 A5!:8 | G5:3 F#5:3 E5:2 F#5:8 | G5:3 F#5:3 E5:2 D5:3 C5:3 B4:2 | E5:8 C#5:8";
-    let b_ch = "Gmaj9:16 D/F#:16 Em9:16 Cmaj7:16 Am9:16 B7/D#:16 Cmaj7:8 Am6:8 A7sus4:8 A7:8";
-    let brk = "D7:32 C:16 G:16";
-    let harm = cat(&[chords("D7:64", 0.0, 0), chords(a_ch, bar(4.0), 0), chords(a_ch, bar(12.0), 0), chords(b_ch, bar(20.0), 0), chords(brk, bar(28.0), 0), chords(a_ch, bar(32.0), 0), chords(b_ch, bar(40.0), 0), chords(a_ch, bar(48.0), 0)]);
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    let acc = join(&[mel(a, bar(4.0), 0.72, B), mel(a, bar(12.0), 0.74, B), mel("D5:3 A5:3 G5:2 A5:8 | D5:3 A5:3 G5:2 A5:8 | E5:3 G5:3 C6:2 G5:8 | D5:3 G5:3 B5:2 A5:4 C#5:4", bar(28.0), 0.7, B), mel(a, bar(32.0), 0.78, B), mel(a, bar(48.0), 0.8, B)]);
-    // The bellows open and close on the off-beat.
-    let mut pump: Vec<Part> = vec![vec![]; 3];
-    for (c, v) in harm.iter().zip(voice(&harm, 3, 57, 71)) {
-        for s in 0..c.d as usize {
-            if matches!(s % 16, 2 | 6 | 10 | 14) {
-                for (k, n) in v.iter().enumerate() {
-                    pump[k].push(Note { t: c.t + s as f64, d: 1.3, n: *n as f32, v: 0.55 });
-                }
-            }
-        }
-    }
-    let tpt = join(&[mel("r:16 | r:8 A4:2 A4:2 C5:4 | r:16 | r:8 F#4:2 A4:2 D5:4 | r:16 | r:8 E4:2 G4:2 C5:4 | r:16 | A4:3 F#4:3 A4:2 D5:6 r:2", bar(12.0), 0.7, B), mel(b, bar(20.0), 0.66, B), mel(b, bar(40.0), 0.75, B), up(&mel(a, bar(48.0), 0.66, B), -12)]);
-    let tbn = join(&[up(&mel(b, bar(40.0), 0.7, B), -12), walk(&from(48.0, 56.0), 41, "x..x..x.........", 0.7).iter().map(|n| Note { d: n.d.min(2.0), ..*n }).collect(), walk(&from(20.0, 28.0), 41, "x.......5.......", 0.55)]);
-    let vln = join(&[up(&mel(b, bar(20.0), 0.6, B), 12), up(&mel(b, bar(40.0), 0.7, B), 12)]);
-    let viola = pattern(&from(4.0, 56.0), 4, 55, 74, 45, "b.12.312 b.12.321", 1.8, 0.55);
-    let bass = join(&[walk(&from(0.0, 20.0), 33, "x..x..5.x..x..5.", 0.74), walk(&from(20.0, 28.0), 33, "x..x..5.x..x..n.", 0.76), walk(&from(28.0, 56.0), 33, "x..x..5.x..x..n.", 0.78)]);
-    let zab = join(&[grid(0.0, bar(56.0), "X..x..o.X..x....", 36.0, 0.9), grid(0.0, bar(56.0), "....x..x....x.xo", 37.0, 0.6)]);
-    let tri = join(&[grid(0.0, bar(56.0), "x.xxx.xxx.xxx.xx", 80.0, 0.6), grid(0.0, bar(56.0), "..X...X...X...X.", 81.0, 0.8)]);
-    let agogo = join(&[grid(bar(12.0), bar(44.0), "x..x....x..x....", 79.0, 0.55), grid(bar(12.0), bar(44.0), "......x.......x.", 74.0, 0.6)]);
-    let clap = join(&[grid(bar(28.0), bar(4.0), "x..x..x.........", 60.0, 0.8), grid(bar(48.0), bar(8.0), "x..x..x.........", 60.0, 0.7)]);
-    let snare = join(&[grid(bar(20.0), bar(8.0), "o.oxo.oxo.oxoxox", 60.0, 0.5), grid(bar(40.0), bar(16.0), "o.oxo.oxo.oxoxox", 60.0, 0.6)]);
-    let crash = hits(&[(bar(20.0), 60.0, 0.6), (bar(32.0), 60.0, 0.7), (bar(40.0), 60.0, 0.7), (bar(48.0), 60.0, 0.8)], 8.0);
+    let h = turns(&[('c', 0), ('c', 0), ('s', 0), ('c', 0), ('c', 0), ('s', 0)], 0.0);
+    let len = bar(48.0);
+    let ost = join(&[bows(&cut(&h, 0.0, 8.0), 38, 55, LOW, 0.6), bows(&cut(&h, 8.0, 24.0), 38, 55, DRIVE, 0.75), bows(&cut(&h, 24.0, 32.0), 38, 55, LOW, 0.5), bows(&cut(&h, 32.0, 48.0), 38, 55, DRIVE, 0.9)]);
+    let high = join(&[bows(&cut(&h, 16.0, 24.0), 57, 72, "..1..2..1..2..1.", 0.5), bows(&cut(&h, 32.0, 48.0), 57, 72, "0.1.2.1.0.1.2.1.", 0.6)]);
+    let horns = join(&[voice_at(8.0, -12, 0.72), voice_at(32.0, -12, 0.92), state_at(40.0, 0, 0.95)]);
+    let violins = join(&[state_at(16.0, 0, 0.75), above_at(32.0, 0, 0.85), state_at(40.0, 12, 0.95)]);
+    let cello = join(&[state_at(16.0, -12, 0.7), voice_at(24.0, -12, 0.8), voice_at(32.0, 0, 0.85)]);
+    let brass = lines(&cut(&h, 40.0, 48.0), 3, 43, 60, 0.8);
+    let pads = lines(&h, 4, 48, 67, 0.65);
+    let choir = lines(&cut(&h, 40.0, 48.0), 4, 53, 72, 0.75);
+    let surdo = join(&[grid(0.0, bar(8.0), "x.....x.X.....x.", 33.0, 0.7), grid(bar(8.0), bar(16.0), "x..x..x.X..x..x.", 33.0, 0.8), grid(bar(24.0), bar(8.0), "x...............", 33.0, 0.6), grid(bar(32.0), bar(16.0), "X..x..x.X..x..x.", 33.0, 0.95)]);
+    let taiko = join(&[grid(bar(16.0), bar(8.0), "X.....x...x.....", 38.0, 0.65), grid(bar(30.0), bar(2.0), "x...x...x.x.xxxx", 38.0, 0.6), grid(bar(32.0), bar(16.0), "X..x..x...x.x...", 38.0, 0.9)]);
+    let snare = grid(bar(32.0), bar(16.0), "o..o..o.o..o.oo.", 60.0, 0.5);
+    let timp = hits(&[(15.5, "A2", 0.6), (15.75, "A2", 0.7), (16.0, "Bb2", 0.8), (23.0, "A2", 0.7), (31.5, "A2", 0.7), (31.75, "A2", 0.9), (32.0, "D2", 1.0), (36.0, "A2", 0.8), (39.0, "A2", 0.9), (40.0, "Bb2", 1.0), (42.0, "G2", 0.8), (44.0, "G2", 0.9), (47.0, "A2", 0.9), (47.5, "A2", 1.0)], 10.0);
     Song {
-        tempo: vec![(0.0, 116.0)], swing: [0.0, 1.06, 2.0, 2.96], len: bar(56.0), loops: true, hall: (1.2, 5600.0, 0.7), lufs: -16.5,
+        tempo: vec![(0.0, 96.0)], swing: STRAIGHT, len, loops: true, hall: (2.2, 4000.0, 1.0), lufs: -17.0,
         stems: vec![
-            Stem::new("accordion", -20.0, -0.08, 0.16, vec![acc]).eq(150.0, 0.0),
-            Stem::new("accordion", -29.0, -0.3, 0.14, pump).eq(200.0, 0.0),
-            Stem::new("trumpets", -23.5, 0.25, 0.28, vec![tpt]).eq(150.0, 0.0),
-            Stem::new("trombones", -25.0, 0.4, 0.28, vec![tbn]).eq(80.0, 0.0),
-            Stem::new("violins", -25.0, -0.4, 0.35, vec![vln]).eq(250.0, 0.0).swell(&[(bar(20.0), 0.7), (bar(27.0), 0.9), (bar(40.0), 1.0)]),
-            Stem::new("steel", -26.5, 0.45, 0.14, vec![viola]).eq(110.0, 0.0),
-            Stem::new("bass", -22.5, 0.0, 0.04, vec![bass]),
-            Stem::new("zabumba", -22.0, 0.0, 0.1, vec![zab]),
-            Stem::new("triangle", -35.0, 0.35, 0.1, vec![tri]),
-            Stem::new("agogo", -34.0, -0.45, 0.16, vec![agogo]),
-            Stem::new("clap", -29.0, 0.0, 0.22, vec![clap]),
-            Stem::new("snare", -32.0, 0.12, 0.18, vec![snare]),
-            Stem::new("crash", -33.0, -0.2, 0.2, vec![crash]).eq(400.0, 0.0),
-        ],
-    }
-}
-
-/// The count. Every bar another ballot box, every turn a step higher.
-fn election() -> Song {
-    let bar = |b: f64| b * B;
-    let turn = "Dm:16 Dm/F:16 Gm:16 A7:16 Bbmaj7:16 C/Bb:16 Asus4:16 A7:16";
-    let turn2 = "Dm9:16 F:16 Gm9:16 Bbmaj7:16 Em7b5:16 A7/C#:16 Dm:8 C:8 B7sus4:8 B7:8";
-    let ask_up = chords(ASK_CH, bar(32.0), 2);
-    let tail = "Cmaj7:16 Am9:16 Em/B:16 B7:16 Gm6/Bb:16 Asus4:16 A7:16 A7b9:16";
-    let harm = cat(&[chords(turn, 0.0, 0), chords(turn, bar(8.0), 0), chords(turn2, bar(16.0), 0), chords(turn2, bar(24.0), 0), ask_up, chords(tail, bar(40.0), 0)]);
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    let spic = |v: Vec<Chord>, p: &str, vel: f32| stac(&pattern(&v, 3, 50, 65, 38, p, 1.0, vel), 0.62);
-    let ost = join(&[spic(from(0.0, 16.0), "0.00.10.0.00.120", 0.6), spic(from(16.0, 32.0), "0010012001001210", 0.7), spic(from(32.0, 40.0), "0010012001001210", 0.82), spic(from(40.0, 48.0), "0.00.10.0.00.120", 0.6)]);
-    let ost2 = join(&[stac(&pattern(&from(8.0, 40.0), 3, 62, 77, 38, "..1..2..1..2..1.", 1.0, 0.6), 0.7)]);
-    let piano = join(&[pattern(&from(0.0, 16.0), 3, 62, 77, 38, "b.......2...1...", 7.0, 0.45), pattern(&from(16.0, 32.0), 3, 62, 79, 38, "b.....2...1...2.", 5.0, 0.52), pattern(&from(40.0, 48.0), 3, 62, 77, 38, "b.......2...1...", 7.0, 0.42)]);
-    let horns = join(&[
-        up(&mel("D4:6 A4:6 G4:4 | A4:16 | r:16 | r:16 | D4:6 A4:6 G4:4 | C5:12 Bb4:4 | A4:16 | r:16", bar(8.0), 0.6, B), -12),
-        up(&mel("D4:6 A4:6 G4:4 | A4:8 C5:8 | Bb4:6 D5:6 C5:4 | D5:16 | E4:6 Bb4:6 A4:4 | G4:8 E4:8 | F4:8 G4:8 | F#4:8 D#4:8", bar(24.0), 0.75, B), -12),
-        up(&mel("A4:16 | A4:8 D5:8 | Bb4:16 | C#5:8 E5:8 | F5:16 | E5:8 C5:8 | D5:8 Bb4:8 | A4:16", bar(32.0), 0.8, B), -10),
-    ]);
-    let vln = join(&[mel("r:16 | r:16 | r:16 | r:8 F5:8 | E5:16 | G5:16 | F5:8 E5:8 | F#5:8 D#5:8", bar(16.0), 0.55, B), mel("A5:16 | C6:16 | Bb5:16 | A5:8 F5:8 | G5:16 | E5:8 A5:8 | A5:8 G5:8 | A5:8 B5:8", bar(24.0), 0.72, B), up(&mel(ASK, bar(32.0), 0.92, B), 14), mel("B5:16 | A5:8 G5:8 | G5:16 | F#5:16 | r:16 | r:16 | r:16 | r:16", bar(40.0), 0.6, B)]);
-    let tpt = up(&mel(ASK, bar(32.0), 0.8, B), 2);
-    let pads: Vec<Part> = lines(&harm, 4, 52, 72, 0.7);
-    let low = walk(&harm, 28, "x...............", 0.8);
-    let pulse = join(&[walk(&from(0.0, 16.0), 33, "x.x.x.x.x.x.x.x.", 0.6), walk(&from(16.0, 40.0), 33, "x.x.x.x.x.x.x.x.", 0.75), walk(&from(40.0, 48.0), 33, "x.......x.......", 0.55)]);
-    let tick = join(&[grid(0.0, bar(48.0), "X...o...x...o...", 91.0, 0.6), grid(bar(8.0), bar(32.0), "..o...o...o...o.", 96.0, 0.4)]);
-    let taiko = join(&[grid(bar(8.0), bar(8.0), "x...............", 36.0, 0.7), grid(bar(16.0), bar(16.0), "X.....x...x.....", 36.0, 0.75), grid(bar(32.0), bar(8.0), "X..x..x.X..x..xx", 36.0, 0.95), grid(bar(40.0), bar(8.0), "x...............", 36.0, 0.6)]);
-    let snare = join(&[grid(bar(24.0), bar(8.0), "o.ooo.ooo.ooo.oo", 60.0, 0.5), grid(bar(32.0), bar(8.0), "o.oox.ooo.oox.ox", 60.0, 0.7)]);
-    let roll = vec![Note { t: bar(31.0), d: 16.0, n: 60.0, v: 0.8 }];
-    let swells = vec![Note { t: bar(15.0), d: 16.0, n: 60.0, v: 0.5 }, Note { t: bar(23.0), d: 16.0, n: 60.0, v: 0.6 }, Note { t: bar(31.0), d: 16.0, n: 60.0, v: 1.0 }];
-    let crash = hits(&[(bar(32.0), 60.0, 0.9), (bar(40.0), 60.0, 0.7)], 8.0);
-    Song {
-        tempo: vec![(0.0, 124.0)], swing: STRAIGHT, len: bar(48.0), loops: true, hall: (2.2, 5200.0, 0.95), lufs: -16.5,
-        stems: vec![
-            Stem::new("spiccato", -21.0, -0.15, 0.3, vec![ost]).eq(100.0, 0.0).swell(&[(0.0, 0.55), (bar(16.0), 0.75), (bar(32.0), 1.0), (bar(40.0), 0.8), (bar(48.0), 0.55)]),
-            Stem::new("spiccato", -26.0, 0.4, 0.35, vec![ost2]).eq(200.0, 0.0),
-            Stem::new("piano", -24.0, 0.1, 0.3, vec![piano]).eq(50.0, 0.0),
-            Stem::new("horns", -22.0, 0.3, 0.45, vec![horns]).eq(90.0, 0.0),
-            Stem::new("violins", -21.5, -0.3, 0.42, vec![vln]).eq(220.0, 0.0),
-            Stem::new("trumpets", -24.0, 0.12, 0.42, vec![tpt]).eq(150.0, 0.0),
-            Stem::new("violas", -27.0, 0.0, 0.5, pads).eq(140.0, 0.0).swell(&[(0.0, 0.5), (bar(16.0), 0.6), (bar(32.0), 1.0), (bar(40.0), 0.9), (bar(48.0), 0.5)]),
-            Stem::new("basses", -25.5, 0.1, 0.25, vec![low]).swell(&[(0.0, 0.6), (bar(32.0), 1.0), (bar(40.0), 0.8), (bar(48.0), 0.6)]),
-            Stem::new("bass", -24.0, 0.0, 0.05, vec![pulse]),
-            Stem::new("wood", -34.0, 0.35, 0.3, vec![tick]),
+            Stem::new("spiccato", -21.5, -0.15, 0.25, vec![ost]).eq(60.0, 5000.0),
+            Stem::new("spiccato", -28.0, 0.35, 0.35, vec![high]).eq(180.0, 5500.0),
+            Stem::new("horns", -20.5, 0.25, 0.5, vec![horns]).eq(80.0, 0.0),
+            Stem::new("violins", -22.0, -0.3, 0.45, vec![violins]).eq(180.0, 7000.0),
+            Stem::new("cello", -21.5, 0.0, 0.38, vec![cello]),
+            Stem::new("trombones", -24.0, 0.2, 0.4, brass).eq(60.0, 0.0),
+            Stem::new("choir", -26.0, 0.0, 0.65, choir).eq(180.0, 5000.0),
+            Stem::new("violas", -27.0, 0.1, 0.5, pads).eq(110.0, 3500.0).swell(&[(0.0, 0.4), (bar(8.0), 0.6), (bar(23.0), 0.9), (bar(25.0), 0.5), (bar(32.0), 1.0), (bar(47.0), 1.0), (len, 0.5)]),
+            Stem::new("basses", -24.0, 0.0, 0.25, vec![ground(&h, 28, 0.8)]).swell(&[(0.0, 0.6), (bar(16.0), 0.9), (bar(25.0), 0.5), (bar(32.0), 1.0), (len, 0.8)]),
+            Stem::new("surdo", -22.0, 0.0, 0.2, vec![surdo]),
             Stem::new("taiko", -24.0, 0.0, 0.3, vec![taiko]),
-            Stem::new("snare", -31.0, -0.1, 0.25, vec![snare, roll]),
-            Stem::new("swell", -31.0, 0.0, 0.3, vec![swells]).eq(400.0, 0.0),
-            Stem::new("crash", -32.0, 0.2, 0.3, vec![crash]).eq(300.0, 0.0),
+            Stem::new("snare", -34.0, -0.1, 0.35, vec![snare]).eq(150.0, 4500.0),
+            Stem::new("timpani", -25.0, 0.1, 0.4, vec![timp]),
+            Stem::new("swell", -32.0, 0.0, 0.4, vec![vec![grow(15.0, 1.0, 0.6), grow(30.0, 2.0, 1.0), grow(39.0, 1.0, 0.8)]]).eq(300.0, 7000.0),
         ],
     }
 }
 
-/// Crisis and war: the same four notes, with the fifth broken into a tritone.
-fn crisis() -> Song {
-    let bar = |b: f64| b * B;
-    let a = "Cm:32 Db/C:32 Cm:32 Bdim7/C:32";
-    let c = "Fm:16 Db:16 Abm:16 G7b9:16 Cm/Eb:16 Dbmaj7:16 Dm7b5:16 G7b9:16";
-    let harm = cat(&[chords(a, 0.0, 0), chords(a, bar(8.0), 0), chords(c, bar(16.0), 0), chords(c, bar(24.0), 0), chords(a, bar(32.0), 0)]);
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    let drone = vec![vec![note(0.0, bar(16.0), "C2", 0.8), note(bar(16.0), 63.5, "F1", 0.7), note(bar(20.0), 63.5, "Eb2", 0.7), note(bar(24.0), 63.5, "F1", 0.8), note(bar(28.0), 63.5, "Eb2", 0.8), note(bar(32.0), bar(8.0), "C2", 0.8)], vec![note(0.0, bar(16.0), "G2", 0.6), note(bar(32.0), bar(8.0), "G2", 0.6)]];
-    let cello = join(&[
-        // C G F G becomes C F# F F#.
-        up(&mel("r:32 | C4:6 F#4:6 F4:4 F#4:16 | r:32 | C4:6 F#4:6 F4:4 Ab4:12 G4:4", 0.0, 0.6, 32.0), -12),
-        up(&mel("C4:6 G4:6 F4:4 G4:12 Ab4:4 | Db5:6 C5:6 Ab4:4 F4:16 | C4:6 G4:6 F4:4 Eb5:12 D5:4 | D5:6 B4:6 Ab4:4 F4:16", bar(8.0), 0.72, 32.0), -12),
+/// The count. A clock, a pulse, and a chain that climbs each time it comes back. It never says who won.
+fn election() -> Song {
+    let h = turns(&[('c', 0), ('c', 0), ('s', 0), ('c', 2), ('s', 2)], 0.0);
+    let h = [h, prog("Dm/A:16 Gm/A:16 Dm/A:16 A7b9:16 Dm/A:16 Gm/A:16 A7sus4:16 A7b9:16", bar(40.0))].concat();
+    let len = bar(48.0);
+    let ost = join(&[bows(&cut(&h, 0.0, 8.0), 38, 55, "0...0...0...0...", 0.45), bows(&cut(&h, 8.0, 16.0), 38, 55, "0.0.0.0.0.0.0.1.", 0.55), bows(&cut(&h, 16.0, 24.0), 38, 55, "0.00.01.0.00.01.", 0.68), bows(&cut(&h, 24.0, 40.0), 38, 55, "0001000100010012", 0.85), bows(&cut(&h, 40.0, 48.0), 38, 55, "0...0...0...0...", 0.5)]);
+    let piano = join(&[
+        mel("r:8 D5:2 r:6 | r:8 E5:2 r:6 | r:8 D5:2 r:6 | r:8 F5:2 r:6 | r:8 F5:2 r:6 | r:8 D5:2 r:6 | r:8 Bb4:2 r:6 | r:8 C#5:2 r:6", 0.0, 0.4, B),
+        mel("r:8 D5:2 r:2 A5:4 | r:8 E5:2 r:2 F5:4 | r:8 D5:2 r:2 B5:4 | r:8 F5:2 r:2 A5:4 | r:8 F5:2 r:2 D6:4 | r:8 D5:2 r:2 Bb5:4 | r:8 Bb4:2 r:2 G5:4 | r:8 C#5:2 r:2 E5:4", bar(8.0), 0.42, B),
+        mel("r:8 D5:2 r:6 | r:16 | r:8 D5:2 r:6 | r:16 | r:8 D5:2 r:6 | r:16 | r:8 D5:2 r:6 | r:16", bar(40.0), 0.4, B),
+        ground(&h, 26, 0.5),
     ]);
-    let ost = join(&[stac(&pattern(&from(8.0, 16.0), 3, 48, 63, 36, "0..0..0. 0.0.1...", 1.0, 0.6), 0.6), stac(&pattern(&from(16.0, 32.0), 3, 48, 63, 36, "0.00.01. 0.00.021", 1.0, 0.75), 0.6), stac(&pattern(&from(32.0, 40.0), 3, 48, 63, 36, "0..0..0. ........", 1.0, 0.55), 0.6)]);
-    let tbn = join(&[mel("F2:12 r:4 | Db3:12 r:4 | Ab2:12 r:4 | G2:12 r:4 | Eb3:12 r:4 | Db3:12 r:4 | D3:12 r:4 | G2:8 B2:8", bar(16.0), 0.7, B), mel("F2:12 r:4 | Db3:12 r:4 | Ab2:12 r:4 | G2:12 r:4 | Eb3:12 r:4 | Db3:12 r:4 | D3:12 r:4 | G2:8 B2:8", bar(24.0), 0.85, B), mel("C2:14 r:2 | r:16 | Db3:6 C3:6 r:4 | r:16", bar(32.0), 0.7, B)]);
-    let tbn2 = join(&[mel("C3:12 r:4 | F3:12 r:4 | Eb3:12 r:4 | F3:12 r:4 | G3:12 r:4 | F3:12 r:4 | Ab3:12 r:4 | F3:16", bar(16.0), 0.65, B), mel("C3:12 r:4 | F3:12 r:4 | Eb3:12 r:4 | F3:12 r:4 | G3:12 r:4 | F3:12 r:4 | Ab3:12 r:4 | F3:16", bar(24.0), 0.8, B)]);
-    let horns = mel("C4:3 G4:3 F4:2 G4:8 | Ab4:3 G4:3 F4:2 Db4:8 | Eb4:3 B4:3 Ab4:2 B4:8 | D5:3 B4:3 Ab4:2 F4:8 | C4:3 G4:3 F4:2 G4:8 | C5:3 Ab4:3 F4:2 Ab4:8 | D5:3 C5:3 Ab4:2 F4:8 | D5:8 B4:8", bar(24.0), 0.85, B);
-    let vln = join(&[mel("r:32 | Ab5:32 | G5:32 | F#5:32", 0.0, 0.35, 32.0), mel("G5:32 | Ab5:32 | G5:16 Eb5:16 | D5:32", bar(8.0), 0.45, 32.0),
-        mel("C6:16 | Ab5:16 | B5:16 | Ab5:16 | G5:16 | F5:16 | Ab5:16 | F5:8 D5:8", bar(16.0), 0.65, B), up(&mel("C4:3 G4:3 F4:2 G4:8 | Ab4:3 G4:3 F4:2 Db4:8 | Eb4:3 B4:3 Ab4:2 B4:8 | D5:3 B4:3 Ab4:2 F4:8 | C4:3 G4:3 F4:2 G4:8 | C5:3 Ab4:3 F4:2 Ab4:8 | D5:3 C5:3 Ab4:2 F4:8 | D5:8 B4:8", bar(24.0), 0.85, B), 12), mel("G5:32 | Ab5:32 | G5:32 | F#5:32", bar(32.0), 0.35, 32.0)]);
-    let pads = lines(&harm, 4, 48, 68, 0.6);
-    let piano = hits(&[(0.0, 24.0, 0.7), (bar(4.0), 24.0, 0.7), (bar(8.0), 24.0, 0.8), (bar(12.0), 24.0, 0.8), (bar(32.0), 24.0, 0.9), (bar(36.0), 24.0, 0.7)], 30.0);
-    let far = join(&[mel("r:16 C5:3 F#5:3 F5:2 F#5:8 | r:32 | r:16 C5:3 F#5:3 F5:2 F#5:8 | r:32", 0.0, 0.3, 32.0), mel("r:32 | r:16 C5:3 F#5:3 F5:2 F#5:8 | r:32 | r:16 B4:3 F5:3 D5:2 Ab4:8", bar(32.0), 0.32, 32.0)]);
-    let taiko = join(&[grid(bar(4.0), bar(4.0), "X...............", 33.0, 0.6), grid(bar(8.0), bar(8.0), "X..x............ x..x......x.x...", 33.0, 0.7), grid(bar(16.0), bar(8.0), "X..x..x...X.x... ", 33.0, 0.85), grid(bar(24.0), bar(8.0), "X..x..xxX..x.xxx", 33.0, 1.0), grid(bar(32.0), bar(8.0), "X..x............ ................", 33.0, 0.7)]);
-    let high = join(&[grid(bar(16.0), bar(16.0), "....x..x......xx", 45.0, 0.6), grid(bar(24.0), bar(8.0), "..o...o.o.o.o...", 45.0, 0.6)]);
-    let snare = grid(bar(24.0), bar(8.0), "x.oox.oox.ooxoxo", 60.0, 0.6);
-    let swells = [(7.0, 0.6), (15.0, 0.8), (23.0, 0.9), (31.0, 1.0)].iter().map(|(b, v)| Note { t: bar(*b), d: 16.0, n: 60.0, v: *v }).collect();
-    let crash = hits(&[(bar(16.0), 60.0, 0.7), (bar(24.0), 60.0, 0.9), (bar(32.0), 60.0, 0.9)], 8.0);
+    let cello = join(&[voice_at(8.0, -12, 0.65), state_at(16.0, -12, 0.7), voice_at(24.0, 2, 0.85), mel("D3:4 Bb3:8 A3:4 | r:16 | r:16 | r:16 | D3:4 Bb3:8 A3:4 | r:16 | r:16 | r:16", bar(40.0), 0.6, B)]);
+    let horns = join(&[state_at(16.0, -12, 0.6), voice_at(24.0, -10, 0.85), state_at(32.0, 2, 0.95)]);
+    let violins = join(&[mel("A5:16 | A5:16 | G5:16 | A5:16 | A5:16 | Bb5:16 | Bb5:16 | A5:16", bar(16.0), 0.5, B), above_at(24.0, 2, 0.85), state_at(32.0, 14, 0.95), mel("A5:16 | Bb5:16 | A5:16 | Bb5:16 | A5:16 | Bb5:16 | D6:16 | C#6:16", bar(40.0), 0.42, B)]);
+    let pads = lines(&h, 4, 48, 68, 0.65);
+    let brass = lines(&cut(&h, 32.0, 40.0), 3, 43, 60, 0.85);
+    let taiko = join(&[grid(bar(16.0), bar(8.0), "X...............", 33.0, 0.7), grid(bar(24.0), bar(8.0), "X.......x.......", 33.0, 0.85), grid(bar(32.0), bar(8.0), "X..x..x.X..x..xx", 33.0, 0.95), hits(&[(40.0, "A1", 0.9)], 16.0)]);
+    let timp = hits(&[(23.0, "A2", 0.6), (23.5, "A2", 0.75), (23.75, "A2", 0.85), (24.0, "E2", 1.0), (31.0, "B2", 0.8), (31.5, "B2", 0.9), (32.0, "C3", 1.0), (36.0, "A2", 0.9), (39.0, "B2", 0.9), (39.5, "B2", 1.0)], 10.0);
     Song {
-        tempo: vec![(0.0, 88.0)], swing: STRAIGHT, len: bar(40.0), loops: true, hall: (3.2, 3800.0, 1.2), lufs: -17.0,
+        tempo: vec![(0.0, 104.0)], swing: STRAIGHT, len, loops: true, hall: (2.4, 3800.0, 1.0), lufs: -17.5,
         stems: vec![
-            Stem::new("drone", -24.0, 0.0, 0.3, drone).swell(&[(0.0, 0.7), (bar(16.0), 0.8), (bar(24.0), 1.0), (bar(32.0), 0.9), (bar(40.0), 0.7)]),
-            Stem::new("cello", -21.5, -0.1, 0.45, vec![cello]),
-            Stem::new("spiccato", -22.5, 0.2, 0.3, vec![ost]).eq(80.0, 0.0).swell(&[(bar(8.0), 0.5), (bar(16.0), 0.75), (bar(24.0), 1.0), (bar(32.0), 0.7), (bar(40.0), 0.4)]),
-            Stem::new("trombones", -22.5, 0.25, 0.4, vec![tbn, tbn2]).eq(45.0, 0.0),
-            Stem::new("horns", -21.0, -0.2, 0.45, vec![horns]).eq(90.0, 0.0),
-            Stem::new("violins", -23.5, -0.3, 0.5, vec![vln]).eq(220.0, 0.0),
-            Stem::new("violas", -27.0, 0.1, 0.55, pads).eq(120.0, 0.0).swell(&[(0.0, 0.4), (bar(8.0), 0.5), (bar(16.0), 0.8), (bar(24.0), 1.0), (bar(31.0), 1.0), (bar(33.0), 0.5), (bar(40.0), 0.4)]),
-            Stem::new("piano", -25.0, 0.0, 0.5, vec![piano]),
-            Stem::new("celesta", -31.0, 0.4, 0.8, vec![far]),
-            Stem::new("taiko", -22.0, 0.0, 0.35, vec![taiko]),
-            Stem::new("taiko", -28.0, 0.4, 0.35, vec![high]),
-            Stem::new("snare", -31.0, -0.2, 0.3, vec![snare]),
-            Stem::new("swell", -30.0, 0.0, 0.4, vec![swells]).eq(400.0, 0.0),
-            Stem::new("crash", -32.0, 0.2, 0.3, vec![crash]).eq(300.0, 0.0),
+            Stem::new("tick", -34.0, 0.3, 0.35, vec![clock(0.0, 48.0, "X...x...x...x...", 0.7)]),
+            Stem::new("pulse", -22.5, 0.0, 0.06, vec![throb(&cut(&h, 0.0, 16.0), 26, "x...x...x...x...", 2.0, 0.5), throb(&cut(&h, 16.0, 40.0), 26, "x.x.x.x.x.x.x.x.", 1.5, 0.62), throb(&cut(&h, 40.0, 48.0), 26, "x...x...x...x...", 2.0, 0.5)]),
+            Stem::new("spiccato", -22.0, -0.15, 0.28, vec![ost]).eq(60.0, 5000.0).swell(&[(0.0, 0.6), (bar(16.0), 0.75), (bar(32.0), 1.0), (bar(40.0), 0.7), (len, 0.6)]),
+            Stem::new("felt", -23.5, 0.15, 0.45, vec![piano]),
+            Stem::new("cello", -21.0, 0.0, 0.42, vec![cello]),
+            Stem::new("horns", -21.0, 0.25, 0.5, vec![horns]).eq(80.0, 0.0),
+            Stem::new("violins", -23.0, -0.3, 0.5, vec![violins]).eq(220.0, 6500.0),
+            Stem::new("violas", -26.5, 0.1, 0.5, pads).eq(110.0, 3500.0).swell(&[(0.0, 0.3), (bar(16.0), 0.6), (bar(32.0), 1.0), (bar(40.0), 0.9), (bar(42.0), 0.5), (len, 0.3)]),
+            Stem::new("trombones", -23.5, 0.2, 0.42, brass).eq(60.0, 0.0),
+            Stem::new("basses", -24.0, 0.0, 0.25, vec![ground(&h, 28, 0.8)]).swell(&[(0.0, 0.4), (bar(16.0), 0.7), (bar(32.0), 1.0), (bar(42.0), 0.6), (len, 0.4)]),
+            Stem::new("taiko", -24.0, 0.0, 0.35, vec![taiko]),
+            Stem::new("timpani", -25.0, 0.1, 0.4, vec![timp]),
+            Stem::new("swell", -31.0, 0.0, 0.4, vec![vec![grow(22.0, 2.0, 0.7), grow(31.0, 1.0, 0.9), grow(38.0, 2.0, 1.0)]]).eq(300.0, 7000.0),
         ],
     }
 }
 
-/// Lobby, dossiers and betrayal: a bossa with the lights off.
-fn backstage() -> Song {
-    let bar = |b: f64| b * B;
-    let a = "B4:6 F#4:2 G4:3 A4:3 A#4:2 | B4:6 E5:2 D5:3 B4:3 F#4:2 | A4:6 C5:2 E5:3 D5:3 C5:2 | B4:3 A4:3 F#4:2 D#4:8 |
-        G4:6 B4:2 F#5:8 | E5:3 C#5:3 G4:2 F#4:8 | B4:3 C5:3 E5:2 B4:8 | B4:3 F#4:3 D4:2 C5:2 A4:2 F#4:2 D#4:2";
-    let a_ch = "Em9:16 Cmaj7#11:16 F#m7b5:16 B7b9:16 Em9:16 A13:16 Am9:8 D13:8 Gmaj7:8 B7b9:8";
-    let b = "E4:3 B4:3 A4:2 B4:8 | D5:3 B4:3 A4:2 G4:4 A4:4 | A4:3 E5:3 D5:2 E5:6 F#5:2 | G5:3 F#5:3 D#5:2 B4:8 | E5:6 D5:2 B4:8 | C5:3 E5:3 G5:2 F#5:8 | E5:3 D5:3 C5:2 B4:3 A4:3 G4:2 | F#4:8 D#4:8";
-    let b_ch = "Em9:16 Cmaj7:16 Am9:16 B7:16 Em7/D:16 Cmaj7#11:16 Am7:8 Em/G:8 F#m7b5:8 B7b9:8";
-    let harm = cat(&[chords("Em9:16 Cmaj7#11:16 F#m7b5:16 B7b9:16", 0.0, 0), chords(a_ch, bar(4.0), 0), chords(a_ch, bar(12.0), 0), chords(b_ch, bar(20.0), 0), chords(a_ch, bar(28.0), 0)]);
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    let rhodes = pattern(&harm, 4, 54, 72, 40, "x.....x....x.... ..x...x....x....", 5.0, 0.45);
-    let guitar = pattern(&from(4.0, 36.0), 3, 55, 69, 40, "..x..x....x..x.. ..x...x...x..x..", 1.7, 0.45);
-    let muted = join(&[mel(a, bar(4.0), 0.62, B), mel(a, bar(28.0), 0.66, B)]);
-    let vib = join(&[
-        mel("r:8 G5:3 F#5:3 D5:2 | r:8 F#5:4 E5:4 | r:8 C6:3 A5:3 E5:2 | r:8 C5:2 D#5:2 F#5:4 | r:8 D5:4 B4:4 | r:8 G5:3 F#5:3 C#5:2 | r:8 E5:4 B5:4 | r:8 A5:4 F#5:4", bar(12.0), 0.5, B),
-        mel("r:16 | r:16 | r:16 | r:8 F#5:4 D#5:4 | r:16 | r:8 B4:4 F#5:4 | r:16 | r:8 E4:3 B4:3 A4:2", bar(28.0), 0.4, B),
-        mel("r:16 | r:16 | r:8 E4:3 B4:3 A4:2 | B4:16", 0.0, 0.4, B)]);
-    let clar = up(&mel(a, bar(12.0), 0.55, B), -12);
-    let cello = up(&mel(b, bar(20.0), 0.75, B), -12);
-    let pads = lines(&from(20.0, 28.0), 4, 55, 74, 0.5);
-    let bass = walk(&harm, 28, "x.....x.5.....n.", 0.68);
-    let rim = grid(bar(2.0), bar(34.0), "x..x..x...x..x..", 60.0, 0.55);
-    let brush = join(&[grid(0.0, bar(36.0), "x.o.x.o.x.o.x.oo", 60.0, 0.45)]);
-    let shaker = grid(bar(12.0), bar(24.0), "ooxoooxoooxoooxo", 60.0, 0.45);
-    let kick = grid(bar(2.0), bar(34.0), "x.....xo.....ox.", 36.0, 0.32);
+/// The cabinet is gathered and the port is closed. The chain breaks: its links are now a tritone apart.
+fn crisis() -> Song {
+    let still = "Cm:32 Db/C:32 Cm:32 Bdim7/C:32";
+    let war = "Fm:16 Db:16 Abm:16 G7b9:16 Cm/Eb:16 Dbmaj7:16 Dm7b5:16 G7b9:16";
+    let h = [prog(still, 0.0), prog(still, bar(8.0)), prog(war, bar(16.0)), prog(war, bar(24.0)), prog(still, bar(32.0))].concat();
+    let len = bar(40.0);
+    let cry = "C4:4 Ab4!:8 G4:4 | F4:12 Eb4:4 | Eb4:4 B4!:8 Bb4:4 | Ab4:8 F4:8 | C4:4 C5!:8 Bb4:4 | Ab4:12 F4:4 | D4:4 Ab4:8 F4:4 | D4:8 B3:8";
+    let drone = vec![note(0.0, bar(16.0), "C2", 0.8), note(bar(16.0), bar(16.0), "F1", 0.8), note(bar(32.0), bar(8.0), "C2", 0.8)];
+    let cello = join(&[up(&mel("r:32 | C4:8 Ab4:16 G4:8 | r:32 | C4:8 Ab4:16 F#4:8", 0.0, 0.6, 32.0), -12), up(&mel("C4:8 Ab4:16 G4:8 | F4:24 E4:8 | Eb4:8 C5:16 B4:8 | Ab4:16 F4:16", bar(8.0), 0.75, 32.0), -12), mel(cry, bar(16.0), 0.8, B), up(&mel("r:32 | r:32 | C4:8 Ab4:16 G4:8 | r:32", bar(32.0), 0.55, 32.0), -12)]);
+    let horns = mel(cry, bar(24.0), 0.95, B);
+    let violins = join(&[mel("r:32 | Db6:32 | C6:32 | B5:32", 0.0, 0.35, 32.0), mel("C6:32 | Db6:32 | Eb6:32 | D6:32", bar(8.0), 0.45, 32.0), mel("Ab5:16 | Ab5:16 | B5:16 | Ab5:16 | G5:16 | F5:16 | Ab5:16 | F5:8 D5:8", bar(16.0), 0.7, B), up(&mel(cry, bar(24.0), 0.95, B), 12), mel("C6:32 | Db6:32 | C6:32 | B5:32", bar(32.0), 0.35, 32.0)]);
+    let step = "F2:12 r:4 | Db2:12 r:4 | Ab2:12 r:4 | G2:12 r:4 | Eb2:12 r:4 | Db2:12 r:4 | D2:12 r:4 | G2:8 B2:8";
+    let step2 = "C3:12 r:4 | F3:12 r:4 | Eb3:12 r:4 | F3:12 r:4 | G3:12 r:4 | F3:12 r:4 | Ab3:12 r:4 | F3:16";
+    let bones = vec![join(&[mel(step, bar(16.0), 0.7, B), mel(step, bar(24.0), 0.95, B)]), join(&[mel(step2, bar(16.0), 0.65, B), mel(step2, bar(24.0), 0.9, B)])];
+    let ost = join(&[bows(&cut(&h, 8.0, 16.0), 36, 51, "0..0..0.........", 0.55), bows(&cut(&h, 16.0, 24.0), 36, 51, "0.00.00.0.00.01.", 0.75), bows(&cut(&h, 24.0, 32.0), 36, 51, "0001000100010012", 0.92), bows(&cut(&h, 32.0, 40.0), 36, 51, "0..0..0.........", 0.5)]);
+    let piano = join(&[hits(&[(0.0, "C1", 0.75), (4.0, "C1", 0.65), (8.0, "C1", 0.8), (12.0, "C1", 0.75), (16.0, "F1", 0.9), (24.0, "F1", 1.0), (32.0, "C1", 0.9), (36.0, "C1", 0.7)], 40.0),
+        mel("r:16 Eb5:4 D5:12 | r:32 | r:16 Eb5:4 D5:12 | r:32", 0.0, 0.32, 32.0), mel("r:16 Eb5:4 D5:12 | r:32 | r:32 | r:16 F5:4 D5:12", bar(32.0), 0.32, 32.0)]);
+    let taiko = join(&[hits(&[(0.0, "A1", 0.6), (4.0, "A1", 0.6)], 8.0), grid(bar(8.0), bar(8.0), "X..x............ ................", 33.0, 0.7), grid(bar(16.0), bar(8.0), "X..x..x...x.....", 33.0, 0.85), grid(bar(24.0), bar(8.0), "X..x..x.X..x.xxx", 33.0, 1.0), grid(bar(32.0), bar(8.0), "X............... ................", 33.0, 0.7)]);
     Song {
-        tempo: vec![(0.0, 72.0)], swing: [0.0, 1.10, 2.0, 3.05], len: bar(36.0), loops: true, hall: (1.8, 4200.0, 0.85), lufs: -18.5,
+        tempo: vec![(0.0, 76.0)], swing: STRAIGHT, len, loops: true, hall: (3.6, 3200.0, 1.3), lufs: -18.0,
         stems: vec![
-            Stem::new("rhodes", -23.0, 0.0, 0.2, vec![rhodes]).eq(90.0, 0.0),
-            Stem::new("nylon", -27.0, -0.4, 0.14, vec![guitar]).eq(110.0, 0.0),
-            Stem::new("muted", -22.5, 0.12, 0.35, vec![muted]).eq(200.0, 0.0),
-            Stem::new("vibes", -25.0, 0.4, 0.35, vec![vib]),
-            Stem::new("clarinet", -23.0, -0.2, 0.3, vec![clar]).eq(80.0, 0.0),
-            Stem::new("cello", -21.0, 0.0, 0.35, vec![cello]),
-            Stem::new("violas", -28.0, 0.2, 0.5, pads).eq(140.0, 0.0),
-            Stem::new("bass", -21.5, 0.0, 0.05, vec![bass]),
-            Stem::new("rim", -33.0, 0.3, 0.2, vec![rim]),
-            Stem::new("brush", -34.0, -0.15, 0.12, vec![brush]),
-            Stem::new("shaker", -39.0, 0.5, 0.12, vec![shaker]),
-            Stem::new("zabumba", -30.0, 0.0, 0.05, vec![kick]).eq(0.0, 900.0),
+            Stem::new("tick", -35.0, 0.3, 0.4, vec![clock(0.0, 40.0, "x...x...x...x...", 0.6)]),
+            Stem::new("drone", -24.0, 0.0, 0.35, vec![drone]),
+            Stem::new("cello", -20.5, -0.05, 0.48, vec![cello]),
+            Stem::new("spiccato", -22.0, 0.15, 0.3, vec![ost]).eq(50.0, 5000.0),
+            Stem::new("trombones", -21.5, 0.2, 0.42, bones).eq(40.0, 0.0),
+            Stem::new("horns", -20.5, -0.2, 0.5, vec![horns]).eq(80.0, 0.0),
+            Stem::new("violins", -25.0, -0.25, 0.6, vec![violins]).eq(220.0, 6500.0).swell(&[(0.0, 0.5), (bar(8.0), 0.6), (bar(16.0), 0.8), (bar(24.0), 1.0), (bar(31.9), 1.0), (bar(33.0), 0.5), (len, 0.5)]),
+            Stem::new("violas", -27.0, 0.1, 0.6, lines(&h, 4, 48, 66, 0.65)).eq(110.0, 3000.0).swell(&[(0.0, 0.4), (bar(8.0), 0.5), (bar(16.0), 0.8), (bar(24.0), 1.0), (bar(31.0), 1.0), (bar(33.0), 0.5), (len, 0.4)]),
+            Stem::new("felt", -23.0, 0.0, 0.7, vec![piano]),
+            Stem::new("taiko", -22.0, 0.0, 0.4, vec![taiko]),
+            Stem::new("swell", -30.0, 0.0, 0.4, vec![vec![grow(6.0, 2.0, 0.5), grow(14.0, 2.0, 0.8), grow(23.0, 1.0, 0.9)]]).eq(300.0, 7000.0),
         ],
     }
 }
 
-/// The oath. The theme, at last, in the major.
+/// What we know about them, and how sure we are. A room with one lamp.
+fn dossier() -> Song {
+    let h = turns(&[('c', -3), ('c', -3), ('s', -3), ('c', -3)], 0.0);
+    let len = bar(32.0);
+    let piano = join(&[
+        // The voice again, but it stops before the end, like a witness.
+        up(&mel("D4:4 Bb4:12 | r:16 | D4:4 B4:12 | r:16 | D4:4 D5:12 | r:16 | G4:6 Bb4:10 | r:16", 0.0, 0.46, B), -3),
+        up(&mel("r:16 | r:8 F5:2 E5:6 | r:16 | r:8 C5:2 A4:6 | r:16 | r:8 Bb4:2 A4:6 | r:16 | r:8 E4:2 C#4:6", bar(8.0), 0.36, B), -3),
+        up(&mel("D4:4 Bb4:12 | r:16 | D4:4 B4:12 | r:16 | D4:4 D5:12 | r:16 | G4:6 Bb4:10 | r:16", bar(24.0), 0.44, B), -3),
+        ground(&h, 23, 0.4),
+    ]);
+    let keys = pattern(&h, 4, 45, 62, 35, "X............... ......x.........", 14.0, 0.4);
+    let cello = join(&[voice_at(8.0, -15, 0.7), up(&mel("r:16 | F4:12 E4:4 | r:16 | D4:6 C4:2 A3:8 | r:16 | Bb3:12 A3:4 | r:16 | G3:4 E3:4 C#3:8", bar(24.0), 0.6, B), -3)]);
+    let horn = state_at(16.0, -15, 0.5);
+    let violins = join(&[up(&mel("r:16 | r:16 | r:16 | A5:16 | r:16 | D6:16 | C6:16 | A5:16", bar(16.0), 0.4, B), -3), above_at(24.0, -3, 0.4)]);
+    let bass = join(&[throb(&h, 28, "x.........x..x..", 5.0, 0.6)]);
+    Song {
+        tempo: vec![(0.0, 60.0)], swing: STRAIGHT, len, loops: true, hall: (2.8, 2800.0, 1.0), lufs: -20.0,
+        stems: vec![
+            Stem::new("felt", -21.5, 0.1, 0.5, vec![piano]),
+            Stem::new("rhodes", -26.0, -0.05, 0.35, vec![keys]).eq(70.0, 1800.0),
+            Stem::new("cello", -21.0, -0.1, 0.42, vec![cello]),
+            Stem::new("horns", -25.0, 0.25, 0.65, vec![horn]).eq(70.0, 2000.0),
+            Stem::new("violins", -31.0, -0.25, 0.8, vec![violins]).eq(250.0, 4500.0),
+            Stem::new("violas", -29.0, 0.1, 0.6, lines(&cut(&h, 8.0, 32.0), 4, 45, 62, 0.6)).eq(100.0, 2400.0).swell(&[(bar(8.0), 0.1), (bar(12.0), 0.6), (bar(23.0), 1.0), (bar(26.0), 0.7), (bar(31.6), 0.05)]),
+            Stem::new("bass", -23.0, 0.0, 0.12, vec![bass]),
+            Stem::new("tick", -40.0, 0.35, 0.4, vec![clock(0.0, 32.0, "x...o...x...o...", 0.5)]),
+            Stem::new("heart", -28.0, 0.0, 0.25, vec![heart(8.0, 32.0, 0.6)]),
+        ],
+    }
+}
+
+/// The oath. Grave, not glad: the State sings, and the last word is of the one who now carries it.
 fn inauguration() -> Song {
-    let bar = |b: f64| b * B;
-    let harm = cat(&[chords("Dsus4:16 D:16", 0.0, 0), chords(JOY_CH, bar(2.0), 0), chords(HOPE_CH, bar(10.0), -3), chords(JOY_CH, bar(18.0), 0), chords("Bbmaj7:16 C:16 D:32", bar(26.0), 0)]);
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    // The hope of the main theme, three semitones lower, turned towards home.
-    let hope = "F#4:6 A4:2 D5:8 | C#5:3 B4:3 A4:2 E4:8 | D4:6 F#4:2 B4:8 | A4:3 G4:3 F#4:2 D4:8 | G4:6 B4:2 E5!:8 | D5:3 C#5:3 B4:2 C#5:8 | D5:3 C#5:3 B4:2 A4:3 G4:3 F#4:2 | B4:8 C#5:8";
-    let mut harm2 = from(0.0, 17.0);
-    harm2.extend(chords("Em7:8 A7:8", bar(17.0), 0));
-    harm2.extend(from(18.0, 40.0));
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm2.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    let end = "D5:3 F5:3 A5:2 Bb5:8 | C6:3 G5:3 E5:2 G5:8 | A5:3 F#5:3 D5:2 A5:8 | F#5:16";
-    let tpt = join(&[mel("r:8 D4:3 A4:3 G4:2 | A4:16", 0.0, 0.7, B), mel(JOY, bar(18.0), 0.85, B), up(&mel(end, bar(26.0), 0.85, B), -12)]);
-    let horns = join(&[mel(JOY, bar(2.0), 0.68, B), up(&mel("A4:16 | A4:8 C#5:8 | B4:16 | A4:16 | B4:8 G4:8 | A#4:16 | B4:8 B4:8 | G4:8 A4:8", bar(10.0), 0.6, B), -12), up(&mel("F#4:16 | G4:8 B4:8 | B4:16 | A4:8 C#5:8 | A4:16 | C#5:8 A4:8 | B4:8 G4:8 | A4:16", bar(18.0), 0.75, B), 0)]);
-    let vln = join(&[up(&mel(hope, bar(10.0), 0.8, B), 12), up(&mel(JOY, bar(18.0), 0.92, B), 12), mel(end, bar(26.0), 0.9, B)]);
-    let brass = lines(&harm2, 3, 48, 64, 0.65);
-    let pads = lines(&harm2, 4, 55, 74, 0.7);
-    let choir = lines(&from(10.0, 40.0), 4, 57, 78, 0.75);
-    let low = walk(&harm2, 28, "x.......x.......", 0.8);
-    let harp = pattern(&from(10.0, 28.0), 4, 57, 74, 38, "b.0123456...3.1.", 8.0, 0.5);
-    let bells = join(&[mel("r:16 | r:16 | r:16 | r:16 | r:16 | r:16 | r:16 | r:16 | D5:3 A5:3 G5:2 A5:8 | r:16 | D6:16 | r:16", bar(18.0), 0.5, B), mel("D5:8 r:8 | r:16", bar(28.0), 0.5, B)]);
-    let timp = hits(&[(bar(1.0) + 8.0, 45.0, 0.4), (bar(1.0) + 12.0, 45.0, 0.55), (bar(1.0) + 14.0, 45.0, 0.6), (bar(2.0), 38.0, 0.8), (bar(5.0), 45.0, 0.6), (bar(6.0), 42.0, 0.5), (bar(9.0), 45.0, 0.7), (bar(9.0) + 8.0, 38.0, 0.8), (bar(10.0), 38.0, 0.7), (bar(14.0), 40.0, 0.7),
-        (bar(17.0), 40.0, 0.6), (bar(17.0) + 8.0, 45.0, 0.7), (bar(17.0) + 12.0, 45.0, 0.85), (bar(17.0) + 14.0, 45.0, 0.95), (bar(18.0), 38.0, 1.0), (bar(20.0), 40.0, 0.8), (bar(21.0), 45.0, 0.85), (bar(22.0), 42.0, 0.8), (bar(25.0), 45.0, 0.9), (bar(26.0), 46.0, 1.0), (bar(27.0), 36.0, 0.95), (bar(28.0), 38.0, 1.0),
-        (bar(28.0) + 6.0, 45.0, 0.6), (bar(28.0) + 8.0, 38.0, 0.8), (bar(29.0), 38.0, 1.0)], 8.0);
-    let roll = vec![Note { t: bar(1.0), d: 16.0, n: 60.0, v: 0.5 }, Note { t: bar(17.0), d: 16.0, n: 60.0, v: 0.8 }, Note { t: bar(27.0), d: 16.0, n: 60.0, v: 0.8 }];
-    let snare = grid(bar(18.0), bar(8.0), "x...o.oox...o.oo", 60.0, 0.6);
-    let surdo = grid(bar(10.0), bar(18.0), "x.......X.....o.", 34.0, 0.7);
-    let crash = hits(&[(bar(10.0), 60.0, 0.5), (bar(18.0), 60.0, 0.9), (bar(26.0), 60.0, 0.8), (bar(28.0), 60.0, 0.9)], 16.0);
-    let swells = vec![Note { t: bar(9.0), d: 16.0, n: 60.0, v: 0.6 }, Note { t: bar(17.0), d: 16.0, n: 60.0, v: 1.0 }];
+    let h = [chords("D5:32 D5:32", 0.0, 0), turns(&[('s', 0), ('c', 0), ('s', 0)], bar(4.0))].concat();
+    let end = bar(28.0);
+    let horns = join(&[state_at(4.0, -12, 0.7), up(&above_at(12.0, 0, 0.55), -12), state_at(20.0, 0, 0.95)]);
+    let bones = lines(&cut(&h, 4.0, 28.0), 3, 43, 60, 0.7);
+    let trumpet = join(&[voice_at(12.0, 0, 0.7)]);
+    let violins = state_at(20.0, 12, 0.95);
+    let cello = join(&[state_at(20.0, -12, 0.85), mel("D3:4 Bb3:8 A3:4 | F3:12 E3:4 | D3:16 | D3:16", end, 0.75, B)]);
+    let choir = lines(&cut(&h, 12.0, 28.0), 4, 53, 72, 0.75);
+    let snare = join(&[grid(0.0, bar(12.0), "x..o..o.x..ooooo", 60.0, 0.5), grid(bar(20.0), bar(8.0), "x..o..o.x..ooooo", 60.0, 0.65)]);
+    let timp = hits(&[(0.0, "D2", 0.7), (2.0, "D2", 0.7), (3.5, "A2", 0.6), (4.0, "Bb2", 0.8), (6.0, "G2", 0.6), (8.0, "G2", 0.7), (11.0, "A2", 0.7), (12.0, "D2", 0.7), (16.0, "A2", 0.6), (19.0, "A2", 0.7), (19.5, "A2", 0.85), (19.75, "A2", 0.95), (20.0, "Bb2", 1.0),
+        (22.0, "G2", 0.8), (23.0, "F#2", 0.85), (24.0, "G2", 0.9), (27.0, "A2", 0.95), (27.5, "A2", 1.0), (28.0, "D2", 0.9), (30.0, "D2", 0.5)], 12.0);
+    let bells = hits(&[(0.0, "D3", 0.7), (2.0, "D3", 0.6), (12.0, "D3", 0.5), (20.0, "Bb2", 0.8), (28.0, "D3", 0.8), (30.0, "D3", 0.5)], 32.0);
+    let last = vec![note(end, 60.0, "D2", 0.8)];
+    let fifth = vec![vec![note(0.0, bar(4.0), "D2", 0.7)], vec![note(0.0, bar(4.0), "A2", 0.6)]];
     Song {
-        tempo: vec![(0.0, 78.0), (bar(17.0), 80.0), (bar(18.0), 82.0), (bar(26.0), 80.0), (bar(28.0), 70.0), (bar(29.0), 62.0)], swing: STRAIGHT, len: bar(30.0), loops: false, hall: (3.0, 5400.0, 1.15), lufs: -15.5,
+        tempo: vec![(0.0, 58.0), (bar(19.0), 60.0), (bar(20.0), 62.0), (bar(26.0), 62.0), (end, 52.0), (bar(31.0), 46.0)],
+        swing: STRAIGHT, len: bar(32.0), loops: false, hall: (4.0, 3800.0, 1.35), lufs: -17.0,
         stems: vec![
-            Stem::new("trumpets", -21.5, 0.15, 0.4, vec![tpt]).eq(150.0, 0.0),
-            Stem::new("horns", -21.0, -0.25, 0.45, vec![horns]).eq(90.0, 0.0),
-            Stem::new("violins", -20.5, -0.3, 0.42, vec![vln]).eq(200.0, 0.0),
-            Stem::new("trombones", -25.0, 0.3, 0.42, brass).eq(70.0, 0.0).swell(&[(0.0, 0.7), (bar(10.0), 0.6), (bar(18.0), 1.0)]),
-            Stem::new("violas", -26.0, 0.15, 0.45, pads).eq(140.0, 0.0).swell(&[(0.0, 0.3), (bar(2.0), 0.6), (bar(10.0), 0.6), (bar(17.0), 0.8), (bar(18.0), 1.0)]),
-            Stem::new("choir", -24.0, 0.0, 0.6, choir).eq(180.0, 0.0).swell(&[(bar(10.0), 0.6), (bar(18.0), 1.0)]),
-            Stem::new("basses", -24.0, 0.2, 0.25, vec![low]),
-            Stem::new("harp", -28.0, -0.45, 0.4, vec![harp]),
-            Stem::new("glock", -32.0, 0.35, 0.5, vec![bells]),
-            Stem::new("timpani", -23.0, 0.0, 0.35, vec![timp]),
-            Stem::new("snare", -31.0, 0.1, 0.3, vec![roll, snare]),
-            Stem::new("surdo", -27.0, 0.0, 0.25, vec![surdo]),
-            Stem::new("crash", -30.0, -0.1, 0.3, vec![crash]).eq(300.0, 0.0),
-            Stem::new("swell", -31.0, 0.0, 0.3, vec![swells]).eq(400.0, 0.0),
+            Stem::new("horns", -20.5, -0.2, 0.55, vec![horns]).eq(80.0, 0.0),
+            Stem::new("trombones", -22.5, 0.2, 0.5, bones).eq(50.0, 0.0).swell(&[(bar(4.0), 0.65), (bar(12.0), 0.45), (bar(19.0), 0.6), (bar(20.0), 1.0)]),
+            Stem::new("trombones", -26.0, 0.0, 0.5, fifth),
+            Stem::new("trumpet", -23.0, 0.1, 0.65, vec![trumpet]).eq(150.0, 5000.0),
+            Stem::new("violins", -21.0, -0.3, 0.5, vec![violins]).eq(200.0, 7000.0),
+            Stem::new("cello", -20.0, 0.0, 0.45, vec![cello]).swell(&[(bar(20.0), 1.0), (bar(30.0), 0.8), (bar(31.8), 0.05)]),
+            Stem::new("choir", -24.0, 0.0, 0.7, choir).eq(150.0, 5000.0).swell(&[(bar(12.0), 0.4), (bar(19.0), 0.7), (bar(20.0), 1.0)]),
+            Stem::new("basses", -23.0, 0.0, 0.3, vec![join(&[ground(&cut(&h, 4.0, 28.0), 28, 0.8), last])]).swell(&[(bar(4.0), 0.6), (bar(12.0), 0.6), (bar(20.0), 1.0), (bar(28.0), 0.8), (bar(31.6), 0.05)]),
+            Stem::new("snare", -32.0, 0.1, 0.6, vec![snare]).eq(120.0, 3500.0),
+            Stem::new("timpani", -23.0, 0.0, 0.45, vec![timp]),
+            Stem::new("bell", -29.0, -0.1, 0.8, vec![bells]),
+            Stem::new("swell", -31.0, 0.0, 0.4, vec![vec![grow(18.0, 2.0, 0.9)]]).eq(300.0, 6000.0),
         ],
     }
 }
 
-/// The end of a life in politics, and what stays: a waltz for a piano in an empty room.
+/// "The Senate approved your impeachment", and, many years later, how history remembers you.
 fn legacy() -> Song {
-    const W: f64 = 12.0;
-    let bar = |b: f64| b * W;
-    let ask = "D4:6 A4:4 G4:2 | A4:12 | C5:6 A4:4 G4:2 | F4:8 G4:4 | G4:6 D5:4 C5:2 | D5:8 E5:4 | F5:6 E5:4 C#5:2 | A4:12 |
-        D4:6 A4:4 G4:2 | A4:12 | C5:6 E5:4 D5:2 | C5:12 | D5:4 C5:4 Bb4:4 | A4:4 G4:4 F4:4 | E4:6 G4:2 C#4:4 | D4:12";
-    let ask_ch = "Dm9:24 Bbmaj7:24 Gm9:24 A7:12 A7/C#:12 Dm9:24 Fmaj7:24 Bbmaj7:12 Gm7:12 A7:12 Dm:12";
-    let hope = "A4:8 C5:4 | F5:12 | E5:6 D5:4 C5:2 | G4:12 | F4:8 A4:4 | D5:12 | C5:6 Bb4:4 A4:2 | F4:12 |
-        Bb4:8 D5:4 | G5:12 | F5:6 E5:4 D5:2 | E5:12 | F5:4 E5:4 D5:4 | C5:4 Bb4:4 A4:4 | D5:12 | C#5:12";
-    let hope_ch = "Fmaj9:24 C/E:24 Dm9:24 Bbmaj9:24 Gm9:24 A7/C#:24 Bbmaj7:12 Gm6:12 A7sus4:12 A7:12";
-    let coda = "Bbmaj9:24 Gm9:12 A7sus4:12 Dadd9:36";
-    let harm = cat(&[chords("Dm9:24 Bbmaj9:24", 0.0, 0), chords(ask_ch, bar(4.0), 0), chords(hope_ch, bar(20.0), 0), chords(ask_ch, bar(36.0), 0), chords(coda, bar(52.0), 0)]);
-    let from = |a: f64, b: f64| -> Vec<Chord> { harm.iter().filter(|c| c.t >= bar(a) && c.t < bar(b)).cloned().collect() };
-    let left = |a: f64, b: f64, v: f32| pattern(&from(a, b), 3, 50, 65, 38, "b...0.1.2.1.", 11.0, v);
-    let right = join(&[up(&mel(ask, bar(4.0), 0.56, W), 12), up(&mel(ask, bar(36.0), 0.6, W), 12), mel("D5:6 A5:4 G5:2 | A5:12 | D5:6 A5:4 G5:2 | A5:12 | F#6:12 | r:12 | r:12", bar(52.0), 0.4, W)]);
-    let inner = pattern(&from(20.0, 36.0), 4, 62, 79, 38, "....3...2...", 8.0, 0.3);
-    let lefts = join(&[left(0.0, 4.0, 0.36), left(4.0, 20.0, 0.36), left(20.0, 36.0, 0.42), left(36.0, 52.0, 0.42), pattern(&from(52.0, 59.0)[..3], 3, 50, 65, 38, "b...0.1.2.1.", 12.0, 0.32), vec![note(bar(56.0), 36.0, "D2", 0.4), note(bar(56.0) + 0.5, 36.0, "A2", 0.3), note(bar(56.0) + 1.0, 36.0, "F#3", 0.3), note(bar(56.0) + 1.5, 36.0, "E4", 0.28)]]);
-    let cello = join(&[up(&mel(hope, bar(20.0), 0.75, W), -12), up(&mel("A4:24 | D5:24 | Bb4:24 | C#5:12 E5:12 | F5:24 | E5:12 C5:12 | D5:12 Bb4:12 | A4:12 F4:12", bar(36.0), 0.55, 24.0), -12), up(&mel("D4:6 A4:4 G4:2 | A4:12 | G4:12 | E4:12", bar(52.0), 0.5, W), -12), vec![note(bar(56.0), 36.0, "F#3", 0.5)]]);
-    let mut pads = lines(&from(20.0, 36.0), 4, 53, 72, 0.45);
-    for (p, l) in pads.iter_mut().zip(lines(&from(36.0, 59.0), 4, 53, 74, 0.55)) { p.extend(l) }
-    // A hand that breathes: every phrase of four bars leans forward and waits at the end.
-    let mut tempo = vec![(0.0, 84.0)];
-    for p in 1..14 {
-        let t = bar(p as f64 * 4.0);
-        tempo.push((t - 18.0, 92.0 + if (5..9).contains(&p) { 6.0 } else { 0.0 }));
-        tempo.push((t - 3.0, 78.0));
-        tempo.push((t + 3.0, 86.0));
+    let h = turns(&[('c', 0), ('c', 0), ('s', 0), ('c', 0)], bar(1.0));
+    let end = bar(33.0);
+    let piano = join(&[
+        vec![note(0.0, 16.0, "D2", 0.45)],
+        voice_at(1.0, 12, 0.5),
+        pattern(&cut(&h, 1.0, 9.0), 2, 50, 62, 26, "b.......0...1...", 13.0, 0.36),
+        pattern(&cut(&h, 9.0, 25.0), 3, 50, 65, 26, "b...0...1...2...", 13.0, 0.36),
+        mel("r:16 | r:8 E5:8 | r:16 | r:16 | r:8 A5:8 | r:16 | r:8 F5:8 | r:16", bar(9.0), 0.32, B),
+        state_at(17.0, 12, 0.4),
+        // The chain comes back, and each time a link is missing.
+        ground(&cut(&h, 25.0, 33.0), 26, 0.4),
+        mel("D5:4 Bb5:8 A5:4 | F5:16 | D5:4 B5:8 A5:4 | r:16 | D5:4 D6:12 | r:16 | r:16 | r:16", bar(25.0), 0.4, B),
+        vec![note(end, 30.0, "D2", 0.4), note(end + 8.0, 24.0, "D4", 0.3), note(end + 16.0, 20.0, "D5", 0.24)],
+    ]);
+    let cello = join(&[voice_at(9.0, -12, 0.8), state_at(17.0, -12, 0.8), mel("r:16 | r:16 | r:16 | D4:6 C4:2 A3:8 | r:16 | Bb3:12 A3:4 | G3:6 Bb3:6 A3:4 | G3:4 E3:4 C#3:8", bar(25.0), 0.62, B), vec![note(end, 22.0, "D3", 0.5)]]);
+    let pads = lines(&cut(&h, 9.0, 33.0), 4, 48, 67, 0.55);
+    // A hand that breathes: every phrase leans forward and waits at its end.
+    let mut tempo = vec![(0.0, 54.0)];
+    for p in 1..9 {
+        let t = bar(1.0 + p as f64 * 4.0);
+        tempo.push((t - 28.0, if p == 5 || p == 6 { 64.0 } else { 60.0 }));
+        tempo.push((t - 3.0, 50.0));
+        tempo.push((t + 3.0, 57.0));
     }
-    tempo.push((bar(55.0), 72.0));
-    tempo.push((bar(56.0), 60.0));
+    tempo.push((bar(34.0), 46.0));
     Song {
-        tempo, swing: STRAIGHT, len: bar(59.0), loops: false, hall: (3.0, 4200.0, 1.05), lufs: -19.0,
+        tempo, swing: STRAIGHT, len: bar(35.0), loops: false, hall: (3.6, 3200.0, 1.15), lufs: -20.0,
         stems: vec![
-            Stem::new("felt", -20.5, 0.08, 0.28, vec![right, inner]).eq(60.0, 0.0),
-            Stem::new("felt", -24.0, -0.08, 0.24, vec![lefts]).eq(45.0, 0.0),
-            Stem::new("cello", -22.0, -0.1, 0.42, vec![cello]).swell(&[(bar(20.0), 0.55), (bar(24.0), 0.8), (bar(32.0), 1.0), (bar(36.0), 0.75), (bar(52.0), 0.75), (bar(56.0), 0.7), (bar(59.0), 0.05)]),
-            Stem::new("violas", -28.0, 0.1, 0.6, pads).eq(150.0, 6000.0)
-                .swell(&[(bar(20.0), 0.05), (bar(24.0), 0.5), (bar(32.0), 1.0), (bar(37.0), 0.6), (bar(48.0), 0.8), (bar(56.0), 0.6), (bar(59.0), 0.05)]),
+            Stem::new("felt", -20.5, 0.0, 0.42, vec![piano]),
+            Stem::new("cello", -20.5, -0.1, 0.48, vec![cello]).swell(&[(bar(9.0), 0.6), (bar(17.0), 0.9), (bar(23.0), 1.0), (bar(28.0), 0.75), (end, 0.6), (bar(34.4), 0.05)]),
+            Stem::new("violas", -27.0, 0.1, 0.65, pads).eq(110.0, 2800.0).swell(&[(bar(9.0), 0.05), (bar(13.0), 0.5), (bar(17.0), 0.7), (bar(23.0), 1.0), (bar(26.0), 0.5), (end, 0.05)]),
+            Stem::new("basses", -26.0, 0.0, 0.35, vec![ground(&cut(&h, 17.0, 25.0), 28, 0.7)]).swell(&[(bar(17.0), 0.5), (bar(23.0), 1.0), (bar(25.0), 0.4)]),
+            Stem::new("hum", -28.0, 0.0, 0.8, lines(&cut(&h, 17.0, 25.0), 3, 53, 69, 0.6)).eq(120.0, 3000.0).swell(&[(bar(17.0), 0.2), (bar(22.0), 1.0), (bar(25.0), 0.3)]),
         ],
     }
 }

@@ -155,6 +155,11 @@ impl Stem {
 }
 
 impl Song {
+    /// How long it lasts, without the last echo.
+    pub fn seconds(&self) -> f64 {
+        Clock::new(&self.tempo, self.swing, self.len).at(self.len)
+    }
+
     pub fn render(&self) -> (Stereo, Option<Stereo>) {
         let clock = Clock::new(&self.tempo, self.swing, self.len);
         let body = (clock.at(self.len) * SR as f64) as usize;

@@ -1,6 +1,7 @@
 //! The original soundtrack of Superpolitical: composed as code, played by instruments that are code.
 //!
-//! `cargo run --release -- <folder> [track...]` renders the tracks, one WAV for listening and one that loops.
+//! `cargo run --release -- <folder> [track...]` renders the tracks, one WAV for listening and one that loops. `list` reads the
+//! scores without playing them and `probe` writes one note of each instrument.
 
 mod dsp;
 mod mix;
@@ -19,6 +20,13 @@ fn main() -> std::io::Result<()> {
         return probe(&dir);
     }
     let all = tracks::all();
+    if only == ["list"] {
+        // Reads every score, which checks its bars, and plays nothing.
+        for (name, make) in all {
+            println!("{name}: {:.0} s", make().seconds());
+        }
+        return Ok(());
+    }
     if let Some(o) = only.iter().find(|o| !all.iter().any(|(n, _)| n.starts_with(o.as_str()))) {
         eprintln!("no such track: {o}");
         std::process::exit(2);
