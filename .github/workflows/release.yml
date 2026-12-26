@@ -98,14 +98,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cargo build --release -p sp-cli --target ${{ matrix.target }}
-          program="target/${{ matrix.target }}/release/superpolitical-cli"
-          if [ -f "$program.exe" ]; then program="$program.exe"; fi
-          name="superpolitical-cli_${TAG#v}_${{ matrix.name }}"
-          cp "$program" "$name"
-          # The one for Intel is built on another processor and may not run here.
-          if [ "${{ matrix.name }}" != macos-x64 ]; then "./$name" inspect "Brazil/Rio de Janeiro/Campos dos Goytacazes"; fi
-          gh release upload "$TAG" "$name" --clobber
+          cargo build --release -p sp-cli -p sp-server --bins --target ${{ matrix.target }}
+          for tool in superpolitical-cli superpolitical-server; do
+            program="target/${{ matrix.target }}/release/$tool"
+            if [ -f "$program.exe" ]; then program="$program.exe"; fi
+            name="${tool}_${TAG#v}_${{ matrix.name }}"
+            cp "$program" "$name"
+            # The one for Intel is built on another processor and may not run here.
+            if [ "${{ matrix.name }}" != macos-x64 ]; then
+              case "$tool" in
+                superpolitical-cli) "./$name" inspect "Brazil/Rio de Janeiro/Campos dos Goytacazes" ;;
+                *) "./$name" --version ;;
+              esac
+            fi
+            gh release upload "$TAG" "$name" --clobber
+          done
 
   checksums:
     name: Checksums

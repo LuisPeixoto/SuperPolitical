@@ -82,6 +82,7 @@ Countries are worked on at the same time by all the cores. The result never depe
 | `sp-institutions` | Acts, cases, courts, press, network, groups, linked bodies and intelligence |
 | `sp-progress` | Technologies, forests, climate, disasters and diseases that travel |
 | `sp-culture` | Visitors, sport, culture, faith, homes, shops and phones |
+| `sp-server` | A world for several people: who enters, what they say, treaties between them and the pace |
 | `sp-markets` | Daily prices, what the player owns, a company and a post abroad |
 | `sp-lives` | Memory, families, work, what is known of somebody and the end of a life |
 | `sp-elections` | Voters, races, campaigns, the career of the player and movements |

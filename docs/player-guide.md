@@ -149,6 +149,13 @@ Any country has courts and press: choose it at the top. The [institutions guide]
   faith. Anybody can look; only who governs the country decides.
 - **Settings**, *Music*: one switch. The [immersion guide](immersion-guide.md) explains the rest.
 
+## Other worlds
+
+- **New game**, *Historical*: begin in 1945, 1964, 1989 or 2008.
+- **Scenarios**, in the main menu: build a world, test thirty years of it, play it and send it to somebody. The [scenarios guide](scenarios-guide.md) says how.
+- **Shared world**: enter one with an address and a word, or open your game to others. You talk, propose treaties and vote on how fast time passes. When you
+  are away, your country goes on alone. The [hosting guide](hosting-guide.md) is for who wants one that never stops.
+
 ## Free world
 
 Choose it in *New game*. Click a country, choose a tool, move what you want and *Apply to the world*. *Work it out* shows what would change in two years.

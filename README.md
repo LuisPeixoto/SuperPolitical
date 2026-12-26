@@ -7,7 +7,7 @@ a company, lead a party, represent a country. Every country, city, company and p
 
 ![The world screen, from the design reference](design/screens/world.webp)
 
-> **Status: phases 1 to 11 of 12 are done.** You can create a world and a character, go from the planet to any city, watch money and people move for
+> **Status: all twelve phases are done.** You can create a world and a character, go from the planet to any city, watch money and people move for
 > decades with the reason for each number, run for an office, win or lose, govern a city, a state or a country, and deal with all the others. Images marked as reference are
 > drawings of what comes next.
 
@@ -76,7 +76,7 @@ Twelve phases, each one a release that works on the three systems.
 | ✅ [9. Justice, media and intelligence](docs/phases/09-justice-media-intelligence.md) | Scandals that are born, found and judged |
 | ✅ [10. Markets, science, climate and advisors](docs/phases/10-markets-science-climate.md) | Markets, technology, disasters and forecasts |
 | ✅ [11. Immersion](docs/phases/11-immersion.md) | Map views, culture, motion and sound |
-| [12. Expansion](docs/phases/12-expansion.md) | Scenarios, historical starts and a shared world |
+| ✅ [12. Expansion](docs/phases/12-expansion.md) | Scenarios, historical starts and a shared world |
 
 ## Documentation
 
@@ -99,6 +99,8 @@ Twelve phases, each one a release that works on the three systems.
 | [Institutions guide](docs/institutions-guide.md) | Courts, cases, press, the social network, groups and intelligence |
 | [Markets, science and climate guide](docs/markets-climate-guide.md) | Prices, companies, technologies, nature, diseases, forecasts and advisers |
 | [Immersion guide](docs/immersion-guide.md) | Views of the map, use of the land, life outside politics and music |
+| [Scenarios guide](docs/scenarios-guide.md) | Days of the past, the editor and its file |
+| [Hosting guide](docs/hosting-guide.md) | A world for several people, and its [security review](docs/security-review.md) |
 | [Real data](docs/data.md) | Where the world comes from, with licences, estimates and known gaps |
 | [Windows, macOS and Linux](docs/platforms.md) | What is supported and how it is checked |
 | [Engineering guidelines](docs/engineering-guidelines.md) | The rules every change follows |

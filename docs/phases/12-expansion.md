@@ -1,5 +1,15 @@
 # Phase 12: Expansion (v1.0.0)
 
+> **Done** on 26 December 2026. How it works is in the [scenarios guide](../scenarios-guide.md) and in the [hosting guide](../hosting-guide.md). What was
+> delivered differently from the plan:
+>
+> - Past days have the borders and the names of today, and numbers written by hand. There is no source with its licence on record for each year.
+> - The thirty days of a server were lived in a minute, and not in a month: 2,160 days of a scenario, with people who came and went, without a fault.
+> - The world is lived only by the server, so two people cannot have different ones. That the same seed gives the same world on the three systems is
+>   checked by the pipeline.
+> - The talk is not encrypted by the game. The [security review](../security-review.md) says what that means.
+> - In a shared world people run for offices with one winner, and not for a seat of a list.
+
 **Goal.** The world is given to the players: they create scenarios, start in other times and share one world with others.
 
 **Depends on.** Phase 11.

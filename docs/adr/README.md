@@ -25,3 +25,5 @@ new page that names the old one.
 | [0018](0018-secrets-leave-a-trail.md) | A secret act leaves a trail, and the same eyes look at everybody |
 | [0019](0019-text-behind-an-interface.md) | Generated text behind an interface, and forecasts with other luck |
 | [0020](0020-music-without-a-seam.md) | Music without a seam, and outside of the repository |
+| [0021](0021-scenarios-are-data.md) | A scenario is data that goes through the tools of the free world |
+| [0022](0022-one-place-many-seats.md) | One place for who plays, and seats for the others |
