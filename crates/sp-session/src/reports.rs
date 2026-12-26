@@ -21,6 +21,11 @@ enum Kind {
     Electoral,
     Demographic,
     Social,
+    Military,
+    Diplomatic,
+    Business,
+    Environmental,
+    Infrastructure,
 }
 
 #[derive(Deserialize)]
@@ -39,9 +44,9 @@ impl Kind {
     /// What it is about, the first one drawn large.
     fn names(self) -> &'static [Name] {
         use Name::{
-            Approval, Babies, Balance, Confidence, Debt, Deficit, Development, Each, Growth, Health, Homicides, Hunger,
-            Idle, Income, Inequality, Inflation, Life, Literacy, People, Policy, Poverty, Product, Sanitation,
-            Schooling,
+            Approval, Babies, Balance, Carbon, Clean, Companies, Confidence, Debt, Defence, Deficit, Development, Each, Grid, Growth, Health, Homicides, Hunger, Internet,
+            Idle, Income, Inequality, Inflation, Life, Literacy, Margin, People, Policy, Poverty, Power, Product, Profits, Readiness,
+            Roads, Sanitation, Schooling, Tension, Water, WorldTrust,
         };
         match self {
             Self::Economic => &[Product, Each, Growth, Inflation, Idle, Confidence],
@@ -50,6 +55,11 @@ impl Kind {
             Self::Electoral => &[Approval, Income, Idle, Inflation, Poverty, Homicides],
             Self::Demographic => &[People, Life, Babies, Development, Income, Health],
             Self::Social => &[Poverty, Inequality, Hunger, Schooling, Literacy, Sanitation],
+            Self::Military => &[Power, Defence, Readiness, Tension, WorldTrust, Homicides],
+            Self::Diplomatic => &[WorldTrust, Tension, Balance, Power, Confidence, Growth],
+            Self::Business => &[Companies, Profits, Confidence, Growth, Policy, Idle],
+            Self::Environmental => &[Carbon, Clean, Margin, Water, Life, Sanitation],
+            Self::Infrastructure => &[Roads, Grid, Water, Internet, Margin, Sanitation],
         }
     }
 
@@ -62,13 +72,18 @@ impl Kind {
             Self::Electoral => (Name::Inflation, Name::Approval),
             Self::Demographic => (Name::Each, Name::Life),
             Self::Social => (Name::Inequality, Name::Homicides),
+            Self::Military => (Name::Defence, Name::Readiness),
+            Self::Diplomatic => (Name::WorldTrust, Name::Balance),
+            Self::Business => (Name::Policy, Name::Confidence),
+            Self::Environmental => (Name::Each, Name::Carbon),
+            Self::Infrastructure => (Name::Roads, Name::Each),
         }
     }
 }
 
 /// Amounts of different sizes are compared from a hundred on the first day.
 const fn from_a_hundred(name: Name) -> bool {
-    matches!(name, Name::Product | Name::People | Name::Each | Name::Income)
+    matches!(name, Name::Product | Name::People | Name::Each | Name::Income | Name::Companies)
 }
 
 /// A number that can be compared between countries: money of each one becomes dollars.

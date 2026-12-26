@@ -8,6 +8,7 @@ use sp_engine::World;
 use sp_geo::{Field, Geography};
 use sp_society::Service;
 
+use crate::affairs::{self, WorldLayer};
 use crate::figures::{self, Outputs, percent};
 use crate::{Data, Result, Session};
 
@@ -117,6 +118,20 @@ pub enum Layer {
     Moves,
     /// How the last vote for the country went.
     Votes,
+    /// How strong the forces are against the strongest, from 0 to 100.
+    Military,
+    /// Trust in a country, or of everybody when none is chosen, from 0 to 100.
+    Diplomatic,
+    /// How much each one lives from trade with a country, or with everybody, in percent of its production.
+    Trade,
+    /// The risk of not having enough power, from 0 to 100.
+    Energy,
+    /// Grams of carbon for each kilowatt hour.
+    Environment,
+    /// Crime and conflicts together, from 0 to 100.
+    Safety,
+    /// How well goods move: roads, energy and internet, and nothing where there is a fight, from 0 to 100.
+    Logistics,
 }
 
 #[derive(Deserialize)]
@@ -126,6 +141,8 @@ pub struct LayerOf {
     /// Uses the day that is being looked at in the history.
     #[serde(default)]
     past: bool,
+    /// The country that others are seen from.
+    about: Option<u32>,
 }
 
 #[derive(Clone, Copy, Deserialize, PartialEq, Eq)]
@@ -147,11 +164,27 @@ impl Session {
             let geography = world.geography();
             // Only production needs what each town makes, and it is worked out country by country.
             let ids: Vec<CountryId> = geography.country_ids().collect();
+            let abroad = match of.layer {
+                Layer::Military => Some(WorldLayer::Military),
+                Layer::Diplomatic => Some(WorldLayer::Diplomatic),
+                Layer::Trade => Some(WorldLayer::Trade),
+                Layer::Energy => Some(WorldLayer::Energy),
+                Layer::Environment => Some(WorldLayer::Environment),
+                _ => None,
+            };
+            let about = of.about.map(CountryId).filter(|id| id.index() < geography.countries.len());
+            let briefs = if abroad.is_some() { world.state().affairs.briefs(&world.view(), &world.state().governments) } else { Vec::new() };
             let parts: Vec<Vec<f32>> = ids
                 .into_par_iter()
                 .map(|id| {
                     let outputs = if of.layer == Layer::Economy { figures::outputs(world, id) } else { Vec::new() };
-                    let value = |towns, tier| value(world, of.layer, id, towns, tier, &outputs);
+                    // What belongs to a whole country is the same in all of its places.
+                    let whole = abroad.map(|what| affairs::layer(world, &briefs, what, id, about).map_or(NOTHING, |value| value as f32));
+                    let value = |towns: std::ops::Range<usize>, tier| match whole {
+                        Some(_) if world.state().population.of_towns(towns.clone()) == 0 => NOTHING,
+                        Some(whole) => whole,
+                        None => value(world, of.layer, id, towns, tier, &outputs),
+                    };
                     match of.level {
                         Level::Country => vec![value(geography.municipalities_of(id), Tier::Country(id))],
                         Level::Region => geography
@@ -224,6 +257,18 @@ fn value(
         Layer::Housing => service(Service::Housing),
         Layer::Health => service(Service::Health),
         Layer::Education => service(Service::Education),
+        Layer::Military | Layer::Diplomatic | Layer::Trade | Layer::Energy | Layer::Environment => NOTHING,
+        Layer::Safety => {
+            // Thirty homicides for a hundred thousand people are already half of the scale.
+            let crime = (social().violence as f64 / 100.0 / 30.0 * 50.0).min(100.0);
+            crime.max(fights(world, geography, tier)) as f32
+        }
+        Layer::Logistics => {
+            let offers = social().offers;
+            let of = |service: Service| offers[service.index()] as f64;
+            let moves = (of(Service::Transport) * 2.0 + of(Service::Energy) + of(Service::Internet)) / 40.0;
+            (moves * (1.0 - fights(world, geography, tier) / 140.0)).max(0.0) as f32
+        }
         Layer::Votes => crate::elections::votes_at(world, country, tier).map_or(NOTHING, |share| share as f32),
         Layer::Moves => {
             let passages = &world.state().society.passages;
@@ -245,6 +290,15 @@ fn value(
             // Below nothing is a value here, so it goes from zero up: a hundred is as many who came as who left.
             (100.0 + net as f64 * 1000.0 / people as f64).clamp(0.0, 200.0) as f32
         }
+    }
+}
+
+/// The hardest fight in a place.
+fn fights(world: &World, geography: &Geography, tier: Tier) -> f64 {
+    match tier {
+        Tier::Country(id) => geography.regions_of(id).map(|region| affairs::fights_in(world, region)).fold(0.0, f64::max) * 0.6,
+        Tier::Region(id) => affairs::fights_in(world, id.index()),
+        Tier::Town(at) => affairs::fights_in(world, geography.municipalities.regions[at].index()),
     }
 }
 

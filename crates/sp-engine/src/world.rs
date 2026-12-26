@@ -909,12 +909,17 @@ impl World {
     /// Writes the month down.
     fn write_down(&mut self) {
         let (geography, derived) = (&*self.geography, &*self.derived);
-        let State { population, economy, society, statistics, .. } = &mut self.state;
+        let briefs = self.state.affairs.briefs(&self.view(), &self.state.governments);
+        let State { population, economy, society, statistics, companies, affairs, .. } = &mut self.state;
         let countries: Vec<CountryId> = geography.country_ids().collect();
-        let lines: Vec<Line> = countries
+        let mut lines: Vec<Line> = countries
             .par_iter()
             .map(|&id| indicators::line(geography, &derived.ground, population, society, economy, id))
             .collect();
+        for (at, (line, crowd)) in lines.iter_mut().zip(&companies.crowds).enumerate() {
+            line[Series::Companies as usize] = crowd.count;
+            indicators::abroad(line, affairs, &briefs, at);
+        }
         statistics.record(self.today, &lines);
     }
 

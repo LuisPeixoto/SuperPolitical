@@ -90,6 +90,24 @@ series! {
     HealthPrices = false,
     SchoolPrices = false,
     OtherPrices = false,
+    /// Money for defence in a year, how ready the forces are and how strong they are against the strongest, in thousandths.
+    Defence = true,
+    Readiness = false,
+    Power = false,
+    /// Trust of all the other countries and the worst of the disputes, in thousandths.
+    WorldTrust = false,
+    Tension = false,
+    /// Power that does not burn anything, grams of carbon for each kilowatt hour and what is left over what is needed.
+    Clean = false,
+    Carbon = false,
+    Margin = false,
+    Companies = true,
+    Profits = true,
+    /// Quality of the roads, the water, the energy and the internet, in thousandths.
+    Roads = false,
+    Water = false,
+    Grid = false,
+    Internet = false,
 }
 
 /// A line of a country: one value for each `Series`.

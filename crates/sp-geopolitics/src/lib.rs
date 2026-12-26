@@ -103,7 +103,7 @@ impl Affairs {
                 }
                 let at = high * (high - 1) / 2 + low;
                 let weight = one.power + other.power + i64::from(self.ties.near[at]) * 160 + i64::from(self.ties.trade[at]) * 2;
-                if weight > 180 + diplomacy::history(scene.seed, at, 5) / 3 {
+                if weight > 30 + diplomacy::history(scene.seed, at, 5) / 3 {
                     self.ties.flags[at] |= flag::EMBASSY;
                 }
             }

@@ -51,6 +51,10 @@ enum Subject {
     Races,
     /// People who organize for a cause.
     Causes,
+    /// Treaties, sanctions, visits and votes between countries.
+    Diplomacy,
+    /// Disputes, conflicts, coups and what they change.
+    Conflicts,
 }
 
 #[derive(Deserialize)]
@@ -120,6 +124,33 @@ fn subject(kind: EventKind) -> Option<Subject> {
         | EventKind::DebateHeld
         | EventKind::CandidacyDeclared => Some(Subject::Races),
         EventKind::MovementBegan | EventKind::MovementMarched | EventKind::MovementFaded => Some(Subject::Causes),
+        EventKind::TreatySigned
+        | EventKind::TreatyBroken
+        | EventKind::SanctionsImposed
+        | EventKind::SanctionsLifted
+        | EventKind::DiplomatsExpelled
+        | EventKind::RelationsBroken
+        | EventKind::RelationsRestored
+        | EventKind::ResolutionPassed
+        | EventKind::ResolutionRejected
+        | EventKind::BlocJoined
+        | EventKind::BlocLeft
+        | EventKind::AidSent
+        | EventKind::VisitMade
+        | EventKind::StateRecognized => Some(Subject::Diplomacy),
+        EventKind::DisputeBegan
+        | EventKind::DisputeSettled
+        | EventKind::ConflictBegan
+        | EventKind::ConflictTruce
+        | EventKind::ConflictEnded
+        | EventKind::CoupHappened
+        | EventKind::RegimeChanged
+        | EventKind::BorderChanged
+        | EventKind::StateDeclared
+        | EventKind::MissionBegan
+        | EventKind::MissionEnded
+        | EventKind::ForcesMobilized => Some(Subject::Conflicts),
+        EventKind::EnergyShort | EventKind::PlantOpened => Some(Subject::Nature),
     }
 }
 
@@ -137,7 +168,7 @@ pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
             Some(crate::economy::company(world, at as u32, world.state().companies.list.get(at)?))
         })
         .collect();
-    json!({
+    let mut told = json!({
         "change": share(EffectKind::Change), "rate": share(EffectKind::Rate), "share": share(EffectKind::Share), "taxes": share(EffectKind::Taxes),
         "money": amount(EffectKind::Cents).map(|cents| cents as f64 / 100.0), "people": amount(EffectKind::People), "topic": amount(EffectKind::Topic),
         "sector": amount(EffectKind::Sector), "notch": amount(EffectKind::Notch), "companies": companies,
@@ -149,7 +180,20 @@ pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
         "person": event.people.first().copied().and_then(known), "tier": amount(EffectKind::Tier), "offices": amount(EffectKind::Offices),
         "age": amount(EffectKind::Age), "left": amount(EffectKind::Vacancy).and_then(|id| u32::try_from(id).ok()).map(PersonId).and_then(known),
         "causes": event.causes.iter().map(|cause| cause.0).collect::<Vec<_>>(),
-    })
+    });
+    // What happens between countries has names of its own.
+    let abroad = json!({
+        "treaty": amount(EffectKind::Treaty), "conflict": amount(EffectKind::Conflict), "bloc": amount(EffectKind::Organization), "motion": amount(EffectKind::Motion),
+        "dispute": amount(EffectKind::Dispute), "dead": amount(EffectKind::Dead), "refugees": amount(EffectKind::Refugees), "source": amount(EffectKind::Source),
+        "country": amount(EffectKind::Country).and_then(|id| u32::try_from(id).ok()).filter(|&id| (id as usize) < world.geography().countries.len())
+            .map(|id| name(world.geography(), Place::Country(sp_core::CountryId(id)))),
+        "region": amount(EffectKind::Region).and_then(|id| u32::try_from(id).ok()).filter(|&id| (id as usize) < world.geography().regions.len())
+            .map(|id| name(world.geography(), Place::Region(sp_core::RegionId(id))))
+    });
+    if let (Some(told), Value::Object(abroad)) = (told.as_object_mut(), abroad) {
+        told.extend(abroad);
+    }
+    told
 }
 
 /// Fewer people than this make no news in the rest of the world, except when somebody new governs them.

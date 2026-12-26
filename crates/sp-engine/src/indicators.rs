@@ -6,6 +6,8 @@ use std::ops::Range;
 use sp_core::{CountryId, ONE, part, ratio, scale};
 use sp_economy::{Basket, Debtor, Economy, Flow};
 use sp_geo::{Geography, Measure};
+use sp_geopolitics::Affairs;
+use sp_geopolitics::brief::Brief;
 use sp_people::{AGES, GROUPS, Group, Population};
 use sp_society::{Ground, Service, Society};
 
@@ -152,6 +154,25 @@ pub fn social(
 }
 
 /// The line of a country for a month.
+/// What a country is for the others, in the line of the month.
+pub fn abroad(line: &mut Line, affairs: &Affairs, briefs: &[Brief], at: usize) {
+    if !briefs[at].lived {
+        return;
+    }
+    let id = CountryId(at as u32);
+    let posture = &affairs.postures[at];
+    let others = (0..briefs.len()).filter(|&other| other != at && briefs[other].lived);
+    let (trust, count) = others.fold((0, 0), |sum, other| (sum.0 + affairs.ties.trust(id, CountryId(other as u32)), sum.1 + 1));
+    let mut set = |series: Series, value: i64| line[series as usize] = value;
+    set(Series::Readiness, posture.forces.ready.iter().sum::<i64>() / 3);
+    set(Series::Power, briefs[at].power);
+    set(Series::WorldTrust, trust / count.max(1));
+    set(Series::Tension, affairs.tension_of(id));
+    set(Series::Clean, posture.energy.clean());
+    set(Series::Carbon, posture.energy.carbon);
+    set(Series::Margin, posture.energy.margin);
+}
+
 pub fn line(
     geography: &Geography,
     ground: &Ground,
@@ -224,6 +245,13 @@ pub fn line(
     set(Series::HealthAccess, place.health);
     set(Series::Development, place.development);
     set(Series::Mobility, place.mobility);
+    set(Series::Defence, nation.areas[sp_economy::Area::Defence.index()]);
+    set(Series::Profits, nation.profits * 12);
+    let offer = |service: Service| i64::from(climate.average.offer[service.index()]);
+    set(Series::Roads, offer(Service::Transport));
+    set(Series::Water, offer(Service::Water));
+    set(Series::Grid, offer(Service::Energy));
+    set(Series::Internet, offer(Service::Internet));
     let prices = [
         Series::FoodPrices,
         Series::HousingPrices,
