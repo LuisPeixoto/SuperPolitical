@@ -28,6 +28,9 @@ codec!(Trade { strength, prices, changes, scarce, terms });
 /// The strength of who sells fits in 40 bits, so that what is multiplied by it fits in 64.
 const STRONGEST: i64 = 1 << 40;
 
+/// What passes through a small country on its way to another can be worth twice what it makes, as in Luxembourg or Singapore, and not much more.
+const MOST_SOLD: i64 = 2_300_000;
+
 type Amounts = Vec<[i64; Product::COUNT]>;
 
 impl Trade {
@@ -131,11 +134,12 @@ impl Trade {
         scale(amount.min(asked), all, asked.max(1)).max(1)
     }
 
-    /// Who promises more than it can make does not deliver, and loses customers until it can.
-    pub fn lose_customers(&mut self, country: usize, heat: i64) {
-        if heat > STRETCH {
+    /// Who promises more than it can make does not deliver, and loses customers until it can. `sold` is what it sells against what it can make.
+    pub fn lose_customers(&mut self, country: usize, heat: i64, sold: i64) {
+        if heat > STRETCH || sold > MOST_SOLD {
+            let (most, now) = if heat > STRETCH { (STRETCH, heat) } else { (MOST_SOLD, sold) };
             // Who sells never disappears: what the world buys has to come from somebody.
-            let left = |strength: i64| scale(strength, STRETCH, heat).max(strength.min(1));
+            let left = |strength: i64| scale(strength, most, now).max(strength.min(1));
             self.strength[country].iter_mut().for_each(|strength| *strength = left(*strength));
         }
     }

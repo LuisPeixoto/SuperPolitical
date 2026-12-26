@@ -1194,7 +1194,8 @@ impl World {
             }
             Place::World | Place::Locality(_) => 450_000,
         };
-        let streets = |country: CountryId| Some(memory.of(Some(country), Topic::Mood)).filter(|&event| event != BEGAN);
+        let streets =
+            |country: CountryId| Some(memory.of(Some(country), Topic::Streets)).filter(|&event| event != BEGAN);
         let before = self.log.next();
         let mut today = Today {
             geography,
@@ -1388,9 +1389,14 @@ impl World {
             needs[Area::Defence.index()] =
                 needs[Area::Defence.index()] / 2 + far + (affairs.tension_of(id) - 300).max(0) * 110;
             let parliament = geography.country(id).offices.legislature.vote.is_some();
-            if let Some(news) =
+            if let Some(mut news) =
                 economy.budget(&geography, id, &around[id.index()], &needs, parliament, self.seed, self.today)
             {
+                // A parliament that says no remembers who was in the streets in the last two years.
+                let climate = &society.climates[id.index()];
+                if news.kind == EventKind::BudgetBlocked && (climate.protest > 0 || climate.calm[0] < 24) {
+                    news = news.because(Because::Of(Topic::Streets));
+                }
                 news.write(&mut self.log, memory, self.today);
             }
         }

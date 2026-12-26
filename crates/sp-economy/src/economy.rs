@@ -174,7 +174,7 @@ impl Economy {
             nation.settle(&outside.around[country], policy(country), bought[country], sold[country]);
         });
         for (country, nation) in self.nations.iter().enumerate().filter(|(_, nation)| nation.active) {
-            self.trade.lose_customers(country, nation.heat());
+            self.trade.lose_customers(country, nation.heat(), ratio(nation.demand.exports, nation.capacity));
         }
         self.invest_abroad();
 
@@ -487,6 +487,10 @@ impl Economy {
                     .because(Because::Of(Topic::Interest))
                     .because(Because::Of(Topic::Debt)),
             };
+            // Companies still wait for the budget that the parliament refused.
+            if nation.since[BLOCKED] < 12 {
+                event = event.because(Because::Of(Topic::Budget));
+            }
             tell(event.with(EffectKind::Topic, why as i64));
         } else if nation.going[RECESSION] && change > 4_000 && nation.since[RECESSION] > 5 {
             (nation.going[RECESSION], nation.since[RECESSION]) = (false, 0);
