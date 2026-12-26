@@ -95,10 +95,12 @@ impl Lives {
         };
         facts.push(Fact { kind: fact::WANTS, about: None, value: goal, sure: how });
         let own = self.recalls.of(person);
-        let mut others: Vec<PersonId> = own.iter().filter(|one| one.why != crate::memory::why::FAMILY).map(|one| one.about).collect();
+        let mut others: Vec<PersonId> =
+            own.iter().filter(|one| one.why != crate::memory::why::FAMILY).map(|one| one.about).collect();
         others.sort_unstable();
         others.dedup();
-        let best = others.iter().copied().max_by_key(|&one| (self.recalls.feeling(person, one), std::cmp::Reverse(one)));
+        let best =
+            others.iter().copied().max_by_key(|&one| (self.recalls.feeling(person, one), std::cmp::Reverse(one)));
         let worst = others.iter().copied().min_by_key(|&one| (self.recalls.feeling(person, one), one));
         for (kind, one, right) in [(fact::CLOSE, best, true), (fact::AGAINST, worst, false)] {
             let Some(one) = one else { continue };
@@ -117,13 +119,23 @@ impl Lives {
             let how = sure(&mut random);
             let moves = if party.inside { party.bond < 450 } else { party.bond > 480 };
             let moves = if wrong(&mut random, how) { !moves } else { moves };
-            facts.push(Fact { kind: fact::MOVES, about: None, value: i64::from(moves) + 2 * i64::from(party.inside), sure: how });
+            facts.push(Fact {
+                kind: fact::MOVES,
+                about: None,
+                value: i64::from(moves) + 2 * i64::from(party.inside),
+                sure: how,
+            });
         }
         if let Some(ministry) = government.ministries.iter().find(|one| one.minister == person) {
             let how = sure(&mut random);
             // The less is known, the farther the guess.
             let off = (i64::from(random.below(61)) - 30) * (2 - i64::from(how)) / 2;
-            facts.push(Fact { kind: fact::LOYAL, about: None, value: (i64::from(ministry.loyalty) + off).clamp(1, 99), sure: how });
+            facts.push(Fact {
+                kind: fact::LOYAL,
+                about: None,
+                value: (i64::from(ministry.loyalty) + off).clamp(1, 99),
+                sure: how,
+            });
         }
         facts
     }

@@ -31,9 +31,11 @@ pub struct Economy {
     pub vigor: Vec<u16>,
     /// Many large countries are in recession.
     pub crisis: bool,
+    /// Money that the hand of a player made in a free world, in cents of dollar. Without it, what countries owe each other adds up to nothing.
+    pub created: i64,
 }
 
-codec!(Economy { nations, currencies, trade, regions, towns, vigor, crisis });
+codec!(Economy { nations, currencies, trade, regions, towns, vigor, crisis, created });
 
 /// What changes a town from outside the economy.
 pub struct Outside<'a> {
@@ -122,7 +124,15 @@ impl Economy {
             towns,
             vigor: vec![1000; geography.municipalities.names.len()],
             crisis: false,
+            created: 0,
         }
+    }
+
+    /// Money from nowhere, for the treasury of a country. Whoever counts the money of the world finds it in `created`.
+    pub fn create_money(&mut self, country: CountryId, dollars: i64) {
+        let nation = &mut self.nations[country.index()];
+        nation.book.from_abroad(Flow::Support, Holder::Nation, dollars, part(dollars, nation.worth));
+        self.created += dollars;
     }
 
     pub fn currency_of(&self, geography: &Geography, country: CountryId) -> &Currency {
@@ -737,8 +747,8 @@ impl Economy {
             }
         }
         let abroad: i128 = self.nations.iter().map(|nation| i128::from(nation.book.abroad())).sum();
-        if abroad != 0 {
-            faults.push(format!("the countries together owe {abroad} cents to nobody"));
+        if abroad != i128::from(self.created) {
+            faults.push(format!("the countries together owe {} cents to nobody", abroad - i128::from(self.created)));
         }
         faults
     }

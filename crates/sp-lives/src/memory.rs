@@ -58,7 +58,12 @@ impl Recalls {
 
     /// What one thinks of another, from -100 to 100, by everything they remember.
     pub fn feeling(&self, who: PersonId, about: PersonId) -> i64 {
-        self.of(who).iter().filter(|one| one.about == about).map(|one| i64::from(one.weight)).sum::<i64>().clamp(-100, 100)
+        self.of(who)
+            .iter()
+            .filter(|one| one.about == about)
+            .map(|one| i64::from(one.weight))
+            .sum::<i64>()
+            .clamp(-100, 100)
     }
 
     /// The memory that weighs the most between two people.

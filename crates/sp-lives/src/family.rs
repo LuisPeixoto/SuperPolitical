@@ -77,7 +77,14 @@ impl Lives {
             scene.people.take_name(parent, person);
         }
         for &relative in partner.iter().chain(&children).chain(&parents) {
-            self.recalls.add(Recall { who: relative, about: person, why: why::FAMILY, weight: 55, day: scene.day, event: cause });
+            self.recalls.add(Recall {
+                who: relative,
+                about: person,
+                why: why::FAMILY,
+                weight: 55,
+                day: scene.day,
+                event: cause,
+            });
         }
         let at = self.kin.partition_point(|one| one.person < person);
         self.kin.insert(at, Kin { person, partner, children, parents, close: 62 });
@@ -107,7 +114,14 @@ impl Lives {
                         .person(person)
                         .person(partner),
                 );
-                self.recalls.add(Recall { who: partner, about: person, why: why::FAMILY, weight: 60, day: scene.day, event });
+                self.recalls.add(Recall {
+                    who: partner,
+                    about: person,
+                    why: why::FAMILY,
+                    weight: 60,
+                    day: scene.day,
+                    event,
+                });
                 continue;
             }
             let partner = self.kin[at].partner.filter(|&partner| scene.people.is_alive(partner));
@@ -126,7 +140,14 @@ impl Lives {
                         .person(person)
                         .person(child),
                 );
-                self.recalls.add(Recall { who: child, about: person, why: why::FAMILY, weight: 60, day: scene.day, event });
+                self.recalls.add(Recall {
+                    who: child,
+                    about: person,
+                    why: why::FAMILY,
+                    weight: 60,
+                    day: scene.day,
+                    event,
+                });
                 if mine {
                     self.kin[at].close = (self.kin[at].close + 12).min(100);
                 }
@@ -166,7 +187,10 @@ impl Lives {
             // The one who wants it the most, and speaks the best.
             let best = able.into_iter().max_by_key(|&(child, _)| {
                 let traits = scene.traits(child);
-                (i64::from(traits.nature[0]) + i64::from(traits.nature[4]) + i64::from(traits.skills[0]), std::cmp::Reverse(child))
+                (
+                    i64::from(traits.nature[0]) + i64::from(traits.nature[4]) + i64::from(traits.skills[0]),
+                    std::cmp::Reverse(child),
+                )
             });
             let Some((child, parent)) = best else { continue };
             let traits = scene.traits(child);
@@ -216,10 +240,16 @@ impl Lives {
     }
 
     /// Families with more than one person of weight in a country: who has offices, who leads parties and who owns companies.
-    pub fn clans(&self, scene: &sp_government::View<'_>, governments: &Governments, companies: &sp_economy::Companies, country: CountryId) -> Vec<Clan> {
+    pub fn clans(
+        &self,
+        scene: &sp_government::View<'_>,
+        governments: &Governments,
+        companies: &sp_economy::Companies,
+        country: CountryId,
+    ) -> Vec<Clan> {
         let mut clans: Vec<Clan> = Vec::new();
-        let mut add = |root: PersonId, person: PersonId, weight: i64| {
-            match clans.iter_mut().find(|clan| clan.root == root) {
+        let mut add =
+            |root: PersonId, person: PersonId, weight: i64| match clans.iter_mut().find(|clan| clan.root == root) {
                 Some(clan) => {
                     if !clan.people.contains(&person) {
                         clan.people.push(person);
@@ -227,8 +257,7 @@ impl Lives {
                     }
                 }
                 None => clans.push(Clan { root, people: vec![person], weight }),
-            }
-        };
+            };
         // The oldest of the line gives the name to the group.
         let root = |mut person: PersonId| {
             for _ in 0..6 {

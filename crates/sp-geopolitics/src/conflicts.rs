@@ -1131,7 +1131,7 @@ impl Affairs {
     }
 
     /// Another government over a region. Who accepts it depends on who they are close to.
-    fn take_region(
+    pub fn take_region(
         &mut self,
         scene: &mut Scene<'_>,
         briefs: &[Brief],

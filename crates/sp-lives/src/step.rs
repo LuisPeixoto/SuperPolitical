@@ -14,30 +14,49 @@ use crate::rules::work_rules;
 #[serde(tag = "life", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Deed {
     /// Asks for a place among the openings.
-    Apply { opening: u32 },
+    Apply {
+        opening: u32,
+    },
     /// Answers the question of the interview.
-    Answer { choice: u8 },
+    Answer {
+        choice: u8,
+    },
     Quit,
     /// Opens a company of one's own.
     Business,
     /// Hours of study in a week.
-    Study { hours: u8 },
+    Study {
+        hours: u8,
+    },
     /// Enters the public exam that is coming.
     Exam,
-    Course { course: u8 },
+    Course {
+        course: u8,
+    },
     /// Time with the family.
     Family,
     /// Talks to somebody.
-    Meet { person: u32 },
+    Meet {
+        person: u32,
+    },
     /// Offers something to somebody, and keeps the word.
-    Deal { person: u32 },
+    Deal {
+        person: u32,
+    },
     /// Looks into the life of somebody.
-    Investigate { person: u32 },
-    Follow { person: u32, on: bool },
+    Investigate {
+        person: u32,
+    },
+    Follow {
+        person: u32,
+        on: bool,
+    },
     /// Leaves public life for good.
     Retire,
     /// Goes on as somebody else, after a death or a farewell.
-    GoOn { person: u32 },
+    GoOn {
+        person: u32,
+    },
     /// Only watches from now on.
     Watch,
 }
@@ -95,7 +114,9 @@ impl Lives {
         let origin = scene.people.origin(me);
         let known = |scene: &Scene<'_>, id: u32| {
             let person = PersonId(id);
-            (person.index() < scene.people.count() && person != me && scene.people.is_alive(person)).then_some(person).ok_or(Refusal::Gone)
+            (person.index() < scene.people.count() && person != me && scene.people.is_alive(person))
+                .then_some(person)
+                .ok_or(Refusal::Gone)
         };
         let decided = |scene: &mut Scene<'_>, about: Option<PersonId>, cause: EventId| {
             let mut news = News::of(EventKind::PlayerDecided, country).because(Because::Event(cause)).person(me);
@@ -157,7 +178,12 @@ impl Lives {
             }
             Deed::Meet { person } => {
                 let person = known(scene, person)?;
-                if self.recalls.of(person).iter().any(|one| one.about == me && one.why == why::TALKED && scene.day.days() - one.day.days() < 25) {
+                if self
+                    .recalls
+                    .of(person)
+                    .iter()
+                    .any(|one| one.about == me && one.why == why::TALKED && scene.day.days() - one.day.days() < 25)
+                {
                     return Err(Refusal::Already);
                 }
                 let skill = i64::from(scene.traits(me).skills[0]);
@@ -168,7 +194,12 @@ impl Lives {
             }
             Deed::Deal { person } => {
                 let person = known(scene, person)?;
-                if self.recalls.of(person).iter().any(|one| one.about == me && one.why == why::HELPED && scene.day.days() - one.day.days() < 120) {
+                if self
+                    .recalls
+                    .of(person)
+                    .iter()
+                    .any(|one| one.about == me && one.why == why::HELPED && scene.day.days() - one.day.days() < 120)
+                {
                     return Err(Refusal::Already);
                 }
                 if self.recalls.feeling(person, me) < -45 {
@@ -180,7 +211,11 @@ impl Lives {
                 self.see(person, 10, scene.day);
                 // Who leads a party brings it closer.
                 if governments.is_mine(country)
-                    && let Some(party) = governments.nations[country.index()].parliament.parties.iter_mut().find(|party| party.leader == Some(person))
+                    && let Some(party) = governments.nations[country.index()]
+                        .parliament
+                        .parties
+                        .iter_mut()
+                        .find(|party| party.leader == Some(person))
                 {
                     party.bond = (party.bond + 60).min(1000);
                 }

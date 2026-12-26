@@ -64,7 +64,12 @@ fn ministers_remember_and_answer() {
             world
                 .log()
                 .iter()
-                .filter(|(_, event)| matches!(event.kind, EventKind::MinisterDisagreed | EventKind::SecretLeaked | EventKind::MinisterLeft))
+                .filter(|(_, event)| {
+                    matches!(
+                        event.kind,
+                        EventKind::MinisterDisagreed | EventKind::SecretLeaked | EventKind::MinisterLeft
+                    )
+                })
                 .map(|(_, event)| event.clone()),
         );
         world.forget_events();
@@ -120,7 +125,13 @@ fn people_answer_to_how_they_are_treated() {
     let mut world = played(5, Some("head"), 46);
     live(&mut world, 5);
     let country = world.geography().country_by_code("BR").unwrap();
-    let leader = world.state().governments.nations[country.index()].parliament.parties.iter().filter_map(|party| party.leader).next().unwrap();
+    let leader = world.state().governments.nations[country.index()]
+        .parliament
+        .parties
+        .iter()
+        .filter_map(|party| party.leader)
+        .next()
+        .unwrap();
     let known = |world: &World| world.state().lives.known(&world.view(), &world.state().governments, leader);
     let before = known(&world);
     world.live_on(&Deed::Meet { person: leader.0 }).unwrap();
@@ -189,4 +200,56 @@ fn two_worlds_have_other_politicians_in_2050() {
             .collect::<Vec<_>>()
     };
     assert_ne!(leaders(1), leaders(2));
+}
+
+#[test]
+fn a_free_world_changes_and_its_accounts_close() {
+    use sp_engine::sandbox::Tool;
+    let (geography, print) = &*FEW;
+    let mut world = World::new(geography.clone(), *print, Seed(6), "2026-01-01".parse().unwrap(), None);
+    let brazil = geography.country_by_code("BR").unwrap();
+    let states = geography.country_by_code("US").unwrap();
+    let money = Tool::Money { country: brazil.0, millions: 50_000 };
+    assert_eq!(world.shape(&money), Err(Refusal::NotYourPower));
+    world.set_free();
+    live(&mut world, 40);
+    let region = geography.regions_of(brazil).start as u32;
+    let leader = world.state().governments.nations[brazil.index()]
+        .parliament
+        .parties
+        .iter()
+        .filter_map(|party| party.leader)
+        .find(|&leader| world.state().offices.post(geography, leader).is_none())
+        .unwrap();
+    let tools = [
+        money,
+        Tool::Product { country: brazil.0, percent: 130 },
+        Tool::Inflation { country: brazil.0, value: 180 },
+        Tool::Idle { country: states.0, value: 120 },
+        Tool::Water { country: brazil.0, dry: 9 },
+        Tool::Approval { country: brazil.0, value: 700 },
+        Tool::Forces { country: brazil.0, people: 500_000 },
+        Tool::Bloc { country: brazil.0, bloc: 2, joins: true },
+        Tool::Leader { country: brazil.0, person: Some(leader.0) },
+        Tool::Border { region, country: states.0 },
+        Tool::Price { product: 1, percent: 180 },
+        Tool::Disaster { country: states.0, kind: 2 },
+        Tool::Disaster { country: brazil.0, kind: 1 },
+        Tool::War { one: brazil.0, other: states.0 },
+        Tool::Discovery { country: brazil.0, percent: 80 },
+        Tool::Regime { country: brazil.0, regime: 2 },
+    ];
+    for tool in &tools {
+        world.shape(tool).unwrap_or_else(|why| panic!("{tool:?}: {why}"));
+        assert!(world.verify().is_empty(), "{tool:?}: {:?}", world.verify());
+    }
+    assert_eq!(world.shape(&Tool::Product { country: brazil.0, percent: 9_000 }), Err(Refusal::OutOfLimits));
+    let conflict = world.state().affairs.conflicts.iter().find(|one| one.is_open()).unwrap().number;
+    world.shape(&Tool::Peace { conflict }).unwrap();
+    live(&mut world, 800);
+    assert!(world.verify().is_empty(), "{:?}", world.verify());
+    assert!(world.state().economy.created > 0);
+    // Undoing is going back to the copy of before, and the same tools give the same world.
+    let copy = World::restore(geography.clone(), *print, &world.snapshot()).unwrap();
+    assert_eq!(copy.fingerprint(), world.fingerprint());
 }

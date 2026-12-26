@@ -163,7 +163,8 @@ impl Working {
             .map(|one| one.to.days() - one.from.days())
             .sum::<i32>()
             / 365;
-        let best = self.past.iter().filter(|one| one.post.profession == self.profession).map(|one| one.post.level).max();
+        let best =
+            self.past.iter().filter(|one| one.post.profession == self.profession).map(|one| one.post.level).max();
         let by_name = (self.name / 260).min(3) as u8;
         by_name.max(best.unwrap_or(0)).min(if years > 12 || self.name > 700 { 3 } else { 2 })
     }
@@ -175,7 +176,9 @@ impl Working {
         let needs_degree = matches!(post.profession, 0..=2 | 4 | 6 | 13 | 14);
         let base = 44 + (i64::from(traits.skills[rule.skill]) - 50) / 2 + self.name / 22 + self.contacts / 60;
         let step = i64::from(post.level) * 17 - i64::from(self.reach()) * 9;
-        let off = if same { 0 } else { 28 } + if needs_degree && traits.degree < 2 { 40 } else { 0 } + if elsewhere { 16 } else { 0 };
+        let off = if same { 0 } else { 28 }
+            + if needs_degree && traits.degree < 2 { 40 } else { 0 }
+            + if elsewhere { 16 } else { 0 };
         (base - step - off).clamp(2, 95)
     }
 
@@ -231,7 +234,13 @@ fn pay_of(scene: &Scene<'_>, country: CountryId, profession: u8, level: u8, publ
 /// The day of the next public exam: the middle of April or of October.
 fn next_exam(today: Date) -> Date {
     let (year, month, day) = today.parts();
-    let (then, at) = if (month, day) < (4, 1) { (year, 4) } else if (month, day) < (10, 1) { (year, 10) } else { (year + 1, 4) };
+    let (then, at) = if (month, day) < (4, 1) {
+        (year, 4)
+    } else if (month, day) < (10, 1) {
+        (year, 10)
+    } else {
+        (year + 1, 4)
+    };
     Date::new(then, at, 15).unwrap_or(today.plus_days(180))
 }
 
@@ -246,7 +255,8 @@ impl crate::Lives {
         work.openings.retain(|one| one.until > scene.day);
         while work.openings.len() < 9 {
             // Most are of the trade of the player, and some are doors to another one.
-            let profession = if random.chance(3, 4) { work.profession } else { random.below(rules.professions.len() as u32) as u8 };
+            let profession =
+                if random.chance(3, 4) { work.profession } else { random.below(rules.professions.len() as u32) as u8 };
             let rule = &rules.professions[usize::from(profession)];
             let level = (i64::from(reach) + i64::from(random.below(3)) - 1).clamp(0, 3) as u8;
             let level = if profession == work.profession { level } else { level.min(1) };
@@ -303,13 +313,21 @@ impl crate::Lives {
         let country = career.country(scene.geography);
         let traits = scene.traits(career.person);
         let mut random = scene.random(stream::WORK, career.person.0 | 1 << 20);
-        let full = governments.me.as_ref().is_some_and(|me| me.governs(scene.rules) || me.level() == sp_government::Level::Nation);
+        let full = governments
+            .me
+            .as_ref()
+            .is_some_and(|me| me.governs(scene.rules) || me.level() == sp_government::Level::Nation);
         if full && work.job.is_some_and(|job| job.post.employer != employer::OWN) {
             work.leave_for_office(scene.day);
         }
         // Everything takes something from the day.
-        let load = if full { 42 } else if governments.me.is_some() { 22 } else { 0 }
-            + if work.job.is_some() { 26 } else { 0 }
+        let load = if full {
+            42
+        } else if governments.me.is_some() {
+            22
+        } else {
+            0
+        } + if work.job.is_some() { 26 } else { 0 }
             + i64::from(work.hours) * 6 / 10
             + if work.course.is_some() { 10 } else { 0 }
             + if career.campaign.is_some() { 18 } else { 0 };
@@ -319,7 +337,8 @@ impl crate::Lives {
         if let Some(job) = &mut work.job {
             career.savings += job.post.pay / 12 / 5;
             let rule = &work_rules().professions[usize::from(job.post.profession)];
-            let goal = 30 + i64::from(traits.skills[rule.skill]) * 5 / 10 + work.energy / 5 - i64::from(job.post.level) * 5;
+            let goal =
+                30 + i64::from(traits.skills[rule.skill]) * 5 / 10 + work.energy / 5 - i64::from(job.post.level) * 5;
             job.record = (toward(job.record, goal.clamp(5, 98), 8) + i64::from(random.below(7)) - 3).clamp(0, 100);
             work.name = (work.name + (job.record - 48) / 9).clamp(0, 1000);
             let (post, since, event, record) = (job.post, job.since, job.event, job.record);
@@ -390,7 +409,8 @@ impl crate::Lives {
     pub(crate) fn work_day(&mut self, scene: &mut Scene<'_>, career: &mut Career) {
         let Some(work) = &mut self.work else { return };
         let country = career.country(scene.geography);
-        if let Some(interview) = work.interview.filter(|one| one.day < scene.day.plus_days(-3) && one.answer.is_none()) {
+        if let Some(interview) = work.interview.filter(|one| one.day < scene.day.plus_days(-3) && one.answer.is_none())
+        {
             // Nobody waits for who does not come.
             work.interview = None;
             work.name = (work.name - 12).max(0);
@@ -424,7 +444,13 @@ impl crate::Lives {
     }
 
     /// Asks for a place: the interview is some days later.
-    pub(crate) fn apply(&mut self, scene: &mut Scene<'_>, career: &Career, governments: &Governments, number: u32) -> Result<EventId, Refusal> {
+    pub(crate) fn apply(
+        &mut self,
+        scene: &mut Scene<'_>,
+        career: &Career,
+        governments: &Governments,
+        number: u32,
+    ) -> Result<EventId, Refusal> {
         let country = career.country(scene.geography);
         let work = self.work.as_mut().ok_or(Refusal::NoOffice)?;
         let opening = *work.openings.iter().find(|one| one.number == number).ok_or(Refusal::Gone)?;
@@ -498,7 +524,12 @@ impl crate::Lives {
     }
 
     /// Opens a company with one's own money.
-    pub(crate) fn open_business(&mut self, scene: &mut Scene<'_>, career: &mut Career, governments: &Governments) -> Result<EventId, Refusal> {
+    pub(crate) fn open_business(
+        &mut self,
+        scene: &mut Scene<'_>,
+        career: &mut Career,
+        governments: &Governments,
+    ) -> Result<EventId, Refusal> {
         let country = career.country(scene.geography);
         if governments.me.as_ref().is_some_and(|me| me.governs(scene.rules)) {
             return Err(Refusal::NotNow);
@@ -536,7 +567,13 @@ impl crate::Lives {
     }
 }
 
-fn tell_end(scene: &mut Scene<'_>, person: PersonId, country: CountryId, before: Option<Before>, cause: EventId) -> EventId {
+fn tell_end(
+    scene: &mut Scene<'_>,
+    person: PersonId,
+    country: CountryId,
+    before: Option<Before>,
+    cause: EventId,
+) -> EventId {
     let Some(before) = before else { return cause };
     scene.write(
         News::of(EventKind::JobLost, country)

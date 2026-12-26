@@ -45,7 +45,8 @@ pub fn judge(world: &World, how: u8) -> Option<Past> {
         held.iter().filter(|one| !one.won).count() as u32,
     ];
     let brought = state.governments.decisions.iter().filter(|one| one.act.contains("\"propose\"")).count() as u32;
-    let hold = state.governments.nations[country.index()].laws.iter().filter(|law| law.since >= governed).count() as u32;
+    let hold =
+        state.governments.nations[country.index()].laws.iter().filter(|law| law.since >= governed).count() as u32;
     let laws = [brought, hold.min(brought)];
     let years: i32 = held
         .iter()
@@ -72,8 +73,7 @@ pub fn judge(world: &World, how: u8) -> Option<Past> {
     let better = |pair: [i64; 2]| ratio(pair[0] - pair[1], pair[0].max(1)) / 10_000;
     let (less_poor, less_hungry) = (better(poverty), better(hunger));
     let richer = ratio(each[1] - each[0], each[0].max(1)) / 10_000;
-    let country_points =
-        if headed { (less_poor / 3 + less_hungry / 4 + richer / 4).clamp(-24, 26) } else { 0 };
+    let country_points = if headed { (less_poor / 3 + less_hungry / 4 + richer / 4).clamp(-24, 26) } else { 0 };
     let trade = state.lives.work.as_ref().map_or(0, |work| work.name / 60);
     let family = state.lives.kin(person).map_or(0, |kin| kin.close / 18);
     let fell = career.map_or(0, |career| career.falls.iter().filter(|fall| fall.kind == 2).count()) as i64;

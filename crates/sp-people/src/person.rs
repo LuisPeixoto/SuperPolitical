@@ -300,6 +300,11 @@ impl People {
         self.births[person.index()].years_until(self.deaths[person.index()].unwrap_or(today))
     }
 
+    /// Ends a life on a day.
+    pub fn end(&mut self, person: PersonId, today: Date) {
+        self.deaths[person.index()].get_or_insert(today);
+    }
+
     pub fn is_alive(&self, person: PersonId) -> bool {
         self.deaths[person.index()].is_none()
     }

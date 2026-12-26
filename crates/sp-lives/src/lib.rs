@@ -68,8 +68,8 @@ pub struct Lives {
 
 codec!(Lives { recalls, kin, work, dossiers, past, waiting, since, leak });
 
-/// How a minister shows that they do not agree.
-const QUIET_BEFORE: i64 = 30;
+/// A minister with less calm than this shows that they do not agree, one way or another.
+const QUIET_BEFORE: i64 = 52;
 
 impl Lives {
     /// The first day: the families of who is already known.
@@ -228,9 +228,13 @@ impl Lives {
                     continue;
                 }
                 let traits = scene.traits(minister);
-                let far = traits.beliefs.iter().zip(ideas).map(|(&own, theirs)| (i64::from(own) - theirs).abs()).sum::<i64>() / 4;
+                let far =
+                    traits.beliefs.iter().zip(ideas).map(|(&own, theirs)| (i64::from(own) - theirs).abs()).sum::<i64>()
+                        / 4;
                 let feeling = self.recalls.feeling(minister, head);
-                let calm = i64::from(ministry.loyalty) + feeling / 2 - far / 2 + i64::from(ministry.power) / 6;
+                // Some are faithful by nature, and some want the chair of the other.
+                let nature = i64::from(traits.nature[5]) - 55 - (i64::from(traits.nature[0]) - 50) / 3;
+                let calm = i64::from(ministry.loyalty) + feeling / 2 - far / 2 + i64::from(ministry.power) / 6 + nature;
                 if calm > QUIET_BEFORE || !random.chance(1, if mine { 7 } else { 40 }) {
                     continue;
                 }
@@ -240,7 +244,7 @@ impl Lives {
                 let (honest, ambitious, brave) =
                     (i64::from(traits.nature[1]), i64::from(traits.nature[0]), 100 - i64::from(traits.nature[3]));
                 let government = &mut governments.nations[country.index()];
-                if calm < 6 || (honest > 60 && calm < 14) {
+                if calm < 18 || (honest > 60 && calm < 30) {
                     // Too much for who has a word to keep.
                     let event = government.resign(scene, country, at, because);
                     self.remember(minister, head, why::SPOKE_AGAINST, -16, scene.day, event);
@@ -283,7 +287,12 @@ impl Lives {
     }
 
     /// The people somebody could go on as: children, partner, and who remembers them well and has weight.
-    pub fn successors(&self, scene: &sp_government::View<'_>, governments: &Governments, person: PersonId) -> Vec<(PersonId, u8)> {
+    pub fn successors(
+        &self,
+        scene: &sp_government::View<'_>,
+        governments: &Governments,
+        person: PersonId,
+    ) -> Vec<(PersonId, u8)> {
         let mut found: Vec<(PersonId, u8)> = Vec::new();
         let able = |one: PersonId| scene.people.is_alive(one) && scene.people.age(one, scene.day) >= 18;
         if let Some(kin) = self.kin(person) {
@@ -298,7 +307,10 @@ impl Lives {
             .map(|ministry| ministry.minister)
             .chain(government.parliament.parties.iter().filter_map(|party| party.leader))
             .chain(scene.geography.regions_of(country).filter_map(|region| {
-                scene.offices.holder(scene.geography, Place::Region(sp_core::RegionId::from_index(region))).map(|(one, ..)| one)
+                scene
+                    .offices
+                    .holder(scene.geography, Place::Region(sp_core::RegionId::from_index(region)))
+                    .map(|(one, ..)| one)
             }))
             .filter(|&one| one != person && able(one) && !found.iter().any(|(other, _)| *other == one))
             .map(|one| (self.recalls.feeling(one, person), one))
