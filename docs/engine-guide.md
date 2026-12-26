@@ -47,14 +47,20 @@ The program is `target/release/superpolitical-cli`. On Windows it ends in `.exe`
 8. **The world** (`sp-geopolitics`), after elections: votes of organizations and the desk of the player every day; trust, tension and treaties on the
    fifth day of the month, disputes and conflicts on the sixth, organizations on the seventh, forces and energy on the eighth.
 
-9. **Lives** (`sp-lives`), last: interviews and exams every day; memory, loyalty, families, work and dossiers once in a month. The end of a life is
+9. **Lives** (`sp-lives`), after the world: interviews and exams every day; memory, loyalty, families, work and dossiers once in a month. The end of a life is
    judged on its day.
 
 10. **Institutions** (`sp-institutions`), after lives: cases, votes, rulings, posts and operations every day; acts on the twelfth day of the month, press on
     the 13th, parliaments on the 14th, courts on the 15th, groups on the 16th and intelligence on the 17th.
 
-The [economy guide](economy-guide.md), the [government guide](government-guide.md), the [elections guide](elections-guide.md) the
-[geopolitics guide](geopolitics-guide.md) the [people guide](people-guide.md) and the [institutions guide](institutions-guide.md) say what each of them does.
+11. **Progress** (`sp-progress`), after institutions: diseases every week; science on the 18th, nature on the 19th, care on the 20th and disasters on the
+    21st.
+
+12. **Markets** (`sp-markets`), last: prices and missions every day, and the company and the income of the player on the 22nd.
+
+The [economy guide](economy-guide.md), the [government guide](government-guide.md), the [elections guide](elections-guide.md), the
+[geopolitics guide](geopolitics-guide.md), the [people guide](people-guide.md), the [institutions guide](institutions-guide.md) and the
+[markets, science and climate guide](markets-climate-guide.md) say what each of them does.
 
 What the player decides happens between two days, and is written down as an **order**. When a game goes back to a day, the orders after the last copy
 are done again on the same days, so the world is the same.
@@ -72,6 +78,8 @@ Countries are worked on at the same time by all the cores. The result never depe
 | `sp-politics` | Offices, terms, and how votes become offices and seats |
 | `sp-geopolitics` | Relations, treaties, organizations, forces, conflicts, energy and resources |
 | `sp-institutions` | Acts, cases, courts, press, network, groups, linked bodies and intelligence |
+| `sp-progress` | Technologies, forests, climate, disasters and diseases that travel |
+| `sp-markets` | Daily prices, what the player owns, a company and a post abroad |
 | `sp-lives` | Memory, families, work, what is known of somebody and the end of a life |
 | `sp-elections` | Voters, races, campaigns, the career of the player and movements |
 | `sp-economy` | Accounts, companies, prices, central banks, trade and budgets |

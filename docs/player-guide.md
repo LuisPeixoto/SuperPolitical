@@ -126,6 +126,21 @@ The [people guide](people-guide.md) explains the rest.
 
 Any country has courts and press: choose it at the top. The [institutions guide](institutions-guide.md) explains the rest.
 
+## Money, science and nature
+
+| Screen | What you can do |
+|---|---|
+| **Business**, *Stock market* | Buy and sell shares, bonds, funds, houses, goods and coins with your savings; choose a blind trust if you govern |
+| *My company* | Open one, set price, pay, production and advertising, open branches, find an investor, take a chance or leave it |
+| **Economy**, *Science and technology* | See what the country can make, and, if you govern it, hurry up to three technologies |
+| *Central bank* | Talk to who runs it, criticise, or sell reserves |
+| **Society**, *Environment* | Where forests fall, which disasters are likely, and five rules to change it |
+| *Health and education* | Answer a disease that is spreading |
+| **Statistics**, *Forecasts* | Test an idea in copies of your game before doing it. Yours does not change |
+| **Character**, *Advisers* | Ask your ministers. Each number has a link to where it comes from |
+
+*New game* also lets you begin with a company or as a diplomat. The [markets, science and climate guide](markets-climate-guide.md) explains the rest.
+
 ## Free world
 
 Choose it in *New game*. Click a country, choose a tool, move what you want and *Apply to the world*. *Work it out* shows what would change in two years.

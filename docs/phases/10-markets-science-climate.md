@@ -1,5 +1,14 @@
 # Phase 10: Markets, science, climate and advisors (v0.10.0)
 
+> **Done** on 26 December 2026. How it works is in the [markets, science and climate guide](../markets-climate-guide.md). What was delivered differently
+> from the plan:
+>
+> - Generated text comes only from a model in the same computer. A service with a key of the player is left out, for the reasons of
+>   [ADR 0019](../adr/0019-text-behind-an-interface.md).
+> - A forecast has up to 64 copies and looks at most six years ahead. Copies are whole, and do not share memory.
+> - Business and diplomat are two ways to start a career, and not separate games: either one can run for an office later.
+> - Insurers and pension funds are funds that can be bought, without clients of their own.
+
 **Goal.** The slow and the fast forces arrive: markets that move by the day, technologies and climate that move by the decade, and
 advisors who help the player to read it all.
 

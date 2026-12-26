@@ -72,7 +72,7 @@ export const horizonEn = {
     path: "Where the climate goes",
     pathNote: "Degrees above the historical average, with three paths of emissions.",
     dangers: "Expected disasters",
-    danger: "Risk",
+    danger: "Danger",
     where: "Where",
     chance: "Risk",
     cost: "Cost",

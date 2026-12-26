@@ -142,6 +142,28 @@ Secrets exist, and come out.
 - A recount that changes the winner gives the office.
 - People also remember what a government did on the same day.
 
+### Markets, science, climate and advisers (phase 10)
+
+The fast and the slow forces arrive, with tools to see ahead.
+
+#### Added
+
+- Daily prices of shares, bonds, funds, property, goods and coins in every country, and falls that make the news.
+- A portfolio, a blind trust for who governs, and a company of your own with prices, pay, branches, partners and debt.
+- Eighteen technologies that appear, spread, make sectors produce more and take jobs. Research, grants, technical schools and brain drain.
+- A climate that warms with emissions, forests that are cleared, seven kinds of disaster by regional risk, five rules and a carbon market.
+- Diseases that travel between regions, with five answers; health plans, medicines and research.
+- Forecasts that live copies of the game with other luck, with and without the idea.
+- Advisers who answer with numbers that can be checked, and are judged six months later.
+- An optional writer in the same computer, off by default, whose text is thrown away if it has a number of its own.
+- Two ways to start: with a company, and as a diplomat.
+- Six screens, and new parts in Central bank, Health and education, Work and career, New game and Settings.
+- The [markets, science and climate guide](docs/markets-climate-guide.md).
+
+#### Changed
+
+- Towns take turns to count births and deaths, and a day of the world costs about 40% less.
+
 ## [0.3.0] - 2026-12-25
 
 The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.
