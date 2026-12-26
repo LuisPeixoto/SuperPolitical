@@ -293,21 +293,24 @@ fn piano_theme() -> Song {
     // The melody comes a hair before the hand that follows it, as pianists do.
     let song = |p: &Part, v: f32| -> Part { phrase(p).iter().map(|n| Note { t: (n.t - 0.07).max(0.0), d: n.d + 3.0, v: n.v * v, ..*n }).collect() };
     let wish = |b: f64| mel(WISH, bar(b), 0.8, B);
+    // Where the hand stops, the pedal does not.
+    let held = |p: Part| -> Part { p.iter().map(|n| Note { d: n.d + 18.0, ..*n }).collect() };
     let left = join(&[
-        vec![note(0.0, 40.0, "D2", 0.42), note(bar(2.0), 32.0, "D2", 0.36), note(bar(2.0) + 4.0, 28.0, "A2", 0.26)],
+        vec![note(0.0, 34.0, "D2", 0.52), note(0.0, 34.0, "D1", 0.34), note(12.0, 22.0, "A2", 0.30), note(20.0, 14.0, "D3", 0.26), note(24.0, 10.0, "F3", 0.24),
+            note(bar(2.0), 32.5, "D2", 0.48), note(bar(2.0) + 6.0, 26.5, "A2", 0.32), note(bar(2.0) + 12.0, 20.5, "D3", 0.28), note(bar(2.0) + 16.0, 16.5, "F3", 0.28), note(bar(2.0) + 20.0, 12.5, "A3", 0.26), note(bar(2.0) + 24.0, 8.5, "E3", 0.24)],
         figure(4.0, 12.0, 50, "b...1.2.3...2.1.", 0.40), figure(12.0, 20.0, 50, "b.12 3.21 2.32 1.21", 0.42),
         figure(20.0, 24.0, 57, "321 321 32 210 210 21", 0.36), figure(24.0, 28.0, 57, "432 432 43 321 321 32", 0.44),
         figure(28.0, 36.0, 50, "b124 5421 2454 2121", 0.58), figure(36.0, 44.0, 50, "b124 5642 4565 4242", 0.64),
-        figure(44.0, 48.0, 50, "b...1.2.3...2.1.", 0.38), figure(48.0, 52.0, 50, "b.......1...2...", 0.32),
+        figure(44.0, 48.0, 50, "b...1.2.3...2.1.", 0.38), figure(48.0, 52.0, 50, "b...1...2...1...", 0.38),
         vec![note(bar(52.0), 20.0, "Bb1", 0.36), note(bar(52.0) + 4.0, 14.0, "F2", 0.26), note(bar(52.0) + 8.0, 10.0, "D3", 0.24)],
         vec![note(bar(53.0), 40.0, "D2", 0.36), note(bar(53.0) + 6.0, 34.0, "A2", 0.22)],
     ]);
     let deep = join(&[ground(&cut(&h, 20.0, 28.0), 33, 0.40), ground(&cut(&h, 28.0, 44.0), 26, 0.62), ground(&cut(&h, 28.0, 44.0), 38, 0.40)]);
     let right = join(&[
-        song(&mel("D5:4 Bb5:12 | A5:16 | D5:4 Bb5:4 A5:8 | r:16", 0.0, 0.62, B), 0.9),
+        held(song(&mel("D5:4 Bb5:12 | A5:16 | D5:4 Bb5:4 A5:8 | r:16", 0.0, 0.62, B), 0.9)),
         song(&wish(4.0), 0.82), song(&wish(12.0), 0.92), song(&up(&wish(12.0), -12), 0.5),
-        song(&mel("D5:4 Bb5:4 A5:8 | F5:6 E5:2 D5:8 | C5:4 A5:4 G5:8 | r:16 | D5:4 Bb5:4 A5:8 | r:16 | Bb5:6 A5:2 G5:8 | G5:4 E5:4 C#5:8", bar(44.0), 0.62, B), 0.85),
-        song(&mel("D5:4 A5:12 | r:16 | r:16", bar(52.0), 0.5, B), 0.8), vec![note(bar(53.0) + 12.0, 28.0, "D5", 0.26)],
+        song(&mel("D5:4 Bb5:4 A5:8 | F5:6 E5:2 D5:8 | C5:4 A5:4 G5:8 | r:16", bar(44.0), 0.66, B), 0.85), held(song(&mel("D5:4 Bb5:4 A5:8 | r:16 | Bb5:6 A5:2 G5:8 | G5:4 E5:4 C#5:8", bar(48.0), 0.62, B), 0.85)),
+        held(song(&mel("D5:4 A5:12 | r:16 | r:16", bar(52.0), 0.5, B), 0.8)), vec![note(bar(53.0) + 12.0, 28.0, "D5", 0.26)],
     ]);
     let bright = join(&[song(&voice_at(28.0, 12, 0.9), 1.0), song(&voice_at(28.0, 0, 0.9), 0.7), song(&wish(36.0), 1.12), song(&up(&wish(36.0), -12), 0.85), song(&up(&wish(36.0), 12), 0.45)]);
     let choir = up(&wish(36.0), -24);
