@@ -11,6 +11,7 @@
   import Chips from "../ui/Chips.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import Figure from "../ui/Figure.svelte";
   import ItemRow from "../ui/ItemRow.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
@@ -73,9 +74,11 @@
     ] ?? "party-3";
 </script>
 
-{#if !data || !rules}
+{#if !race.known}
+  <div class="alone"><Loading lines={8} /></div>
+{:else if !data || !rules}
   <div class="alone">
-    <EmptyState title={m.none} text={m.noneText} icon="elections">
+    <EmptyState main title={m.none} text={m.noneText} icon="elections">
       <Button variant="primary" href="#/career">{i18n.m.votes.race.nav.career}</Button>
     </EmptyState>
   </div>

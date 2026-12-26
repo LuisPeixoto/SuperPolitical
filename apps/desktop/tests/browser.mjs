@@ -137,9 +137,22 @@ async function play(address, wanted) {
     office,
   };
   await ask(address, "create", { seed: "tests", start, player, forward: false });
+  // A law in the first year has a result to show in the third, and one of today is still in the parliament.
+  const { laws, kinds } = await ask(address, "rules", {});
+  const numbered = (list, id) => list.find((one) => one.id === id).number;
+  const propose = (values) =>
+    office === "head" &&
+    ask(address, "act", {
+      do: "propose",
+      law: numbered(laws, "minimum-wage"),
+      kind: numbered(kinds, "ordinary"),
+      values,
+    });
+  await propose([48_000]);
   for (let year = 0; year < 2; year += 1) {
     await advance(address, "year");
   }
+  await propose([52_000]);
   // A company and a post abroad are lives of their own: `OFFICE=business` and `OFFICE=diplomat`.
   if (wanted === "business" || wanted === "diplomat") return;
   if (wanted === SHARED) return invite(address);
@@ -195,6 +208,12 @@ export async function open(page, address, route) {
     .waitForFunction((r) => document.documentElement.dataset.ready === r, route, { timeout: 15_000 })
     .catch(() => {
       throw new Error(`${route} did not open. ${errors[0] ?? "It gave no error."}`);
+    });
+  // The first drawing asks the engine for what goes in it. What is looked at is the screen with its answers.
+  await page
+    .waitForFunction(() => !document.querySelector("[data-waiting]"), undefined, { timeout: 30_000 })
+    .catch(() => {
+      throw new Error(`${route} never stopped loading. ${errors[0] ?? "It gave no error."}`);
     });
   await settle(page);
 }

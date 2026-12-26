@@ -8,6 +8,7 @@
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import Figure from "../ui/Figure.svelte";
   import ItemRow from "../ui/ItemRow.svelte";
   import Panel from "../ui/Panel.svelte";
@@ -43,8 +44,10 @@
   type Mayor = LocalsDetails["mayors"][number];
 </script>
 
-{#if chosen === null}
-  <div class="alone"><EmptyState title={m.title} text={i18n.m.nav.noEconomyText} icon="government" /></div>
+{#if !power.known}
+  <div class="alone"><Loading lines={8} /></div>
+{:else if chosen === null}
+  <div class="alone"><EmptyState main title={m.title} text={i18n.m.nav.noEconomyText} icon="government" /></div>
 {:else}
   <LocalView kind="region" id={chosen}>
     {#snippet children(data)}

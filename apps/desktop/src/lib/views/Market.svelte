@@ -253,11 +253,11 @@
             rowHeight={40}
             onopen={(row) => (chosen = { kind: row.kind, which: row.which })}
             columns={[
-              { key: "asset", label: m.asset, width: 66, text: (row) => assetName(row.kind, row.which) },
+              { key: "asset", label: m.asset, width: 54, text: (row) => assetName(row.kind, row.which) },
               {
                 key: "yield",
                 label: m.returns,
-                width: 34,
+                width: 46,
                 align: "right",
                 text: (row) => percent(row.yield),
                 tone: (row) => shade(row.yield),

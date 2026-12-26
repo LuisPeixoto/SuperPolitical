@@ -9,6 +9,8 @@ const others = process.env.SUPERPOLITICAL_SERVE
       { OFFICE: "free", ONLY: "/sandbox" },
       { OFFICE: "retired", ONLY: "/legacy" },
       { OFFICE: "business", ONLY: "/company,/market" },
+      { OFFICE: "mayor", ONLY: "/council,/hall/9467,/me,/career" },
+      { OFFICE: "diplomat", ONLY: "/career,/me" },
       { OFFICE: "shared", ONLY: "/shared,/world,/me" },
     ].map((env) => ["layout.mjs", env])
   : [];

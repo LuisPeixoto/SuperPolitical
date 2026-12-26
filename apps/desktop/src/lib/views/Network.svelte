@@ -74,9 +74,9 @@
 </script>
 
 {#if empty}
-  <main class="alone"><EmptyState title={m.title} text={i18n.m.person.nobodyText} icon="news" /></main>
+  <div class="alone"><EmptyState main title={m.title} text={i18n.m.person.nobodyText} icon="news" /></div>
 {:else if !data}
-  <main class="alone"><Loading lines={8} /></main>
+  <div class="alone"><Loading lines={8} /></div>
 {:else}
   {const loved = $derived(data.opinion.map((one, at) => ({ one: Math.abs(one), at })).sort((a, b) => b.one - a.one)[0])}
   <Panel width={380} label={m.write}>

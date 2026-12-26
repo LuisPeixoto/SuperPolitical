@@ -66,7 +66,7 @@
   <div class="alone"><Loading lines={8} /></div>
 {:else if !data.race}
   <div class="alone">
-    <EmptyState title={m.none} text={i18n.m.votes.race.nobody} icon="elections"><CountryPicker /></EmptyState>
+    <EmptyState main title={m.none} text={i18n.m.votes.race.nobody} icon="elections"><CountryPicker /></EmptyState>
   </div>
 {:else}
   {const one = $derived(data.race)}

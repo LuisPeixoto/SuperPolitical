@@ -80,7 +80,7 @@
 {#if bills === null}
   <div class="alone"><Loading lines={8} /></div>
 {:else if chosen === null}
-  <div class="alone"><EmptyState title={m.none} text={m.noneText} icon="laws"><CountryPicker /></EmptyState></div>
+  <div class="alone"><EmptyState main title={m.none} text={m.noneText} icon="laws"><CountryPicker /></EmptyState></div>
 {:else if data}
   {const bill = $derived(data)}
   {const law = $derived(power.law(bill.law))}

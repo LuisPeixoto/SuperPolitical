@@ -75,7 +75,9 @@
 
 {#if empty === key}
   <div class="alone">
-    <EmptyState title={i18n.m.nav.noEconomy} text={i18n.m.nav.noEconomyText} icon="world"><CountryPicker /></EmptyState>
+    <EmptyState main title={i18n.m.nav.noEconomy} text={i18n.m.nav.noEconomyText} icon="world">
+      <CountryPicker />
+    </EmptyState>
   </div>
 {:else if data?.key !== key}
   <div class="alone"><Loading lines={8} /></div>

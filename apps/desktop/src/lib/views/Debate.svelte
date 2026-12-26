@@ -10,6 +10,7 @@
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import ItemRow from "../ui/ItemRow.svelte";
   import Meter from "../ui/Meter.svelte";
   import Portrait from "../ui/Portrait.svelte";
@@ -38,9 +39,11 @@
   const shown = $derived([...candidates.filter((one) => one.you), ...others].slice(0, 3));
 </script>
 
-{#if !campaign || !today || !details}
+{#if !race.known}
+  <div class="alone"><Loading lines={8} /></div>
+{:else if !campaign || !today || !details}
   <div class="alone">
-    <EmptyState title={m.none} text={m.noneText} icon="elections">
+    <EmptyState main title={m.none} text={m.noneText} icon="elections">
       <Button href="#/campaign">{m.back}</Button>
     </EmptyState>
   </div>

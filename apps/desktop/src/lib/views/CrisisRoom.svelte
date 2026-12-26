@@ -72,7 +72,7 @@
     {const kind = $derived(data.crisis ? rule(data.crisis) : undefined)}
     {#if !data.crisis || !kind}
       <div class="alone">
-        <EmptyState title={m.none} text={m.noneText} icon="government"><CountryPicker /></EmptyState>
+        <EmptyState main title={m.none} text={m.noneText} icon="government"><CountryPicker /></EmptyState>
       </div>
     {:else}
       {const crisis = $derived(data.crisis)}

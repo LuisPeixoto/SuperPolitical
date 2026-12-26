@@ -7,6 +7,7 @@
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import Figure from "../ui/Figure.svelte";
   import Icon from "../ui/Icon.svelte";
   import ItemRow from "../ui/ItemRow.svelte";
@@ -39,9 +40,11 @@
   const sum = (all: number[]) => all.reduce((a, b) => a + b, 0);
 </script>
 
-{#if chosen === null}
+{#if !power.known}
+  <div class="alone"><Loading lines={8} /></div>
+{:else if chosen === null}
   <div class="alone">
-    <EmptyState title={m.choose} text={i18n.m.nav.noEconomyText} icon="government">
+    <EmptyState main title={m.choose} text={i18n.m.nav.noEconomyText} icon="government">
       <TownSearch label={m.choose} onpick={(place) => (location.hash = `/hall/${place.id}`)} />
     </EmptyState>
   </div>

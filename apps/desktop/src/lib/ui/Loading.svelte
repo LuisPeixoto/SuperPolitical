@@ -5,7 +5,7 @@
   let { lines = 3, height, now = false }: { lines?: number; height?: number; now?: boolean } = $props();
 </script>
 
-<div class={{ now }} role="status" aria-label={i18n.m.ui.loading}>
+<div class={{ now }} role="status" data-waiting={now ? undefined : ""} aria-label={i18n.m.ui.loading}>
   {#if height}<span class="block" style:height="{height}px"></span>{/if}
   {#each { length: lines } as _, i}<span class="line" style:width="{[100, 82, 64][i % 3]}%"></span>{/each}
 </div>

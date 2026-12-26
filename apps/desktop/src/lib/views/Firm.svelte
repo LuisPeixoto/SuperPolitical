@@ -66,9 +66,9 @@
 </script>
 
 {#if empty}
-  <main class="alone"><EmptyState title={m.title} text={i18n.m.person.nobodyText} icon="business" /></main>
+  <div class="alone"><EmptyState main title={m.title} text={i18n.m.person.nobodyText} icon="business" /></div>
 {:else if !data}
-  <main class="alone"><Loading lines={8} /></main>
+  <div class="alone"><Loading lines={8} /></div>
 {:else if !data.firm}
   <Board>
     <ScreenTitle
@@ -229,9 +229,9 @@
           rowHeight={42}
           onopen={(row) => (location.hash = `/city/${row.place.id}`)}
           columns={[
-            { key: "place", label: m.branch, width: 50, text: (row) => row.place.name },
-            { key: "part", label: m.part, width: 25, align: "right", text: (row) => f.percent(row.share) },
-            { key: "people", label: m.people, width: 25, align: "right", text: (row) => f.number(row.staff) },
+            { key: "place", label: m.branch, width: 36, text: (row) => row.place.name },
+            { key: "part", label: m.part, width: 34, align: "right", text: (row) => f.percent(row.share) },
+            { key: "people", label: m.people, width: 30, align: "right", text: (row) => f.number(row.staff) },
           ]}
         />
         <div><Button onclick={() => (opening = true)}>{m.newBranch}</Button></div>

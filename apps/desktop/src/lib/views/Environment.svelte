@@ -147,12 +147,12 @@
               id={(row) => String(row.kind)}
               onopen={(row) => (location.hash = `/region/${row.region.id}`)}
               columns={[
-                { key: "kind", label: m.danger, width: 28, text: (row) => told(danger(row.kind)) },
-                { key: "where", label: m.where, width: 32, text: (row) => row.region.name },
+                { key: "kind", label: m.danger, width: 27, text: (row) => told(danger(row.kind)) },
+                { key: "where", label: m.where, width: 29, text: (row) => row.region.name },
                 {
                   key: "chance",
                   label: m.chance,
-                  width: 18,
+                  width: 22,
                   align: "right",
                   text: (row) => f.percent(row.chance),
                   tone: (row) => (row.chance > 50 ? "critical" : row.chance > 20 ? "warning" : undefined),
