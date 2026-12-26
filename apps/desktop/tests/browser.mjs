@@ -23,7 +23,10 @@ const partsUrl = data(load("views/parts.ts"));
 /** The same list of screens and sizes the app uses to check itself. */
 const { views: all } = await import(data(load("views/list.ts").replace(/from "\.\/parts\.ts"/, `from "${partsUrl}"`)));
 // Without the engine only the parts of the kit can be seen. The pipeline always has it.
-export const views = program ? all : all.filter((view) => !view.game);
+const known = program ? all : all.filter((view) => !view.game);
+/** `ONLY=/laws,/vote` looks at a few screens, for who is working on them. The pipeline looks at all of them. */
+const only = process.env.ONLY?.split(",");
+export const views = only ? known.filter((view) => only.includes(view.route)) : known;
 const measureCode = load("measure.ts").replace(/^export /gm, "");
 
 /** Serves the interface with the engine behind it and, when there is a game to look at, a world two years old. */
@@ -63,17 +66,18 @@ export async function ask(address, name, question = {}) {
 }
 
 /** A game with a character from Campos dos Goytacazes, two years old, the same in every test. */
-async function play(address) {
+async function play(address, office) {
   const start = Date.UTC(2026, 0, 1) / 864e5;
   const { traits } = await ask(address, "invent", { country: 30, number: 3, female: true });
   const player = {
     given: "Marina",
     family: "Couto",
     female: true,
-    birth: start - 11000,
+    birth: start - 15000,
     town: 9467,
     traits,
     mortal: true,
+    office,
   };
   await ask(address, "create", { seed: "tests", start, player, forward: false });
   for (let year = 0; year < 2; year += 1) {
@@ -82,15 +86,20 @@ async function play(address) {
   }
 }
 
-export async function start({ game = false } = {}) {
+export async function start({ game = false, office = process.env.OFFICE ?? "head" } = {}) {
   if (!existsSync(resolve(here, "../dist/index.html"))) throw new Error("Build the interface first: npm run build");
   const server = await serve();
   const { address } = server;
-  if (game && program) await play(address);
-  // The pipeline has Chrome. On a computer, the small Chromium of Playwright does the same with much less work.
-  const browser = await chromium.launch({
-    ...(process.env.CI ? { channel: "chrome" } : {}),
+  if (game && program) await play(address, office);
+  // The pipeline has Chrome. On a computer, the small Chromium of Playwright does the same with much less work;
+  // `SUPERPOLITICAL_BROWSER` says where it is when it is not the version this Playwright asks for.
+  const launched = chromium.launch({
+    ...(process.env.CI ? { channel: "chrome" } : { executablePath: process.env.SUPERPOLITICAL_BROWSER }),
     args: ["--force-color-profile=srgb", "--font-render-hinting=none", "--enable-unsafe-swiftshader"],
+  });
+  const browser = await launched.catch((problem) => {
+    server.stop();
+    throw problem;
   });
   return {
     browser,

@@ -11,12 +11,16 @@ export function parameterText(parameter: LawParameter, value: number): string {
   return fill(units[parameter.unit] ?? "{value}", { value: f.number(value / 1000, digits) });
 }
 
-/** The colour of a party in every chart of the parliament: greens answer for the government, and the others are against or in the middle. */
+/**
+ * The colour of a party in every chart of the parliament. Greens and white govern, grey is a small party without a side, and
+ * each other colour is a wing: blue for the market, yellow for tradition, purple for the rest.
+ */
 export function partyTone(party: PartyInfo): Tone {
   if (party.head) return "positive";
-  if (party.inside) return "party-3";
-  if (party.bond >= 45) return "undecided";
-  return party.economy > 50 ? "party-1" : "warning";
+  if (party.inside) return party.kind % 2 ? "party-3" : "ink";
+  if (party.bond >= 45 && party.liked < 5) return "undecided";
+  if (party.economy >= 55 && party.economy >= party.customs) return "party-1";
+  return party.customs >= 55 ? "warning" : "party-2";
 }
 
 export const sideOf = (party: PartyInfo): "head" | "inside" | "open" | "out" =>
@@ -55,7 +59,7 @@ export const leaning = (count: TallyInfo): number => {
 const harmful = new Set(["violence", "inequality", "works", "prices", "severity"]);
 export function effectTone({ lever, amount }: EffectInfo): Tone {
   if (/Tax$|contributions|spending/.test(lever)) return "body";
-  if (!/[A-Z]/.test(lever) && !harmful.has(lever) && lever.length > 0 && budget.has(lever)) return "body";
+  if (budget.has(lever)) return "body";
   return amount > 0 === harmful.has(lever) ? "critical" : "positive";
 }
 const budget = new Set([
@@ -72,6 +76,5 @@ export const leverName = (lever: string): string => i18n.m.levers[lever] ?? leve
 /** Areas and taxes are parts of the production; the rest says how much it moves. */
 export const effectText = ({ lever, amount }: EffectInfo): string => {
   const f = format();
-  const points = /Quality$/.test(lever) ? amount : amount;
-  return budget.has(lever) ? `${f.signed(points, 2)}% ${i18n.m.power.ofProduct}` : `${f.signed(points)}%`;
+  return budget.has(lever) ? `${f.signed(amount, 2)}% ${i18n.m.power.ofProduct}` : `${f.signed(amount)}%`;
 };

@@ -418,13 +418,20 @@ impl Session {
             // The cities of a region, by how many live there.
             let mut inside: Vec<usize> = if level == Level::Region { towns.clone().collect() } else { Vec::new() };
             inside.sort_by_key(|&town| std::cmp::Reverse(state.population.of(MunicipalityId::from_index(town))));
-            let mayors: Vec<Value> = inside
+            let largest = &inside[..inside.len().min(12)];
+            let usual: [i32; Service::COUNT] = std::array::from_fn(|at| {
+                let sum: i32 = largest.iter().map(|&town| i32::from(state.society.towns[town].offer[at])).sum();
+                sum / largest.len().max(1) as i32
+            });
+            let mayors: Vec<Value> = largest
                 .iter()
-                .take(12)
                 .map(|&town| {
                     let id = MunicipalityId::from_index(town);
                     let offer = &state.society.towns[town].offer;
-                    let worst = (0..Service::COUNT).min_by_key(|&at| offer[at]).unwrap_or(0);
+                    // What a mayor asks for is what falls most behind the rest of the region.
+                    let worst = (0..Service::COUNT)
+                        .min_by_key(|&at| i32::from(offer[at]) - usual[at])
+                        .unwrap_or(0);
                     json!({ "town": name(geography, Place::Municipality(id)), "approval": percent(world.approval_of(Place::Municipality(id))), "asks": worst,
                         "content": f64::from(state.society.towns[town].content) / 10.0,
                         "mayor": state.offices.holder(geography, Place::Municipality(id)).map(|(person, ..)| card(world, person)) })
@@ -497,7 +504,21 @@ impl Session {
         let away = play.latest(
             400,
             |_, event| abroad(event),
-            |game| game.events_of_countries(sp_core::EventId(i64::MAX as u64), 2_000),
+            |game| {
+                // The first days of a year have thousands of events, so the pages go back until the month begins.
+                let (mut found, mut before) = (Vec::new(), sp_core::EventId(i64::MAX as u64));
+                loop {
+                    let page = game.events_of_countries(before, 2_000)?;
+                    let Some((last, oldest)) = page.last() else { break };
+                    before = *last;
+                    let past = oldest.day < from;
+                    found.extend(page.into_iter().filter(|(_, event)| abroad(event)));
+                    if past {
+                        break;
+                    }
+                }
+                Ok(found)
+            },
         )?;
         play.look(|world| {
             let governments = &world.state().governments;

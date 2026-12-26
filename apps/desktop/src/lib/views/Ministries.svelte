@@ -71,6 +71,7 @@
   {#snippet children(data)}
     {const post = $derived(data.ministries.find((one) => one.body === body) ?? data.ministries[0]!)}
     {const about = $derived(rule(post.body))}
+    {const restless = $derived(data.ministries.filter((one) => one.body !== post.body && one.loyalty < 45).slice(0, 3))}
     {const votes = $derived(post.party === null ? 0 : (data.parties[post.party]?.seats[0] ?? 0))}
     <div class="screen">
       <Panel edge="right" width={370} label={f.plural(m.title, data.ministries.length)}>
@@ -168,20 +169,17 @@
           </Card>
           <Card>
             <CardTitle title={m.others} />
-            <Rows
-              items={data.ministries.filter((one) => one.body !== post.body && one.loyalty < 45).slice(0, 3)}
-              padding={8}
-            >
-              {#snippet row(one)}
-                <PersonRow
-                  person={portrait(one.minister)}
-                  name={one.minister.name}
-                  role={bodyName(one.body)}
-                  state={i18n.m.cabinet.couldBreak}
-                  tone={one.loyalty < 35 ? "critical" : "warning"}
-                />
-              {/snippet}
-            </Rows>
+            {#if restless.length}<Rows items={restless} padding={8}>
+                {#snippet row(one)}
+                  <PersonRow
+                    person={portrait(one.minister)}
+                    name={one.minister.name}
+                    role={bodyName(one.body)}
+                    state={i18n.m.cabinet.couldBreak}
+                    tone={one.loyalty < 35 ? "critical" : "warning"}
+                  />
+                {/snippet}
+              </Rows>{:else}<p class="t-base muted">{m.calm}</p>{/if}
           </Card>
         </div>
       </Board>

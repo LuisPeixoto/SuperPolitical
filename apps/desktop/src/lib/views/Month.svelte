@@ -3,7 +3,7 @@
   import type { MonthDetails } from "../engine/government.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import LineChart from "../charts/LineChart.svelte";
-  import { format, game } from "../stores/game.svelte.ts";
+  import { asDate, format, game } from "../stores/game.svelte.ts";
   import { lawName, power } from "../stores/power.svelte.ts";
   import type { PersonDetails } from "../engine/types.ts";
   import Button from "../ui/Button.svelte";
@@ -25,6 +25,8 @@
   const m = $derived(i18n.m.month);
   const f = $derived(format());
   let data = $state.raw<MonthDetails | null>(null);
+  // This page has no frame around it, so it asks for the rules by itself.
+  void power.load().catch(() => {});
   let me = $state.raw<PersonDetails | null>(null);
   $effect(() => {
     void game.month;
@@ -56,7 +58,7 @@
       <Symbol size={56} on="accent" />
       <p class="t-lead">{fill(m.range, { from: date(data.from), to: date(data.to) })}</p>
       <h1 class="t-hero">{headline}</h1>
-      <p class="t-control-large">{data.home[0] ? story(data.home[0]).text : m.quiet}</p>
+      {#if data.home[0]}<p class="t-control-large">{story(data.home[0]).text}</p>{/if}
       <div class="faces">
         {#if me}<Portrait person={portrait(me)} name={me.name} shape="photo" size={300} height={300} />{/if}
         {#each data.home.filter((event) => event.person && !event.person.you).slice(0, 1) as event (event.id)}
@@ -120,7 +122,7 @@
             min={marks.min}
             max={marks.max}
             ticks={marks.ticks}
-            labels={[i18n.m.units.inTwelve, i18n.m.time.today]}
+            labels={[f.monthShort(asDate(data.to - Math.max(0, data.approval.length - 1) * 30)), i18n.m.time.today]}
             format={(value) => f.percent(value)}
             height={180}
           />

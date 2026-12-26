@@ -137,6 +137,7 @@ export const governmentEn: typeof governmentPtBR = {
     "Regulation",
   ],
   ministries: {
+    calm: "Nobody threatens to leave the government.",
     title: { one: "{count} ministry", other: "{count} ministries" },
     ministry: "Ministry: {name}",
     note: "The number is the mark of the work, from 0 to 100.",

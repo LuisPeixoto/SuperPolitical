@@ -144,12 +144,21 @@ impl Party {
 }
 
 impl Parliament {
-    pub fn new(rules: &Rules, seed: Seed, country: CountryId, code: &str, people: i64, votes: bool, day: Date) -> Self {
+    /// The parliament of the first day. `voted` is the last time the country chose it; without one, nobody votes there.
+    pub fn new(
+        rules: &Rules,
+        seed: Seed,
+        country: CountryId,
+        code: &str,
+        people: i64,
+        voted: Option<Date>,
+        day: Date,
+    ) -> Self {
         let mut random = Random::new(seed, stream::PARTIES, country.0, day);
         let cube = (1..=1_500).take_while(|n: &i64| n * n * n <= people).last().unwrap_or(1);
         let usual = [cube.clamp(SMALLEST_HOUSE, LARGEST_HOUSE) as u16, 0, 3 + random.below(5) as u16];
         let [lower, upper, mut count] = rules.houses.get(code).copied().unwrap_or(usual);
-        if !votes && !rules.houses.contains_key(code) {
+        if voted.is_none() && !rules.houses.contains_key(code) {
             count = 1;
         }
         let mut kinds: Vec<u8> = rules.parties.iter().map(|party| party.number).collect();
@@ -185,7 +194,7 @@ impl Parliament {
             })
             .collect();
         let mut parliament = Self { parties, seats: [vec![], vec![]], legislature: 0 };
-        parliament.fill([lower, upper], &mut random, day.year() - 1);
+        parliament.fill([lower, upper], &mut random, voted.unwrap_or(day).year());
         parliament
     }
 
@@ -422,8 +431,15 @@ mod tests {
     use crate::rules::rules;
 
     fn brazil() -> Parliament {
-        let mut parliament =
-            Parliament::new(rules(), Seed(7), CountryId(3), "BR", 203_000_000, true, "2026-01-01".parse().unwrap());
+        let mut parliament = Parliament::new(
+            rules(),
+            Seed(7),
+            CountryId(3),
+            "BR",
+            203_000_000,
+            "2022-10-02".parse().ok(),
+            "2026-01-01".parse().unwrap(),
+        );
         parliament.parties[0].inside = true;
         parliament.parties[0].bond = 950;
         parliament

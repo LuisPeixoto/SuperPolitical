@@ -477,8 +477,8 @@ impl Governments {
         let own = mine.and_then(|at| national.parties.get(usize::from(at))).cloned();
         for (at, party) in council.parties.iter_mut().enumerate() {
             let close = own.as_ref().map_or(55, |own| party.close_to(own));
-            party.bond = (180 + close * 6 + i64::from(random.below(101)) - 50).clamp(50, 950);
-            party.inside = Some(at as u8) == mine || party.bond > 620;
+            party.bond = (close * 8 - 60 + i64::from(random.below(101)) - 50).clamp(50, 950);
+            party.inside = Some(at as u8) == mine || party.bond > 640;
             party.leader = None;
         }
         council
@@ -1296,8 +1296,6 @@ impl Governments {
             post.record = toward(i64::from(post.record), work, 8).clamp(1, 99) as u8;
             post.loyalty = toward(i64::from(post.loyalty), 40 + approval / 20_000, 14).clamp(1, 99) as u8;
         }
-        let late: Vec<Ask> = me.asks.iter().filter(|ask| ask.due <= scene.day).copied().collect();
-        me.asks.retain(|ask| ask.due > scene.day);
         let level = if me.governs(scene.rules) { me.level().text() } else { "seat" };
         let kinds: Vec<_> = scene.rules.asks.iter().filter(|kind| kind.level == level).collect();
         for at in 0..3_u32 {
@@ -1313,8 +1311,15 @@ impl Governments {
                 me.asks.push(Ask { number, kind: kind.number, since: scene.day, due });
             }
         }
-        self.me = Some(me.clone());
-        // Who waits for an answer that never came remembers it.
+        self.me = Some(me);
+    }
+
+    /// What the player let pass. Who waits for an answer that never came remembers it.
+    pub(crate) fn my_day(&mut self, scene: &mut Scene<'_>) {
+        let Some(me) = self.me.as_mut().filter(|me| me.asks.iter().any(|ask| ask.due < scene.day)) else { return };
+        let late: Vec<Ask> = me.asks.iter().filter(|ask| ask.due < scene.day).copied().collect();
+        me.asks.retain(|ask| ask.due >= scene.day);
+        let me = me.clone();
         for ask in late {
             if let Some(kind) = scene.rules.asks.iter().find(|kind| kind.number == ask.kind) {
                 self.after_ask(scene, &me, kind.service(), kind.no.mood - 3, kind.no.points);

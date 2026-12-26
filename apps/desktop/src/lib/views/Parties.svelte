@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ask } from "../engine/client.ts";
   import IdeologyMap from "../charts/IdeologyMap.svelte";
   import type { GovernmentDetails, PartyInfo } from "../engine/government.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
@@ -15,12 +16,18 @@
   import CountryPicker from "../world/CountryPicker.svelte";
   import CountryView from "../world/CountryView.svelte";
   import { partyTone, sideOf, sideTone, spectrum } from "../world/power.ts";
+  import PartyMark from "../world/PartyMark.svelte";
   import { people, portrait } from "../world/text.ts";
 
   /** The parties of a parliament: how strong they are, what they defend and who could work together (ELE-01, ELE-03). */
   const m = $derived(i18n.m.parties);
   const f = $derived(format());
   let chosen = $state<number | null>(null);
+  /** Where the player stands, from what they believe about the state and about customs. */
+  let me = $state.raw<{ country: number; beliefs: number[] } | null>(null);
+  void ask("person", { id: null })
+    .then((found) => (me = { country: found.country.id, beliefs: found.traits.beliefs }))
+    .catch(() => {});
   const present = (data: GovernmentDetails) =>
     [...data.parties].filter((one) => one.seats[0] > 0).sort((a, b) => b.seats[0] - a.seats[0]);
   const current = (one: PartyInfo) => {
@@ -36,6 +43,7 @@
     {const rows = $derived(present(data))}
     {const mine = $derived(power.office?.country === game.subject ? power.office.party : null)}
     {const one = $derived(data.parties.find((party) => party.at === (chosen ?? mine)) ?? rows[0])}
+    {#snippet mark(row: PartyInfo)}<PartyMark party={row} />{/snippet}
     <Board>
       <ScreenTitle title={m.title} sub={fill(m.subOne, { place: game.name(data.place) })}>
         <CountryPicker />
@@ -52,6 +60,7 @@
               {
                 key: "name",
                 label: i18n.m.vote.party,
+                icon: mark,
                 width: 27,
                 text: (row: PartyInfo) => partyName(row.kind),
                 sort: (row: PartyInfo) => partyName(row.kind),
@@ -110,6 +119,9 @@
               seats: party.seats[0],
               tone: partyTone(party),
             }))}
+            you={me?.country === game.subject
+              ? { economy: me.beliefs[0]! * 2 - 100, customs: me.beliefs[1]! * 2 - 100, name: i18n.m.parties.you }
+              : undefined}
             ends={{ left: m.state, right: m.market, top: m.traditional, bottom: m.liberal }}
           />
         </Card>
@@ -117,7 +129,7 @@
       {#if one}
         <div class="three">
           <Card>
-            <CardTitle title={partyName(one.kind)} note={partyShort(one.kind)} />
+            <div class="head"><PartyMark party={one} size={46} /><CardTitle title={partyName(one.kind)} /></div>
             <p class="t-detail muted">{fill(m.detail, { year: one.founded, members: people(one.members) })}</p>
             <Meter
               label={m.near}
@@ -137,20 +149,24 @@
           </Card>
           <Card>
             <CardTitle title={m.alliances} note={m.alliancesNote} />
-            <Bars
-              most={100}
-              rows={rows
+            <ul>
+              {#each rows
                 .filter((party) => party.at !== one.at)
                 .map((party) => ({ party, value: alike(one, party) }))
                 .sort((a, b) => b.value - a.value)
-                .slice(0, 6)
-                .map(({ party, value }) => ({
-                  label: partyName(party.kind),
-                  value,
-                  text: f.percent(value),
-                  tone: value > 75 ? "positive" : value > 55 ? "warning" : "critical",
-                }))}
-            />
+                .slice(0, 5) as { party, value } (party.at)}
+                <li>
+                  <PartyMark {party} size={34} />
+                  <Meter
+                    small
+                    label={partyName(party.kind)}
+                    {value}
+                    text={f.percent(value)}
+                    tone={value > 75 ? "positive" : value > 55 ? "warning" : "critical"}
+                  />
+                </li>
+              {/each}
+            </ul>
           </Card>
           <Card>
             <CardTitle title={m.history} />
@@ -175,6 +191,23 @@
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
     gap: var(--gap-cards);
+  }
+
+  .head,
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+
+  li > :global(:last-child) {
+    flex: 1;
   }
 
   .three {

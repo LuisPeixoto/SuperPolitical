@@ -51,11 +51,16 @@
     const others = data.ministries.filter((post) => !wanted.includes(post));
     return [...wanted, ...others].slice(0, 4);
   };
-  /** What each one would do, from what they believe: money for who trusts the state, order for who trusts tradition. */
+  const FINANCE = 2;
+  /** What each one would do: who trusts the market and who keeps the money fear the cost, and who trusts tradition likes order. */
   function advice(post: MinistryInfo, options: CrisisOption[]): CrisisOption | undefined {
     const [market, customs] = [post.beliefs[0]! - 50, post.beliefs[1]! - 50];
+    const fear = market / 3 + (post.body === FINANCE ? 14 : 0);
     const worth = (option: CrisisOption) =>
-      option.chance / 2 - (option.cost * market) / 4 + (option.power === "decree" ? customs : 0) + option.mood * 4;
+      option.chance / 3 -
+      option.cost * fear +
+      (option.power === "decree" ? customs / 2 : 0) +
+      option.mood * (6 - market / 10);
     return [...options].sort((a, b) => worth(b) - worth(a))[0];
   }
   const best = (options: CrisisOption[]) =>

@@ -389,8 +389,15 @@ mod tests {
     }
 
     fn parliament() -> Parliament {
-        let mut parliament =
-            Parliament::new(rules(), Seed(7), CountryId(3), "BR", 203_000_000, true, day("2026-01-01"));
+        let mut parliament = Parliament::new(
+            rules(),
+            Seed(7),
+            CountryId(3),
+            "BR",
+            203_000_000,
+            Some(day("2022-10-02")),
+            day("2026-01-01"),
+        );
         for party in &mut parliament.parties {
             (party.inside, party.bond) = (true, 900);
         }

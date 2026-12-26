@@ -118,9 +118,9 @@ impl Governments {
         for id in scene.geography.country_ids() {
             let country = scene.geography.country(id);
             let people = scene.people_of(id);
-            let votes = country.offices.legislature.vote.is_some();
+            let voted = country.offices.legislature.vote.map(|vote| vote.latest(scene.day).unwrap_or(scene.day));
             let parliament =
-                Parliament::new(scene.rules, scene.seed, id, &country.code, people.max(1), votes, scene.day);
+                Parliament::new(scene.rules, scene.seed, id, &country.code, people.max(1), voted, scene.day);
             let mut government = Government::empty(parliament);
             if scene.is_lived(id) && people > 0 {
                 lead_parties(scene, id, &mut government.parliament, began);
@@ -161,6 +161,7 @@ impl Governments {
             }
         }
         self.move_local_bills(scene);
+        self.my_day(scene);
     }
 
     /// The world does something and governments have to answer.

@@ -136,6 +136,7 @@ export const governmentPtBR = {
     "Regulamentação",
   ],
   ministries: {
+    calm: "Ninguém ameaça sair do governo.",
     title: { one: "{count} ministério", other: "{count} ministérios" },
     ministry: "Ministério: {name}",
     note: "O número é a nota do trabalho, de 0 a 100.",

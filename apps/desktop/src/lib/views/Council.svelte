@@ -94,7 +94,7 @@
                   { value: bill.count.no, tone: "warning" },
                 ]
               : seatsOf(council.parties, 0)}
-            rows={4}
+            rows={council.members < 30 ? 3 : 4}
             seat={12}
             inner={90}
             outer={230}

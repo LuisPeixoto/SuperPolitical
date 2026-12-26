@@ -18,4 +18,9 @@
     gap: var(--gap-cards);
     overflow-y: auto;
   }
+
+  /* What does not fit scrolls. A card never shrinks below what is inside it. */
+  .board > :global(*) {
+    flex-shrink: 0;
+  }
 </style>
