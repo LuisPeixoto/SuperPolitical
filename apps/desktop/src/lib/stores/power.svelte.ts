@@ -62,8 +62,7 @@ export const workName = (number: number | null): string =>
   said(power.rules?.works.find((work) => work.number === number)?.name);
 const FOUNDED = 99;
 export const partyName = (kind: number | null): string =>
-  (kind === FOUNDED && power.founded?.name) ||
-  said(power.rules?.parties.find((party) => party.number === kind)?.name);
+  (kind === FOUNDED && power.founded?.name) || said(power.rules?.parties.find((party) => party.number === kind)?.name);
 export const partyShort = (kind: number): string =>
   (kind === FOUNDED && power.founded?.short) ||
   said(power.rules?.parties.find((party) => party.number === kind)?.short);

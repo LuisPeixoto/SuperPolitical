@@ -68,7 +68,9 @@
     shares = next;
   }
   const stopTone = (kind: number): Tone =>
-    (["you", "party-1", "party-2", "you", "you", "positive", "party-1", "party-2", "warning", "party-3"] as const)[kind] ?? "party-3";
+    (["you", "party-1", "party-2", "you", "you", "positive", "party-1", "party-2", "warning", "party-3"] as const)[
+      kind
+    ] ?? "party-3";
 </script>
 
 {#if !data || !rules}
@@ -98,7 +100,12 @@
       onchange={(color) => race.step({ do: "style", tone: data.tone, color })}
     />
     <div class="line">
-      <TextField label={m.slogan} value={slogan ?? data.slogan} maxlength={60} oninput={(text: string) => (slogan = text)} />
+      <TextField
+        label={m.slogan}
+        value={slogan ?? data.slogan}
+        maxlength={60}
+        oninput={(text: string) => (slogan = text)}
+      />
       {#if slogan !== null && slogan.trim() !== data.slogan && slogan.trim()}
         <Button
           size="small"
@@ -122,7 +129,14 @@
       {#snippet row({ one, at, who })}
         <div class="post">
           {#if who}
-            <PersonRow person={portrait(who.person)} name={who.person.name} role={told(one)} state={String(who.skill)} tone={markTone(who.skill)} size={44} />
+            <PersonRow
+              person={portrait(who.person)}
+              name={who.person.name}
+              role={told(one)}
+              state={String(who.skill)}
+              tone={markTone(who.skill)}
+              size={44}
+            />
           {:else}<ItemRow title={told(one)} text={m.empty} />{/if}
           <Button
             size="small"
@@ -140,8 +154,15 @@
   </Panel>
   <Board>
     <ScreenTitle
-      title={power.office?.office && officeOf(data.seat, true) && power.office.governs && power.office.place.id === data.place.id ? m.again : `${m.title}: ${officeOf(data.seat, false)}`}
-      sub={data.runoff ? `${m.runoff}, ${f.plural(m.days, data.day - (game.day ?? 0))}` : f.plural(m.days, data.day - (game.day ?? 0))}
+      title={power.office?.office &&
+      officeOf(data.seat, true) &&
+      power.office.governs &&
+      power.office.place.id === data.place.id
+        ? m.again
+        : `${m.title}: ${officeOf(data.seat, false)}`}
+      sub={data.runoff
+        ? `${m.runoff}, ${f.plural(m.days, data.day - (game.day ?? 0))}`
+        : f.plural(m.days, data.day - (game.day ?? 0))}
     >
       <Figures>
         <Figure label={m.intent} value={f.percent(data.share)} />
@@ -188,7 +209,13 @@
       <Card>
         <CardTitle title={m.spend} note={m.spendNote} />
         {#each rules.channels as channel, at (channel.id)}
-          <Slider label={told(channel)} value={(shares ?? data.split)[at]!} text={f.percent((shares ?? data.split)[at]!)} step={5} oninput={(value) => split(at, value)} />
+          <Slider
+            label={told(channel)}
+            value={(shares ?? data.split)[at]!}
+            text={f.percent((shares ?? data.split)[at]!)}
+            step={5}
+            oninput={(value) => split(at, value)}
+          />
         {/each}
         <Button
           variant="soft"
@@ -235,10 +262,19 @@
       </Card>
       <Card>
         <CardTitle title={m.plan} note={f.plural(m.promises, data.promises.length)} />
-        <Rows items={rules.promises.map((one, at) => ({ one, at, on: data.promises.includes(at) })).sort((a, b) => Number(b.on) - Number(a.on))} padding={6}>
+        <Rows
+          items={rules.promises
+            .map((one, at) => ({ one, at, on: data.promises.includes(at) }))
+            .sort((a, b) => Number(b.on) - Number(a.on))}
+          padding={6}
+        >
           {#snippet row({ one, at, on })}
             <ItemRow title={told(one)} text={pleases(one.moods)}>
-              <Button size="small" variant={on ? "soft" : "secondary"} onclick={() => race.step({ do: "promise", at, on: !on })}>
+              <Button
+                size="small"
+                variant={on ? "soft" : "secondary"}
+                onclick={() => race.step({ do: "promise", at, on: !on })}
+              >
                 {on ? m.unpromise : m.promise}
               </Button>
             </ItemRow>
@@ -247,25 +283,49 @@
         <p class="t-caption muted">{m.limit}</p>
       </Card>
       <Card>
-        <CardTitle title={m.money}><Tag text={data.hidden ? m.risky : m.legal} tone={data.hidden ? "critical" : "positive"} /></CardTitle>
+        <CardTitle title={m.money}>
+          <Tag text={data.hidden ? m.risky : m.legal} tone={data.hidden ? "critical" : "positive"} />
+        </CardTitle>
         <div class="ring">
           <Ring
             label={m.money}
             title={f.compact(data.raised.reduce((a, b) => a + b, 0))}
             sub={m.cash}
-            parts={data.raised.map((value, at) => ({ value: Math.max(0, value), tone: (["positive", "you", "party-1", "critical"] as const)[at]! }))}
+            parts={data.raised.map((value, at) => ({
+              value: Math.max(0, value),
+              tone: (["positive", "you", "party-1", "critical"] as const)[at]!,
+            }))}
           />
-          <Legend items={data.raised.map((value, at) => ({ label: m.sources[at]!, tone: (["positive", "you", "party-1", "critical"] as const)[at]!, note: f.compact(value) }))} />
+          <Legend
+            items={data.raised.map((value, at) => ({
+              label: m.sources[at]!,
+              tone: (["positive", "you", "party-1", "critical"] as const)[at]!,
+              note: f.compact(value),
+            }))}
+          />
         </div>
-        <Meter label={fill(m.cap, { value: f.compact(data.limit) })} value={(data.spent * 100) / Math.max(1, data.limit)} text={f.compact(data.spent)} tone={free > 0 ? "you" : "critical"} />
+        <Meter
+          label={fill(m.cap, { value: f.compact(data.limit) })}
+          value={(data.spent * 100) / Math.max(1, data.limit)}
+          text={f.compact(data.spent)}
+          tone={free > 0 ? "you" : "critical"}
+        />
         {#if data.fined}<KeyValues rows={[{ label: m.fine, value: f.compact(data.fined), tone: "critical" }]} />{/if}
         <Rows items={data.offers} padding={8}>
           {#snippet row(offer)}
             <div class="offer">
-              <ItemRow title={`${m.offers[offer.kind]}: ${f.compact(offer.amount)}`} text={offer.legal ? m.legal : m.offerIllegal} tone={offer.legal ? "positive" : "critical"} />
+              <ItemRow
+                title={`${m.offers[offer.kind]}: ${f.compact(offer.amount)}`}
+                text={offer.legal ? m.legal : m.offerIllegal}
+                tone={offer.legal ? "positive" : "critical"}
+              />
               <span>
-                <Button size="small" onclick={() => race.step({ do: "donation", offer: offer.number, yes: true })}>{m.accept}</Button>
-                <Button size="small" onclick={() => race.step({ do: "donation", offer: offer.number, yes: false })}>{m.refuse}</Button>
+                <Button size="small" onclick={() => race.step({ do: "donation", offer: offer.number, yes: true })}>
+                  {m.accept}
+                </Button>
+                <Button size="small" onclick={() => race.step({ do: "donation", offer: offer.number, yes: false })}>
+                  {m.refuse}
+                </Button>
               </span>
             </div>
           {/snippet}
@@ -289,13 +349,26 @@
     <Rows items={data.names.filter((one) => one.body === role)} padding={8}>
       {#snippet row(one)}
         <div class="post">
-          <PersonRow person={portrait(one.person)} name={one.person.name} role={i18n.m.traits.professions[one.profession]![one.person.female ? 0 : 1]!} state={String(one.skill)} tone={markTone(one.skill)} size={44} />
+          <PersonRow
+            person={portrait(one.person)}
+            name={one.person.name}
+            role={i18n.m.traits.professions[one.profession]![one.person.female ? 0 : 1]!}
+            state={String(one.skill)}
+            tone={markTone(one.skill)}
+            size={44}
+          />
           <Button
             size="small"
             variant="soft"
             busy={race.busy}
             onclick={async () => {
-              if (await race.step({ do: "hire", role: one.body, person: one.person.id }, fill(m.hired, { name: one.person.name }))) role = null;
+              if (
+                await race.step(
+                  { do: "hire", role: one.body, person: one.person.id },
+                  fill(m.hired, { name: one.person.name }),
+                )
+              )
+                role = null;
             }}
           >
             {fill(m.hireFor, { value: f.compact(data.helps) })}
@@ -310,12 +383,19 @@
     <Rows items={data.partners} padding={8}>
       {#snippet row(one)}
         <div class="post">
-          <PersonRow person={portrait(one.person)} name={one.person.name} role={partyName(one.kind)} state={f.percent(one.liked)} size={44} />
+          <PersonRow
+            person={portrait(one.person)}
+            name={one.person.name}
+            role={partyName(one.kind)}
+            state={f.percent(one.liked)}
+            size={44}
+          />
           <Button
             size="small"
             variant="soft"
             onclick={async () => {
-              if (await race.step({ do: "vice", person: one.person.id }, fill(m.viceDone, { name: one.person.name }))) vice = false;
+              if (await race.step({ do: "vice", person: one.person.id }, fill(m.viceDone, { name: one.person.name })))
+                vice = false;
             }}
           >
             {i18n.m.votes.transition.choose}
@@ -326,7 +406,12 @@
     {#snippet actions()}<Button onclick={() => (vice = false)}>{i18n.m.ministries.keep}</Button>{/snippet}
   </Dialog>
   <Dialog open={day !== null} title={fill(m.addTo, { day: date(day ?? 0) })} onclose={() => (day = null)}>
-    <Select label={m.what} options={rules.stops.map((one, at) => ({ value: String(at), label: told(one) }))} value={stop} onchange={(value) => (stop = value)} />
+    <Select
+      label={m.what}
+      options={rules.stops.map((one, at) => ({ value: String(at), label: told(one) }))}
+      value={stop}
+      onchange={(value) => (stop = value)}
+    />
     <p class="t-detail muted">{pleases(rules.stops[Number(stop)]?.moods ?? {})}</p>
     <Select label={m.where} {options} value={region} onchange={(value) => (region = value)} />
     {#snippet actions()}
@@ -334,7 +419,8 @@
       <Button
         variant="primary"
         onclick={async () => {
-          if (day !== null && (await race.step({ do: "plan", day, kind: Number(stop), region: Number(region) }))) day = null;
+          if (day !== null && (await race.step({ do: "plan", day, kind: Number(stop), region: Number(region) })))
+            day = null;
         }}
       >
         {m.add}

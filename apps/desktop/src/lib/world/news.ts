@@ -157,7 +157,10 @@ const looks: Record<number, [string, Tone]> = {
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
   const m = i18n.m.news;
   const look = looks[event.kind];
-  const told = { ...i18n.m.stories, ...i18n.m.storiesOfPower, ...i18n.m.votes.storiesOfVotes } as Record<number, readonly string[]>;
+  const told = { ...i18n.m.stories, ...i18n.m.storiesOfPower, ...i18n.m.votes.storiesOfVotes } as Record<
+    number,
+    readonly string[]
+  >;
   if (look) return [...pair(told[event.kind] ?? []), ...look];
   // Two ways to say the same, so a year of news does not read like a list. The number of the event chooses.
   const other = event.id % 2 === 1;

@@ -107,7 +107,13 @@ export interface RaceDetails extends RaceLine {
   moves: { from: number; to: [number, number][]; blank: number } | null;
   house: { seats: number[]; quota: number; regions: number } | null;
   parties: number[];
-  system: { head: string; house: "proportional" | "majority" | "mixed"; turnout: number; duty: boolean; threshold: number };
+  system: {
+    head: string;
+    house: "proportional" | "majority" | "mixed";
+    turnout: number;
+    duty: boolean;
+    threshold: number;
+  };
   event: number;
 }
 export interface VoteDetails {
@@ -124,7 +130,14 @@ export interface ElectorateDetails {
   seat: number;
   real: boolean;
   race: number;
-  rows: { id: number | PlaceName; people: number; shares: number[]; mood: number; promise: number | null; crowd: number }[];
+  rows: {
+    id: number | PlaceName;
+    people: number;
+    shares: number[];
+    mood: number;
+    promise: number | null;
+    crowd: number;
+  }[];
   shown: CandidateInfo[];
   why: { id: "ideas" | "life" | "fame" | "campaign" | "party"; weight: number }[];
   whyNot: { id: "ideas" | "life" | "fame" | "campaign"; weight: number }[];
@@ -218,7 +231,15 @@ export interface CareerDetails {
   each: number;
   ladder: LadderStep[];
   held: HeldInfo[];
-  fall: { kind: number; seat: number; place: PlaceName; day: Day; event: number; race: number | null; seen: boolean } | null;
+  fall: {
+    kind: number;
+    seat: number;
+    place: PlaceName;
+    day: Day;
+    event: number;
+    race: number | null;
+    seen: boolean;
+  } | null;
   transition: {
     race: number;
     seat: number;

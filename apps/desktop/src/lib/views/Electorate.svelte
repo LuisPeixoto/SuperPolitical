@@ -63,13 +63,18 @@
     >
       <Chips
         label={m.title}
-        options={(["income", "age", "school", "region", "work"] as const).map((value) => ({ value, label: m.by[value] }))}
+        options={(["income", "age", "school", "region", "work"] as const).map((value) => ({
+          value,
+          label: m.by[value],
+        }))}
         value={by}
         onchange={(value) => (by = value)}
       />
       <CountryPicker />
       {#if race.campaign}
-        <Button variant="primary" busy={race.busy} onclick={() => race.step({ do: "poll" }, m.ordered)}>{m.order}</Button>
+        <Button variant="primary" busy={race.busy} onclick={() => race.step({ do: "poll" }, m.ordered)}>
+          {m.order}
+        </Button>
       {/if}
     </ScreenTitle>
     <div class="top">
@@ -82,7 +87,14 @@
           rowHeight={38}
           columns={[
             { key: "group", label: m.group, width: 25, text: (row: Row) => sliceName(by, row.id) },
-            { key: "size", label: m.size, width: 13, align: "right", text: (row: Row) => people(row.people), sort: (row: Row) => row.people },
+            {
+              key: "size",
+              label: m.size,
+              width: 13,
+              align: "right",
+              text: (row: Row) => people(row.people),
+              sort: (row: Row) => row.people,
+            },
             ...shown.map((_, at) => ({
               key: `share${at}`,
               label: names[at]!,
@@ -92,22 +104,49 @@
               sort: (row: Row) => row.shares[at]!,
               tone: () => (at === 0 ? candidateTone(shown, shown[0]!.at) : undefined),
             })),
-            { key: "mood", label: m.mood, width: 10, align: "right", text: (row: Row) => f.number(row.mood), sort: (row: Row) => row.mood },
-            { key: "win", label: m.win, width: 28, align: "right", text: (row: Row) => told(race.rules?.promises[row.promise ?? -1]), tone: () => "positive" as const },
+            {
+              key: "mood",
+              label: m.mood,
+              width: 10,
+              align: "right",
+              text: (row: Row) => f.number(row.mood),
+              sort: (row: Row) => row.mood,
+            },
+            {
+              key: "win",
+              label: m.win,
+              width: 28,
+              align: "right",
+              text: (row: Row) => told(race.rules?.promises[row.promise ?? -1]),
+              tone: () => "positive" as const,
+            },
           ]}
         />
       </Card>
       <Card>
         <CardTitle title={m.why} />
-        <Bars tone={candidateTone(shown, shown[0]?.at ?? 0)} rows={data.why.map((one) => ({ label: m.reasons[one.id], value: one.weight, text: f.percent(one.weight) }))} />
+        <Bars
+          tone={candidateTone(shown, shown[0]?.at ?? 0)}
+          rows={data.why.map((one) => ({ label: m.reasons[one.id], value: one.weight, text: f.percent(one.weight) }))}
+        />
         <CardTitle title={m.whyNot} />
-        <Bars tone="critical" rows={data.whyNot.map((one) => ({ label: m.against[one.id], value: one.weight, text: f.percent(one.weight) }))} />
+        <Bars
+          tone="critical"
+          rows={data.whyNot.map((one) => ({
+            label: m.against[one.id],
+            value: one.weight,
+            text: f.percent(one.weight),
+          }))}
+        />
       </Card>
     </div>
     <div class="three">
       <Card>
         {const last = $derived([...data.polls].reverse().slice(0, 5))}
-        <CardTitle title={m.polls} note={last[0] ? fill(m.margin, { value: f.number(last[0].margin, 1) }) : undefined} />
+        <CardTitle
+          title={m.polls}
+          note={last[0] ? fill(m.margin, { value: f.number(last[0].margin, 1) }) : undefined}
+        />
         {#if last.length}
           <Table
             label={m.polls}
@@ -115,9 +154,27 @@
             id={(row) => `${row.day} ${row.institute}`}
             rowHeight={44}
             columns={[
-              { key: "institute", label: m.institute, width: 36, text: (row) => told(race.rules?.institutes[row.institute]) },
-              ...shown.slice(0, 2).map((_, at) => ({ key: `p${at}`, label: names[at]!, width: 16, align: "right" as const, text: (row: (typeof last)[number]) => f.percent(row.shares[at]!) })),
-              { key: "bias", label: m.bias, width: 32, align: "right", text: (row) => biasOf(row.institute)[0], tone: (row) => biasOf(row.institute)[1] },
+              {
+                key: "institute",
+                label: m.institute,
+                width: 36,
+                text: (row) => told(race.rules?.institutes[row.institute]),
+              },
+              ...shown.slice(0, 2).map((_, at) => ({
+                key: `p${at}`,
+                label: names[at]!,
+                width: 16,
+                align: "right" as const,
+                text: (row: (typeof last)[number]) => f.percent(row.shares[at]!),
+              })),
+              {
+                key: "bias",
+                label: m.bias,
+                width: 32,
+                align: "right",
+                text: (row) => biasOf(row.institute)[0],
+                tone: (row) => biasOf(row.institute)[1],
+              },
             ]}
           />
         {:else}<p class="t-base muted">{m.noPolls}</p>{/if}
@@ -140,7 +197,15 @@
           <Legend items={shown.map((one, at) => ({ label: names[at]!, tone: candidateTone(shown, one.at) }))} />
         {:else}
           <CardTitle title={m.turnout} small />
-          <Bars tone="party-1" most={100} rows={data.turnout.map((one) => ({ label: i18n.m.lists.groups[one.crowd]!, value: one.turnout, text: f.percent(one.turnout) }))} />
+          <Bars
+            tone="party-1"
+            most={100}
+            rows={data.turnout.map((one) => ({
+              label: i18n.m.lists.groups[one.crowd]!,
+              value: one.turnout,
+              text: f.percent(one.turnout),
+            }))}
+          />
         {/if}
       </Card>
       {#if data.voter}
