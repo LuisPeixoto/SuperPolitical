@@ -18,6 +18,7 @@ sp-engine = { path = "crates/sp-engine" }
 sp-geo = { path = "crates/sp-geo" }
 sp-elections = { path = "crates/sp-elections" }
 sp-geopolitics = { path = "crates/sp-geopolitics" }
+sp-lives = { path = "crates/sp-lives" }
 sp-government = { path = "crates/sp-government" }
 sp-people = { path = "crates/sp-people" }
 sp-politics = { path = "crates/sp-politics" }

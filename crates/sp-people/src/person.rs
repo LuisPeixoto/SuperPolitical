@@ -30,9 +30,18 @@ pub struct People {
     /// The event that brought each person to the record.
     origins: Vec<EventId>,
     player: Option<Player>,
+    /// Who the player was before, with the name and the traits somebody chose for them.
+    former: Vec<Player>,
+    /// The parents of who was born from two people of the record, in the order of the children.
+    parents: Vec<(PersonId, [PersonId; 2])>,
+    /// Family names that are in no list, because they come from a player.
+    surnames: Vec<(PersonId, String)>,
 }
 
-codec!(People { countries, sexes, given, family, births, deaths, origins, player });
+codec!(People { countries, sexes, given, family, births, deaths, origins, player, former, parents, surnames });
+
+/// Traits come from the parents, theirs from their own, and so on. Farther than this nobody sees a likeness.
+const GENERATIONS: u8 = 4;
 
 /// The person somebody plays. They live by the same rules as everyone else.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -142,17 +151,112 @@ impl People {
         person
     }
 
+    /// A child of two people of the record, with the family name of the first one.
+    pub fn bear(
+        &mut self,
+        geography: &Geography,
+        parents: [PersonId; 2],
+        birth: Date,
+        origin: EventId,
+        random: &mut Random,
+    ) -> PersonId {
+        let first = parents[0].index();
+        let country = self.countries[first];
+        let culture = &geography.cultures[usize::from(geography.country(country).culture)];
+        let sex = if random.chance(1, 2) { Sex::Female } else { Sex::Male };
+        let given = if sex == Sex::Female { &culture.female } else { &culture.male };
+        let person = PersonId::from_index(self.births.len());
+        if let Some(name) = self.surname(parents[0]) {
+            self.surnames.push((person, name.to_owned()));
+        }
+        self.countries.push(country);
+        self.sexes.push(sex);
+        self.given.push(random.below(given.len() as u32) as u16);
+        self.family.push(self.family[first]);
+        self.births.push(birth);
+        self.deaths.push(None);
+        self.origins.push(origin);
+        self.parents.push((person, parents));
+        person
+    }
+
+    /// Somebody who was already in the record turns out to be of a family: they have its name from now on.
+    pub fn take_name(&mut self, person: PersonId, of: PersonId) {
+        self.family[person.index()] = self.family[of.index()];
+        if let Some(name) = self.surname(of).map(str::to_owned) {
+            match self.surnames.binary_search_by_key(&person, |(one, _)| *one) {
+                Ok(at) => self.surnames[at].1 = name,
+                Err(at) => self.surnames.insert(at, (person, name)),
+            }
+        }
+    }
+
+    pub fn parents(&self, person: PersonId) -> Option<[PersonId; 2]> {
+        self.parents.binary_search_by_key(&person, |(child, _)| *child).ok().map(|at| self.parents[at].1)
+    }
+
+    fn surname(&self, person: PersonId) -> Option<&str> {
+        self.designed(person).map(|player| player.family.as_str()).or_else(|| {
+            self.surnames.binary_search_by_key(&person, |(one, _)| *one).ok().map(|at| self.surnames[at].1.as_str())
+        })
+    }
+
+    /// Somebody the player is, or was.
+    fn designed(&self, person: PersonId) -> Option<&Player> {
+        self.player.iter().chain(&self.former).find(|player| player.person == person)
+    }
+
     pub fn player(&self) -> Option<&Player> {
         self.player.as_ref()
     }
 
+    pub fn player_mut(&mut self) -> Option<&mut Player> {
+        self.player.as_mut()
+    }
+
+    pub fn former(&self) -> &[Player] {
+        &self.former
+    }
+
+    /// The player goes on as somebody else, who keeps their own name, face and ideas.
+    pub fn go_on_as(
+        &mut self,
+        geography: &Geography,
+        seed: Seed,
+        person: PersonId,
+        home: MunicipalityId,
+        mortal: bool,
+    ) {
+        let traits = self.traits(geography, seed, person);
+        let culture = &geography.cultures[usize::from(geography.country(self.countries[person.index()]).culture)];
+        let given = if self.sexes[person.index()] == Sex::Female { &culture.female } else { &culture.male };
+        let family = self
+            .surname(person)
+            .map_or_else(|| culture.family[usize::from(self.family[person.index()])].clone(), str::to_owned);
+        let given = given[usize::from(self.given[person.index()])].clone();
+        self.former.extend(self.player.take());
+        self.former.retain(|one| one.person != person);
+        self.player = Some(Player { person, given, family, home, traits, mortal });
+    }
+
     /// Who somebody is.
     pub fn traits(&self, geography: &Geography, seed: Seed, person: PersonId) -> Traits {
-        if let Some(player) = self.player.as_ref().filter(|player| player.person == person) {
+        self.traits_from(geography, seed, person, GENERATIONS)
+    }
+
+    fn traits_from(&self, geography: &Geography, seed: Seed, person: PersonId, left: u8) -> Traits {
+        if let Some(player) = self.designed(person) {
             return player.traits.clone();
         }
         let culture = &geography.cultures[usize::from(geography.country(self.countries[person.index()]).culture)];
-        traits::of(seed, person, self.sexes[person.index()], culture)
+        let own = traits::of(seed, person, self.sexes[person.index()], culture);
+        match self.parents(person).filter(|_| left > 0) {
+            Some(parents) => {
+                let [first, second] = parents.map(|parent| self.traits_from(geography, seed, parent, left - 1));
+                traits::inherit(seed, person, own, &first, &second)
+            }
+            None => own,
+        }
     }
 
     pub fn birth(&self, person: PersonId) -> Date {
@@ -165,12 +269,13 @@ impl People {
 
     pub fn name(&self, geography: &Geography, person: PersonId) -> String {
         let at = person.index();
-        if let Some(player) = self.player.as_ref().filter(|player| player.person == person) {
+        if let Some(player) = self.designed(person) {
             return format!("{} {}", player.given, player.family);
         }
         let culture = &geography.cultures[usize::from(geography.country(self.countries[at]).culture)];
         let given = if self.sexes[at] == Sex::Female { &culture.female } else { &culture.male };
-        let (given, family) = (&given[usize::from(self.given[at])], &culture.family[usize::from(self.family[at])]);
+        let given = &given[usize::from(self.given[at])];
+        let family = self.surname(person).unwrap_or(&culture.family[usize::from(self.family[at])]);
         if culture.family_first { format!("{family} {given}") } else { format!("{given} {family}") }
     }
 
@@ -234,12 +339,25 @@ impl People {
             self.deaths.len(),
             self.origins.len(),
         ];
-        let player = self.player.as_ref().is_none_or(|player| {
+        let player = self.player.iter().chain(&self.former).all(|player| {
             player.person.index() < count
                 && player.home.index() < geography.municipalities.names.len()
                 && player.traits.is_valid()
+                && player.family.chars().count() <= LONGEST_NAME
         });
+        // A child comes after the parents, so nobody is their own grandmother.
+        let families = self.parents.is_sorted_by_key(|(child, _)| *child)
+            && self
+                .parents
+                .iter()
+                .all(|(child, parents)| child.index() < count && parents.iter().all(|parent| parent < child))
+            && self.surnames.is_sorted_by_key(|(person, _)| *person)
+            && self
+                .surnames
+                .iter()
+                .all(|(person, name)| person.index() < count && name.chars().count() <= LONGEST_NAME);
         player
+            && families
             && lengths.iter().all(|&length| length == count)
             && self.origins.iter().all(|&event| event < next)
             && self.births.iter().all(|birth| (today.days() - 366 * 1000..=today.days()).contains(&birth.days()))

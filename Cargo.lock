@@ -3425,6 +3425,7 @@ dependencies = [
  "sp-geo",
  "sp-geopolitics",
  "sp-government",
+ "sp-lives",
  "sp-people",
  "sp-politics",
  "sp-society",
@@ -3478,6 +3479,22 @@ dependencies = [
  "sp-core",
  "sp-geo",
  "zip",
+]
+
+[[package]]
+name = "sp-lives"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-elections",
+ "sp-geo",
+ "sp-government",
+ "sp-people",
+ "sp-politics",
+ "sp-society",
 ]
 
 [[package]]

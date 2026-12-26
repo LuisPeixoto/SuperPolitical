@@ -2,6 +2,7 @@
 
 pub mod before;
 pub mod indicators;
+pub mod legacy;
 pub mod statistics;
 pub mod world;
 

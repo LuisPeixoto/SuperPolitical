@@ -86,6 +86,41 @@ pub fn of(seed: Seed, person: PersonId, sex: Sex, culture: &Culture) -> Traits {
     Traits { looks, beliefs, nature, skills, profession, degree, goals: vec![first, second] }
 }
 
+/// What a child takes from two parents: the face mostly from them, and the ideas half from them and half from life.
+pub fn inherit(seed: Seed, person: PersonId, own: Traits, first: &Traits, second: &Traits) -> Traits {
+    let mut random = Random::new(seed, stream::TRAITS, person.0 | 1 << 31, Date::from_days(0));
+    let mut either = |a: u8, b: u8| if random.chance(1, 2) { a } else { b };
+    let (a, b) = (&first.looks, &second.looks);
+    let skin = if a.skin.abs_diff(b.skin) > 1 && either(0, 1) == 0 {
+        u8::midpoint(a.skin, b.skin)
+    } else {
+        either(a.skin, b.skin)
+    };
+    let looks = Looks {
+        skin,
+        hair: either(a.hair, b.hair),
+        face: u8::midpoint(either(a.face, b.face), u8::midpoint(a.face, own.looks.face)),
+        eyes: u8::midpoint(either(a.eyes, b.eyes), u8::midpoint(b.eyes, own.looks.eyes)),
+        eye_color: either(a.eye_color, b.eye_color),
+        ..own.looks
+    };
+    let mix = |a: u8, b: u8, own: u8| ((u16::from(a) + u16::from(b) + 2 * u16::from(own)) / 4) as u8;
+    let profession = match random.below(4) {
+        0 => first.profession,
+        1 => second.profession,
+        _ => own.profession,
+    };
+    Traits {
+        looks,
+        beliefs: std::array::from_fn(|at| mix(first.beliefs[at], second.beliefs[at], own.beliefs[at])),
+        nature: std::array::from_fn(|at| mix(first.nature[at], second.nature[at], own.nature[at])),
+        skills: std::array::from_fn(|at| mix(first.skills[at], second.skills[at], own.skills[at])),
+        profession,
+        degree: own.degree.max(first.degree.min(second.degree)),
+        goals: own.goals,
+    }
+}
+
 fn looks(random: &mut Random, sex: Sex, culture: &Culture) -> Looks {
     let skin = weighted(random, &culture.skin);
     let hair = weighted(random, &culture.hair);
