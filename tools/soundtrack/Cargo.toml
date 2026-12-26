@@ -1,0 +1,13 @@
+[package]
+name = "sp-soundtrack"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Composes and renders the original soundtrack of Superpolitical"
+
+# On its own: the game does not depend on it, and it depends on nothing.
+[workspace]
+
+[profile.release]
+opt-level = 3
+debug = false
