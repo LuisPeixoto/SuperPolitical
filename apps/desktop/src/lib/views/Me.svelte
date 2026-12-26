@@ -13,6 +13,9 @@
   import Meter from "../ui/Meter.svelte";
   import Portrait from "../ui/Portrait.svelte";
   import Timeline from "../ui/Timeline.svelte";
+  import { race } from "../stores/race.svelte.ts";
+  import Bars from "../world/Bars.svelte";
+  import { format } from "../stores/game.svelte.ts";
   import { biography } from "../world/person.ts";
   import { address, belief, date, portrait, profession } from "../world/text.ts";
 
@@ -72,6 +75,36 @@
         </ul>
       </Card>
     </div>
+    {#if race.career}
+      {const f = $derived(format())}
+      {const career = $derived(race.career)}
+      <div class="grid">
+        <Card>
+          <CardTitle title={i18n.m.votes.career.where} />
+          <Bars
+            tone="you"
+            most={100}
+            rows={[
+              { label: career.home.name, value: career.town, text: f.number(career.town) },
+              ...career.regions
+                .slice(0, 5)
+                .map((one) => ({ label: game.name(one.place), value: one.known, text: f.number(one.known) })),
+            ]}
+          />
+        </Card>
+        <Card>
+          <CardTitle title={i18n.m.votes.career.who} />
+          <KeyValues
+            rows={career.opinion.map((points, crowd) => ({
+              label: i18n.m.lists.groups[crowd]!,
+              value: f.signed(points, 0),
+              tone: points > 3 ? "positive" : points < -3 ? "critical" : "muted",
+            }))}
+          />
+          <Button href="#/career">{i18n.m.votes.race.nav.career}</Button>
+        </Card>
+      </div>
+    {/if}
     <Card>
       <CardTitle title={m.story} note={m.storyNote} />
       <Timeline moments={biography(me)} label={m.story} />

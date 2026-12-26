@@ -587,7 +587,7 @@ export const en: Messages = {
     storyNote: "written with what you lived in this game",
     beliefs: "What you believe in",
     goals: "Goals in life",
-    pending: "Work, family and offices arrive in the next phases. For now, you live and grow old with the world.",
+    pending: "Work, home and family arrive with the phase of people.",
     dead: "Your life ended on {date}, at {age}. The world goes on.",
     city: "See your city",
   },

@@ -55,8 +55,18 @@
           icon="character"
           title={modes.career}
           text={modes.careerText}
-          selected={career}
-          onclick={() => (draft.mode = "career")}
+          selected={career && draft.office !== "head"}
+          onclick={() => ([draft.mode, draft.office] = ["career", null])}
+        />
+        <ChoiceCard
+          icon="government"
+          title={i18n.m.votes.mode.title}
+          text={i18n.m.votes.mode.text}
+          selected={career && draft.office === "head"}
+          onclick={() => {
+            // Whoever governs a country is old enough for it.
+            [draft.mode, draft.office, draft.age] = ["career", "head", Math.max(draft.age, 45)];
+          }}
         />
         <ChoiceCard
           icon="world"

@@ -4,6 +4,7 @@
   import Shell from "$lib/shell/Shell.svelte";
   import { ask } from "$lib/engine/client.ts";
   import { game } from "$lib/stores/game.svelte.ts";
+  import { race } from "$lib/stores/race.svelte.ts";
   import type { Settings } from "$lib/stores/settings.svelte.ts";
   import Toaster from "$lib/ui/Toaster.svelte";
   import { toasts } from "$lib/ui/toasts.svelte.ts";
@@ -37,7 +38,8 @@
     ...["world", "country", "region", "city", "history", "news", "person", "me", "observer", "search"],
     ...["economy", "bank", "trade", "budget", "companies", "society", "services", "safety", "migration", "indicator"],
     ...["cabinet", "ministries", "laws", "vote", "works", "crisis", "state", "hall", "council", "parties"],
-    ...["decisions", "month"],
+    ...["decisions", "month", "electorate", "campaign", "debate", "count", "transition", "found", "career"],
+    ...["movements", "press", "reports", "fall"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -67,9 +69,19 @@
     council: ["government", () => import("$lib/views/Council.svelte")],
     parties: ["politics", () => import("$lib/views/Parties.svelte")],
     decisions: ["statistics", () => import("$lib/views/Decisions.svelte")],
+    reports: ["statistics", () => import("$lib/views/Reports.svelte")],
+    electorate: ["politics", () => import("$lib/views/Electorate.svelte")],
+    campaign: ["politics", () => import("$lib/views/Campaign.svelte")],
+    debate: ["politics", () => import("$lib/views/Debate.svelte")],
+    transition: ["politics", () => import("$lib/views/Transition.svelte")],
+    found: ["politics", () => import("$lib/views/FoundParty.svelte")],
+    career: ["character", () => import("$lib/views/CareerView.svelte")],
+    movements: ["character", () => import("$lib/views/Movements.svelte")],
+    press: ["news", () => import("$lib/views/Press.svelte")],
   };
   /** The screens of the government that open one thing by its number: a law, a ministry, a region, a city. */
-  const oneOf: Record<string, [string, () => Promise<{ default: any }>]> = {
+  const oneOf: Record<string, [string, () => Promise<{ default: any }>, AreaName?]> = {
+    count: ["number", () => import("$lib/views/Count.svelte"), "politics"],
     laws: ["law", () => import("$lib/views/Laws.svelte")],
     vote: ["number", () => import("$lib/views/Vote.svelte")],
     ministries: ["body", () => import("$lib/views/Ministries.svelte")],
@@ -116,6 +128,27 @@
       });
     month = now;
   });
+  // The end of an office or of a race is read once, on a page of its own.
+  $effect(() => {
+    const fall = race.career?.fall;
+    if (fall && !fall.seen && game.speedNow === 0 && !game.pulse.advancing && area !== "fall" && area !== "count")
+      toasts.show(m.votes.fall.titles[fall.kind]!, {
+        tone: "warning",
+        action: { label: m.news.why, run: () => (location.hash = "/fall") },
+      });
+  });
+  // A debate does not wait.
+  $effect(() => {
+    if (
+      race.campaign?.debates.some((one) => one.day === game.day && !one.done) &&
+      area !== "debate" &&
+      area !== "campaign"
+    )
+      toasts.show(m.votes.campaign.debateToday, {
+        tone: "warning",
+        action: { label: m.votes.campaign.enter, run: () => (location.hash = "/debate") },
+      });
+  });
   let warned = "";
   $effect(() => {
     const problem = game.saveProblem;
@@ -135,7 +168,7 @@
   {#await load() then { default: View }}<div class="screen" {@attach opened}><View /></div>{/await}
 {/snippet}
 
-{#key area === "news" || area === "ministries" || area === "laws" || area === "indicator" || area === "country" || area === "region" ? area.replace("region", "country") : router.path}
+{#key area === "news" || area === "ministries" || area === "laws" || area === "count" || area === "indicator" || area === "country" || area === "region" ? area.replace("region", "country") : router.path}
   {#if demo}
     {#await import("$lib/demo/Demo.svelte") then { default: Demo }}<div class="screen" {@attach opened}>
         <Demo screen={demo} />
@@ -173,7 +206,9 @@
   {:else if area && about[area]}
     {@render framed(about[area][0], `#/${area}`, about[area][1], {})}
   {:else if area && oneOf[area]}
-    {@render framed("government", `#/${area}`, oneOf[area][1], { [oneOf[area][0]]: id })}
+    {@render framed(oneOf[area][2] ?? "government", `#/${area}`, oneOf[area][1], { [oneOf[area][0]]: id })}
+  {:else if area === "fall"}
+    {@render alone(() => import("$lib/views/Fall.svelte"))}
   {:else if area === "month"}
     {@render alone(() => import("$lib/views/Month.svelte"))}
   {:else if area === "indicator"}

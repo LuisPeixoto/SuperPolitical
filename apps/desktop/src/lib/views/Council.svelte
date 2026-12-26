@@ -21,6 +21,8 @@
   import Figures from "../world/Figures.svelte";
   import LocalLaws from "../world/LocalLaws.svelte";
   import LocalView from "../world/LocalView.svelte";
+  import { race } from "../stores/race.svelte.ts";
+  import { officeOf } from "../world/news.ts";
   import { seatsOf } from "../world/power.ts";
   import { date, portrait } from "../world/text.ts";
   import { ask as engine } from "../engine/client.ts";
@@ -166,15 +168,18 @@
       </Card>
       <Card>
         <CardTitle title={m.steps} />
-        {#each ["mayor", "legislator", "governor", "head"] as id, at (id)}
-          <Meter
-            label={i18n.m.offices[id as "mayor"][me?.female ? 0 : 1]!}
-            value={(office.fame * 100) / (55 + at * 10)}
-            text={fill(m.reputation, { value: `${f.number(office.fame)} / ${55 + at * 10}` })}
-            tone="you"
-          />
+        {#each [3, 6, 2, 0] as seat (seat)}
+          {const step = $derived(race.career?.ladder.find((one) => one.seat === seat))}
+          {#if step}
+            <Meter
+              label={officeOf(seat, true, me?.female)}
+              value={step.asks ? (step.known * 100) / step.asks : 100}
+              text={fill(m.reputation, { value: `${f.number(step.known)} / ${f.number(step.asks)}` })}
+              tone="you"
+            />
+          {/if}
         {/each}
-        <p class="t-detail muted">{m.stepsNote}</p>
+        <Button href="#/career">{i18n.m.votes.race.nav.career}</Button>
       </Card>
     </div>
   </Board>

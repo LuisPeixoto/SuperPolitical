@@ -7,6 +7,7 @@
   import type { AreaName, HeaderFigure, Section } from "../shell/types.ts";
   import { asDate, format, game } from "../stores/game.svelte.ts";
   import { power } from "../stores/power.svelte.ts";
+  import { race } from "../stores/race.svelte.ts";
   import type { Settings } from "../stores/settings.svelte.ts";
   import type { Tone } from "../ui/types.ts";
   import { changeOf, valueOf } from "../world/economy.ts";
@@ -27,7 +28,7 @@
   $effect(() => {
     void game.month;
     if (!game.open) return;
-    void power.load().catch(() => {});
+    void Promise.all([power.load(), race.load()]).catch(() => {});
     void (async () => {
       me = await ask("person", { id: null }).catch(() => null);
       game.home = me?.country.id ?? null;
@@ -136,7 +137,15 @@
           ? []
           : [{ label: m.navGovernment.hall, href: "#/hall" }]),
       ],
-      politics: [{ label: m.navGovernment.parties, href: "#/parties" }],
+      politics: [
+        { label: m.navGovernment.parties, href: "#/parties" },
+        { label: m.votes.race.nav.electorate, href: "#/electorate" },
+        ...(me ? [{ label: m.votes.race.nav.campaign, href: "#/campaign" }] : []),
+        ...(race.campaign ? [{ label: m.votes.race.nav.debate, href: "#/debate" }] : []),
+        { label: m.votes.race.nav.count, href: "#/count" },
+        ...(race.career?.transition ? [{ label: m.votes.race.nav.transition, href: "#/transition" }] : []),
+        ...(me ? [{ label: m.votes.race.nav.found, href: "#/found" }] : []),
+      ],
       economy: [
         { label: m.nav.dashboard, href: "#/economy" },
         { label: m.nav.bank, href: "#/bank" },
@@ -150,11 +159,19 @@
       ],
       business: [{ label: m.nav.companies, href: "#/companies" }],
       statistics: [
+        { label: m.votes.race.nav.reports, href: "#/reports" },
         { label: m.nav.indicator, href: "#/indicator" },
         ...(me ? [{ label: m.navGovernment.decisions, href: "#/decisions" }] : []),
       ],
-      news: [{ label: m.news.title, href: "#/news" }],
-      character: [{ label: m.profile.title, href: "#/me" }],
+      news: [
+        { label: m.news.title, href: "#/news" },
+        ...(me ? [{ label: m.votes.race.nav.press, href: "#/press" }] : []),
+      ],
+      character: [
+        { label: m.profile.title, href: "#/me" },
+        { label: m.votes.race.nav.career, href: "#/career" },
+        { label: m.votes.race.nav.movements, href: "#/movements" },
+      ],
       settings: [
         { label: m.settings.title, href: "#/settings" },
         { label: m.games.title, href: "#/games" },
@@ -180,5 +197,5 @@
   searchHref="#/search"
 >
   <!-- Every name of a law, a party or an office comes from the rules, so nothing is drawn before them. -->
-  {#if power.rules}{@render children()}{/if}
+  {#if power.rules && race.rules}{@render children()}{/if}
 </Shell>
