@@ -27,6 +27,14 @@ fn main() -> std::io::Result<()> {
         }
         return Ok(());
     }
+    // solo <track> <instruments joined by +> <first bar> <last bar> <file name>
+    if let ["solo", track, inst, from, to, name] = only.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        let (_, make) = all.iter().find(|(n, _)| n.starts_with(track)).expect("a track of the list");
+        let bar = |b: &str| b.parse::<f64>().expect("a bar") * 16.0;
+        let song = make();
+        let lufs = song.lufs;
+        return dsp::write_wav(&dir.join(format!("{name}.wav")), &song.solo(inst, bar(from), bar(to), lufs).render().0);
+    }
     if only == ["solos"] {
         for (name, track, inst, from, to, lufs) in tracks::SOLOS {
             let path = dir.join(format!("{name}.wav"));

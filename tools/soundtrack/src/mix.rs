@@ -158,15 +158,16 @@ impl Stem {
 }
 
 impl Song {
-    /// The same music with one instrument only, between two points, to listen to it alone.
+    /// The same music with some instruments only (`"piano+violas"`), between two points, to listen to them alone.
     pub fn solo(mut self, inst: &str, from: f64, to: f64, lufs: f32) -> Song {
-        self.stems.retain(|s| s.inst == inst);
+        self.stems.retain(|s| inst.split('+').any(|i| i == s.inst));
         for s in &mut self.stems {
+            let line = is_line(s.inst);
             for p in &mut s.parts {
                 p.retain_mut(|n| {
                     let end = (n.t + n.d).min(to);
                     // A bow that is already moving is heard from the start; a stroke that has passed is not.
-                    let start = if is_line(inst) { n.t.max(from) } else { n.t };
+                    let start = if line { n.t.max(from) } else { n.t };
                     (n.t, n.d) = (start - from, end - start);
                     start >= from && n.d > 0.0
                 });
