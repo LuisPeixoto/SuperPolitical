@@ -44,9 +44,10 @@ impl Kind {
     /// What it is about, the first one drawn large.
     fn names(self) -> &'static [Name] {
         use Name::{
-            Approval, Babies, Balance, Carbon, Clean, Companies, Confidence, Debt, Defence, Deficit, Development, Each, Grid, Growth, Health, Homicides, Hunger, Internet,
-            Idle, Income, Inequality, Inflation, Life, Literacy, Margin, People, Policy, Poverty, Product, Profits, Readiness,
-            Roads, Sanitation, Schooling, Strength, Tension, Water, WorldTrust,
+            Approval, Babies, Balance, Carbon, Clean, Companies, Confidence, Debt, Defence, Deficit, Development, Each,
+            Grid, Growth, Health, Homicides, Hunger, Idle, Income, Inequality, Inflation, Internet, Life, Literacy,
+            Margin, People, Policy, Poverty, Product, Profits, Readiness, Roads, Sanitation, Schooling, Strength,
+            Tension, Water, WorldTrust,
         };
         match self {
             Self::Economic => &[Product, Each, Growth, Inflation, Idle, Confidence],

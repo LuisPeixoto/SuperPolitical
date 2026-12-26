@@ -9,6 +9,9 @@ use crate::brief::Brief;
 use crate::rules::{MotionKind, Organization, Voting, WorldRules, world_rules};
 use crate::state::{Affairs, Bloc, Change, Mission, Motion, phase};
 
+/// Something to propose: how much it is worth now, about which country and conflict, and what it comes from.
+type Idea<'a> = (i64, &'a MotionKind, Option<CountryId>, Option<u32>, EventId);
+
 /// Days between a proposal and its vote.
 const DAYS: i32 = 32;
 /// Motions that were counted are kept for this many days.
@@ -22,7 +25,16 @@ pub struct Stand {
 }
 
 fn standing(points: i64) -> Stand {
-    Stand { points: points.clamp(-100, 100), vote: if points > 7 { 1 } else if points < -9 { -1 } else { 0 } }
+    Stand {
+        points: points.clamp(-100, 100),
+        vote: if points > 7 {
+            1
+        } else if points < -9 {
+            -1
+        } else {
+            0
+        },
+    }
 }
 
 impl Affairs {
@@ -48,7 +60,8 @@ impl Affairs {
         if brief.mine && motion.mine > 0 {
             return standing([0, 100, 0, -100][usize::from(motion.mine.min(3))]);
         }
-        let beliefs = brief.beliefs.iter().zip(kind.position).map(|(own, wanted)| (own - 50) * wanted).sum::<i64>() / 60;
+        let beliefs =
+            brief.beliefs.iter().zip(kind.position).map(|(own, wanted)| (own - 50) * wanted).sum::<i64>() / 60;
         let friend = (self.ties.trust(country, motion.by) - 470) / 7;
         let mut points = 9 + beliefs + friend + i64::from(motion.softer) * 6;
         // Nobody votes against themselves, and it is hard to punish a friend.
@@ -62,7 +75,8 @@ impl Affairs {
                 "case" => points += if about == country { -160 } else { (480 - trust) / 10 },
                 "mission" | "statement" => {
                     points += 10;
-                    let fights = motion.conflict.and_then(|number| self.conflict(number)).and_then(|one| one.side_of(country));
+                    let fights =
+                        motion.conflict.and_then(|number| self.conflict(number)).and_then(|one| one.side_of(country));
                     if fights.is_some() {
                         points -= 70;
                     }
@@ -77,7 +91,8 @@ impl Affairs {
             "rules" => points -= if brief.recession { 22 } else { 0 },
             _ => {}
         }
-        points += motion.pushed.iter().filter(|(who, _)| *who == country).map(|(_, points)| i64::from(*points)).sum::<i64>();
+        points +=
+            motion.pushed.iter().filter(|(who, _)| *who == country).map(|(_, points)| i64::from(*points)).sum::<i64>();
         standing(points)
     }
 
@@ -134,9 +149,9 @@ impl Affairs {
     /// How many votes a proposal needs.
     pub fn needed(&self, briefs: &[Brief], motion: &Motion) -> i64 {
         let Some(one) = world_rules().organization(motion.bloc) else { return 0 };
-        let members = self.bloc(motion.bloc).map_or(0, |bloc| {
-            bloc.members.iter().filter(|member| briefs[member.index()].lived).count() as i64
-        });
+        let members = self
+            .bloc(motion.bloc)
+            .map_or(0, |bloc| bloc.members.iter().filter(|member| briefs[member.index()].lived).count() as i64);
         match one.rule {
             Voting::TwoThirds => members * 2 / 3 + 1,
             Voting::Consensus => members,
@@ -217,19 +232,15 @@ impl Affairs {
     }
 
     /// What a decision changes. An organization has only what its members give it.
-    fn carry_out(
-        &mut self,
-        scene: &mut Scene<'_>,
-        briefs: &[Brief],
-        at: usize,
-        event: EventId,
-    ) {
+    fn carry_out(&mut self, scene: &mut Scene<'_>, briefs: &[Brief], at: usize, event: EventId) {
         let motion = self.motions[at].clone();
         let Some(kind) = world_rules().motion(motion.kind) else { return };
         let members = self.bloc(motion.bloc).map(|bloc| bloc.members.clone()).unwrap_or_default();
         match kind.id.as_str() {
             "statement" => {
-                if let Some(conflict) = motion.conflict.and_then(|number| self.conflicts.iter_mut().find(|one| one.number == number)) {
+                if let Some(conflict) =
+                    motion.conflict.and_then(|number| self.conflicts.iter_mut().find(|one| one.number == number))
+                {
                     conflict.talks += 90;
                 }
             }
@@ -262,7 +273,9 @@ impl Affairs {
                 }
             }
             "climate" => {
-                for member in members.iter().filter(|member| briefs[member.index()].lived && !briefs[member.index()].mine) {
+                for member in
+                    members.iter().filter(|member| briefs[member.index()].lived && !briefs[member.index()].mine)
+                {
                     let choice = &mut self.postures[member.index()].energy.choices;
                     choice[1] = (choice[1] + 60).min(1000);
                     choice[2] = (choice[2] + 40).min(1000);
@@ -297,7 +310,10 @@ impl Affairs {
                 if let Some(on) = motion.about {
                     self.ties.change(motion.by, on, 25);
                     if let Some(dispute) = self.disputes.iter_mut().find(|one| {
-                        one.ended.is_none() && one.kind == 4 && one.sides.contains(&on) && one.sides.contains(&motion.by)
+                        one.ended.is_none()
+                            && one.kind == 4
+                            && one.sides.contains(&on)
+                            && one.sides.contains(&motion.by)
                     }) {
                         dispute.tension -= 160;
                         dispute.link(event);
@@ -360,8 +376,12 @@ impl Affairs {
         let rules = world_rules();
         for one in &rules.organizations {
             let Some(bloc) = self.bloc(one.number) else { continue };
-            let members: Vec<CountryId> =
-                bloc.members.iter().copied().filter(|id| briefs[id.index()].lived && !briefs[id.index()].mine).collect();
+            let members: Vec<CountryId> = bloc
+                .members
+                .iter()
+                .copied()
+                .filter(|id| briefs[id.index()].lived && !briefs[id.index()].mine)
+                .collect();
             if members.is_empty() || self.motions.iter().any(|old| old.bloc == one.number && old.passed.is_none()) {
                 continue;
             }
@@ -374,14 +394,21 @@ impl Affairs {
                 .iter()
                 .map(|id| (20 + briefs[id.index()].power / 5 + briefs[id.index()].beliefs[3]) as u64)
                 .collect();
-            let Some(by) = sp_government::parliament::pick(&weights, &mut random).map(|at| members[at]) else { continue };
-            let inside = |id: CountryId| self.bloc(one.number).is_some_and(|bloc| bloc.members.binary_search(&id).is_ok());
+            let Some(by) = sp_government::parliament::pick(&weights, &mut random).map(|at| members[at]) else {
+                continue;
+            };
+            let inside =
+                |id: CountryId| self.bloc(one.number).is_some_and(|bloc| bloc.members.binary_search(&id).is_ok());
             // The worst conflict that nobody answered yet.
             let fight = self
                 .conflicts
                 .iter()
-                .filter(|conflict| conflict.phase == phase::ACTIVE && inside(conflict.place) && !conflict.fronts.is_empty())
-                .max_by_key(|conflict| (conflict.all_dead() / (1 + i64::from(conflict.mission.is_some()) * 20), conflict.number));
+                .filter(|conflict| {
+                    conflict.phase == phase::ACTIVE && inside(conflict.place) && !conflict.fronts.is_empty()
+                })
+                .max_by_key(|conflict| {
+                    (conflict.all_dead() / (1 + i64::from(conflict.mission.is_some()) * 20), conflict.number)
+                });
             let broke = members
                 .iter()
                 .copied()
@@ -391,12 +418,19 @@ impl Affairs {
                 let brief = &briefs[id.index()];
                 (brief.product / brief.people.max(1) / 20_000 + i64::from(random.below(8)), id.0)
             });
-            let choice = |id: &String| -> Option<(i64, &MotionKind, Option<CountryId>, Option<u32>, EventId)> {
+            let choice = |id: &String| -> Option<Idea<'_>> {
                 let kind = rules.motions.iter().find(|kind| kind.id == *id)?;
                 // What was just voted waits for some years.
-                let lately = self.motions.iter().filter(|old| old.bloc == one.number && old.kind == kind.number).count() as i64;
+                let lately =
+                    self.motions.iter().filter(|old| old.bloc == one.number && old.kind == kind.number).count() as i64;
                 let luck = i64::from(random_of(scene, one.number, kind.number)) - lately * 45;
                 let mood = scene.memory.of(Some(by), Topic::Diplomacy);
+                // Without somebody in trouble, the same subject comes back only after some years.
+                let general =
+                    !matches!(id.as_str(), "statement" | "mission" | "aid" | "sanctions" | "loan" | "project" | "case");
+                if general && lately > 0 {
+                    return None;
+                }
                 Some(match id.as_str() {
                     "statement" | "mission" | "aid" => {
                         let fight = fight?;
@@ -413,7 +447,9 @@ impl Affairs {
                     "project" => (50 + luck, kind, Some(poor?), None, scene.memory.of(poor, Topic::Works)),
                     "case" => {
                         let dispute = self.disputes.iter().find(|dispute| {
-                            dispute.ended.is_none() && dispute.kind == 4 && dispute.sides.iter().all(|&side| inside(side))
+                            dispute.ended.is_none()
+                                && dispute.kind == 4
+                                && dispute.sides.iter().all(|&side| inside(side))
                         })?;
                         (80 + luck, kind, Some(dispute.sides[1]), None, *dispute.chain.last()?)
                     }
@@ -536,7 +572,14 @@ impl Affairs {
     }
 
     /// Troops of who voted for it go to separate who fights (DEF-09).
-    pub fn send_mission(&mut self, scene: &mut Scene<'_>, briefs: &[Brief], bloc: u8, conflict: u32, cause: EventId) -> Option<u32> {
+    pub fn send_mission(
+        &mut self,
+        scene: &mut Scene<'_>,
+        briefs: &[Brief],
+        bloc: u8,
+        conflict: u32,
+        cause: EventId,
+    ) -> Option<u32> {
         let members = self.bloc(bloc)?.members.clone();
         let place = self.conflict(conflict).filter(|one| one.is_open())?.place;
         if self.missions.iter().any(|one| one.conflict == conflict && one.ended.is_none()) {
@@ -546,7 +589,11 @@ impl Affairs {
             .into_iter()
             .filter(|&id| {
                 let brief = &briefs[id.index()];
-                brief.lived && !brief.mine && id != place && brief.beliefs[3] > 38 && self.conflicts_of(id).next().is_none()
+                brief.lived
+                    && !brief.mine
+                    && id != place
+                    && brief.beliefs[3] > 38
+                    && self.conflicts_of(id).next().is_none()
             })
             .map(|id| {
                 let mut random = scene.random(stream::ORGANIZATIONS, id.0 | 1 << 20);

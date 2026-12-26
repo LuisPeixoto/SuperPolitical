@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { RelationsDetails, RequestInfo, TieDetails, VisitInfo } from "../engine/affairs.ts";
+  import type { Move, RelationsDetails, RequestInfo, TieDetails, VisitInfo } from "../engine/affairs.ts";
   import { ask } from "../engine/client.ts";
   import { follow } from "../engine/follow.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
@@ -66,25 +66,28 @@
     country = String(other ?? data.countries[0]?.place.id ?? 0);
     doing = what;
   }
-  async function finish(data: RelationsDetails) {
-    const to = Number(country);
-    const done =
-      doing === "visit"
-        ? await world.deal({ world: "visit", country: to, topic: Number(topic), host: how === "host" }, m.booked)
-        : doing === "name"
-          ? await world.deal({ world: "ambassador", country: to, favour: how === "favour" }, m.named)
-          : doing === "aid"
-            ? how === "gift"
-              ? await world.deal({ world: "aid", country: to, size: Number(size) }, m.aidDone)
-              : await world.deal(
-                  { world: "lend", country: to, size: Number(size), conditions: how === "conditional" },
-                  m.lendDone,
-                )
-            : doing === "punish"
-              ? await world.deal({ world: "sanction", country: to, embargo: how === "embargo" }, m.done)
-              : await world.deal({ world: doing === "cut" ? "break" : "expel", country: to }, m.done);
-    if (done) doing = null;
-    void data;
+  /** What was decided in the dialog, and what to say when it is done. */
+  function decided(what: Doing, to: number): [Move, string] {
+    const much = Number(size);
+    switch (what) {
+      case "visit":
+        return [{ world: "visit", country: to, topic: Number(topic), host: how === "host" }, m.booked];
+      case "name":
+        return [{ world: "ambassador", country: to, favour: how === "favour" }, m.named];
+      case "aid":
+        if (how === "gift") return [{ world: "aid", country: to, size: much }, m.aidDone];
+        if (how === "ask") return [{ world: "ask", country: to, size: much }, m.askDone];
+        return [{ world: "lend", country: to, size: much, conditions: how === "conditional" }, m.lendDone];
+      case "punish":
+        return [{ world: "sanction", country: to, embargo: how === "embargo" }, m.done];
+      case "expel":
+        return [{ world: "expel", country: to }, m.done];
+      case "cut":
+        return [{ world: "break", country: to }, m.done];
+    }
+  }
+  async function finish() {
+    if (doing && (await world.deal(...decided(doing, Number(country))))) doing = null;
   }
   const titles = $derived<Record<Doing, string>>({
     visit: m.book,
@@ -108,6 +111,7 @@
       { value: "gift", label: m.gift },
       { value: "loan", label: m.loan },
       { value: "conditional", label: m.conditional },
+      { value: "ask", label: m.ask },
     ],
     punish: [
       { value: "sanction", label: m.sanction },
@@ -226,7 +230,8 @@
           label={m.size}
           options={m.sizes.map((label, at) => ({
             value: String(at + 1),
-            label: `${label}: ${f.money((data.help[at] ?? 0) * (how === "gift" ? 1 : 3), "USD")}`,
+            label:
+              how === "ask" ? label : `${label}: ${f.money((data.help[at] ?? 0) * (how === "gift" ? 1 : 3), "USD")}`,
           }))}
           value={size}
           onchange={(value) => (size = value)}
@@ -239,7 +244,7 @@
         <Button
           variant={doing === "cut" || doing === "expel" || doing === "punish" ? "danger" : "primary"}
           busy={world.busy}
-          onclick={() => finish(data)}
+          onclick={() => finish()}
         >
           {m.sure}
         </Button>
@@ -514,9 +519,16 @@
 
   .acts {
     margin-top: auto;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: var(--space-8);
+  }
+
+  /* Two in each line, and one when the text is large. */
+  .acts > :global(*) {
+    flex: 1 1 45%;
+    width: auto;
+    min-width: max-content;
   }
 
   @media (max-width: 1500px) {

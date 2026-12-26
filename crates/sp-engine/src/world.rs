@@ -291,9 +291,8 @@ impl World {
 
     /// Lends everything that happens between countries, with all that a government can touch.
     pub fn with_affairs<T>(&mut self, work: impl FnOnce(&mut Affairs, &mut Governments, &mut Scene<'_>) -> T) -> T {
-        let State {
-            population, people, offices, economy, companies, society, memory, governments, affairs, ..
-        } = &mut self.state;
+        let State { population, people, offices, economy, companies, society, memory, governments, affairs, .. } =
+            &mut self.state;
         let mut scene = Scene {
             rules: rules(),
             geography: &self.geography,
@@ -683,8 +682,14 @@ impl World {
             .enumerate()
             .filter_map(|(at, event)| {
                 let Place::Country(country) = event.place else { return None };
-                matches!(event.kind, EventKind::ElectionHeld | EventKind::TookOffice | EventKind::LegislatureBegan)
-                    .then_some((country, EventId(before.0 + at as u64)))
+                // The votes of cities and regions do not explain what a country does.
+                let small = event.effects.iter().any(|effect| effect.what == EffectKind::Tier && effect.amount > 1);
+                (!small
+                    && matches!(
+                        event.kind,
+                        EventKind::ElectionHeld | EventKind::TookOffice | EventKind::LegislatureBegan
+                    ))
+                .then_some((country, EventId(before.0 + at as u64)))
             })
             .collect();
         for (country, event) in found {

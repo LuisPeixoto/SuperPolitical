@@ -49,7 +49,8 @@ fn raw_power(affairs: &Affairs, at: usize, defence: i64) -> u128 {
     let able: i64 = (0..3)
         .map(|branch| {
             let weight = [100, 160, 220][branch];
-            forces.active[branch] * weight / 100 * (forces.ready[branch] + 400) / 1000 * (forces.modern[branch] + 400) / 1000
+            forces.active[branch] * weight / 100 * (forces.ready[branch] + 400) / 1000 * (forces.modern[branch] + 400)
+                / 1000
         })
         .sum::<i64>()
         + forces.called / 2
@@ -79,10 +80,8 @@ pub fn briefs(scene: &View<'_>, affairs: &Affairs, mine: Option<CountryId>) -> V
         .map(|id| {
             let nation = &scene.economy.nations[id.index()];
             let country = scene.geography.country(id);
-            let traits: Option<Traits> = scene
-                .offices
-                .holder(scene.geography, Place::Country(id))
-                .map(|(person, ..)| scene.traits(person));
+            let traits: Option<Traits> =
+                scene.offices.holder(scene.geography, Place::Country(id)).map(|(person, ..)| scene.traits(person));
             let net = |product: Product| {
                 let gap = nation.exports[product.index()] - nation.imports[product.index()];
                 ratio(gap, nation.months.first().copied().unwrap_or(1).max(1)) / 1000

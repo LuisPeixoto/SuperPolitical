@@ -42,9 +42,10 @@ pub fn memberships(affairs: &Affairs, countries: usize) -> Vec<u16> {
 
 /// Whether two countries promised to defend each other, or share one market.
 pub fn sit_close(rules: &WorldRules, a: u16, b: u16) -> bool {
-    rules.organizations.iter().any(|one| {
-        matches!(one.id.as_str(), "nato" | "eu" | "mercosur") && a & b & (1 << one.number) != 0
-    })
+    rules
+        .organizations
+        .iter()
+        .any(|one| matches!(one.id.as_str(), "nato" | "eu" | "mercosur") && a & b & (1 << one.number) != 0)
 }
 
 /// How much sitting together brings two countries closer, and how many of the smaller groups they share.
@@ -113,7 +114,9 @@ pub fn wanted_tension(of: &Pressures, one: &Brief, other: &Brief, trust: i64, fr
         return 0;
     }
     // Who thinks that a country does better alone, and who needs a distraction, speaks louder.
-    let proud = |brief: &Brief| (55 - brief.beliefs[3]) * 3 + (50 - brief.nature[3]) + if brief.approval < 330_000 { 45 } else { 0 };
+    let proud = |brief: &Brief| {
+        (55 - brief.beliefs[3]) * 3 + (50 - brief.nature[3]) + if brief.approval < 330_000 { 45 } else { 0 }
+    };
     let people = (proud(one) + proud(other)).clamp(-160, 260);
     (sorted[0] + sorted[1] / 2 + people - (trust - 450) / 2 - friends).clamp(0, 1000)
 }
@@ -146,7 +149,8 @@ impl Affairs {
                 let (sat, groups) = shared(rules, bits[low], bits[high]);
                 let signed = i64::from(treaties[at]).min(4);
                 let far = [0, 8, 20][usize::from(ties.near[at])];
-                let alike = -((one.beliefs[3] - other.beliefs[3]).abs() + (one.beliefs[0] - other.beliefs[0]).abs()) / 3
+                let alike = -((one.beliefs[3] - other.beliefs[3]).abs() + (one.beliefs[0] - other.beliefs[0]).abs())
+                    / 3
                     + (one.beliefs[3] + other.beliefs[3] - 100) / 2;
                 let family = if one.culture == other.culture { 45 } else { 0 };
                 let odd = if (one.regime == regime::VOTES) == (other.regime == regime::VOTES) { 12 } else { -28 };
@@ -182,7 +186,9 @@ impl Affairs {
         let mut trading = vec![0_u8; self.ties.flags.len()];
         for treaty in self.treaties.iter().filter(|treaty| treaty.holds()) {
             let opens = treaty.clauses.iter().filter(|(number, _)| {
-                world_rules().clause(*number).is_some_and(|clause| matches!(clause.id.as_str(), "tariffZero" | "quota" | "standards" | "port" | "fuel" | "minerals"))
+                world_rules().clause(*number).is_some_and(|clause| {
+                    matches!(clause.id.as_str(), "tariffZero" | "quota" | "standards" | "port" | "fuel" | "minerals")
+                })
             });
             trading[pair(treaty.sides[0], treaty.sides[1])] += opens.count() as u8;
         }
@@ -242,8 +248,7 @@ impl Affairs {
         for clause in rules.clauses.iter().filter(|clause| clause.kinds.iter().any(|one| one == kind)) {
             let best = (0..2)
                 .map(|at| {
-                    let (gives, gets) =
-                        self.worth(clause, &briefs[sides[at].index()], &briefs[sides[1 - at].index()]);
+                    let (gives, gets) = self.worth(clause, &briefs[sides[at].index()], &briefs[sides[1 - at].index()]);
                     (gives + gets, at as u8)
                 })
                 .max_by_key(|&(sum, at)| (sum, std::cmp::Reverse(at)));
@@ -261,8 +266,7 @@ impl Affairs {
         for &(number, giver) in clauses {
             let Some(clause) = world_rules().clause(number) else { continue };
             let giver = usize::from(giver);
-            let (gives, gets) =
-                self.worth(clause, &briefs[sides[giver].index()], &briefs[sides[1 - giver].index()]);
+            let (gives, gets) = self.worth(clause, &briefs[sides[giver].index()], &briefs[sides[1 - giver].index()]);
             points[giver] += gives;
             points[1 - giver] += gets;
         }
@@ -374,7 +378,8 @@ impl Affairs {
                 .filter(|&&other| !self.between(id, other).any(|treaty| treaty.kind == kind.number))
                 .map(|&other| {
                     let brief = &briefs[other.index()];
-                    let close = i64::from(self.ties.near[pair(id, other)]) * 45 + i64::from(self.ties.trade[pair(id, other)]).min(150) / 2;
+                    let close = i64::from(self.ties.near[pair(id, other)]) * 45
+                        + i64::from(self.ties.trade[pair(id, other)]).min(150) / 2;
                     let useful = match kind.id.as_str() {
                         "energy" => (brief.fuel - own.fuel).clamp(-50, 300) / 2,
                         "defence" => brief.power / 8,
@@ -449,7 +454,13 @@ impl Affairs {
         Some(event)
     }
 
-    pub fn expel(&mut self, scene: &mut Scene<'_>, by: CountryId, on: CountryId, cause: Option<EventId>) -> Option<EventId> {
+    pub fn expel(
+        &mut self,
+        scene: &mut Scene<'_>,
+        by: CountryId,
+        on: CountryId,
+        cause: Option<EventId>,
+    ) -> Option<EventId> {
         if self.ties.is(by, on, flag::EXPELLED | flag::BROKEN) {
             return None;
         }
@@ -466,7 +477,13 @@ impl Affairs {
     }
 
     /// Embassies close, and with them everything that needs somebody to talk to.
-    pub fn cut(&mut self, scene: &mut Scene<'_>, by: CountryId, on: CountryId, cause: Option<EventId>) -> Option<EventId> {
+    pub fn cut(
+        &mut self,
+        scene: &mut Scene<'_>,
+        by: CountryId,
+        on: CountryId,
+        cause: Option<EventId>,
+    ) -> Option<EventId> {
         if self.ties.is(by, on, flag::BROKEN) {
             return None;
         }
@@ -509,14 +526,14 @@ impl Affairs {
         let harsh: Vec<(CountryId, CountryId)> = (1..briefs.len())
             .flat_map(|high| (0..high).map(move |low| (CountryId(low as u32), CountryId(high as u32))))
             .filter(|&(low, high)| {
-                self.ties.is(low, high, flag::HARSH | flag::EXPELLED | flag::TARIFF) && !self.ties.is(low, high, flag::WAR)
+                self.ties.is(low, high, flag::HARSH | flag::EXPELLED | flag::TARIFF)
+                    && !self.ties.is(low, high, flag::WAR)
             })
             .collect();
         for (low, high) in harsh {
-            let arguing = self
-                .disputes
-                .iter()
-                .any(|one| one.ended.is_none() && one.sides.contains(&low) && one.sides.contains(&high) && one.tension > 330);
+            let arguing = self.disputes.iter().any(|one| {
+                one.ended.is_none() && one.sides.contains(&low) && one.sides.contains(&high) && one.tension > 330
+            });
             let tension = self.ties.tension[pair(low, high)];
             if arguing || tension > 300 {
                 continue;
@@ -541,7 +558,9 @@ impl Affairs {
 
     /// The open disagreement of two countries, if there is one.
     pub fn arguing(&self, a: CountryId, b: CountryId) -> Option<&Dispute> {
-        self.disputes.iter().find(|one| one.ended.is_none() && !one.is_inside() && one.sides.contains(&a) && one.sides.contains(&b))
+        self.disputes
+            .iter()
+            .find(|one| one.ended.is_none() && !one.is_inside() && one.sides.contains(&a) && one.sides.contains(&b))
     }
 }
 
@@ -558,7 +577,8 @@ pub fn goals_of(brief: &Brief, rules: &WorldRules, poor: bool, safe: bool) -> [u
         "food" => (-brief.food).clamp(0, 90) + if brief.drought { 45 } else { 0 },
         _ => 0,
     };
-    let mut scored: Vec<(i64, u8)> = rules.goals.iter().enumerate().map(|(at, goal)| (score(&goal.id), at as u8)).collect();
+    let mut scored: Vec<(i64, u8)> =
+        rules.goals.iter().enumerate().map(|(at, goal)| (score(&goal.id), at as u8)).collect();
     scored.sort_unstable_by_key(|&(score, at)| (std::cmp::Reverse(score), at));
     [scored[0].1, scored[1].1]
 }

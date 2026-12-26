@@ -31,7 +31,7 @@
   const gigawatts = (power: number) => `${f.number(power / 1000, power < 10_000 ? 1 : 0)} GW`;
   const units = (of: Resource) => m.units[world.rules?.resources[of.resource]?.unit ?? "t"] ?? "";
   /** Amounts come in the unit of the file: thousands or millions of what the words say. */
-  const sizes = [1, 1, 1e6, 1, 1e6, 1, 1e3, 1e3, 1e3, 1, 1e5, 1e5, 1e3];
+  const sizes = [1e6, 1e9, 1e6, 1, 1e6, 1, 1e3, 1e3, 1e3, 1, 1e5, 1e5, 1e3];
   const amount = (of: Resource, value: number) =>
     value ? `${f.compact(value * sizes[of.resource]!)} ${units(of)}` : "";
   const projectTitle = (one: PlantInfo) =>
@@ -178,10 +178,9 @@
               {
                 key: "left",
                 label: m.left,
-                width: 23,
+                width: 22,
                 align: "right",
-                text: (row: Resource) =>
-                  row.left ? amount(row, row.left) : fill(m.share, { value: f.percent(row.share, 1) }),
+                text: (row: Resource) => amount(row, row.left),
               },
               {
                 key: "taken",
@@ -207,7 +206,7 @@
               {
                 key: "until",
                 label: m.until,
-                width: 9,
+                width: 10,
                 align: "right",
                 text: (row: Resource) => (row.until === null ? "" : row.until > 2200 ? "2200+" : String(row.until)),
               },

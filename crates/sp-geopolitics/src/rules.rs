@@ -11,7 +11,19 @@ use sp_geo::Geography;
 pub const SOURCES: usize = 8;
 pub const RESOURCES: usize = 13;
 const RESOURCE_IDS: [&str; RESOURCES] = [
-    "oil", "gas", "coal", "uranium", "iron", "gold", "copper", "lithium", "rareEarths", "water", "farmland", "forests", "fish",
+    "oil",
+    "gas",
+    "coal",
+    "uranium",
+    "iron",
+    "gold",
+    "copper",
+    "lithium",
+    "rareEarths",
+    "water",
+    "farmland",
+    "forests",
+    "fish",
 ];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -60,7 +72,9 @@ impl Organization {
             .filter(|&id| {
                 let country = geography.country(id);
                 match &self.members {
-                    Members::All(_) => country.standing == sp_geo::Standing::Sovereign && !self.except.contains(&country.code),
+                    Members::All(_) => {
+                        country.standing == sp_geo::Standing::Sovereign && !self.except.contains(&country.code)
+                    }
                     Members::Some(codes) => codes.contains(&country.code),
                 }
             })
@@ -207,6 +221,8 @@ pub struct WorldRules {
 struct Mix {
     capacity: i64,
     mix: [i64; SOURCES],
+    #[serde(default)]
+    places: Vec<String>,
 }
 
 /// People in thousands: army, navy and air force.
@@ -242,16 +258,19 @@ struct Reserves {
 impl WorldRules {
     fn read() -> Result<Self, String> {
         let wrong = |name: &str, why: serde_json::Error| format!("{name}.json: {why}");
-        let mut rules: Self =
-            serde_json::from_str(include_str!("../../../data/geopolitics/rules.json")).map_err(|why| wrong("rules", why))?;
-        let Organizations { organizations } = serde_json::from_str(include_str!("../../../data/geopolitics/organizations.json"))
-            .map_err(|why| wrong("organizations", why))?;
-        let Mixes { countries: energy } =
-            serde_json::from_str(include_str!("../../../data/geopolitics/energy.json")).map_err(|why| wrong("energy", why))?;
+        let mut rules: Self = serde_json::from_str(include_str!("../../../data/geopolitics/rules.json"))
+            .map_err(|why| wrong("rules", why))?;
+        let Organizations { organizations } =
+            serde_json::from_str(include_str!("../../../data/geopolitics/organizations.json"))
+                .map_err(|why| wrong("organizations", why))?;
+        let Mixes { countries: energy } = serde_json::from_str(include_str!("../../../data/geopolitics/energy.json"))
+            .map_err(|why| wrong("energy", why))?;
         let Reserves { countries: reserves } =
-            serde_json::from_str(include_str!("../../../data/geopolitics/resources.json")).map_err(|why| wrong("resources", why))?;
+            serde_json::from_str(include_str!("../../../data/geopolitics/resources.json"))
+                .map_err(|why| wrong("resources", why))?;
         let Forces { landlocked, countries: forces } =
-            serde_json::from_str(include_str!("../../../data/geopolitics/forces.json")).map_err(|why| wrong("forces", why))?;
+            serde_json::from_str(include_str!("../../../data/geopolitics/forces.json"))
+                .map_err(|why| wrong("forces", why))?;
         if let Some((code, _)) = energy.iter().find(|(_, mix)| mix.mix.iter().sum::<i64>() != 100) {
             return Err(format!("the energy of {code} is not a hundred"));
         }
@@ -286,6 +305,11 @@ impl WorldRules {
     /// Capacity in megawatts and the mix in thousandths, when it is known.
     pub fn energy_of(&self, code: &str) -> Option<(i64, [i64; SOURCES])> {
         self.energy.get(code).map(|mix| (mix.capacity * 1000, mix.mix.map(|share| share * 10)))
+    }
+
+    /// The name of the region with the largest part of a source, where it is known.
+    pub fn place_of(&self, code: &str, source: usize) -> Option<&str> {
+        self.energy.get(code)?.places.get(source).map(String::as_str).filter(|name| !name.is_empty())
     }
 
     pub fn forces_of(&self, code: &str) -> Option<&Armed> {

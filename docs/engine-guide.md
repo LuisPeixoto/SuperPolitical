@@ -44,7 +44,11 @@ The program is `target/release/superpolitical-cli`. On Windows it ends in `.exe`
 7. **Elections** (`sp-elections`): before the offices, the votes of the day are counted; after the governments, campaigns, polls and careers live
    their day. Movements change on the fifth day of the month.
 
-The [economy guide](economy-guide.md), the [government guide](government-guide.md) and the [elections guide](elections-guide.md) say what each of them does.
+8. **The world** (`sp-geopolitics`), after elections: votes of organizations and the desk of the player every day; trust, tension and treaties on the
+   fifth day of the month, disputes and conflicts on the sixth, organizations on the seventh, forces and energy on the eighth.
+
+The [economy guide](economy-guide.md), the [government guide](government-guide.md), the [elections guide](elections-guide.md) and the
+[geopolitics guide](geopolitics-guide.md) say what each of them does.
 
 What the player decides happens between two days, and is written down as an **order**. When a game goes back to a day, the orders after the last copy
 are done again on the same days, so the world is the same.
@@ -60,6 +64,7 @@ Countries are worked on at the same time by all the cores. The result never depe
 | `sp-import` | The program that builds the package. The game does not use it |
 | `sp-people` | Population in groups and people with a name |
 | `sp-politics` | Offices, terms, and how votes become offices and seats |
+| `sp-geopolitics` | Relations, treaties, organizations, forces, conflicts, energy and resources |
 | `sp-elections` | Voters, races, campaigns, the career of the player and movements |
 | `sp-economy` | Accounts, companies, prices, central banks, trade and budgets |
 | `sp-society` | Services, violence, mood, disease, protests and migration |

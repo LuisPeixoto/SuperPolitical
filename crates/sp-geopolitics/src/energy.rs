@@ -117,9 +117,11 @@ impl Energy {
         let mut random = scene.random(stream::ENERGY, country.0 | 1 << 20);
         // Rain follows the year, and the south has it the other way.
         let (_, month, _) = scene.day.parts();
-        let south = scene.geography.country(country).capital.is_some_and(|capital| {
-            scene.geography.localities.latitudes[capital.index()] < 0
-        });
+        let south = scene
+            .geography
+            .country(country)
+            .capital
+            .is_some_and(|capital| scene.geography.localities.latitudes[capital.index()] < 0);
         let of_year = (i64::from(month) + if south { 0 } else { 6 }) % 12;
         let season = [70, 90, 80, 40, 0, -40, -70, -90, -80, -40, 0, 40][of_year as usize];
         let dry = if nation.drought > 0 { -330 } else { 0 };
@@ -177,7 +179,8 @@ impl Energy {
             .max_by_key(|&at| {
                 let source = &rules.sources[at];
                 let luck = i64::from((turn >> (at * 3)) & 63);
-                (300 - source.price * 2) + (700 - source.carbon) * nature / 260 + mix[at] / 8 - source.months * 2 + luck * 2
+                (300 - source.price * 2) + (700 - source.carbon) * nature / 260 + mix[at] / 8 - source.months * 2
+                    + luck * 2
             })
             .unwrap_or(SOLAR)
     }

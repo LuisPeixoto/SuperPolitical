@@ -92,6 +92,13 @@ async function play(address, office) {
   const friend = leaders.toSorted((a, b) => b.trust - a.trust)[0].place.id;
   await ask(address, "deal", { world: "table", country: friend, kind: 5 });
   await ask(address, "deal", { world: "motion", bloc: 1, kind: 5, about: null });
+  // A dispute that the player pressed until it became a war, to see one from close.
+  const { list } = await ask(address, "conflicts", { country: 30, number: null });
+  const mine = list.find((one) => !one.inside && one.sides.some((side) => side.id === 30));
+  if (!mine) return;
+  for (let time = 0; time < 4; time += 1)
+    await ask(address, "deal", { world: "dispute", dispute: mine.number, how: 3 });
+  await ask(address, "deal", { world: "war", dispute: mine.number });
 }
 
 export async function start({ game = false, office = process.env.OFFICE ?? "head" } = {}) {

@@ -130,16 +130,15 @@ impl Affairs {
     pub fn open_disputes(&mut self, scene: &mut Scene<'_>, hot: &[(CountryId, CountryId, usize)]) {
         for &(a, b, what) in hot {
             // The causes are what both lived lately in the matter that they argue about.
-            let topic = match what {
-                diplomacy::TRADE => Topic::Trade,
-                diplomacy::RESOURCES => Topic::Energy,
-                diplomacy::WATER => Topic::Nature,
-                diplomacy::PEOPLE => Topic::War,
-                diplomacy::REGIME => Topic::Government,
-                _ => Topic::Diplomacy,
+            let (topic, then) = match what {
+                diplomacy::TRADE => (Topic::Trade, Topic::Production),
+                diplomacy::RESOURCES => (Topic::Energy, Topic::Nature),
+                diplomacy::WATER => (Topic::Nature, Topic::Production),
+                diplomacy::PEOPLE => (Topic::War, Topic::Mood),
+                diplomacy::REGIME => (Topic::Government, Topic::Mood),
+                _ => (Topic::Diplomacy, Topic::Government),
             };
-            let because =
-                [Because::Of(topic), Because::Abroad(b, topic), Because::Of(Topic::Government), Because::Abroad(b, Topic::Government)];
+            let because = [Because::Of(topic), Because::Abroad(b, topic), Because::Of(then), Because::Abroad(b, then)];
             let region = matches!(what, diplomacy::BORDER | diplomacy::RESOURCES | diplomacy::WATER)
                 .then(|| closest_region(scene, a, b))
                 .flatten();
@@ -185,7 +184,10 @@ impl Affairs {
             let regions = scene.geography.regions_of(id);
             let angry = regions
                 .clone()
-                .filter(|&region| scene.population.of_towns(scene.geography.municipalities_of_region(RegionId::from_index(region))) > 0)
+                .filter(|&region| {
+                    scene.population.of_towns(scene.geography.municipalities_of_region(RegionId::from_index(region)))
+                        > 0
+                })
                 .min_by_key(|&region| (governments.local.bonds[region], region));
             let far = angry.map_or(0, |region| 620 - i64::from(governments.local.bonds[region]));
             let gang = regions.clone().map(|region| i64::from(scene.society.gangs[region])).max().unwrap_or(1000);
@@ -194,7 +196,8 @@ impl Affairs {
                 (AUTONOMY, if regions.len() > 3 { far / 2 + diplomacy::history(scene.seed, at, 10) / 8 } else { 0 }),
                 (GROUPS, violence / 4 + (gang - 1000).max(0) / 8 + (500 - safety).max(0) / 5),
             ];
-            let (kind, _) = scores.into_iter().max_by_key(|&(kind, score)| (score, std::cmp::Reverse(kind))).unwrap_or((POWER, 0));
+            let (kind, _) =
+                scores.into_iter().max_by_key(|&(kind, score)| (score, std::cmp::Reverse(kind))).unwrap_or((POWER, 0));
             let because = match kind {
                 POWER => [Because::Of(Topic::Mood), Because::Of(Topic::Government), Because::Of(Topic::Production)],
                 AUTONOMY => [Because::Of(Topic::Government), Because::Of(Topic::Budget), Because::Of(Topic::Mood)],
@@ -210,14 +213,20 @@ impl Affairs {
     }
 
     /// A month of every disagreement: it grows, it is negotiated, or it breaks.
-    pub fn move_disputes(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, briefs: &[Brief]) -> Vec<Duty> {
+    pub fn move_disputes(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+        briefs: &[Brief],
+    ) -> Vec<Duty> {
         let mut duties = Vec::new();
         let bits = diplomacy::memberships(self, briefs.len());
         for at in 0..self.disputes.len() {
             if self.disputes[at].ended.is_some() {
                 continue;
             }
-            let fighting = self.disputes[at].conflict.and_then(|number| self.conflict(number)).is_some_and(Conflict::is_open);
+            let fighting =
+                self.disputes[at].conflict.and_then(|number| self.conflict(number)).is_some_and(Conflict::is_open);
             if fighting {
                 // While people die, nobody forgets.
                 self.disputes[at].tension = toward(self.disputes[at].tension, 900, 12);
@@ -231,7 +240,13 @@ impl Affairs {
                 self.postures[a.index()].strain * 17 / 10 + 60
             } else {
                 let line = pair(a, b);
-                let of = diplomacy::pressures(scene.seed, &self.ties, briefs, (a.0.min(b.0) as usize, a.0.max(b.0) as usize), line);
+                let of = diplomacy::pressures(
+                    scene.seed,
+                    &self.ties,
+                    briefs,
+                    (a.0.min(b.0) as usize, a.0.max(b.0) as usize),
+                    line,
+                );
                 let own = of[usize::from(dispute.kind) - 1];
                 let calm = diplomacy::wanted_tension(
                     &of,
@@ -255,7 +270,8 @@ impl Affairs {
             let dispute = &mut self.disputes[at];
             let before = dispute.tension;
             dispute.tension = (toward(before, wanted.clamp(0, 1000), 11) + luck - talked).clamp(0, 1000);
-            dispute.talks = if dispute.mediator.is_some() { (dispute.talks + 60).min(1000) } else { dispute.talks * 9 / 10 };
+            dispute.talks =
+                if dispute.mediator.is_some() { (dispute.talks + 60).min(1000) } else { dispute.talks * 9 / 10 };
             let now = dispute.tension;
             dispute.hot = if now >= FIGHTS { dispute.hot.saturating_add(1) } else { dispute.hot.saturating_sub(1) };
             let (number, hot, last) = (dispute.number, dispute.hot, dispute.chain.last().copied());
@@ -306,7 +322,13 @@ impl Affairs {
     pub fn find_mediator(&self, briefs: &[Brief], a: CountryId, b: CountryId) -> Option<CountryId> {
         (0..briefs.len())
             .map(|at| CountryId(at as u32))
-            .filter(|&id| id != a && id != b && briefs[id.index()].lived && !briefs[id.index()].mine && briefs[id.index()].beliefs[3] > 50)
+            .filter(|&id| {
+                id != a
+                    && id != b
+                    && briefs[id.index()].lived
+                    && !briefs[id.index()].mine
+                    && briefs[id.index()].beliefs[3] > 50
+            })
             .map(|id| (self.ties.trust(id, a).min(self.ties.trust(id, b)) + briefs[id.index()].power / 5, id))
             .filter(|&(trust, _)| trust > 470)
             .max_by_key(|&(trust, id)| (trust, std::cmp::Reverse(id.0)))
@@ -391,7 +413,10 @@ impl Affairs {
             return Vec::new();
         }
         // Who is stronger, or has no votes to lose, dares first.
-        let dares = |id: CountryId| briefs[id.index()].power + i64::from(briefs[id.index()].regime != regime::VOTES) * 60 - briefs[id.index()].nature[3];
+        let dares = |id: CountryId| {
+            briefs[id.index()].power + i64::from(briefs[id.index()].regime != regime::VOTES) * 60
+                - briefs[id.index()].nature[3]
+        };
         let (strong, weak) = if dares(a) >= dares(b) { (a, b) } else { (b, a) };
         let protected = self.is_protected(briefs, strong, weak);
         let near = self.ties.near[pair(a, b)];
@@ -402,7 +427,12 @@ impl Affairs {
             diplomacy::RESOURCES if !protected => kind::RESOURCE_WAR,
             diplomacy::INFLUENCE => {
                 let torn = self.conflicts.iter_mut().find(|one| {
-                    one.is_open() && one.sides[1].is_none() && has_fronts(one.kind) && one.kind != kind::PROXY && one.place != a && one.place != b
+                    one.is_open()
+                        && one.sides[1].is_none()
+                        && has_fronts(one.kind)
+                        && one.kind != kind::PROXY
+                        && one.place != a
+                        && one.place != b
                 });
                 match torn {
                     // Each one arms a side of somebody else.
@@ -414,7 +444,9 @@ impl Affairs {
                         let event = scene.write(
                             News::of(EventKind::ConflictBegan, place)
                                 .because(Because::Event(event))
-                                .because(dispute.chain.last().copied().map_or(Because::Of(Topic::Diplomacy), Because::Event))
+                                .because(
+                                    dispute.chain.last().copied().map_or(Because::Of(Topic::Diplomacy), Because::Event),
+                                )
                                 .about(Topic::War)
                                 .with(EffectKind::Conflict, i64::from(kind::PROXY))
                                 .with(EffectKind::Country, i64::from(strong.0)),
@@ -475,7 +507,11 @@ impl Affairs {
         // A war at home calls more people than an army of peace has.
         let home = if what == kind::CIVIL_WAR { briefs[first.index()].people / 800 } else { 0 };
         let people = [of(first).max(home), second.map_or(group, of)];
-        let fronts = if has_fronts(what) { self.fronts_of(scene, &dispute, what, place, second.map(|_| first)) } else { Vec::new() };
+        let fronts = if has_fronts(what) {
+            self.fronts_of(scene, &dispute, what, place, second.map(|_| first))
+        } else {
+            Vec::new()
+        };
         let number = self.number();
         self.conflicts.push(Conflict {
             number,
@@ -494,7 +530,10 @@ impl Affairs {
             ruined: 0,
             cost: [0; 2],
             monthly: [0; 2],
-            support: [scene.approval(first) / 1000 / 2 + 330, second.map_or(720, |id| scene.approval(id) / 1000 / 2 + 420)],
+            support: [
+                scene.approval(first) / 1000 / 2 + 330,
+                second.map_or(720, |id| scene.approval(id) / 1000 / 2 + 420),
+            ],
             phase: phase::ACTIVE,
             until: None,
             talks: 0,
@@ -517,7 +556,9 @@ impl Affairs {
             .filter(|treaty| treaty.clause("defend"))
             .map(|treaty| treaty.other(attacked))
             .chain(self.sworn(attacked))
-            .filter(|&id| id != by && !briefs[id.index()].mine && self.ties.trust(id, attacked) > self.ties.trust(id, by) + 60)
+            .filter(|&id| {
+                id != by && !briefs[id.index()].mine && self.ties.trust(id, attacked) > self.ties.trust(id, by) + 60
+            })
             .collect();
         friends.sort_unstable();
         friends.dedup();
@@ -537,14 +578,18 @@ impl Affairs {
         let geography = scene.geography;
         let lived: Vec<usize> = geography
             .regions_of(place)
-            .filter(|&region| scene.population.of_towns(geography.municipalities_of_region(RegionId::from_index(region))) > 0)
+            .filter(|&region| {
+                scene.population.of_towns(geography.municipalities_of_region(RegionId::from_index(region))) > 0
+            })
             .collect();
         let first = dispute
             .region
             .map(|region| region as usize)
             .filter(|region| lived.contains(region))
             .or_else(|| from.and_then(|from| closest_region(scene, place, from)).map(|region| region as usize))
-            .or_else(|| lived.iter().copied().max_by_key(|&region| (scene.society.gangs[region], std::cmp::Reverse(region))));
+            .or_else(|| {
+                lived.iter().copied().max_by_key(|&region| (scene.society.gangs[region], std::cmp::Reverse(region)))
+            });
         let Some(first) = first else { return Vec::new() };
         let count = match what {
             kind::WAR | kind::CIVIL_WAR | kind::PROXY => 4,
@@ -583,7 +628,8 @@ impl Affairs {
         let mut random = scene.random(stream::CONFLICTS, number | 1 << 21);
         let climate = &scene.society.climates[id.index()];
         // It works where nobody would go to the streets for who governs.
-        let chance = (90 - climate.approval / 14_000 - climate.trust / 40 + self.postures[id.index()].strain / 25).clamp(12, 82);
+        let chance =
+            (90 - climate.approval / 14_000 - climate.trust / 40 + self.postures[id.index()].strain / 25).clamp(12, 82);
         let worked = random.chance(chance as u32, 100);
         let dead = 4 + i64::from(random.below(if worked { 60 } else { 240 }));
         let event = scene.write(
@@ -645,7 +691,14 @@ impl Affairs {
                 .with(EffectKind::Choice, i64::from(now))
                 .with(EffectKind::Notch, i64::from(before)),
         );
-        self.changes.push(Change { kind: 0, country: id, what: now.into(), before: before.into(), day: scene.day, event });
+        self.changes.push(Change {
+            kind: 0,
+            country: id,
+            what: now.into(),
+            before: before.into(),
+            day: scene.day,
+            event,
+        });
         event
     }
 
@@ -705,7 +758,12 @@ impl Affairs {
     }
 
     /// A month of every conflict. Returns what others have to do.
-    pub fn move_conflicts(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, briefs: &[Brief]) -> Vec<Duty> {
+    pub fn move_conflicts(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+        briefs: &[Brief],
+    ) -> Vec<Duty> {
         let mut duties = Vec::new();
         for at in 0..self.conflicts.len() {
             if self.conflicts[at].is_open() {
@@ -728,7 +786,8 @@ impl Affairs {
             .and_then(|number| self.missions.iter().find(|one| one.number == number))
             .map_or(0, |mission| mission.hold);
         // A truce is broken here and there.
-        let heat = (if truce { 60 } else { 1000 }) * (1000 - held_back) / 1000 * (700 + i64::from(random.below(601))) / 1000;
+        let heat =
+            (if truce { 60 } else { 1000 }) * (1000 - held_back) / 1000 * (700 + i64::from(random.below(601))) / 1000;
         let mut dead = [0; 3];
         let mut ruined = 0;
         self.choose_orders(scene, briefs, &mut conflict);
@@ -816,11 +875,13 @@ impl Affairs {
                 let brief = &briefs[id.index()];
                 let pain = lost * 1_000_000 / brief.people.max(1) * 2 + force * 1000 / (brief.product / 12).max(1) / 2;
                 let home = if conflict.place == id && conflict.sides[1].is_some() { 3 } else { 0 };
-                conflict.support[side] = (conflict.support[side] - pain.min(40) - if truce { 0 } else { 4 } + home).clamp(0, 1000);
+                conflict.support[side] =
+                    (conflict.support[side] - pain.min(40) - if truce { 0 } else { 4 } + home).clamp(0, 1000);
                 let government = &mut scene.society.climates[id.index()];
                 government.trust = (government.trust - pain.min(6)).max(60);
             } else {
-                conflict.support[side] = (conflict.support[side] - if truce { 5 } else { 6 } - share / 6).clamp(0, 1000);
+                conflict.support[side] =
+                    (conflict.support[side] - if truce { 5 } else { 6 } - share / 6).clamp(0, 1000);
             }
         }
         // What the rest of the people lived counts for the government of the place.
@@ -864,7 +925,13 @@ impl Affairs {
     }
 
     /// Whether it goes on, stops for a time or ends.
-    fn maybe_end(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, briefs: &[Brief], at: usize) -> Vec<Duty> {
+    fn maybe_end(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+        briefs: &[Brief],
+        at: usize,
+    ) -> Vec<Duty> {
         let conflict = self.conflicts[at].clone();
         let mut random = scene.random(stream::CONFLICTS, conflict.number | 1 << 23);
         let line = self.disputes.iter().position(|one| one.number == conflict.dispute);
@@ -887,7 +954,11 @@ impl Affairs {
         if !has_fronts(conflict.kind) {
             // Nobody wins with tariffs. It ends when both are tired of it.
             let over = conflict.talks >= 620 || months > 40;
-            return if over && !mine { self.end_conflict(scene, governments, briefs, at, outcome::PEACE) } else { Vec::new() };
+            return if over && !mine {
+                self.end_conflict(scene, governments, briefs, at, outcome::PEACE)
+            } else {
+                Vec::new()
+            };
         }
         let held = conflict.fronts.iter().map(|front| front.held).sum::<i64>() / conflict.fronts.len().max(1) as i64;
         // Inside a country, two tired sides sign something, unless one of them already holds the ground.
@@ -908,7 +979,10 @@ impl Affairs {
             return self.end_conflict(scene, governments, briefs, at, won);
         }
         // A clash that kills many becomes a war.
-        if conflict.kind == kind::BORDER_CLASH && months >= 3 && line.is_some_and(|line| self.disputes[line].tension > 860) {
+        if conflict.kind == kind::BORDER_CLASH
+            && months >= 3
+            && line.is_some_and(|line| self.disputes[line].tension > 860)
+        {
             let sides = [conflict.sides[0].unwrap_or(conflict.place), conflict.sides[1].unwrap_or(conflict.place)];
             if !self.is_protected(briefs, sides[0], sides[1]) && conflict.support[0] > 420 && random.chance(1, 12) {
                 self.grow(scene, briefs, at);
@@ -933,7 +1007,8 @@ impl Affairs {
                 .with(EffectKind::Country, i64::from(conflict.sides[0].map_or(0, |id| id.0))),
         );
         let (share, ..) = hardness(kind::WAR);
-        let people = conflict.sides.map(|id| id.map_or(1_000, |id| self.postures[id.index()].forces.all() * share / 1000));
+        let people =
+            conflict.sides.map(|id| id.map_or(1_000, |id| self.postures[id.index()].forces.all() * share / 1000));
         if let Some(dispute) = self.disputes.iter().find(|one| one.number == conflict.dispute).cloned() {
             let more = self.fronts_of(scene, &dispute, kind::WAR, conflict.place, conflict.sides[0]);
             let line = &mut self.conflicts[at];
@@ -1030,7 +1105,8 @@ impl Affairs {
             return Vec::new();
         }
         let id = conflict.place;
-        self.postures[id.index()].strain = self.postures[id.index()].strain.min(if how == outcome::PEACE { 330 } else { 300 });
+        self.postures[id.index()].strain =
+            self.postures[id.index()].strain.min(if how == outcome::PEACE { 330 } else { 300 });
         match (conflict.kind, how) {
             // A new country needs the ground under it, and not only a tired government.
             (kind::SEPARATISM, outcome::SECOND_WON) if conflict.fronts.first().is_some_and(|front| front.held < 90) => {
@@ -1075,7 +1151,14 @@ impl Affairs {
             news = news.with(EffectKind::Country, i64::from(by.0));
         }
         let event = scene.write(news);
-        self.changes.push(Change { kind: 1, country: from, what: region, before: by.map_or(u32::MAX, |id| id.0), day: scene.day, event });
+        self.changes.push(Change {
+            kind: 1,
+            country: from,
+            what: region,
+            before: by.map_or(u32::MAX, |id| id.0),
+            day: scene.day,
+            event,
+        });
         if by == Some(from) {
             return;
         }
@@ -1158,7 +1241,10 @@ impl Affairs {
             if posture.ruined <= 0 {
                 continue;
             }
-            let fighting = self.conflicts.iter().any(|one| one.phase == phase::ACTIVE && one.place.index() == at && has_fronts(one.kind));
+            let fighting = self
+                .conflicts
+                .iter()
+                .any(|one| one.phase == phase::ACTIVE && one.place.index() == at && has_fronts(one.kind));
             let back = (posture.ruined / if fighting { 360 } else { 70 }).max(1).min(posture.ruined);
             posture.ruined -= back;
             scene.economy.nations[at].capacity += back;
@@ -1174,7 +1260,9 @@ impl Affairs {
             let people: u64 = conflict
                 .fronts
                 .iter()
-                .map(|front| scene.population.of_towns(scene.geography.municipalities_of_region(RegionId(front.region))))
+                .map(|front| {
+                    scene.population.of_towns(scene.geography.municipalities_of_region(RegionId(front.region)))
+                })
                 .sum();
             let all = scene.population.of_towns(scene.geography.municipalities_of(conflict.place)).max(1);
             let share = (people * 1000 / all) as i64;
@@ -1201,14 +1289,17 @@ impl Affairs {
             let ran = left * (flight - 1000) / flight;
             let line = &scene.society.corridors[from * count..][..count];
             let all: i64 = line.iter().map(|&people| i64::from(people)).sum::<i64>().max(1);
-            let shares: Vec<(usize, i64)> =
-                line.iter().enumerate().filter(|(_, people)| **people > 0).map(|(to, &people)| (to, ran * i64::from(people) / all)).collect();
+            let shares: Vec<(usize, i64)> = line
+                .iter()
+                .enumerate()
+                .filter(|(_, people)| **people > 0)
+                .map(|(to, &people)| (to, ran * i64::from(people) / all))
+                .collect();
             for (to, people) in shares {
                 self.postures[to].refugees += people;
             }
-            for conflict in self.conflicts.iter_mut().filter(|one| one.is_open() && one.place.index() == from) {
+            if let Some(conflict) = self.conflicts.iter_mut().find(|one| one.is_open() && one.place.index() == from) {
                 conflict.refugees += ran / 8;
-                break;
             }
         }
         for posture in &mut self.postures {
@@ -1219,7 +1310,12 @@ impl Affairs {
 
     /// How tense a country is with everybody, from 0 to 1000: the worst of its disputes.
     pub fn tension_of(&self, id: CountryId) -> i64 {
-        self.disputes.iter().filter(|one| one.ended.is_none() && one.sides.contains(&id)).map(|one| one.tension).max().unwrap_or(0)
+        self.disputes
+            .iter()
+            .filter(|one| one.ended.is_none() && one.sides.contains(&id))
+            .map(|one| one.tension)
+            .max()
+            .unwrap_or(0)
     }
 }
 
@@ -1244,7 +1340,9 @@ pub fn closest_region(scene: &Scene<'_>, of: CountryId, to: CountryId) -> Option
     let lived = |id: CountryId| -> Vec<usize> {
         geography
             .regions_of(id)
-            .filter(|&region| scene.population.of_towns(geography.municipalities_of_region(RegionId::from_index(region))) > 0)
+            .filter(|&region| {
+                scene.population.of_towns(geography.municipalities_of_region(RegionId::from_index(region))) > 0
+            })
             .collect()
     };
     let theirs: Vec<(i64, i64)> = lived(to).into_iter().map(|region| middle(scene, region)).collect();

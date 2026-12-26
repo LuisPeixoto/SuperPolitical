@@ -536,7 +536,7 @@ export const electionsEn = {
     title: "Begin in power",
     text: "Choose the country and take over today.",
   },
-  racesOfNews: "Elections",
+  racesOfNews: "Campaigns",
   causesOfNews: "Movements",
   storiesOfVotes: {
     55: ["Campaign begins: {seat}, {place}", "{offices} candidates ask for votes."],

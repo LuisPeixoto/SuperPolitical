@@ -1,5 +1,5 @@
 {
- "$comment": "Electric capacity in GW and how much of each hundred comes from hydro, solar, wind, nuclear, oil, biomass (with geothermal), gas and coal. Approximate values of about 2024, compiled from general knowledge and not checked one by one. A country that is not here gets a mix worked out from its map and its trade.",
+ "$comment": "Electric capacity in GW and how much of each hundred comes from hydro, solar, wind, nuclear, oil, biomass (with geothermal), gas and coal. Approximate values of about 2024, compiled from general knowledge and not checked one by one. `places` is the region with the largest part of each source, where it is well known. A country that is not here gets a mix worked out from its map and its trade.",
  "countries": {
   "AE": {
    "capacity": 45,
@@ -11,7 +11,17 @@
   },
   "AR": {
    "capacity": 44,
-   "mix": [24, 2, 11, 7, 8, 1, 46, 1]
+   "mix": [24, 2, 11, 7, 8, 1, 46, 1],
+   "places": [
+    "Neuquen",
+    "Jujuy",
+    "Chubut",
+    "Buenos Aires",
+    "Buenos Aires",
+    "Tucuman",
+    "Buenos Aires",
+    "Buenos Aires"
+   ]
   },
   "AT": {
    "capacity": 30,
@@ -19,7 +29,17 @@
   },
   "AU": {
    "capacity": 105,
-   "mix": [6, 17, 13, 0, 2, 1, 17, 44]
+   "mix": [6, 17, 13, 0, 2, 1, 17, 44],
+   "places": [
+    "Tasmania",
+    "New South Wales",
+    "South Australia",
+    "",
+    "Northern Territory",
+    "Queensland",
+    "Western Australia",
+    "New South Wales"
+   ]
   },
   "BD": {
    "capacity": 25,
@@ -35,11 +55,31 @@
   },
   "BR": {
    "capacity": 218,
-   "mix": [56, 9, 14, 2, 2, 8, 7, 2]
+   "mix": [56, 9, 14, 2, 2, 8, 7, 2],
+   "places": [
+    "Pará",
+    "Minas Gerais",
+    "Rio Grande do Norte",
+    "Rio de Janeiro",
+    "Amazonas",
+    "São Paulo",
+    "Maranhão",
+    "Santa Catarina"
+   ]
   },
   "CA": {
    "capacity": 155,
-   "mix": [60, 1, 7, 14, 1, 1, 12, 4]
+   "mix": [60, 1, 7, 14, 1, 1, 12, 4],
+   "places": [
+    "Quebec",
+    "Alberta",
+    "Ontario",
+    "Ontario",
+    "Nunavut",
+    "British Columbia",
+    "Alberta",
+    "Saskatchewan"
+   ]
   },
   "CD": {
    "capacity": 3,
@@ -55,7 +95,17 @@
   },
   "CN": {
    "capacity": 3000,
-   "mix": [13, 8, 10, 5, 0, 2, 3, 59]
+   "mix": [13, 8, 10, 5, 0, 2, 3, 59],
+   "places": [
+    "Sichuan",
+    "Qinghai",
+    "Inner Mongolia",
+    "Guangdong",
+    "",
+    "Shandong",
+    "Jiangsu",
+    "Inner Mongolia"
+   ]
   },
   "CO": {
    "capacity": 20,
@@ -71,7 +121,17 @@
   },
   "DE": {
    "capacity": 260,
-   "mix": [4, 13, 27, 0, 1, 9, 16, 30]
+   "mix": [4, 13, 27, 0, 1, 9, 16, 30],
+   "places": [
+    "Bavaria",
+    "Bavaria",
+    "Lower Saxony",
+    "",
+    "",
+    "Lower Saxony",
+    "North Rhine-Westphalia",
+    "North Rhine-Westphalia"
+   ]
   },
   "DK": {
    "capacity": 18,
@@ -91,7 +151,17 @@
   },
   "ES": {
    "capacity": 130,
-   "mix": [12, 17, 23, 20, 3, 2, 21, 2]
+   "mix": [12, 17, 23, 20, 3, 2, 21, 2],
+   "places": [
+    "Castille and León",
+    "Extremadura",
+    "Castille and León",
+    "Catalonia",
+    "Canary Islands",
+    "Andalusia",
+    "Catalonia",
+    "Asturias"
+   ]
   },
   "ET": {
    "capacity": 6,
@@ -103,11 +173,31 @@
   },
   "FR": {
    "capacity": 150,
-   "mix": [11, 4, 9, 67, 1, 2, 5, 1]
+   "mix": [11, 4, 9, 67, 1, 2, 5, 1],
+   "places": [
+    "Auvergne-Rhône-Alpes",
+    "New Aquitaine",
+    "Hauts-de-France",
+    "Auvergne-Rhône-Alpes",
+    "",
+    "New Aquitaine",
+    "Provence-Alpes-Côte d'Azur",
+    "Grand Est"
+   ]
   },
   "GB": {
    "capacity": 110,
-   "mix": [2, 5, 30, 14, 1, 12, 33, 3]
+   "mix": [2, 5, 30, 14, 1, 12, 33, 3],
+   "places": [
+    "Scotland",
+    "England",
+    "Scotland",
+    "England",
+    "",
+    "England",
+    "England",
+    ""
+   ]
   },
   "GH": {
    "capacity": 6,
@@ -135,7 +225,17 @@
   },
   "IN": {
    "capacity": 480,
-   "mix": [8, 7, 5, 3, 0, 2, 3, 72]
+   "mix": [8, 7, 5, 3, 0, 2, 3, 72],
+   "places": [
+    "Himachal Pradesh",
+    "Rajasthan",
+    "Gujarat",
+    "Tamil Nadu",
+    "",
+    "Uttar Pradesh",
+    "Gujarat",
+    "Chhattisgarh"
+   ]
   },
   "IQ": {
    "capacity": 40,
@@ -147,11 +247,31 @@
   },
   "IT": {
    "capacity": 125,
-   "mix": [14, 11, 8, 0, 3, 6, 51, 7]
+   "mix": [14, 11, 8, 0, 3, 6, 51, 7],
+   "places": [
+    "Lombardy",
+    "Apulia",
+    "Apulia",
+    "",
+    "Sicily",
+    "Lombardy",
+    "Lombardy",
+    "Lazio"
+   ]
   },
   "JP": {
    "capacity": 330,
-   "mix": [8, 10, 1, 8, 3, 4, 33, 33]
+   "mix": [8, 10, 1, 8, 3, 4, 33, 33],
+   "places": [
+    "Toyama",
+    "Ibaraki",
+    "Aomori",
+    "Fukui",
+    "",
+    "",
+    "Chiba",
+    "Fukushima"
+   ]
   },
   "KE": {
    "capacity": 3,
@@ -163,7 +283,17 @@
   },
   "KR": {
    "capacity": 150,
-   "mix": [1, 5, 1, 31, 1, 3, 27, 31]
+   "mix": [1, 5, 1, 31, 1, 3, 27, 31],
+   "places": [
+    "Gangwon-do",
+    "Jeollanam-do",
+    "Jeju-do",
+    "Gyeongsangbuk-do",
+    "",
+    "",
+    "Incheon",
+    "Chungcheongnam-do"
+   ]
   },
   "KZ": {
    "capacity": 25,
@@ -183,7 +313,17 @@
   },
   "MX": {
    "capacity": 90,
-   "mix": [8, 7, 7, 4, 9, 1, 59, 5]
+   "mix": [8, 7, 7, 4, 9, 1, 59, 5],
+   "places": [
+    "Chiapas",
+    "Sonora",
+    "Oaxaca",
+    "Veracruz",
+    "Veracruz",
+    "Veracruz",
+    "Tamaulipas",
+    "Coahuila"
+   ]
   },
   "MY": {
    "capacity": 38,
@@ -243,7 +383,17 @@
   },
   "RU": {
    "capacity": 250,
-   "mix": [18, 0, 0, 19, 1, 0, 45, 17]
+   "mix": [18, 0, 0, 19, 1, 0, 45, 17],
+   "places": [
+    "Krasnoyarsk Krai",
+    "",
+    "",
+    "Saratov Oblast",
+    "",
+    "",
+    "Khanty-Mansia",
+    "Kuzbass"
+   ]
   },
   "SA": {
    "capacity": 90,
@@ -275,7 +425,17 @@
   },
   "US": {
    "capacity": 1300,
-   "mix": [6, 6, 10, 18, 1, 1, 42, 16]
+   "mix": [6, 6, 10, 18, 1, 1, 42, 16],
+   "places": [
+    "Washington",
+    "California",
+    "Texas",
+    "Illinois",
+    "Hawaii",
+    "California",
+    "Texas",
+    "West Virginia"
+   ]
   },
   "UY": {
    "capacity": 5,
@@ -295,7 +455,17 @@
   },
   "ZA": {
    "capacity": 60,
-   "mix": [1, 7, 5, 4, 1, 0, 0, 82]
+   "mix": [1, 7, 5, 4, 1, 0, 0, 82],
+   "places": [
+    "KwaZulu-Natal",
+    "Northern Cape",
+    "Eastern Cape",
+    "Western Cape",
+    "Western Cape",
+    "",
+    "",
+    "Mpumalanga"
+   ]
   },
   "ZM": {
    "capacity": 4,

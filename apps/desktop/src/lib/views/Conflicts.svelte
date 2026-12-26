@@ -82,7 +82,7 @@
     <div class="list">
       {#if data.list.length}
         <Table
-          label={m.title}
+          label={m.tense}
           height={264}
           rows={data.list}
           id={(row: DisputeLine) => String(row.number)}
@@ -183,8 +183,10 @@
             {i18n.m.affairs.relations.sure}
           </Button>
         </ItemRow>
-        {#if !shown.inside && shown.tension >= 60}
-          <Button variant="danger" onclick={() => (declaring = true)}>{m.declare}</Button>
+        {#if !shown.inside && shown.tension >= 60 && !shown.fight}
+          <Button variant="danger" onclick={() => (declaring = true)}>
+            {shown.ways.force === 1 ? m.declare : m.block}
+          </Button>
         {/if}
       {:else if mine && shown.ways.trusted}
         <ItemRow title={m.helpTalk} text={m.helpTalkText}>
@@ -249,8 +251,8 @@
       </ItemRow>
     {:else}<p class="t-detail muted">{m.noLands}</p>{/each}
   </Panel>
-  <Dialog open={declaring} title={m.declare} onclose={() => (declaring = false)}>
-    <p class="t-base body">{m.declareText}</p>
+  <Dialog open={declaring} title={shown?.ways.force === 1 ? m.declare : m.block} onclose={() => (declaring = false)}>
+    <p class="t-base body">{shown?.ways.force === 1 ? m.declareText : m.blockText}</p>
     {#snippet actions()}
       <Button onclick={() => (declaring = false)}>{i18n.m.affairs.relations.keep}</Button>
       <Button

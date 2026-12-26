@@ -1,5 +1,15 @@
 # Phase 7: Geopolitics and defence (v0.7.0)
 
+> **Done** on 26 December 2026. How it works is in the [geopolitics guide](../geopolitics-guide.md). What was delivered differently from the plan:
+>
+> - The second detailed country is any country: Germany and France are governed in the tests with no change in the code. Only Brazil has data down to
+>   each municipality from a national source.
+> - Special forces, military intelligence and logistics are not separate forces. Intelligence arrives with phase 9.
+> - The energy mix, the reserves and the people of the forces come from general knowledge and are marked as approximate, because no published table with
+>   a free licence was chosen for them.
+> - Seabeds and naval battles are not on the map: far from its borders, a country closes ports and routes.
+> - A region that changes hands keeps its statistics in the country where it began.
+
 **Goal.** Other countries become actors. They have interests, sign and break treaties, vote in organizations, threaten, fight and
 make peace, with or without the player.
 

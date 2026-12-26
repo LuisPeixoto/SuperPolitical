@@ -7,8 +7,8 @@ a company, lead a party, represent a country. Every country, city, company and p
 
 ![The world screen, from the design reference](design/screens/world.webp)
 
-> **Status: phases 1 to 6 of 12 are done.** You can create a world and a character, go from the planet to any city, watch money and people move for
-> decades with the reason for each number, run for an office, win or lose, and govern a city, a state or a country. Images marked as reference are
+> **Status: phases 1 to 7 of 12 are done.** You can create a world and a character, go from the planet to any city, watch money and people move for
+> decades with the reason for each number, run for an office, win or lose, govern a city, a state or a country, and deal with all the others. Images marked as reference are
 > drawings of what comes next.
 
 ## What it will be
@@ -94,6 +94,7 @@ Twelve phases, each one a release that works on the three systems.
 | [Economy guide](docs/economy-guide.md) | How money and people behave, and how one thing leads to another |
 | [Government guide](docs/government-guide.md) | Who decides, what a law changes and what stands in the way |
 | [Elections guide](docs/elections-guide.md) | Why somebody votes, how votes become seats and how a career goes |
+| [Geopolitics guide](docs/geopolitics-guide.md) | How countries trust, argue, sign, fight and make peace |
 | [Real data](docs/data.md) | Where the world comes from, with licences, estimates and known gaps |
 | [Windows, macOS and Linux](docs/platforms.md) | What is supported and how it is checked |
 | [Engineering guidelines](docs/engineering-guidelines.md) | The rules every change follows |

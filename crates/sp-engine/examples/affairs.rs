@@ -19,7 +19,9 @@ fn main() {
     for year in 0..years {
         for _ in 0..365 {
             world.advance();
-            for (_, event) in world.log().iter().filter(|(_, event)| event.kind as u16 >= EventKind::TreatySigned as u16) {
+            for (_, event) in
+                world.log().iter().filter(|(_, event)| event.kind as u16 >= EventKind::TreatySigned as u16)
+            {
                 *kinds.entry(event.kind).or_default() += 1;
             }
             world.forget_events();
@@ -37,10 +39,16 @@ fn main() {
             .collect();
         let inside = affairs.disputes.iter().filter(|one| one.ended.is_none() && one.is_inside()).count();
         let between = affairs.disputes.iter().filter(|one| one.ended.is_none() && !one.is_inside()).count();
-        let lived: Vec<usize> = (0..affairs.postures.len()).filter(|&at| world.state().economy.nations[at].active).collect();
-        let strains = { let mut all: Vec<i64> = lived.iter().map(|&at| affairs.postures[at].strain).collect(); all.sort_unstable(); format!("p50 {} p80 {} p95 {}", all[all.len() / 2], all[all.len() * 8 / 10], all[all.len() * 95 / 100]) };
+        let lived: Vec<usize> =
+            (0..affairs.postures.len()).filter(|&at| world.state().economy.nations[at].active).collect();
+        let strains = {
+            let mut all: Vec<i64> = lived.iter().map(|&at| affairs.postures[at].strain).collect();
+            all.sort_unstable();
+            format!("p50 {} p80 {} p95 {}", all[all.len() / 2], all[all.len() * 8 / 10], all[all.len() * 95 / 100])
+        };
         let mean = |of: &dyn Fn(usize) -> i64| lived.iter().map(|&at| of(at)).sum::<i64>() / lived.len() as i64;
-        let trust: i64 = affairs.ties.trust.iter().map(|&trust| i64::from(trust)).sum::<i64>() / affairs.ties.trust.len() as i64;
+        let trust: i64 =
+            affairs.ties.trust.iter().map(|&trust| i64::from(trust)).sum::<i64>() / affairs.ties.trust.len() as i64;
         println!(
             "{} trust {trust} strain {} margin {} short {} juntas {} disputes {between}+{inside} treaties {} refugees {}k dead {}k open {}: {}",
             2026 + year,
@@ -55,13 +63,23 @@ fn main() {
             open.join(", "),
         );
     }
-    for (at, one) in world.state().affairs.postures.iter().enumerate().filter(|(_, one)| one.energy.short > 0).take(24) {
+    for (at, one) in world.state().affairs.postures.iter().enumerate().filter(|(_, one)| one.energy.short > 0).take(24)
+    {
         let id = sp_core::CountryId(at as u32);
         let fuel = sp_geopolitics::energy::fuel_that_comes(&world.state().economy, id, 0, false);
-        println!("{} margin {} water {} fuel {fuel} need {} mix {:?} plants {}", name(id, &world), one.energy.margin, one.energy.water, one.energy.need, one.energy.mix(), one.energy.plants.len());
+        println!(
+            "{} margin {} water {} fuel {fuel} need {} mix {:?} plants {}",
+            name(id, &world),
+            one.energy.margin,
+            one.energy.water,
+            one.energy.need,
+            one.energy.mix(),
+            one.energy.plants.len()
+        );
     }
     let ties = &world.state().affairs.ties;
-    let mut trust: Vec<i16> = ties.trust.iter().zip(&ties.near).filter(|(trust, _)| **trust != 500).map(|(trust, _)| *trust).collect();
+    let mut trust: Vec<i16> =
+        ties.trust.iter().zip(&ties.near).filter(|(trust, _)| **trust != 500).map(|(trust, _)| *trust).collect();
     trust.sort_unstable();
     let at = |share: usize| trust[(trust.len() - 1) * share / 100];
     println!("trust p1 {} p10 {} p50 {} p90 {} p99 {}", at(1), at(10), at(50), at(90), at(99));

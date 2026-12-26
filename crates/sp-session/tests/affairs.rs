@@ -54,7 +54,8 @@ fn a_president_deals_with_the_world() {
     assert!(countries.len() > 180, "{}", countries.len());
     assert_eq!(relations["leaders"].as_array().unwrap().len(), 10);
     assert_eq!(relations["desk"]["ambassadors"].as_array().unwrap().len(), 12);
-    let friend = countries.iter().max_by(|a, b| a["trust"].as_f64().unwrap().total_cmp(&b["trust"].as_f64().unwrap())).unwrap();
+    let friend =
+        countries.iter().max_by(|a, b| a["trust"].as_f64().unwrap().total_cmp(&b["trust"].as_f64().unwrap())).unwrap();
     let friend = friend["place"]["id"].as_u64().unwrap();
 
     assert!(deal(&game, json!({ "world": "call", "country": friend }))["event"].is_u64());
@@ -62,7 +63,10 @@ fn a_president_deals_with_the_world() {
     assert!(deal(&game, json!({ "world": "table", "country": friend, "kind": 1 }))["event"].is_u64());
     let talks = ask(&game, "negotiation", here.clone());
     let table = &talks["table"];
-    assert!(table["clauses"].as_array().unwrap().len() >= 6 && (1..=97).contains(&table["chance"].as_i64().unwrap()), "{table}");
+    assert!(
+        table["clauses"].as_array().unwrap().len() >= 6 && (1..=97).contains(&table["chance"].as_i64().unwrap()),
+        "{table}"
+    );
     let clause = &table["clauses"][0];
     let on = json!({ "world": "clause", "table": table["number"], "clause": clause["clause"], "giver": clause["giver"], "on": false });
     assert!(deal(&game, on)["event"].is_u64());
@@ -91,7 +95,10 @@ fn a_president_deals_with_the_world() {
     assert!((mix - 100.0).abs() < 1.0 && energy["known"] == json!(true));
     assert!(energy["resources"].as_array().unwrap().len() >= 8 && energy["projects"].as_array().unwrap().len() >= 2);
     let project = &energy["projects"][0];
-    assert!(deal(&game, json!({ "world": "plant", "source": project["source"], "power": project["power"] }))["event"].is_u64());
+    assert!(
+        deal(&game, json!({ "world": "plant", "source": project["source"], "power": project["power"] }))["event"]
+            .is_u64()
+    );
 
     assert!(deal(&game, json!({ "world": "door", "which": 1, "value": 80 }))["event"].is_u64());
     let migration = ask(&game, "migration", here.clone());

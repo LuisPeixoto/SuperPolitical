@@ -99,8 +99,12 @@ impl Name {
             Self::Development => months.ago(Series::Development, ago) as f64,
             Self::Homicides => months.ago(Series::Violence, ago) as f64 / 100.0,
             Self::People => months.ago(Series::People, ago) as f64,
-            Self::Defence => percent(ratio(months.ago(Series::Defence, ago), (months.ago(Series::Product, ago) * 12).max(1))),
-            Self::Profits => percent(ratio(months.ago(Series::Profits, ago), (months.ago(Series::Product, ago) * 12).max(1))),
+            Self::Defence => {
+                percent(ratio(months.ago(Series::Defence, ago), (months.ago(Series::Product, ago) * 12).max(1)))
+            }
+            Self::Profits => {
+                percent(ratio(months.ago(Series::Profits, ago), (months.ago(Series::Product, ago) * 12).max(1)))
+            }
             Self::Companies => months.ago(Series::Companies, ago) as f64,
             Self::Carbon => months.ago(Series::Carbon, ago) as f64,
             Self::Readiness => months.ago(Series::Readiness, ago) as f64 / 10.0,
@@ -289,7 +293,12 @@ fn parts(world: &World, country: CountryId, of: Name) -> Value {
         }
         Name::Clean | Name::Carbon | Name::Margin => {
             let mix = world.state().affairs.postures[country.index()].energy.mix();
-            json!(mix.iter().enumerate().map(|(at, &share)| json!({ "key": format!("source{at}"), "value": share as f64 / 10.0 })).collect::<Vec<_>>())
+            json!(
+                mix.iter()
+                    .enumerate()
+                    .map(|(at, &share)| json!({ "key": format!("source{at}"), "value": share as f64 / 10.0 }))
+                    .collect::<Vec<_>>()
+            )
         }
         _ => json!([]),
     }

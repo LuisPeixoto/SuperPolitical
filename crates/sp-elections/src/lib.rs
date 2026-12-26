@@ -155,7 +155,12 @@ impl Elections {
             career.campaign = None;
         }
         self.races.retain(|race| race.winner.is_some() || !off(race.country));
-        for country in scene.lived().into_iter().filter(|country| !governments.nations[country.index()].suspended).collect::<Vec<_>>() {
+        for country in scene
+            .lived()
+            .into_iter()
+            .filter(|country| !governments.nations[country.index()].suspended)
+            .collect::<Vec<_>>()
+        {
             let votes = scene.geography.country(country).offices.legislature.vote;
             if votes.is_some_and(|vote| vote.is_on(scene.day)) {
                 let push = self.career.as_ref().filter(|career| career.country(scene.geography) == country).and_then(

@@ -155,7 +155,8 @@ impl Ties {
             }
             for (product, &amount) in nation.imports.iter().enumerate() {
                 let sellers = economy.trade.sellers(links, buyer, product, amount, Some(&economy.nations));
-                for (seller, &sold) in sellers.iter().enumerate().filter(|&(seller, &sold)| sold > 0 && seller != buyer) {
+                for (seller, &sold) in sellers.iter().enumerate().filter(|&(seller, &sold)| sold > 0 && seller != buyer)
+                {
                     let least = nation.months[0].min(economy.nations[seller].months[0]).max(1);
                     let share = (ratio(sold as i64, least) / 1000).min(900) as u16;
                     let line = &mut self.trade[pair(CountryId(buyer as u32), CountryId(seller as u32))];
@@ -203,7 +204,9 @@ impl Ties {
 
     pub fn fits(&self, countries: usize, next: EventId) -> bool {
         let count = countries * countries.saturating_sub(1) / 2;
-        [self.trust.len(), self.tension.len(), self.flags.len(), self.trade.len(), self.near.len()].iter().all(|&len| len == count)
+        [self.trust.len(), self.tension.len(), self.flags.len(), self.trade.len(), self.near.len()]
+            .iter()
+            .all(|&len| len == count)
             && self.trust.iter().chain(&self.tension).all(|value| (0..=1000).contains(value))
             && self.near.iter().all(|&near| near <= 2)
             && self.last.iter().all(|&(at, event)| (at as usize) < count && event < next)

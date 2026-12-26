@@ -209,6 +209,7 @@
                 {/if}
                 <Button
                   variant="primary"
+                  title={game.name(shown.close[0]!.place)}
                   busy={world.busy}
                   onclick={() =>
                     world.deal(
@@ -216,7 +217,7 @@
                       m.campaigned,
                     )}
                 >
-                  {m.campaign}: {game.name(shown.close[0]!.place)}
+                  {m.campaign}
                 </Button>
               </div>
             {/if}
@@ -411,12 +412,12 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
+    overflow-y: auto;
   }
 
   .stage {
     position: relative;
-    flex: 1;
-    min-height: 220px;
+    flex: 1 0 220px;
   }
 
   .title,

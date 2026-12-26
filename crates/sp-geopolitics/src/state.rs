@@ -57,7 +57,20 @@ pub struct Forces {
     pub usual: i64,
 }
 
-codec!(Forces { active, reserve, ready, modern, service, equipment, programs, bases, called, since_called, guard, usual });
+codec!(Forces {
+    active,
+    reserve,
+    ready,
+    modern,
+    service,
+    equipment,
+    programs,
+    bases,
+    called,
+    since_called,
+    guard,
+    usual
+});
 
 /// A source of energy that is being built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -98,20 +111,7 @@ pub struct Energy {
     pub carbon: i64,
 }
 
-codec!(Energy {
-    power,
-    known,
-    water,
-    need,
-    first_need,
-    first_product,
-    margin,
-    past,
-    short,
-    plants,
-    choices,
-    carbon
-});
+codec!(Energy { power, known, water, need, first_need, first_product, margin, past, short, plants, choices, carbon });
 
 impl Energy {
     pub(crate) fn new(power: [i64; SOURCES], known: bool, need: i64, product: i64) -> Self {
@@ -699,15 +699,21 @@ impl Affairs {
                     && known(one.place)
                     && one.event < next
                     && one.fronts.iter().all(|front| {
-                        region(front.region) && front.orders.iter().all(|&order| usize::from(order) < rules.orders.len())
+                        region(front.region)
+                            && front.orders.iter().all(|&order| usize::from(order) < rules.orders.len())
                     })
                     && self.dispute(one.dispute).is_some()
             })
             && self.missions.iter().all(|one| {
-                self.conflict(one.conflict).is_some() && one.troops.iter().all(|&(country, _)| known(country)) && known(one.place)
+                self.conflict(one.conflict).is_some()
+                    && one.troops.iter().all(|&(country, _)| known(country))
+                    && known(one.place)
             })
             && self.controls.iter().all(|one| {
-                region(one.region) && one.by.is_none_or(known) && one.accepted.iter().all(|&id| known(id)) && one.event < next
+                region(one.region)
+                    && one.by.is_none_or(known)
+                    && one.accepted.iter().all(|&id| known(id))
+                    && one.event < next
             })
             && self.changes.iter().all(|one| known(one.country) && one.event < next)
             && self.desk.as_ref().is_none_or(|desk| {

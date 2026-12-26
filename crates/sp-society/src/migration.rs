@@ -91,7 +91,8 @@ pub fn plan(
                 let pay = scale(own, i64::from(vigor[town]), ground.each[country].max(1));
                 let (parts, appeal) = appeal(&towns[town], average, pay, towns[town].idle_share(here.idle), here.idle);
                 // A war empties places much faster than a better job somewhere else.
-                let rate = RESTLESS / 12 * (2_000 - appeal).clamp(400, 2_200) / 1000 * i64::from(doors[country].flight) / 1000;
+                let rate =
+                    RESTLESS / 12 * (2_000 - appeal).clamp(400, 2_200) / 1000 * i64::from(doors[country].flight) / 1000;
                 let mut random = Random::new(seed, stream::MIGRATION, town as u32, day);
                 let exact = i128::from(people) * i128::from(rate);
                 let leaving = (exact / i128::from(ONE)) as u32

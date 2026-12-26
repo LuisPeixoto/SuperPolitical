@@ -185,7 +185,10 @@ fn a_president_signs_presses_and_pays() {
     // A table with what both would give, and what nobody gives.
     world.deal(&Move::Table { country: other.0, kind: 1 }).unwrap();
     let table = world.state().affairs.desk.as_ref().unwrap().tables[0].clone();
-    assert!(table.clauses.iter().any(|((_, giver), _)| *giver == 0) && table.clauses.iter().any(|((_, giver), _)| *giver == 1));
+    assert!(
+        table.clauses.iter().any(|((_, giver), _)| *giver == 0)
+            && table.clauses.iter().any(|((_, giver), _)| *giver == 1)
+    );
     assert_eq!(world.deal(&Move::Clause { table: table.number, clause: 99, giver: 0, on: true }), Err(Refusal::Gone));
     for _ in 0..3 {
         let _ = world.deal(&Move::Offer { table: table.number });

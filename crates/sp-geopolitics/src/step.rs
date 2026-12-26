@@ -19,62 +19,172 @@ use crate::{Duty, move_money};
 #[serde(tag = "world", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Move {
     /// Goes to another country, or invites who governs it.
-    Visit { country: u32, topic: u8, host: bool },
+    Visit {
+        country: u32,
+        topic: u8,
+        host: bool,
+    },
     /// Studies what the other side wants before a visit.
-    Prepare { visit: u32 },
+    Prepare {
+        visit: u32,
+    },
     /// Talks for some minutes.
-    Call { country: u32 },
+    Call {
+        country: u32,
+    },
     /// Names who represents the country there. `favour` is somebody that a party asked for.
-    Ambassador { country: u32, favour: bool },
+    Ambassador {
+        country: u32,
+        favour: bool,
+    },
     /// Gives money, from 1 (a little) to 3 (a lot).
-    Aid { country: u32, size: u8 },
-    Lend { country: u32, size: u8, conditions: bool },
-    Sanction { country: u32, embargo: bool },
-    Lift { country: u32 },
-    Expel { country: u32 },
-    Break { country: u32 },
-    Restore { country: u32 },
+    Aid {
+        country: u32,
+        size: u8,
+    },
+    Lend {
+        country: u32,
+        size: u8,
+        conditions: bool,
+    },
+    /// Asks another country for a loan.
+    Ask {
+        country: u32,
+        size: u8,
+    },
+    Sanction {
+        country: u32,
+        embargo: bool,
+    },
+    Lift {
+        country: u32,
+    },
+    Expel {
+        country: u32,
+    },
+    Break {
+        country: u32,
+    },
+    Restore {
+        country: u32,
+    },
     /// Opens a table for a kind of treaty.
-    Table { country: u32, kind: u8 },
+    Table {
+        country: u32,
+        kind: u8,
+    },
     /// Puts a clause in the proposal, or takes it out.
-    Clause { table: u32, clause: u8, giver: u8, on: bool },
-    Offer { table: u32 },
+    Clause {
+        table: u32,
+        clause: u8,
+        giver: u8,
+        on: bool,
+    },
+    Offer {
+        table: u32,
+    },
     /// Asks for one more thing.
-    More { table: u32 },
-    Leave { table: u32 },
+    More {
+        table: u32,
+    },
+    Leave {
+        table: u32,
+    },
     /// Ends a treaty before its time.
-    Denounce { treaty: u32 },
-    Motion { bloc: u8, kind: u8, about: Option<u32> },
+    Denounce {
+        treaty: u32,
+    },
+    Motion {
+        bloc: u8,
+        kind: u8,
+        about: Option<u32>,
+    },
     /// Talks to a country about a vote.
-    Campaign { motion: u32, country: u32 },
-    Soften { motion: u32 },
-    Ballot { motion: u32, vote: u8 },
-    Enter { bloc: u8 },
-    Exit { bloc: u8 },
-    Reply { request: u32, yes: bool },
+    Campaign {
+        motion: u32,
+        country: u32,
+    },
+    Soften {
+        motion: u32,
+    },
+    Ballot {
+        motion: u32,
+        vote: u8,
+    },
+    Enter {
+        bloc: u8,
+    },
+    Exit {
+        bloc: u8,
+    },
+    Reply {
+        request: u32,
+        yes: bool,
+    },
     /// Part of the defence budget for equipment, in thousandths.
-    Equipment { share: i64 },
-    Service { level: u8 },
-    Program { kind: u8 },
-    Cancel { kind: u8 },
-    Mobilize { people: i64 },
+    Equipment {
+        share: i64,
+    },
+    Service {
+        level: u8,
+    },
+    Program {
+        kind: u8,
+    },
+    Cancel {
+        kind: u8,
+    },
+    Mobilize {
+        people: i64,
+    },
     /// 0 takes it to the UN, 1 offers to share, 2 asks for a mediator, 3 presses harder.
-    Dispute { dispute: u32, how: u8 },
+    Dispute {
+        dispute: u32,
+        how: u8,
+    },
     /// Helps two others to talk.
-    Mediate { dispute: u32 },
-    Order { conflict: u32, region: u32, order: u8 },
-    Truce { conflict: u32 },
+    Mediate {
+        dispute: u32,
+    },
+    Order {
+        conflict: u32,
+        region: u32,
+        order: u8,
+    },
+    Truce {
+        conflict: u32,
+    },
     /// 0 gives back what was taken, 1 everything stays as it is, 2 asks for the region.
-    Peace { conflict: u32, terms: u8 },
-    War { dispute: u32 },
+    Peace {
+        conflict: u32,
+        terms: u8,
+    },
+    War {
+        dispute: u32,
+    },
     /// Joins a mission with some people. None is only doctors.
-    Troops { mission: u32, people: i64 },
-    Recognize { region: u32, yes: bool },
+    Troops {
+        mission: u32,
+        people: i64,
+    },
+    Recognize {
+        region: u32,
+        yes: bool,
+    },
     /// 0 price of fuel, 1 help for solar energy, 2 price of carbon, in thousandths of their range.
-    Energy { which: u8, value: i64 },
-    Plant { source: u8, power: i64 },
+    Energy {
+        which: u8,
+        value: i64,
+    },
+    Plant {
+        source: u8,
+        power: i64,
+    },
     /// 0 border, 1 refuge, 2 naturalization, 3 attracting professionals.
-    Door { which: u8, value: u8 },
+    Door {
+        which: u8,
+        value: u8,
+    },
 }
 
 type Done = Result<(EventId, Vec<Duty>), Refusal>;
@@ -85,12 +195,42 @@ impl Move {
         match self {
             Self::War { .. } => 20,
             Self::Break { .. } | Self::Service { .. } | Self::Enter { .. } | Self::Exit { .. } => 8,
-            Self::Sanction { .. } | Self::Mobilize { .. } | Self::Peace { .. } | Self::Denounce { .. } | Self::Motion { .. } => 5,
-            Self::Visit { .. } | Self::Expel { .. } | Self::Dispute { .. } | Self::Mediate { .. } | Self::Table { .. } | Self::Truce { .. } => 4,
-            Self::Campaign { .. } | Self::Offer { .. } | Self::Soften { .. } | Self::More { .. } | Self::Restore { .. } | Self::Recognize { .. } => 3,
-            Self::Aid { .. } | Self::Lend { .. } | Self::Ambassador { .. } | Self::Program { .. } | Self::Plant { .. } | Self::Door { .. } => 2,
-            Self::Call { .. } | Self::Prepare { .. } | Self::Order { .. } | Self::Energy { .. } | Self::Equipment { .. } | Self::Cancel { .. } => 1,
-            Self::Clause { .. } | Self::Leave { .. } | Self::Ballot { .. } | Self::Reply { .. } | Self::Lift { .. } | Self::Troops { .. } => 0,
+            Self::Sanction { .. }
+            | Self::Mobilize { .. }
+            | Self::Peace { .. }
+            | Self::Denounce { .. }
+            | Self::Motion { .. } => 5,
+            Self::Visit { .. }
+            | Self::Expel { .. }
+            | Self::Dispute { .. }
+            | Self::Mediate { .. }
+            | Self::Table { .. }
+            | Self::Truce { .. } => 4,
+            Self::Campaign { .. }
+            | Self::Offer { .. }
+            | Self::Soften { .. }
+            | Self::More { .. }
+            | Self::Restore { .. }
+            | Self::Recognize { .. } => 3,
+            Self::Aid { .. }
+            | Self::Ask { .. }
+            | Self::Lend { .. }
+            | Self::Ambassador { .. }
+            | Self::Program { .. }
+            | Self::Plant { .. }
+            | Self::Door { .. } => 2,
+            Self::Call { .. }
+            | Self::Prepare { .. }
+            | Self::Order { .. }
+            | Self::Energy { .. }
+            | Self::Equipment { .. }
+            | Self::Cancel { .. } => 1,
+            Self::Clause { .. }
+            | Self::Leave { .. }
+            | Self::Ballot { .. }
+            | Self::Reply { .. }
+            | Self::Lift { .. }
+            | Self::Troops { .. } => 0,
         }
     }
 }
@@ -120,7 +260,8 @@ impl Affairs {
                 let mut random = scene.random(stream::DIPLOMACY, ambassador.person.0 | 1 << 27);
                 let skill = i64::from(scene.people.traits(scene.geography, scene.seed, ambassador.person).skills[1]);
                 let goal = if ambassador.favour { skill / 2 + 10 } else { skill * 7 / 10 + 28 };
-                ambassador.grip = (sp_core::toward(ambassador.grip, goal, 6) + i64::from(random.below(9)) - 4).clamp(2, 98);
+                ambassador.grip =
+                    (sp_core::toward(ambassador.grip, goal, 6) + i64::from(random.below(9)) - 4).clamp(2, 98);
                 self.ties.change(home, ambassador.country, (ambassador.grip - 45) / 12);
             }
             desk.ambassadors.retain(|one| scene.people.is_alive(one.person));
@@ -173,7 +314,13 @@ impl Affairs {
     }
 
     /// What was marked for today happens, and others propose what they want.
-    fn visits_of_today(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, briefs: &[Brief], home: CountryId) {
+    fn visits_of_today(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+        briefs: &[Brief],
+        home: CountryId,
+    ) {
         let Some(desk) = &self.desk else { return };
         let due: Vec<usize> = (0..desk.visits.len())
             .filter(|&at| desk.visits[at].state < 3 && desk.visits[at].day <= scene.day)
@@ -187,7 +334,11 @@ impl Affairs {
             let skill = mine.map_or(50, |traits| (i64::from(traits.skills[0]) + i64::from(traits.skills[1])) / 2);
             let goals = self.postures[visit.with.index()].goals;
             let wanted = goals.contains(&visit.topic);
-            let result = (skill - 40) / 2 + if visit.state == 2 { 18 } else { 0 } + if wanted { 22 } else { 0 } + i64::from(random.below(31)) - 8;
+            let result = (skill - 40) / 2
+                + if visit.state == 2 { 18 } else { 0 }
+                + if wanted { 22 } else { 0 }
+                + i64::from(random.below(31))
+                - 8;
             let result = result.clamp(-25, 80);
             let mut news = News::of(EventKind::VisitMade, home)
                 .because(Because::Of(Topic::Diplomacy))
@@ -207,7 +358,11 @@ impl Affairs {
             } else {
                 self.ties.change(home, visit.with, result);
                 self.ties.note(home, visit.with, event);
-                if let Some(at) = self.disputes.iter().position(|one| one.ended.is_none() && one.sides.contains(&home) && one.sides.contains(&visit.with)) {
+                if let Some(at) = self
+                    .disputes
+                    .iter()
+                    .position(|one| one.ended.is_none() && one.sides.contains(&home) && one.sides.contains(&visit.with))
+                {
                     self.disputes[at].tension = (self.disputes[at].tension - result.max(0) * 2).max(0);
                     self.disputes[at].link(event);
                 }
@@ -240,7 +395,17 @@ impl Affairs {
             random.pick(&blocs).copied().map(|(bloc, chair)| Visit {
                 number,
                 kind: 2,
-                with: if chair == home { scene.geography.country_ids().find(|&id| id != home && self.bloc(bloc).is_some_and(|one| one.members.binary_search(&id).is_ok())).unwrap_or(home) } else { chair },
+                with: if chair == home {
+                    scene
+                        .geography
+                        .country_ids()
+                        .find(|&id| {
+                            id != home && self.bloc(bloc).is_some_and(|one| one.members.binary_search(&id).is_ok())
+                        })
+                        .unwrap_or(home)
+                } else {
+                    chair
+                },
                 bloc,
                 topic: topic(self, chair),
                 day: scene.day.plus_days(20 + random.below(40) as i32),
@@ -251,7 +416,12 @@ impl Affairs {
             let close: Vec<CountryId> = scene
                 .geography
                 .country_ids()
-                .filter(|&id| id != home && briefs[id.index()].lived && self.ties.trust(home, id) > 520 && briefs[id.index()].power > 12)
+                .filter(|&id| {
+                    id != home
+                        && briefs[id.index()].lived
+                        && self.ties.trust(home, id) > 520
+                        && briefs[id.index()].power > 12
+                })
                 .collect();
             random.pick(&close).copied().map(|with| Visit {
                 number,
@@ -287,32 +457,57 @@ impl Affairs {
             return;
         }
         let asked = |affairs: &Self, kind: u8, what: i64| {
-            affairs.desk.as_ref().is_some_and(|desk| desk.requests.iter().any(|one| one.kind == kind && one.what == what))
+            affairs
+                .desk
+                .as_ref()
+                .is_some_and(|desk| desk.requests.iter().any(|one| one.kind == kind && one.what == what))
         };
         let due = scene.day.plus_days(35);
         // A mission that needs people comes first, then a new country that wants to be accepted, and then money.
         let mission = self.missions.iter().find(|one| {
-            one.ended.is_none() && !one.troops.iter().any(|(id, _)| *id == home) && self.bloc(one.bloc).is_some_and(|bloc| bloc.members.binary_search(&home).is_ok())
+            one.ended.is_none()
+                && !one.troops.iter().any(|(id, _)| *id == home)
+                && self.bloc(one.bloc).is_some_and(|bloc| bloc.members.binary_search(&home).is_ok())
         });
-        let state = self.controls.iter().find(|one| !one.accepted.contains(&home) && scene.geography.regions[one.region as usize].country != home);
+        let state = self
+            .controls
+            .iter()
+            .find(|one| !one.accepted.contains(&home) && scene.geography.regions[one.region as usize].country != home);
         let request = if let Some(mission) = mission.filter(|one| !asked(self, 1, one.number.into())) {
             Some((1, mission.troops.first().map_or(mission.place, |&(id, _)| id), i64::from(mission.number)))
         } else if let Some(control) = state.filter(|one| !asked(self, 3, one.region.into())) {
-            Some((3, control.by.unwrap_or(scene.geography.regions[control.region as usize].country), i64::from(control.region)))
+            Some((
+                3,
+                control.by.unwrap_or(scene.geography.regions[control.region as usize].country),
+                i64::from(control.region),
+            ))
         } else {
             scene
                 .geography
                 .country_ids()
-                .filter(|&id| id != home && briefs[id.index()].lived && self.ties.trust(home, id) > 500 && briefs[id.index()].product < briefs[home.index()].product)
+                .filter(|&id| {
+                    id != home
+                        && briefs[id.index()].lived
+                        && self.ties.trust(home, id) > 500
+                        && briefs[id.index()].product < briefs[home.index()].product
+                })
                 .filter(|&id| scene.economy.nations[id.index()].notch > 9 || briefs[id.index()].drought)
                 .max_by_key(|&id| (self.ties.trust(home, id) + i64::from(random.below(200)), std::cmp::Reverse(id.0)))
-                .map(|id| (0, id, part(briefs[id.index()].product, 4_000).min(size_of_help(briefs[home.index()].product, 3)).max(1)))
+                .map(|id| {
+                    (
+                        0,
+                        id,
+                        part(briefs[id.index()].product, 4_000)
+                            .min(size_of_help(briefs[home.index()].product, 3))
+                            .max(1),
+                    )
+                })
         };
         let number = self.number();
-        if let (Some((kind, from, what)), Some(desk)) = (request, &mut self.desk) {
-            if !desk.requests.iter().any(|one| one.kind == kind && one.from == from) {
-                desk.requests.push(Request { number, kind, from, what, since: scene.day, due });
-            }
+        if let (Some((kind, from, what)), Some(desk)) = (request, &mut self.desk)
+            && !desk.requests.iter().any(|one| one.kind == kind && one.from == from)
+        {
+            desk.requests.push(Request { number, kind, from, what, since: scene.day, due });
         }
     }
 
@@ -322,7 +517,8 @@ impl Affairs {
         let sides = [home, table.with];
         let on: Vec<(u8, u8)> = table.clauses.iter().filter(|(_, on)| *on).map(|(clause, _)| *clause).collect();
         let points = self.balance(&on, briefs, sides);
-        let crossed = on.iter().filter(|&&(clause, giver)| giver == 1 && table.lines[0].contains(&clause)).count() as i64;
+        let crossed =
+            on.iter().filter(|&&(clause, giver)| giver == 1 && table.lines[0].contains(&clause)).count() as i64;
         let trust = (self.ties.trust(home, table.with) - 470) / 11;
         // Friends that are not friends of the player press them.
         let pressure = self
@@ -339,14 +535,22 @@ impl Affairs {
 
     /// The margin of a chance: what is not known about the other side.
     pub fn doubt_of(&self, home: CountryId, with: CountryId) -> i64 {
-        let known = self.desk.as_ref().and_then(|desk| desk.ambassadors.iter().find(|one| one.country == with)).map_or(0, |one| one.grip);
+        let known = self
+            .desk
+            .as_ref()
+            .and_then(|desk| desk.ambassadors.iter().find(|one| one.country == with))
+            .map_or(0, |one| one.grip);
         let _ = home;
         16 - known / 10
     }
 
     /// The player does something with the world.
     pub fn act(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, step: &Move) -> Done {
-        let home = Self::mine(governments).ok_or(if governments.me.is_some() { Refusal::NotYourPower } else { Refusal::NoOffice })?;
+        let home = Self::mine(governments).ok_or(if governments.me.is_some() {
+            Refusal::NotYourPower
+        } else {
+            Refusal::NoOffice
+        })?;
         let capital = governments.me.as_ref().map_or(0, |me| me.capital);
         if capital < step.price() * 1000 {
             return Err(Refusal::NoCapital);
@@ -379,7 +583,10 @@ impl Affairs {
         let person = scene.head(home);
         // What has no event of its own is something the player decided.
         let decided = |scene: &mut Scene<'_>, what: EffectKind, amount: i64, cause: Because, about: Topic| {
-            let mut news = News::of(EventKind::PlayerDecided, home).because(cause).because(Because::Of(Topic::Government)).with(what, amount);
+            let mut news = News::of(EventKind::PlayerDecided, home)
+                .because(cause)
+                .because(Because::Of(Topic::Government))
+                .with(what, amount);
             news.people = person.into_iter().collect();
             news.about = vec![about];
             scene.write(news)
@@ -412,17 +619,30 @@ impl Affairs {
                     state: if accepts { 1 } else { 4 },
                     result: 0,
                 });
-                done(decided(scene, EffectKind::Country, i64::from(with.0), Because::Of(Topic::Diplomacy), Topic::Diplomacy))
+                done(decided(
+                    scene,
+                    EffectKind::Country,
+                    i64::from(with.0),
+                    Because::Of(Topic::Diplomacy),
+                    Topic::Diplomacy,
+                ))
             }
             Move::Prepare { visit } => {
                 let desk = self.desk.as_mut().ok_or(Refusal::NoOffice)?;
-                let visit = desk.visits.iter_mut().find(|one| one.number == visit && one.state < 3).ok_or(Refusal::Gone)?;
+                let visit =
+                    desk.visits.iter_mut().find(|one| one.number == visit && one.state < 3).ok_or(Refusal::Gone)?;
                 if visit.state == 2 {
                     return Err(Refusal::Already);
                 }
                 visit.state = 2;
                 let with = visit.with;
-                done(decided(scene, EffectKind::Country, i64::from(with.0), Because::Of(Topic::Diplomacy), Topic::Diplomacy))
+                done(decided(
+                    scene,
+                    EffectKind::Country,
+                    i64::from(with.0),
+                    Because::Of(Topic::Diplomacy),
+                    Topic::Diplomacy,
+                ))
             }
             Move::Call { country } => {
                 let with = other(country)?;
@@ -435,7 +655,13 @@ impl Affairs {
                 }
                 desk.called.push(with);
                 self.ties.change(home, with, 9);
-                done(decided(scene, EffectKind::Country, i64::from(with.0), Because::Abroad(with, Topic::Diplomacy), Topic::Diplomacy))
+                done(decided(
+                    scene,
+                    EffectKind::Country,
+                    i64::from(with.0),
+                    Because::Abroad(with, Topic::Diplomacy),
+                    Topic::Diplomacy,
+                ))
             }
             Move::Ambassador { country, favour } => {
                 let with = other(country)?;
@@ -451,7 +677,13 @@ impl Affairs {
                 let desk = self.desk.as_mut().ok_or(Refusal::NoOffice)?;
                 desk.ambassadors.retain(|one| one.country != with);
                 desk.ambassadors.push(named);
-                done(decided(scene, EffectKind::Country, i64::from(with.0), Because::Of(Topic::Diplomacy), Topic::Diplomacy))
+                done(decided(
+                    scene,
+                    EffectKind::Country,
+                    i64::from(with.0),
+                    Because::Of(Topic::Diplomacy),
+                    Topic::Diplomacy,
+                ))
             }
             Move::Aid { country, size } => {
                 let to = other(country)?;
@@ -468,10 +700,21 @@ impl Affairs {
                 if self.loans.iter().any(|loan| loan.from == home && loan.to == to) {
                     return Err(Refusal::Already);
                 }
-                let amount = (size_of_help(briefs[home.index()].product, size) * 3).min(part(briefs[to.index()].product, 40_000)).max(1);
+                let amount = (size_of_help(briefs[home.index()].product, size) * 3)
+                    .min(part(briefs[to.index()].product, 40_000))
+                    .max(1);
                 move_money(scene.economy, home, to, amount);
                 let number = self.number();
-                self.loans.push(Loan { number, from: home, to, amount, left: amount, since: today, conditions, late: 0 });
+                self.loans.push(Loan {
+                    number,
+                    from: home,
+                    to,
+                    amount,
+                    left: amount,
+                    since: today,
+                    conditions,
+                    late: 0,
+                });
                 self.ties.change(home, to, if conditions { 18 } else { 50 });
                 let event = scene.write(
                     News::of(EventKind::AidSent, home)
@@ -483,6 +726,47 @@ impl Affairs {
                         .with(EffectKind::Rate, i64::from(conditions)),
                 );
                 self.ties.note(home, to, event);
+                done(event)
+            }
+            Move::Ask { country, size } => {
+                let from = other(country)?;
+                if !(1..=3).contains(&size) {
+                    return Err(Refusal::OutOfLimits);
+                }
+                if self.loans.iter().any(|loan| loan.from == from && loan.to == home) {
+                    return Err(Refusal::Already);
+                }
+                let trust = self.ties.trust(home, from);
+                let (own, their) = (&briefs[home.index()], &briefs[from.index()]);
+                // Who trusts gives, who has money can give, and who is afraid of not being paid does not.
+                if trust < 500 || their.product < own.product / 3 || scene.economy.nations[home.index()].notch > 16 {
+                    return Err(Refusal::NotWanted);
+                }
+                let amount = (size_of_help(their.product, size) * 3).min(part(own.product, 25_000)).max(1);
+                let conditions = trust < 620;
+                move_money(scene.economy, from, home, amount);
+                let number = self.number();
+                self.loans.push(Loan {
+                    number,
+                    from,
+                    to: home,
+                    amount,
+                    left: amount,
+                    since: today,
+                    conditions,
+                    late: 0,
+                });
+                self.ties.change(home, from, -8);
+                let event = scene.write(
+                    News::of(EventKind::AidSent, from)
+                        .because(Because::Abroad(home, Topic::Debt))
+                        .because(Because::Abroad(home, Topic::Diplomacy))
+                        .about(Topic::Diplomacy)
+                        .with(EffectKind::Country, i64::from(home.0))
+                        .with(EffectKind::Cents, amount)
+                        .with(EffectKind::Rate, i64::from(conditions)),
+                );
+                self.ties.note(home, from, event);
                 done(event)
             }
             Move::Sanction { country, embargo } => {
@@ -520,19 +804,35 @@ impl Affairs {
                 if self.between(home, with).any(|treaty| treaty.kind == kind.number) {
                     return Err(Refusal::Already);
                 }
-                let open = self.desk.as_ref().map_or(0, |desk| desk.tables.iter().filter(|table| table.state == 0).count());
-                if open >= 4 || self.desk.as_ref().is_some_and(|desk| desk.tables.iter().any(|table| table.state == 0 && table.with == with)) {
+                let open =
+                    self.desk.as_ref().map_or(0, |desk| desk.tables.iter().filter(|table| table.state == 0).count());
+                if open >= 4
+                    || self
+                        .desk
+                        .as_ref()
+                        .is_some_and(|desk| desk.tables.iter().any(|table| table.state == 0 && table.with == with))
+                {
                     return Err(Refusal::Already);
                 }
                 let number = self.number();
-                let event = decided(scene, EffectKind::Country, i64::from(with.0), Because::Of(Topic::Diplomacy), Topic::Diplomacy);
+                let event = decided(
+                    scene,
+                    EffectKind::Country,
+                    i64::from(with.0),
+                    Because::Of(Topic::Diplomacy),
+                    Topic::Diplomacy,
+                );
                 let table = self.set_table(scene, briefs, number, kind.number, &kind.id, [home, with], event);
                 self.desk.as_mut().ok_or(Refusal::NoOffice)?.tables.push(table);
                 done(event)
             }
             Move::Clause { table, clause, giver, on } => {
                 let table = self.table_mut(table)?;
-                let line = table.clauses.iter_mut().find(|((number, side), _)| *number == clause && *side == giver).ok_or(Refusal::Gone)?;
+                let line = table
+                    .clauses
+                    .iter_mut()
+                    .find(|((number, side), _)| *number == clause && *side == giver)
+                    .ok_or(Refusal::Gone)?;
                 line.1 = on;
                 let event = table.event;
                 done(event)
@@ -552,7 +852,13 @@ impl Affairs {
                     (table.state, table.event) = (1, event);
                     return done(event);
                 }
-                let event = decided(scene, EffectKind::Country, i64::from(found.with.0), Because::Event(found.event), Topic::Diplomacy);
+                let event = decided(
+                    scene,
+                    EffectKind::Country,
+                    i64::from(found.with.0),
+                    Because::Event(found.event),
+                    Topic::Diplomacy,
+                );
                 let table = self.table_mut(table)?;
                 table.round += 1;
                 table.patience -= 24 + (60 - chance).max(0) / 3;
@@ -571,17 +877,28 @@ impl Affairs {
                     .filter(|((clause, giver), on)| *giver == 1 && !on && !found.lines[0].contains(clause))
                     .filter_map(|((clause, _), _)| world_rules().clause(*clause))
                     .max_by_key(|clause| {
-                        (self.worth(clause, &briefs[found.with.index()], &briefs[home.index()]).0, std::cmp::Reverse(clause.number))
+                        (
+                            self.worth(clause, &briefs[found.with.index()], &briefs[home.index()]).0,
+                            std::cmp::Reverse(clause.number),
+                        )
                     })
                     .map(|clause| clause.number);
                 let willing = found.patience > 35 && self.ties.trust(home, found.with) > 420;
-                let event = decided(scene, EffectKind::Country, i64::from(found.with.0), Because::Event(found.event), Topic::Diplomacy);
+                let event = decided(
+                    scene,
+                    EffectKind::Country,
+                    i64::from(found.with.0),
+                    Because::Event(found.event),
+                    Topic::Diplomacy,
+                );
                 let table = self.table_mut(table)?;
                 table.patience -= 14;
                 table.event = event;
                 match next.filter(|_| willing) {
                     Some(number) => {
-                        for line in table.clauses.iter_mut().filter(|((clause, giver), _)| *clause == number && *giver == 1) {
+                        for line in
+                            table.clauses.iter_mut().filter(|((clause, giver), _)| *clause == number && *giver == 1)
+                        {
                             line.1 = true;
                         }
                     }
@@ -600,7 +917,11 @@ impl Affairs {
                 done(event)
             }
             Move::Denounce { treaty } => {
-                let at = self.treaties.iter().position(|one| one.number == treaty && one.holds() && one.has(home)).ok_or(Refusal::Gone)?;
+                let at = self
+                    .treaties
+                    .iter()
+                    .position(|one| one.number == treaty && one.holds() && one.has(home))
+                    .ok_or(Refusal::Gone)?;
                 if let Some(desk) = &mut self.desk {
                     desk.word = (desk.word - 14).max(0);
                 }
@@ -608,10 +929,17 @@ impl Affairs {
             }
             Move::Motion { bloc, kind, about } => {
                 let about = about.map(other).transpose()?;
-                let conflict = about.and_then(|id| self.conflicts.iter().find(|one| one.is_open() && one.place == id)).map(|one| one.number);
+                let conflict = about
+                    .and_then(|id| self.conflicts.iter().find(|one| one.is_open() && one.place == id))
+                    .map(|one| one.number);
                 let known = world_rules().motion(kind).ok_or(Refusal::Gone)?;
-                let needs = matches!(known.id.as_str(), "statement" | "mission" | "sanctions" | "aid" | "loan" | "project" | "case");
-                if needs && (about.is_none() || (matches!(known.id.as_str(), "statement" | "mission") && conflict.is_none())) {
+                let needs = matches!(
+                    known.id.as_str(),
+                    "statement" | "mission" | "sanctions" | "aid" | "loan" | "project" | "case"
+                );
+                if needs
+                    && (about.is_none() || (matches!(known.id.as_str(), "statement" | "mission") && conflict.is_none()))
+                {
                     return Err(Refusal::OutOfLimits);
                 }
                 let cause = scene.memory.of(Some(about.unwrap_or(home)), Topic::Diplomacy);
@@ -622,7 +950,11 @@ impl Affairs {
                 let who = other(country)?;
                 let trust = self.ties.trust(home, who);
                 let gain = ((trust - 330) / 9).clamp(2, 40) as i16;
-                let motion = self.motions.iter_mut().find(|one| one.number == motion && one.passed.is_none()).ok_or(Refusal::Gone)?;
+                let motion = self
+                    .motions
+                    .iter_mut()
+                    .find(|one| one.number == motion && one.passed.is_none())
+                    .ok_or(Refusal::Gone)?;
                 if motion.pushed.iter().any(|(id, _)| *id == who) {
                     return Err(Refusal::Already);
                 }
@@ -633,7 +965,11 @@ impl Affairs {
                 done(decided(scene, EffectKind::Motion, i64::from(number), Because::Event(cause), Topic::Diplomacy))
             }
             Move::Soften { motion } => {
-                let motion = self.motions.iter_mut().find(|one| one.number == motion && one.passed.is_none() && one.by == home).ok_or(Refusal::Gone)?;
+                let motion = self
+                    .motions
+                    .iter_mut()
+                    .find(|one| one.number == motion && one.passed.is_none() && one.by == home)
+                    .ok_or(Refusal::Gone)?;
                 if motion.softer >= 3 {
                     return Err(Refusal::OutOfLimits);
                 }
@@ -645,7 +981,11 @@ impl Affairs {
                 if !(1..=3).contains(&vote) {
                     return Err(Refusal::OutOfLimits);
                 }
-                let motion = self.motions.iter_mut().find(|one| one.number == motion && one.passed.is_none()).ok_or(Refusal::Gone)?;
+                let motion = self
+                    .motions
+                    .iter_mut()
+                    .find(|one| one.number == motion && one.passed.is_none())
+                    .ok_or(Refusal::Gone)?;
                 motion.mine = vote;
                 let (number, by, cause) = (motion.kind, motion.by, motion.event);
                 self.ties.change(home, by, [0, 6, 0, -8][usize::from(vote)]);
@@ -654,26 +994,49 @@ impl Affairs {
             Move::Enter { bloc } => {
                 let rule = world_rules().organization(bloc).ok_or(Refusal::Gone)?;
                 let members = self.bloc(bloc).ok_or(Refusal::Gone)?.members.clone();
-                let close: i64 = members.iter().map(|&id| self.ties.trust(home, id)).sum::<i64>() / members.len().max(1) as i64;
-                let same = members.iter().any(|id| scene.geography.country(*id).continent == scene.geography.country(home).continent);
+                let close: i64 =
+                    members.iter().map(|&id| self.ties.trust(home, id)).sum::<i64>() / members.len().max(1) as i64;
+                let same = members
+                    .iter()
+                    .any(|id| scene.geography.country(*id).continent == scene.geography.country(home).continent);
                 if close < 500 || (!same && rule.id != "brics") {
                     return Err(Refusal::NotWanted);
                 }
                 self.move_member(scene, bloc, home, true).map(|event| (event, Vec::new())).ok_or(Refusal::Already)
             }
-            Move::Exit { bloc } => self.move_member(scene, bloc, home, false).map(|event| (event, Vec::new())).ok_or(Refusal::Already),
+            Move::Exit { bloc } => {
+                self.move_member(scene, bloc, home, false).map(|event| (event, Vec::new())).ok_or(Refusal::Already)
+            }
             Move::Reply { request, yes } => {
                 let desk = self.desk.as_mut().ok_or(Refusal::NoOffice)?;
                 let at = desk.requests.iter().position(|one| one.number == request).ok_or(Refusal::Gone)?;
                 let one = desk.requests.remove(at);
                 if !yes {
                     self.ties.change(home, one.from, -18);
-                    return done(decided(scene, EffectKind::Country, i64::from(one.from.0), Because::Abroad(one.from, Topic::Diplomacy), Topic::Diplomacy));
+                    return done(decided(
+                        scene,
+                        EffectKind::Country,
+                        i64::from(one.from.0),
+                        Because::Abroad(one.from, Topic::Diplomacy),
+                        Topic::Diplomacy,
+                    ));
                 }
                 match one.kind {
                     0 => done(self.help(scene, home, one.from, one.what, None)),
-                    1 => self.carry(scene, governments, briefs, home, &Move::Troops { mission: one.what as u32, people: 800 }),
-                    3 => self.carry(scene, governments, briefs, home, &Move::Recognize { region: one.what as u32, yes: true }),
+                    1 => self.carry(
+                        scene,
+                        governments,
+                        briefs,
+                        home,
+                        &Move::Troops { mission: one.what as u32, people: 800 },
+                    ),
+                    3 => self.carry(
+                        scene,
+                        governments,
+                        briefs,
+                        home,
+                        &Move::Recognize { region: one.what as u32, yes: true },
+                    ),
                     _ => Err(Refusal::Gone),
                 }
             }
@@ -705,7 +1068,9 @@ impl Affairs {
                 let rules = world_rules();
                 let kind = rules.programs.iter().find(|one| one.number == kind).ok_or(Refusal::Gone)?;
                 let forces = &mut self.postures[home.index()].forces;
-                if forces.programs.iter().any(|one| one.kind == kind.number) || forces.programs.len() >= crate::state::PROGRAMS_AT_ONCE {
+                if forces.programs.iter().any(|one| one.kind == kind.number)
+                    || forces.programs.len() >= crate::state::PROGRAMS_AT_ONCE
+                {
                     return Err(Refusal::Already);
                 }
                 if forces.free(rules) < kind.cost * 10 {
@@ -736,7 +1101,11 @@ impl Affairs {
             }
             Move::Dispute { dispute, how } => self.handle(scene, governments, briefs, home, dispute, how),
             Move::Mediate { dispute } => {
-                let one = self.disputes.iter().position(|one| one.number == dispute && one.ended.is_none() && !one.sides.contains(&home)).ok_or(Refusal::Gone)?;
+                let one = self
+                    .disputes
+                    .iter()
+                    .position(|one| one.number == dispute && one.ended.is_none() && !one.sides.contains(&home))
+                    .ok_or(Refusal::Gone)?;
                 let [a, b] = self.disputes[one].sides;
                 if self.ties.trust(home, a) < 470 || self.ties.trust(home, b) < 470 {
                     return Err(Refusal::NotWanted);
@@ -753,12 +1122,22 @@ impl Affairs {
                 self.ties.change(home, a, 14);
                 self.ties.change(home, b, 14);
                 let cause = self.disputes[one].chain.last().copied().unwrap_or(EventId(0));
-                let event = decided(scene, EffectKind::Dispute, i64::from(self.disputes[one].kind), Because::Event(cause), Topic::Diplomacy);
+                let event = decided(
+                    scene,
+                    EffectKind::Dispute,
+                    i64::from(self.disputes[one].kind),
+                    Because::Event(cause),
+                    Topic::Diplomacy,
+                );
                 self.disputes[one].link(event);
                 done(event)
             }
             Move::Order { conflict, region, order } => {
-                let one = self.conflicts.iter_mut().find(|one| one.number == conflict && one.is_open()).ok_or(Refusal::Gone)?;
+                let one = self
+                    .conflicts
+                    .iter_mut()
+                    .find(|one| one.number == conflict && one.is_open())
+                    .ok_or(Refusal::Gone)?;
                 let side = (0..2).find(|&at| one.sides[at] == Some(home)).ok_or(Refusal::NotYourPower)?;
                 if usize::from(order) >= world_rules().orders.len() {
                     return Err(Refusal::OutOfLimits);
@@ -766,11 +1145,18 @@ impl Affairs {
                 let cause = one.event;
                 let front = one.fronts.iter_mut().find(|front| front.region == region).ok_or(Refusal::Gone)?;
                 front.orders[side] = order;
-                one.support[side] = (one.support[side] + world_rules().orders[usize::from(order)].support * 3).clamp(0, 1000);
+                one.support[side] =
+                    (one.support[side] + world_rules().orders[usize::from(order)].support * 3).clamp(0, 1000);
                 done(decided(scene, EffectKind::Choice, i64::from(order), Because::Event(cause), Topic::War))
             }
             Move::Truce { conflict } => {
-                let at = self.conflicts.iter().position(|one| one.number == conflict && one.phase == phase::ACTIVE && one.sides.contains(&Some(home))).ok_or(Refusal::Gone)?;
+                let at = self
+                    .conflicts
+                    .iter()
+                    .position(|one| {
+                        one.number == conflict && one.phase == phase::ACTIVE && one.sides.contains(&Some(home))
+                    })
+                    .ok_or(Refusal::Gone)?;
                 let chance = self.truce_chance(at);
                 let mut random = scene.random(stream::CONFLICTS, conflict | 1 << 27);
                 let cause = self.conflicts[at].event;
@@ -778,10 +1164,20 @@ impl Affairs {
                     return done(self.truce(scene, at, None));
                 }
                 self.conflicts[at].talks = (self.conflicts[at].talks + 60).min(1000);
-                done(decided(scene, EffectKind::Conflict, i64::from(self.conflicts[at].kind), Because::Event(cause), Topic::War))
+                done(decided(
+                    scene,
+                    EffectKind::Conflict,
+                    i64::from(self.conflicts[at].kind),
+                    Because::Event(cause),
+                    Topic::War,
+                ))
             }
             Move::Peace { conflict, terms } => {
-                let at = self.conflicts.iter().position(|one| one.number == conflict && one.is_open() && one.sides.contains(&Some(home))).ok_or(Refusal::Gone)?;
+                let at = self
+                    .conflicts
+                    .iter()
+                    .position(|one| one.number == conflict && one.is_open() && one.sides.contains(&Some(home)))
+                    .ok_or(Refusal::Gone)?;
                 if terms > 2 {
                     return Err(Refusal::OutOfLimits);
                 }
@@ -790,7 +1186,13 @@ impl Affairs {
                 if i64::from(random.below(100)) >= chance {
                     self.conflicts[at].talks = (self.conflicts[at].talks + 40).min(1000);
                     let cause = self.conflicts[at].event;
-                    return done(decided(scene, EffectKind::Conflict, i64::from(self.conflicts[at].kind), Because::Event(cause), Topic::War));
+                    return done(decided(
+                        scene,
+                        EffectKind::Conflict,
+                        i64::from(self.conflicts[at].kind),
+                        Because::Event(cause),
+                        Topic::War,
+                    ));
                 }
                 let side = usize::from(self.conflicts[at].sides[1] == Some(home));
                 let how = match terms {
@@ -808,24 +1210,35 @@ impl Affairs {
                 Ok((event, duties))
             }
             Move::War { dispute } => {
-                let at = self.disputes.iter().position(|one| one.number == dispute && one.ended.is_none() && one.sides.contains(&home)).ok_or(Refusal::Gone)?;
+                let at = self
+                    .disputes
+                    .iter()
+                    .position(|one| one.number == dispute && one.ended.is_none() && one.sides.contains(&home))
+                    .ok_or(Refusal::Gone)?;
                 if self.disputes[at].is_inside() || self.disputes[at].tension < FIGHTS - 200 {
                     return Err(Refusal::NotNow);
                 }
-                let open = self.disputes[at].conflict.and_then(|number| self.conflicts.iter().position(|one| one.number == number && one.is_open()));
+                let enemy = self.disputes[at].sides.into_iter().find(|&id| id != home).ok_or(Refusal::Gone)?;
+                let what = self.reach(briefs, home, enemy);
+                let open = self.disputes[at]
+                    .conflict
+                    .and_then(|number| self.conflicts.iter().position(|one| one.number == number && one.is_open()));
                 if let Some(open) = open {
-                    if self.conflicts[open].kind == kind::WAR {
+                    if what != kind::WAR || self.conflicts[open].kind == kind::WAR {
                         return Err(Refusal::Already);
                     }
                     return done(self.grow(scene, briefs, open));
                 }
-                let enemy = self.disputes[at].sides.into_iter().find(|&id| id != home).ok_or(Refusal::Gone)?;
-                self.begin_conflict(scene, briefs, at, kind::WAR, [Some(home), Some(enemy)]);
+                self.begin_conflict(scene, briefs, at, what, [Some(home), Some(enemy)]);
                 governments.nations[home.index()].trust -= 20;
                 done(scene.memory.of(Some(home), Topic::War))
             }
             Move::Troops { mission, people } => {
-                let one = self.missions.iter_mut().find(|one| one.number == mission && one.ended.is_none()).ok_or(Refusal::Gone)?;
+                let one = self
+                    .missions
+                    .iter_mut()
+                    .find(|one| one.number == mission && one.ended.is_none())
+                    .ok_or(Refusal::Gone)?;
                 let forces = &self.postures[home.index()].forces;
                 if !(0..=5_000).contains(&people) || people > forces.all() / 20 {
                     return Err(Refusal::OutOfLimits);
@@ -876,7 +1289,10 @@ impl Affairs {
             Move::Plant { source, power } => {
                 let at = usize::from(source);
                 let energy = &self.postures[home.index()].energy;
-                if at >= SOURCES || !(1..=(energy.all() / 8).max(1)).contains(&power) || (at == HYDRO && energy.power[HYDRO] == 0) {
+                if at >= SOURCES
+                    || !(1..=(energy.all() / 8).max(1)).contains(&power)
+                    || (at == HYDRO && energy.power[HYDRO] == 0)
+                {
                     return Err(Refusal::OutOfLimits);
                 }
                 if energy.plants.len() >= 6 {
@@ -936,7 +1352,8 @@ impl Affairs {
                 .iter()
                 .filter(|clause| clause.kinds.iter().any(|one| one == id))
                 .map(|clause| {
-                    let (gives, gets) = self.worth(clause, &briefs[sides[giver].index()], &briefs[sides[1 - giver].index()]);
+                    let (gives, gets) =
+                        self.worth(clause, &briefs[sides[giver].index()], &briefs[sides[1 - giver].index()]);
                     (gives, gets, clause.number)
                 })
                 .collect();
@@ -950,7 +1367,18 @@ impl Affairs {
             }
         }
         let patience = 45 + briefs[sides[1].index()].nature[3] / 3 + (self.ties.trust(sides[0], sides[1]) - 400) / 15;
-        Table { number, kind, with: sides[1], clauses, lines, round: 1, patience: patience.clamp(20, 100), since: scene.day, state: 0, event }
+        Table {
+            number,
+            kind,
+            with: sides[1],
+            clauses,
+            lines,
+            round: 1,
+            patience: patience.clamp(20, 100),
+            since: scene.day,
+            state: 0,
+            event,
+        }
     }
 
     fn move_loyalty(&mut self, points: i64) {
@@ -986,13 +1414,27 @@ impl Affairs {
         .clamp(1, 95)
     }
 
-    fn handle(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, briefs: &[Brief], home: CountryId, number: u32, how: u8) -> Done {
-        let at = self.disputes.iter().position(|one| one.number == number && one.ended.is_none() && one.sides.contains(&home)).ok_or(Refusal::Gone)?;
+    fn handle(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+        briefs: &[Brief],
+        home: CountryId,
+        number: u32,
+        how: u8,
+    ) -> Done {
+        let at = self
+            .disputes
+            .iter()
+            .position(|one| one.number == number && one.ended.is_none() && one.sides.contains(&home))
+            .ok_or(Refusal::Gone)?;
         let dispute = self.disputes[at].clone();
         let enemy = dispute.sides.into_iter().find(|&id| id != home);
         let mut random = scene.random(stream::DISPUTES, number | 1 << 24);
         let cause = dispute.chain.last().copied().unwrap_or(EventId(0));
-        let mut news = News::of(EventKind::PlayerDecided, home).because(Because::Event(cause)).with(EffectKind::Dispute, i64::from(dispute.kind));
+        let mut news = News::of(EventKind::PlayerDecided, home)
+            .because(Because::Event(cause))
+            .with(EffectKind::Dispute, i64::from(dispute.kind));
         news.people = scene.head(home).into_iter().collect();
         let change = match (how, enemy) {
             (0, Some(_)) => -(self.friends_in_un(briefs, home) * 2).min(150),
@@ -1013,7 +1455,9 @@ impl Affairs {
                 }
             }
             (2, Some(enemy)) => {
-                let Some(mediator) = dispute.mediator.or_else(|| self.find_mediator(briefs, home, enemy)) else { return Err(Refusal::NotWanted) };
+                let Some(mediator) = dispute.mediator.or_else(|| self.find_mediator(briefs, home, enemy)) else {
+                    return Err(Refusal::NotWanted);
+                };
                 self.disputes[at].mediator = Some(mediator);
                 -60
             }
@@ -1033,10 +1477,19 @@ impl Affairs {
         Ok((event, Vec::new()))
     }
 
+    /// What a country can do to another one by force. Without a border near, only the strongest can put an army there: the others close ports and routes.
+    pub fn reach(&self, briefs: &[Brief], by: CountryId, on: CountryId) -> u8 {
+        let near = self.ties.near[crate::ties::pair(by, on)] > 0;
+        if near || briefs[by.index()].power > 330 { kind::WAR } else { kind::BLOCKADE }
+    }
+
     /// How many countries would stand with somebody in the largest organization.
     pub fn friends_in_un(&self, briefs: &[Brief], home: CountryId) -> i64 {
         self.bloc_called("un").map_or(0, |bloc| {
-            bloc.members.iter().filter(|&&id| id != home && briefs[id.index()].lived && self.ties.trust(home, id) > 500).count() as i64
+            bloc.members
+                .iter()
+                .filter(|&&id| id != home && briefs[id.index()].lived && self.ties.trust(home, id) > 500)
+                .count() as i64
         })
     }
 
@@ -1047,20 +1500,32 @@ impl Affairs {
     }
 
     /// What a choice about energy costs, and what it does to prices.
-    fn price_choice(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, home: CountryId, which: usize, change: i64) {
+    fn price_choice(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+        home: CountryId,
+        which: usize,
+        change: i64,
+    ) {
         let nation = &mut scene.economy.nations[home.index()];
         let year = nation.year();
         let said = &mut governments.nations[home.index()].said;
         match which {
             // Cheap fuel is paid by everybody. Expensive fuel is felt by everybody.
             0 => {
-                nation.areas[Area::Assistance.index()] = (nation.areas[Area::Assistance.index()] - part(year, change * 9)).max(year / 5_000);
+                nation.areas[Area::Assistance.index()] =
+                    (nation.areas[Area::Assistance.index()] - part(year, change * 9)).max(year / 5_000);
                 nation.pace = (nation.pace + change * 22).max(-60_000);
                 *said = said.map(|said| (said - change / 28).clamp(-150, 150));
             }
-            1 => nation.areas[Area::Infrastructure.index()] = (nation.areas[Area::Infrastructure.index()] + part(year, change * 3)).max(year / 5_000),
+            1 => {
+                nation.areas[Area::Infrastructure.index()] =
+                    (nation.areas[Area::Infrastructure.index()] + part(year, change * 3)).max(year / 5_000)
+            }
             _ => {
-                nation.taxes[sp_economy::Tax::Other.index()] = (nation.taxes[sp_economy::Tax::Other.index()] + change * 5).clamp(0, 400_000);
+                nation.taxes[sp_economy::Tax::Other.index()] =
+                    (nation.taxes[sp_economy::Tax::Other.index()] + change * 5).clamp(0, 400_000);
                 nation.pace = (nation.pace + change * 7).max(-60_000);
                 *said = said.map(|said| (said - change / 90).clamp(-150, 150));
             }
@@ -1072,7 +1537,8 @@ impl Affairs {
         let energy = &self.postures[home.index()].energy;
         let rules = world_rules();
         let power = (energy.need / 22).max(1);
-        let mut random = Random::new(scene.seed, stream::ENERGY, home.0 | 1 << 26, Date::from_days(scene.day.days() / 90 * 90));
+        let mut random =
+            Random::new(scene.seed, stream::ENERGY, home.0 | 1 << 26, Date::from_days(scene.day.days() / 90 * 90));
         let mut found: Vec<usize> = Vec::new();
         for nature in [90, 50, 10] {
             for _ in 0..6 {
@@ -1116,7 +1582,13 @@ fn ambassador(scene: &mut Scene<'_>, home: CountryId, country: CountryId, favour
     let origin = scene.memory.of(Some(home), Topic::Diplomacy);
     let person = scene.people.invent(scene.geography, home, (42, 68), scene.day, origin, &mut random);
     let skill = i64::from(scene.traits(person).skills[1]);
-    Ambassador { country, person, since: scene.day, grip: if favour { skill / 2 + 8 } else { skill * 7 / 10 + 20 }.clamp(5, 95), favour }
+    Ambassador {
+        country,
+        person,
+        since: scene.day,
+        grip: if favour { skill / 2 + 8 } else { skill * 7 / 10 + 20 }.clamp(5, 95),
+        favour,
+    }
 }
 
 /// The party outside the government that is the closest to it.
@@ -1127,12 +1599,16 @@ fn friendliest(governments: &Governments, home: CountryId) -> Option<usize> {
 
 /// What a month of a conflict costs to a country, in cents.
 pub fn cost_of(affairs: &Affairs, id: CountryId) -> i64 {
-    affairs.conflicts_of(id).filter_map(|one| (0..2).find(|&at| one.sides[at] == Some(id)).map(|at| one.monthly[at])).sum()
+    affairs
+        .conflicts_of(id)
+        .filter_map(|one| (0..2).find(|&at| one.sides[at] == Some(id)).map(|at| one.monthly[at]))
+        .sum()
 }
 
 /// How far a dispute is from a fight, in words of the screens: 0 quiet, 1 tense, 2 close and 3 fighting.
 pub fn risk_of(affairs: &Affairs, dispute: &crate::state::Dispute) -> u8 {
-    let fights = dispute.conflict.and_then(|number| affairs.conflict(number)).is_some_and(crate::state::Conflict::is_open);
+    let fights =
+        dispute.conflict.and_then(|number| affairs.conflict(number)).is_some_and(crate::state::Conflict::is_open);
     match dispute.tension {
         _ if fights => 3,
         600.. => 2,

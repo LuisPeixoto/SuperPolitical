@@ -102,7 +102,8 @@ impl Affairs {
                     continue;
                 }
                 let at = high * (high - 1) / 2 + low;
-                let weight = one.power + other.power + i64::from(self.ties.near[at]) * 160 + i64::from(self.ties.trade[at]) * 2;
+                let weight =
+                    one.power + other.power + i64::from(self.ties.near[at]) * 160 + i64::from(self.ties.trade[at]) * 2;
                 if weight > 30 + diplomacy::history(scene.seed, at, 5) / 3 {
                     self.ties.flags[at] |= flag::EMBASSY;
                 }
@@ -193,9 +194,11 @@ impl Affairs {
     fn hear(&mut self, scene: &Scene<'_>, news: &[(EventId, Event)]) {
         for (id, event) in news {
             let (EventKind::MineralsFound, Place::Country(country)) = (event.kind, event.place) else { continue };
-            let product = event.effects.iter().find(|effect| effect.what == EffectKind::Sector).map_or(0, |effect| effect.amount);
+            let product =
+                event.effects.iter().find(|effect| effect.what == EffectKind::Sector).map_or(0, |effect| effect.amount);
             let mut random = scene.random(stream::ENERGY, id.0 as u32 | 1 << 28);
-            let which = if product == Product::Fuel as i64 { random.below(3) as usize } else { 3 + random.below(6) as usize };
+            let which =
+                if product == Product::Fuel as i64 { random.below(3) as usize } else { 3 + random.below(6) as usize };
             let posture = &mut self.postures[country.index()];
             // A discovery is a part of the largest reserves of the world, or more of what was already there.
             let usual = [9_000, 900, 2_500, 90_000, 1_500, 900, 9_000, 700, 900][which];
@@ -213,27 +216,32 @@ impl Affairs {
             }
             let id = CountryId(at as u32);
             let brief = &briefs[at];
-            let fights = self.conflicts_of(id).any(|one| one.sides.contains(&Some(id)) && conflicts::has_fronts(one.kind));
+            let fights =
+                self.conflicts_of(id).any(|one| one.sides.contains(&Some(id)) && conflicts::has_fronts(one.kind));
             let mut random = scene.random(stream::FORCES, id.0 | 1 << 24);
             let view = scene.view();
             let forces = &mut self.postures[at].forces;
             forces.month(&view, rules, id, fights);
-            if !brief.mine && random.chance(1, 40) {
-                if let Some(kind) = forces.next_program(rules, random.next_u32() >> 8).filter(|_| brief.power > 160) {
-                    forces.programs.push(state::Program { kind: kind.number, since: view.day, done: 0, late: 0 });
-                }
+            if !brief.mine
+                && brief.power > 160
+                && random.chance(1, 40)
+                && let Some(kind) = forces.next_program(rules, random.next_u32() >> 8)
+            {
+                forces.programs.push(state::Program { kind: kind.number, since: view.day, done: 0, late: 0 });
             }
             // Who loses calls the reserve.
-            let losing = self
-                .conflicts
-                .iter()
-                .any(|one| one.is_open() && matches!(one.kind, conflicts::kind::WAR | conflicts::kind::CIVIL_WAR) && one.side_of(id).is_some_and(|side| one.strength[side] < 780));
+            let losing = self.conflicts.iter().any(|one| {
+                one.is_open()
+                    && matches!(one.kind, conflicts::kind::WAR | conflicts::kind::CIVIL_WAR)
+                    && one.side_of(id).is_some_and(|side| one.strength[side] < 780)
+            });
             if !brief.mine && losing && self.postures[at].forces.called == 0 {
                 self.mobilize(scene, id, self.postures[at].forces.reserve / 3);
             }
             self.power(scene, governments, briefs, id);
             if year {
-                let grows = scale(scene.economy.nations[at].months[0], ONE, scene.economy.nations[at].months[12].max(1));
+                let grows =
+                    scale(scene.economy.nations[at].months[0], ONE, scene.economy.nations[at].months[12].max(1));
                 let posture = &mut self.postures[at];
                 let mut left = posture.left;
                 let mut taken = posture.taken;
@@ -262,7 +270,10 @@ impl Affairs {
         let mut cut = 0;
         for (other, brief) in briefs.iter().enumerate() {
             let other = CountryId(other as u32);
-            if other != id && brief.fuel > 40 && self.ties.is(id, other, flag::WAR | flag::EMBARGO[0] | flag::EMBARGO[1]) {
+            if other != id
+                && brief.fuel > 40
+                && self.ties.is(id, other, flag::WAR | flag::EMBARGO[0] | flag::EMBARGO[1])
+            {
                 cut += i64::from(self.ties.trade[pair(id, other)]).min(120) * 3 + 25;
             }
         }
@@ -331,7 +342,12 @@ impl Affairs {
         let price = Energy::price_of(world_rules(), source, power);
         let nation = &mut scene.economy.nations[id.index()];
         let here = part(price, nation.worth);
-        nation.book.pay(sp_economy::Flow::Purchases, sp_economy::Holder::Nation, sp_economy::Holder::Companies, here / 5);
+        nation.book.pay(
+            sp_economy::Flow::Purchases,
+            sp_economy::Holder::Nation,
+            sp_economy::Holder::Companies,
+            here / 5,
+        );
         let number = self.number();
         self.postures[id.index()].energy.plants.push(state::Plant {
             number,
@@ -393,11 +409,19 @@ impl Affairs {
             let poorest = scene
                 .geography
                 .country_ids()
-                .filter(|&to| to != id && briefs[to.index()].lived && briefs[to.index()].product / briefs[to.index()].people.max(1) < 600_000)
+                .filter(|&to| {
+                    to != id
+                        && briefs[to.index()].lived
+                        && briefs[to.index()].product / briefs[to.index()].people.max(1) < 600_000
+                })
                 .filter(|&to| !self.ties.is(id, to, flag::HARSH))
                 .max_by_key(|&to| {
-                    let hurt = self.conflicts.iter().any(|one| one.is_open() && one.place == to) || briefs[to.index()].drought;
-                    (self.ties.trust(id, to) + i64::from(hurt) * 260 + i64::from(random.below(120)), std::cmp::Reverse(to.0))
+                    let hurt =
+                        self.conflicts.iter().any(|one| one.is_open() && one.place == to) || briefs[to.index()].drought;
+                    (
+                        self.ties.trust(id, to) + i64::from(hurt) * 260 + i64::from(random.below(120)),
+                        std::cmp::Reverse(to.0),
+                    )
                 });
             let influence = rules.goals[usize::from(self.postures[id.index()].goals[0])].id == "influence";
             if let Some(to) = poorest {
@@ -407,8 +431,18 @@ impl Affairs {
     }
 
     /// Money that one country gives to the people of another one.
-    pub fn help(&mut self, scene: &mut Scene<'_>, by: CountryId, to: CountryId, dollars: i64, cause: Option<EventId>) -> EventId {
-        let most = part(scale(scene.economy.nations[to.index()].year(), ONE, scene.economy.nations[to.index()].worth.max(1)), 15_000);
+    pub fn help(
+        &mut self,
+        scene: &mut Scene<'_>,
+        by: CountryId,
+        to: CountryId,
+        dollars: i64,
+        cause: Option<EventId>,
+    ) -> EventId {
+        let most = part(
+            scale(scene.economy.nations[to.index()].year(), ONE, scene.economy.nations[to.index()].worth.max(1)),
+            15_000,
+        );
         let dollars = dollars.min(most).max(1);
         move_money(scene.economy, by, to, dollars);
         let event = scene.write(

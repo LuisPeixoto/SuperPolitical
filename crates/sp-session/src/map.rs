@@ -173,13 +173,19 @@ impl Session {
                 _ => None,
             };
             let about = of.about.map(CountryId).filter(|id| id.index() < geography.countries.len());
-            let briefs = if abroad.is_some() { world.state().affairs.briefs(&world.view(), &world.state().governments) } else { Vec::new() };
+            let briefs = if abroad.is_some() {
+                world.state().affairs.briefs(&world.view(), &world.state().governments)
+            } else {
+                Vec::new()
+            };
             let parts: Vec<Vec<f32>> = ids
                 .into_par_iter()
                 .map(|id| {
                     let outputs = if of.layer == Layer::Economy { figures::outputs(world, id) } else { Vec::new() };
                     // What belongs to a whole country is the same in all of its places.
-                    let whole = abroad.map(|what| affairs::layer(world, &briefs, what, id, about).map_or(NOTHING, |value| value as f32));
+                    let whole = abroad.map(|what| {
+                        affairs::layer(world, &briefs, what, id, about).map_or(NOTHING, |value| value as f32)
+                    });
                     let value = |towns: std::ops::Range<usize>, tier| match whole {
                         Some(_) if world.state().population.of_towns(towns.clone()) == 0 => NOTHING,
                         Some(whole) => whole,
@@ -296,7 +302,9 @@ fn value(
 /// The hardest fight in a place.
 fn fights(world: &World, geography: &Geography, tier: Tier) -> f64 {
     match tier {
-        Tier::Country(id) => geography.regions_of(id).map(|region| affairs::fights_in(world, region)).fold(0.0, f64::max) * 0.6,
+        Tier::Country(id) => {
+            geography.regions_of(id).map(|region| affairs::fights_in(world, region)).fold(0.0, f64::max) * 0.6
+        }
         Tier::Region(id) => affairs::fights_in(world, id.index()),
         Tier::Town(at) => affairs::fights_in(world, geography.municipalities.regions[at].index()),
     }

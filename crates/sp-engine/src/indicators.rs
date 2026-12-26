@@ -162,7 +162,8 @@ pub fn abroad(line: &mut Line, affairs: &Affairs, briefs: &[Brief], at: usize) {
     let id = CountryId(at as u32);
     let posture = &affairs.postures[at];
     let others = (0..briefs.len()).filter(|&other| other != at && briefs[other].lived);
-    let (trust, count) = others.fold((0, 0), |sum, other| (sum.0 + affairs.ties.trust(id, CountryId(other as u32)), sum.1 + 1));
+    let (trust, count) =
+        others.fold((0, 0), |sum, other| (sum.0 + affairs.ties.trust(id, CountryId(other as u32)), sum.1 + 1));
     let mut set = |series: Series, value: i64| line[series as usize] = value;
     set(Series::Readiness, posture.forces.ready.iter().sum::<i64>() / 3);
     set(Series::Power, briefs[at].power);

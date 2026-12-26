@@ -332,7 +332,13 @@ export interface ConflictsDetails {
   shown:
     | (DisputeLine & {
         mine: boolean;
-        ways: { friends: number; share: number | null; mediator: PlaceName | null; trusted: boolean };
+        ways: {
+          friends: number;
+          share: number | null;
+          mediator: PlaceName | null;
+          trusted: boolean;
+          force: number | null;
+        };
       })
     | null;
   story: EventInfo[];
@@ -458,7 +464,7 @@ export type Move =
   | { world: "prepare"; visit: number }
   | { world: "call" | "lift" | "expel" | "break" | "restore"; country: number }
   | { world: "ambassador"; country: number; favour: boolean }
-  | { world: "aid"; country: number; size: number }
+  | { world: "aid" | "ask"; country: number; size: number }
   | { world: "lend"; country: number; size: number; conditions: boolean }
   | { world: "sanction"; country: number; embargo: boolean }
   | { world: "table"; country: number; kind: number }

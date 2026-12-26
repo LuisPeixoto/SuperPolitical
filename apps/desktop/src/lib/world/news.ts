@@ -234,6 +234,11 @@ function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, strin
     ...i18n.m.votes.storiesOfVotes,
     ...i18n.m.affairs.stories,
   } as Record<number, readonly string[]>;
+  if (event.kind === 54) {
+    const { acts } = i18n.m.affairs;
+    const about = (Object.keys(acts) as (keyof typeof acts)[]).find((name) => event[name] !== null);
+    if (about) return [acts[about], told[54]?.[1], ...looks[54]!];
+  }
   if (look) return [...pair(told[event.kind] ?? []), ...look];
   // Two ways to say the same, so a year of news does not read like a list. The number of the event chooses.
   const other = event.id % 2 === 1;

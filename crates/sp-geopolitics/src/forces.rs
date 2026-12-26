@@ -32,8 +32,9 @@ fn bases(geography: &Geography, rules: &WorldRules, country: CountryId, navy: bo
         .filter_map(|region| {
             let towns = geography.municipalities_of_region(RegionId::from_index(region));
             let people = geography.total(towns.clone(), sp_geo::Field::Population);
-            let town = towns
-                .max_by_key(|&town| (geography.total(town..town + 1, sp_geo::Field::Population), std::cmp::Reverse(town)))?;
+            let town = towns.max_by_key(|&town| {
+                (geography.total(town..town + 1, sp_geo::Field::Population), std::cmp::Reverse(town))
+            })?;
             (people > 0).then_some((people, town))
         })
         .collect();
@@ -76,7 +77,8 @@ impl Forces {
         // A country with more money for each person has newer equipment and trains more.
         let all: i64 = active.iter().sum();
         let rich = if all == 0 { 0 } else { (paid * 1000 / all.max(1)).clamp(150, 1600) };
-        let around = |base: i64, random: &mut sp_core::Random| (base + i64::from(random.below(161)) - 80).clamp(120, 930);
+        let around =
+            |base: i64, random: &mut sp_core::Random| (base + i64::from(random.below(161)) - 80).clamp(120, 930);
         let modern = std::array::from_fn(|_| around(220 + rich * 40 / 100, &mut random));
         let ready = std::array::from_fn(|_| around(380 + rich * 25 / 100, &mut random));
         let mut forces = Self {
@@ -119,7 +121,8 @@ impl Forces {
 
     /// Money for equipment that programmes do not use yet, in thousandths of it.
     pub fn free(&self, rules: &WorldRules) -> i64 {
-        let used: i64 = self.programs.iter().filter_map(|one| kind_of(rules, one.kind)).map(|kind| kind.cost * 10).sum();
+        let used: i64 =
+            self.programs.iter().filter_map(|one| kind_of(rules, one.kind)).map(|kind| kind.cost * 10).sum();
         1000 - used
     }
 
@@ -154,7 +157,10 @@ impl Forces {
             }
             let luck = i64::from(random.below(9)) - 4;
             let spent_on_life = 1000 - self.equipment;
-            let ready = 330 + each * spent_on_life / 3_400 + if fights { 140 } else { 0 } + if self.called > 0 { 60 } else { 0 };
+            let ready = 330
+                + each * spent_on_life / 3_400
+                + if fights { 140 } else { 0 }
+                + if self.called > 0 { 60 } else { 0 };
             self.ready[branch] = (toward(self.ready[branch], ready.clamp(150, 950), 20) + luck).clamp(80, 980);
             // What is bought today, against what gets old.
             let modern = 130 + each * self.equipment / 460;
@@ -203,11 +209,11 @@ impl Forces {
             return None;
         }
         let free = self.free(rules) / 10;
-        (0..rules.programs.len())
-            .map(|at| &rules.programs[(at + turn as usize) % rules.programs.len()])
-            .find(|kind| {
-                kind.cost * 2 <= free && self.active[kind.force] > 0 && !self.programs.iter().any(|one| one.kind == kind.number)
-            })
+        (0..rules.programs.len()).map(|at| &rules.programs[(at + turn as usize) % rules.programs.len()]).find(|kind| {
+            kind.cost * 2 <= free
+                && self.active[kind.force] > 0
+                && !self.programs.iter().any(|one| one.kind == kind.number)
+        })
     }
 
     /// People, equipment and readiness brought together, to compare who meets in a region.

@@ -536,7 +536,7 @@ export const electionsPtBR = {
     title: "Comece governando",
     text: "Escolha o país e assuma hoje a presidência.",
   },
-  racesOfNews: "Eleições",
+  racesOfNews: "Campanhas",
   causesOfNews: "Movimentos",
   storiesOfVotes: {
     55: ["Campanha começa: {seat}, {place}", "{offices} candidatos pedem votos."],

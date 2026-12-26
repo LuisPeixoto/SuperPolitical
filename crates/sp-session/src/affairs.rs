@@ -10,7 +10,7 @@ use sp_geopolitics::conflicts::has_fronts;
 use sp_geopolitics::rules::{MotionKind, RESOURCES, SOURCES, world_rules};
 use sp_geopolitics::state::{Conflict, Dispute, Motion, Table, phase, regime};
 use sp_geopolitics::ties::{flag, pair};
-use sp_geopolitics::{Affairs, Move, blocs, diplomacy, energy, forces, step};
+use sp_geopolitics::{Affairs, Move, blocs, diplomacy, forces, step};
 
 use crate::economy::{Months, OfCountry, alive, money_of};
 use crate::figures::{dollars, percent};
@@ -69,7 +69,11 @@ fn region(world: &World, id: u32) -> Value {
 }
 
 fn head(world: &World, id: CountryId) -> Value {
-    world.state().offices.holder(world.geography(), Place::Country(id)).map_or(Value::Null, |(person, ..)| card(world, person))
+    world
+        .state()
+        .offices
+        .holder(world.geography(), Place::Country(id))
+        .map_or(Value::Null, |(person, ..)| card(world, person))
 }
 
 /// Who answers for a part of a government: foreign affairs or defence.
@@ -86,7 +90,9 @@ fn point(world: &World, towns: std::ops::Range<usize>) -> Value {
     towns
         .flat_map(|town| world.geography().localities_of(MunicipalityId::from_index(town)))
         .max_by_key(|&place| (places.populations[place], std::cmp::Reverse(place)))
-        .map_or(Value::Null, |place| json!([f64::from(places.longitudes[place]) / 1e5, f64::from(places.latitudes[place]) / 1e5]))
+        .map_or(Value::Null, |place| {
+            json!([f64::from(places.longitudes[place]) / 1e5, f64::from(places.latitudes[place]) / 1e5])
+        })
 }
 
 fn region_point(world: &World, id: u32) -> Value {
@@ -128,7 +134,8 @@ fn wish(world: &World, briefs: &[Brief], own: CountryId, other: CountryId) -> &'
         return "war";
     }
     if let Some(dispute) = affairs.arguing(own, other) {
-        return ["border", "resources", "water", "trade", "people", "influence", "regime"][usize::from(dispute.kind.clamp(1, 7)) - 1];
+        return ["border", "resources", "water", "trade", "people", "influence", "regime"]
+            [usize::from(dispute.kind.clamp(1, 7)) - 1];
     }
     if affairs.motions.iter().any(|motion| motion.by == other && motion.passed.is_none()) {
         return "vote";
@@ -178,7 +185,11 @@ fn conflict_line(world: &World, one: &Conflict) -> Value {
 /// A vote that is open or was counted.
 fn motion_line(world: &World, briefs: &[Brief], one: &Motion) -> Value {
     let affairs = affairs(world);
-    let (votes, passes, stopped) = if one.passed.is_some() { (one.votes, one.passed == Some(true), one.vetoed) } else { affairs.count_motion(&world.view(), briefs, one) };
+    let (votes, passes, stopped) = if one.passed.is_some() {
+        (one.votes, one.passed == Some(true), one.vetoed)
+    } else {
+        affairs.count_motion(&world.view(), briefs, one)
+    };
     json!({ "number": one.number, "bloc": one.bloc, "kind": one.kind, "by": country(world, one.by), "about": one.about.map(|id| country(world, id)),
         "since": one.since.days(), "due": one.due.days(), "votes": votes, "needed": affairs.needed(briefs, one), "passes": passes, "open": one.passed.is_none(),
         "stopped": stopped.map(|id| country(world, id)), "mine": one.mine, "softer": one.softer, "event": one.event.0 })
@@ -217,7 +228,11 @@ fn table(world: &World, briefs: &[Brief], home: CountryId, one: &Table) -> Value
     let mut sectors: Vec<(String, i64)> = Vec::new();
     for &(number, giver) in &on {
         let Some(clause) = world_rules().clause(number) else { continue };
-        let value = if giver == 0 { affairs.worth(clause, &briefs[home.index()], &briefs[one.with.index()]).0 } else { affairs.worth(clause, &briefs[one.with.index()], &briefs[home.index()]).1 };
+        let value = if giver == 0 {
+            affairs.worth(clause, &briefs[home.index()], &briefs[one.with.index()]).0
+        } else {
+            affairs.worth(clause, &briefs[one.with.index()], &briefs[home.index()]).1
+        };
         match sectors.iter_mut().find(|(id, _)| *id == clause.sector) {
             Some(line) => line.1 += value,
             None => sectors.push((clause.sector.clone(), value)),
@@ -308,8 +323,15 @@ impl Session {
                 return Err(String::from("A country has no relations with itself."));
             }
             let affairs = affairs(world);
-            let mut events: Vec<EventId> = affairs.treaties.iter().filter(|one| one.has(own) && one.has(other)).map(|one| one.event).collect();
-            events.extend(affairs.disputes.iter().filter(|one| one.sides.contains(&own) && one.sides.contains(&other)).flat_map(|one| one.chain.clone()));
+            let mut events: Vec<EventId> =
+                affairs.treaties.iter().filter(|one| one.has(own) && one.has(other)).map(|one| one.event).collect();
+            events.extend(
+                affairs
+                    .disputes
+                    .iter()
+                    .filter(|one| one.sides.contains(&own) && one.sides.contains(&other))
+                    .flat_map(|one| one.chain.clone()),
+            );
             events.extend(affairs.ties.last(own, other));
             events.sort_unstable();
             events.dedup();
@@ -395,7 +417,9 @@ impl Session {
             }
         }
         let mut value = value;
-        value["past"] = play.look(|world| json!(told.iter().rev().map(|(id, event)| describe(world, *id, event)).collect::<Vec<_>>()))?;
+        value["past"] = play.look(|world| {
+            json!(told.iter().rev().map(|(id, event)| describe(world, *id, event)).collect::<Vec<_>>())
+        })?;
         Ok(value)
     }
 
@@ -546,6 +570,7 @@ impl Session {
                 line["ways"] = json!({
                     "friends": affairs.friends_in_un(&briefs, own), "share": mine.then(|| affairs.share_chance(one, own)),
                     "mediator": enemy.filter(|_| mine && !one.is_inside()).and_then(|enemy| one.mediator.or_else(|| affairs.find_mediator(&briefs, own, enemy))).map(|id| country(world, id)),
+                    "force": enemy.filter(|_| mine && !one.is_inside()).map(|enemy| affairs.reach(&briefs, own, enemy)),
                     "trusted": !mine && !one.is_inside() && one.sides.iter().all(|&id| affairs.ties.trust(own, id) >= 470),
                 });
                 line
@@ -574,7 +599,8 @@ impl Session {
             }
         }
         let mut value = value;
-        value["story"] = play.look(|world| json!(told.iter().map(|(id, event)| describe(world, *id, event)).collect::<Vec<_>>()))?;
+        value["story"] =
+            play.look(|world| json!(told.iter().map(|(id, event)| describe(world, *id, event)).collect::<Vec<_>>()))?;
         Ok(value)
     }
 
@@ -671,10 +697,12 @@ impl Session {
             };
             let mix = grid.mix();
             let places: Vec<Value> = (0..SOURCES)
-                .filter(|&at| mix[at] >= 15)
-                .map(|at| {
-                    let place = energy::place_for(world.geography(), own, at, at as u32);
-                    json!({ "source": at, "region": region(world, place.0), "at": region_point(world, place.0), "power": grid.power[at] })
+                .filter(|&at| mix[at] >= 5)
+                .filter_map(|at| {
+                    // Only where it is known: a guess on a map would look like a fact.
+                    let name = rules.place_of(&world.geography().country(own).code, at)?;
+                    let place = world.geography().regions_of(own).find(|&place| world.geography().regions[place].name == name)? as u32;
+                    Some(json!({ "source": at, "region": region(world, place), "at": region_point(world, place), "power": grid.power[at] }))
                 })
                 .collect();
             Ok(json!({
@@ -705,7 +733,8 @@ impl Session {
 
     /// The player does something with the world. A refusal is an answer, with its reason.
     pub(crate) fn deal(&self, arguments: &Value) -> Result<Value> {
-        let step: Move = serde_json::from_value(arguments.clone()).map_err(|why| format!("This is not something that can be done: {why}."))?;
+        let step: Move = serde_json::from_value(arguments.clone())
+            .map_err(|why| format!("This is not something that can be done: {why}."))?;
         let done = self.play()?.change(|world| world.deal(&step))?;
         Ok(match done {
             Ok(event) => json!({ "event": event.0 }),
@@ -729,11 +758,18 @@ pub fn doors(world: &World, own: CountryId) -> Value {
     // Where people run from, and how many of them came here.
     let mut from: Vec<(i64, usize)> = (0..count)
         .filter(|&at| society.doors[at].flight > 1_300)
-        .map(|at| (i64::from(society.corridors[at * count + own.index()]) + i64::from(society.last_corridors[at * count + own.index()]), at))
+        .map(|at| {
+            (
+                i64::from(society.corridors[at * count + own.index()])
+                    + i64::from(society.last_corridors[at * count + own.index()]),
+                at,
+            )
+        })
         .filter(|&(people, _)| people > 0)
         .collect();
     from.sort_by_key(|&(people, at)| (std::cmp::Reverse(people), at));
-    let mut crises: Vec<&Conflict> = affairs.conflicts.iter().filter(|one| one.is_open() && has_fronts(one.kind) && one.refugees > 5_000).collect();
+    let mut crises: Vec<&Conflict> =
+        affairs.conflicts.iter().filter(|one| one.is_open() && has_fronts(one.kind) && one.refugees > 5_000).collect();
     crises.sort_by_key(|one| (std::cmp::Reverse(one.refugees), one.number));
     json!({
         "doors": posture.doors, "refugees": posture.refugees, "open": f64::from(society.doors[own.index()].open) / 10.0,
@@ -768,7 +804,13 @@ pub enum WorldLayer {
 }
 
 /// A value for a country, or nothing. Regions and towns take the one of their country, except where something is only theirs.
-pub fn layer(world: &World, briefs: &[Brief], what: WorldLayer, id: CountryId, about: Option<CountryId>) -> Option<f64> {
+pub fn layer(
+    world: &World,
+    briefs: &[Brief],
+    what: WorldLayer,
+    id: CountryId,
+    about: Option<CountryId>,
+) -> Option<f64> {
     let affairs = affairs(world);
     let nation = &world.state().economy.nations[id.index()];
     if !nation.active {
@@ -781,7 +823,8 @@ pub fn layer(world: &World, briefs: &[Brief], what: WorldLayer, id: CountryId, a
             Some(own) => affairs.ties.trust(own, id) as f64 / 10.0,
             None => {
                 let others = (0..briefs.len()).filter(|&at| at != id.index() && briefs[at].lived);
-                let (sum, count) = others.fold((0, 0), |sum, at| (sum.0 + affairs.ties.trust(id, CountryId(at as u32)), sum.1 + 1));
+                let (sum, count) =
+                    others.fold((0, 0), |sum, at| (sum.0 + affairs.ties.trust(id, CountryId(at as u32)), sum.1 + 1));
                 sum as f64 / f64::from(count.max(1)) / 10.0
             }
         },

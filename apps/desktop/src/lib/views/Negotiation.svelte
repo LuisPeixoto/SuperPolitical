@@ -112,7 +112,7 @@
             to: label(table.with.id),
             tone: "you",
             weight: 0.4,
-            label: `${game.name(data.place)}, ${game.name(table.with)}`,
+            label: game.name(table.with),
           },
         ]}
       />
