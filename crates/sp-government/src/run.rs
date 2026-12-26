@@ -22,7 +22,7 @@ use crate::state::{Crisis, Government, Governments, Local, Ministry, Opened, Rel
 pub struct Scene<'a> {
     pub rules: &'a Rules,
     pub geography: &'a Geography,
-    pub population: &'a Population,
+    pub population: &'a mut Population,
     pub people: &'a mut People,
     pub offices: &'a Offices,
     pub economy: &'a mut Economy,

@@ -73,6 +73,8 @@ pub struct Today<'a> {
     pub streets: &'a dyn Fn(CountryId) -> Option<EventId>,
     /// Who won an office today, when its votes were counted one by one. The others are decided by how people live there.
     pub chosen: &'a dyn Fn(Place) -> Option<PersonId>,
+    /// Whether a country does not vote now, because somebody took the power by force.
+    pub suspended: &'a dyn Fn(CountryId) -> bool,
 }
 
 impl Offices {
@@ -126,6 +128,10 @@ impl Offices {
                 let cause = self.fiscal[country.index()].unwrap_or(began);
                 self.fiscal[country.index()] =
                     Some(record(today, EventKind::FiscalYearBegan, Place::Country(country), None, cause, vec![]));
+            }
+            // The calendar goes on, and the votes of these years do not happen.
+            if (today.suspended)(country) {
+                continue;
             }
             for tier in Tier::ALL {
                 let rule = tier.rule(rules);

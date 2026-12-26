@@ -164,6 +164,9 @@ pub struct Source {
     /// Dollars for each megawatt hour.
     pub price: i64,
     pub tone: String,
+    /// Millions of dollars for each gigawatt, and how long it takes.
+    pub build: i64,
+    pub months: i64,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -193,6 +196,10 @@ pub struct WorldRules {
     #[serde(skip)]
     energy: BTreeMap<String, Mix>,
     #[serde(skip)]
+    forces: BTreeMap<String, Armed>,
+    #[serde(skip)]
+    landlocked: Vec<String>,
+    #[serde(skip)]
     reserves: BTreeMap<String, BTreeMap<String, [i64; 2]>>,
 }
 
@@ -200,6 +207,21 @@ pub struct WorldRules {
 struct Mix {
     capacity: i64,
     mix: [i64; SOURCES],
+}
+
+/// People in thousands: army, navy and air force.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Armed {
+    pub active: [i64; 3],
+    pub reserve: i64,
+    pub service: u8,
+    pub ports: Vec<String>,
+}
+
+#[derive(Deserialize)]
+struct Forces {
+    landlocked: Vec<String>,
+    countries: BTreeMap<String, Armed>,
 }
 
 #[derive(Deserialize)]
@@ -228,6 +250,8 @@ impl WorldRules {
             serde_json::from_str(include_str!("../../../data/geopolitics/energy.json")).map_err(|why| wrong("energy", why))?;
         let Reserves { countries: reserves } =
             serde_json::from_str(include_str!("../../../data/geopolitics/resources.json")).map_err(|why| wrong("resources", why))?;
+        let Forces { landlocked, countries: forces } =
+            serde_json::from_str(include_str!("../../../data/geopolitics/forces.json")).map_err(|why| wrong("forces", why))?;
         if let Some((code, _)) = energy.iter().find(|(_, mix)| mix.mix.iter().sum::<i64>() != 100) {
             return Err(format!("the energy of {code} is not a hundred"));
         }
@@ -243,6 +267,7 @@ impl WorldRules {
             return Err("sources, resources or orders are missing".into());
         }
         (rules.organizations, rules.energy, rules.reserves) = (organizations, energy, reserves);
+        (rules.forces, rules.landlocked) = (forces, landlocked);
         Ok(rules)
     }
 
@@ -261,6 +286,14 @@ impl WorldRules {
     /// Capacity in tenths of a gigawatt and the mix in thousandths, when it is known.
     pub fn energy_of(&self, code: &str) -> Option<(i64, [i64; SOURCES])> {
         self.energy.get(code).map(|mix| (mix.capacity * 10, mix.mix.map(|share| share * 10)))
+    }
+
+    pub fn forces_of(&self, code: &str) -> Option<&Armed> {
+        self.forces.get(code)
+    }
+
+    pub fn has_sea(&self, code: &str) -> bool {
+        !self.landlocked.iter().any(|one| one == code)
     }
 
     /// What is left and what is taken in a year of each resource. Zero is unknown or very little.

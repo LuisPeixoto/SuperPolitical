@@ -1,5 +1,5 @@
 {
- "$comment": "What countries want, what they sign, what they argue about and how a conflict goes. In `position` of a motion: market, tradition, nature and world, as in the laws. Values of a clause are points for who gives it and for who receives it. An order has the losses it causes and suffers against the usual ones, and what people think of it.",
+ "$comment": "What countries want, what they sign, what they argue about and how a conflict goes. In `position` of a motion: market, tradition, nature and world, as in the laws. Values of a clause are points for who gives it and for who receives it. An order has the losses it causes and suffers against the usual ones, and what people think of it. A source has dollars of millions to build a gigawatt and the months it takes.",
  "goals": [
   {
    "id": "energy",
@@ -548,6 +548,33 @@
    "notePt": "Um não aceita como o outro chegou ao poder.",
    "noteEn": "One does not accept how the other came to power.",
    "icon": "government"
+  },
+  {
+   "number": 8,
+   "id": "power",
+   "pt": "Luta pelo poder",
+   "en": "Struggle for power",
+   "notePt": "Parte do país não aceita quem governa.",
+   "noteEn": "Part of the country does not accept who governs.",
+   "icon": "government"
+  },
+  {
+   "number": 9,
+   "id": "autonomy",
+   "pt": "Autonomia de uma região",
+   "en": "Autonomy of a region",
+   "notePt": "Uma região quer decidir sozinha.",
+   "noteEn": "A region wants to decide alone.",
+   "icon": "politics"
+  },
+  {
+   "number": 10,
+   "id": "groups",
+   "pt": "Grupos armados",
+   "en": "Armed groups",
+   "notePt": "Grupos mandam onde o Estado não chega.",
+   "noteEn": "Groups rule where the state does not reach.",
+   "icon": "alert"
   }
  ],
  "conflicts": [
@@ -753,7 +780,9 @@
    "en": "Hydro",
    "carbon": 24,
    "price": 0,
-   "tone": "positive"
+   "tone": "positive",
+   "build": 2600,
+   "months": 72
   },
   {
    "id": "solar",
@@ -761,7 +790,9 @@
    "en": "Solar",
    "carbon": 0,
    "price": 45,
-   "tone": "warning"
+   "tone": "warning",
+   "build": 900,
+   "months": 18
   },
   {
    "id": "wind",
@@ -769,7 +800,9 @@
    "en": "Wind",
    "carbon": 11,
    "price": 34,
-   "tone": "party-1"
+   "tone": "party-1",
+   "build": 1400,
+   "months": 30
   },
   {
    "id": "nuclear",
@@ -777,7 +810,9 @@
    "en": "Nuclear",
    "carbon": 12,
    "price": 75,
-   "tone": "party-2"
+   "tone": "party-2",
+   "build": 6500,
+   "months": 96
   },
   {
    "id": "oil",
@@ -785,7 +820,9 @@
    "en": "Oil",
    "carbon": 650,
    "price": 120,
-   "tone": "critical"
+   "tone": "critical",
+   "build": 1000,
+   "months": 24
   },
   {
    "id": "biomass",
@@ -793,7 +830,9 @@
    "en": "Biomass",
    "carbon": 230,
    "price": 60,
-   "tone": "party-3"
+   "tone": "party-3",
+   "build": 2500,
+   "months": 30
   },
   {
    "id": "gas",
@@ -801,7 +840,9 @@
    "en": "Natural gas",
    "carbon": 490,
    "price": 70,
-   "tone": "undecided"
+   "tone": "undecided",
+   "build": 1000,
+   "months": 30
   },
   {
    "id": "coal",
@@ -809,7 +850,9 @@
    "en": "Coal",
    "carbon": 820,
    "price": 65,
-   "tone": "muted"
+   "tone": "muted",
+   "build": 2100,
+   "months": 60
   }
  ],
  "resources": [

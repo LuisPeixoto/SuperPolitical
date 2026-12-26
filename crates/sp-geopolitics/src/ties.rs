@@ -46,7 +46,7 @@ pub fn side(own: CountryId, other: CountryId) -> usize {
 }
 
 /// Kilometres, near enough for this, from hundred-thousandths of a degree.
-fn kilometres((lat, lon): (i64, i64), (lat2, lon2): (i64, i64)) -> i64 {
+pub fn kilometres((lat, lon): (i64, i64), (lat2, lon2): (i64, i64)) -> i64 {
     let up = (lat - lat2).abs() * 111 / 100_000;
     let turn = (lon - lon2).abs() % 36_000_000;
     let middle = ((lat + lat2) / 200_000).abs().min(89);
