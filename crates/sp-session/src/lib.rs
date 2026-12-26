@@ -7,6 +7,7 @@ mod economy;
 mod elections;
 mod figures;
 mod government;
+mod horizon;
 mod indicator;
 mod institutions;
 mod library;
@@ -19,6 +20,7 @@ mod record;
 mod reports;
 mod search;
 mod society;
+pub mod words;
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
@@ -34,7 +36,7 @@ pub use library::Creating;
 pub use play::Play;
 
 /// Goes up when the questions or the answers change, so an interface never talks to an engine it does not know.
-pub const CONTRACT: u32 = 7;
+pub const CONTRACT: u32 = 8;
 
 static WORLD: &[u8] = include_bytes!("../../../data/world.pack");
 static SHAPES: &[u8] = include_bytes!("../../../data/shapes.pack");
@@ -201,6 +203,22 @@ impl Session {
             "intelligence" => self.intelligence(read(arguments)?).and_then(json),
             "plan" => self.plan(&read(arguments)?).and_then(json),
             "measure" => self.measure(&arguments).and_then(json),
+            "horizonRules" => json(crate::horizon::rules()),
+            "science" => self.science(read(arguments)?).and_then(json),
+            "environment" => self.environment(read(arguments)?).and_then(json),
+            "outbreak" => self.outbreak(read(arguments)?).and_then(json),
+            "market" => self.market(read(arguments)?).and_then(json),
+            "asset" => self.asset(&read(arguments)?).and_then(json),
+            "firm" => self.firm().and_then(json),
+            "posting" => self.posting().and_then(json),
+            "beginForecast" => self.begin_forecast(read(arguments)?).and_then(json),
+            "forecast" => self.forecast().and_then(json),
+            "stopForecast" => self.stop_forecast().and_then(json),
+            "advisers" => self.advisers().and_then(json),
+            "advise" => self.advise(&read(arguments)?).and_then(json),
+            "askAdviser" => self.ask_adviser(&arguments).and_then(json),
+            "planAhead" => self.plan_ahead(&arguments).and_then(json),
+            "venture" => self.venture(&arguments).and_then(json),
             "deal" => self.deal(&arguments).and_then(json),
             "past" => self.past(read(arguments)?).and_then(json),
             "search" => self.search(read(arguments)?).and_then(json),

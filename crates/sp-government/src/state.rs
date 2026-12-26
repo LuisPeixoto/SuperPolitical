@@ -369,7 +369,7 @@ impl Government {
             && self.elected.as_ref().is_none_or(|houses| {
                 houses
                     .iter()
-                    .all(|seats| seats.len() == self.parliament.parties.len() && seats.iter().all(|&s| s < 2_000))
+                    .all(|seats| seats.len() == self.parliament.parties.len() && seats.iter().all(|&s| s < 4_096))
             })
             && self.ministries.iter().all(|ministry| {
                 rules.body(ministry.body).is_some()

@@ -99,6 +99,8 @@ struct Shared {
     past: RwLock<Option<World>>,
     /// The free world before its last change, to take it back. It is forgotten when a day passes or the game is saved.
     before: Mutex<Option<World>>,
+    /// The copies that test an idea now, or the answer of the last ones.
+    forecast: Mutex<Option<crate::horizon::Job>>,
 }
 
 pub struct Play {
@@ -139,6 +141,7 @@ impl Play {
             written: Condvar::new(),
             past: RwLock::new(None),
             before: Mutex::default(),
+            forecast: Mutex::default(),
         });
         let play = Self { id, path, about, forward, shared: shared.clone(), threads: Mutex::default() };
         let writer = {
@@ -172,6 +175,19 @@ impl Play {
 
     pub fn keep(&self, before: World) {
         *hold(&self.shared.before) = Some(before);
+    }
+
+    /// One idea is tried at a time: a new one stops the copies of the one before.
+    pub fn set_forecast(&self, job: Option<crate::horizon::Job>) {
+        let mut now = hold(&self.shared.forecast);
+        if let Some(old) = now.take() {
+            old.stop.store(true, Ordering::Relaxed);
+        }
+        *now = job;
+    }
+
+    pub fn forecast(&self) -> Option<crate::horizon::Job> {
+        hold(&self.shared.forecast).clone()
     }
 
     pub fn can_undo(&self) -> bool {
@@ -337,6 +353,7 @@ impl Play {
     }
 
     fn end(&self) {
+        self.set_forecast(None);
         hold(&self.shared.clock).closing = true;
         self.shared.wake.notify_all();
         self.shared.written.notify_all();

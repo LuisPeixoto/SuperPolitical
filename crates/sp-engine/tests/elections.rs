@@ -177,6 +177,28 @@ fn somebody_goes_from_the_council_to_the_head_of_the_country() {
 }
 
 #[test]
+fn the_largest_parliament_fits_in_a_copy() {
+    // China elects almost three thousand members, and the ones who won wait some days for their first one.
+    let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
+    let (geography, _, print) = sp_geo::package::read(&bytes).unwrap();
+    let geography = Arc::new(geography.keep(&["CN"]));
+    let country = geography.country_by_code("CN").unwrap();
+    let mut world = World::new(geography.clone(), print, Seed::new(2), "2027-06-01".parse().unwrap(), None);
+    let mut waited = 0;
+    for _ in 0..400 {
+        world.advance();
+        world.forget_events();
+        if world.state().governments.nations[country.index()].elected.is_some() {
+            waited += 1;
+            if waited == 1 {
+                assert!(World::restore(geography.clone(), print, &world.snapshot()).is_ok());
+            }
+        }
+    }
+    assert!(waited > 0, "nobody was elected");
+}
+
+#[test]
 fn an_office_that_ends_leaves_a_life_after_it() {
     let mut world = world(5, Some("head"));
     let me = world.state().people.player().unwrap().person;

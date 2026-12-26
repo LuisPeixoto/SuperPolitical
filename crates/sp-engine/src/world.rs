@@ -28,6 +28,7 @@ use sp_progress::{Plan, Progress};
 use sp_society::society::Purses;
 use sp_society::{Conditions, Ground, Service, Society, services};
 
+use crate::counsel::{self, Advice, Ask};
 use crate::indicators;
 use crate::legacy;
 use crate::sandbox;
@@ -58,6 +59,8 @@ pub struct State {
     pub institutions: Institutions,
     pub progress: Progress,
     pub markets: Markets,
+    /// What advisers said, the newest first.
+    pub counsel: Vec<Advice>,
     /// How many times the hand of the player changed the world, when it is a free one.
     pub free: Option<u32>,
     /// Everything the player decided, to live any day again as it was.
@@ -80,6 +83,7 @@ codec!(State {
     institutions,
     progress,
     markets,
+    counsel,
     free,
     orders
 });
@@ -512,6 +516,17 @@ impl World {
         done
     }
 
+    pub(crate) fn counsel_mut(&mut self) -> &mut Vec<Advice> {
+        &mut self.state.counsel
+    }
+
+    /// The player asks an adviser what something will be.
+    pub fn ask_adviser(&mut self, ask: &Ask) -> Result<EventId, Refusal> {
+        let event = counsel::ask(self, ask)?;
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(ask).unwrap_or_default() });
+        Ok(event)
+    }
+
     /// The player buys, sells, builds or negotiates something.
     pub fn venture(&mut self, venture: &Venture) -> Result<EventId, Refusal> {
         let event = self.with_markets(|markets, institutions, hands| markets.act(institutions, hands, venture))?;
@@ -817,9 +832,12 @@ impl World {
                                     Ok(measure) => Some(self.measure(&measure)),
                                     Err(_) => match serde_json::from_str::<Plan>(&order.act) {
                                         Ok(plan) => Some(self.plan(&plan)),
-                                        Err(_) => serde_json::from_str::<Venture>(&order.act)
-                                            .ok()
-                                            .map(|venture| self.venture(&venture)),
+                                        Err(_) => match serde_json::from_str::<Venture>(&order.act) {
+                                            Ok(venture) => Some(self.venture(&venture)),
+                                            Err(_) => serde_json::from_str::<Ask>(&order.act)
+                                                .ok()
+                                                .map(|ask| self.ask_adviser(&ask)),
+                                        },
                                     },
                                 },
                             },
@@ -882,6 +900,7 @@ impl World {
             institutions: Institutions::default(),
             progress: Progress::default(),
             markets: Markets::default(),
+            counsel: Vec::new(),
             free: None,
             population,
             people,
@@ -1008,6 +1027,7 @@ impl World {
         self.with_institutions(|institutions, hands| institutions.day(hands, &news));
         self.with_progress(|progress, hands| progress.day(hands, &news));
         self.with_markets(|markets, institutions, hands| markets.day(institutions, hands));
+        counsel::judge(self);
         let player = self.state.people.player().map(|player| player.person);
         let told = self.state.lives.past.last().map(|past| past.person);
         if self.state.lives.waiting && player.is_some() && told != player {
@@ -1510,6 +1530,9 @@ impl World {
             copy.next_event,
         ) {
             return Err(WorldError::Inconsistent("its markets"));
+        }
+        if !copy.state.counsel.iter().all(|one| one.fits(copy.state.people.count())) {
+            return Err(WorldError::Inconsistent("its advice"));
         }
         copy.state.progress.link(&geography);
         copy.state.offices.link();
