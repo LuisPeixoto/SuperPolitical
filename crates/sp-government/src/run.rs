@@ -254,7 +254,7 @@ impl Governments {
                 let mut random = scene.random(stream::PARTIES, region as u32 | 1 << 28);
                 let luck = i64::from(random.below(61)) - 30;
                 let before = i64::from(self.local.bonds[region]);
-                let now = (toward(before, 150 + close * 7, 18) + luck).clamp(0, 1000);
+                let now = (toward(before, (close * 13 - 420).clamp(40, 900), 18) + luck).clamp(0, 1000);
                 self.local.bonds[region] = now as u16;
                 let tension = |kind: EventKind, amount: i64| {
                     let mut news = News::of(kind, id)

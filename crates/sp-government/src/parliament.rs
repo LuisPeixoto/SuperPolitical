@@ -269,7 +269,7 @@ impl Parliament {
         let beliefs = [member.economy, member.customs, member.nature, member.world];
         let agrees: i64 = motion.law.position.iter().zip(beliefs).map(|(&wants, own)| wants * (own - 50)).sum();
         let side = match motion.author {
-            None if party.inside => 34 + (party.bond - 500) / 16,
+            None if party.inside => 28 + (party.bond - 500) / 14,
             None => (party.bond - 560) / 8,
             Some(author) if author == member.party => 62,
             Some(author) => (party.close_to(&self.parties[author]) - 62) * 2 / 3 - i64::from(party.inside) * 12,
@@ -365,7 +365,7 @@ impl Parliament {
             let goal = if is_head {
                 960
             } else {
-                300 + close * 4 + mood * 6 / 10 + if party.inside { 160 + fair.clamp(-250, 150) } else { 0 }
+                210 + close * 4 + mood * 3 / 2 + if party.inside { 70 + fair.clamp(-250, 150) } else { 0 }
             };
             party.bond = (toward(party.bond, goal.clamp(20, 990), 14) + luck * 3).clamp(0, 1000);
             party.members += party.members * luck / 2_000;

@@ -14,7 +14,7 @@ pub struct EventId(pub u64);
 macro_rules! kinds {
     ($($(#[$doc:meta])* $name:ident = $code:literal),* $(,)?) => {
         /// What kind of thing happened. The numbers are saved, so they never change meaning.
-        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
         #[repr(u16)]
         pub enum EventKind { $($(#[$doc])* $name = $code),* }
 
