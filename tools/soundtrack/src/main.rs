@@ -1,7 +1,7 @@
 //! The original soundtrack of Superpolitical: composed as code, played by instruments that are code.
 //!
 //! `cargo run --release -- <folder> [track...]` renders the tracks, one WAV for listening and one that loops. `list` reads the
-//! scores without playing them and `probe` writes one note of each instrument.
+//! scores without playing them, `solos` lets each instrument be heard alone and `probe` writes one note of each instrument.
 
 mod dsp;
 mod mix;
@@ -30,6 +30,20 @@ fn main() -> std::io::Result<()> {
     if let Some(o) = only.iter().find(|o| !all.iter().any(|(n, _)| n.starts_with(o.as_str()))) {
         eprintln!("no such track: {o}");
         std::process::exit(2);
+    }
+    if only == ["solos"] {
+        for (name, track, inst, from, to, lufs) in tracks::SOLOS {
+            let path = dir.join(format!("{name}.wav"));
+            if path.exists() {
+                continue;
+            }
+            let (_, make) = all.iter().find(|(n, _)| n.starts_with(track)).expect("a track of the list");
+            let song = make().solo(inst, from * 16.0, to * 16.0, *lufs);
+            assert!(song.stems.iter().any(|s| s.parts.iter().any(|p| !p.is_empty())), "{inst} does not play there");
+            dsp::write_wav(&path, &song.render().0)?;
+            println!("{name}");
+        }
+        return Ok(());
     }
     for (name, make) in all {
         if !only.is_empty() && !only.iter().any(|o| name.starts_with(o.as_str())) {

@@ -27,6 +27,34 @@ pub fn all() -> Vec<(&'static str, Make)> {
     ]
 }
 
+/// Where to hear each instrument alone: name of the file, track, instrument, first and last bar, loudness.
+pub const SOLOS: &[(&str, &str, &str, f64, f64, f32)] = &[
+    ("01-violoncelo-solo", "01", "cello", 8.0, 14.0, -19.0),
+    ("02-violinos", "01", "violins", 30.0, 36.0, -19.0),
+    ("03-violas", "01", "violas", 24.0, 30.0, -19.0),
+    ("04-contrabaixos-com-arco", "01", "basses", 24.0, 30.0, -19.0),
+    ("05-cordas-curtas", "05", "spiccato", 8.0, 16.0, -19.0),
+    ("06-trompas", "01", "horns", 24.0, 30.0, -19.0),
+    ("07-trombones", "07", "trombones", 24.0, 30.0, -19.0),
+    ("08-trompete", "09", "trumpet", 12.0, 18.0, -19.0),
+    ("09-coro", "01", "choir", 32.0, 38.0, -19.0),
+    ("10-murmurio", "02", "hum", 0.0, 6.0, -19.0),
+    ("11-piano-abafado", "10", "felt", 1.0, 7.0, -19.0),
+    ("12-piano-eletrico-rhodes", "08", "rhodes", 0.0, 5.0, -20.0),
+    ("13-violao", "03", "nylon", 2.0, 8.0, -19.0),
+    ("14-contrabaixo-dedilhado", "08", "bass", 0.0, 5.0, -20.0),
+    ("15-timpanos", "01", "timpani", 23.0, 29.0, -21.0),
+    ("16-taiko", "05", "taiko", 32.0, 40.0, -21.0),
+    ("17-surdo", "05", "surdo", 32.0, 40.0, -21.0),
+    ("18-caixa", "09", "snare", 0.0, 5.0, -24.0),
+    ("19-sino", "09", "bell", 0.0, 4.0, -21.0),
+    ("20-prato-crescendo", "06", "swell", 22.0, 26.0, -23.0),
+    ("21-coracao", "01", "heart", 0.0, 5.0, -24.0),
+    ("22-relogio", "06", "tick", 0.0, 8.0, -32.0),
+    ("23-pulso-eletronico", "06", "pulse", 4.0, 20.0, -21.0),
+    ("24-nota-de-fundo", "07", "drone", 0.0, 5.0, -21.0),
+];
+
 const B: f64 = 16.0;
 /// Bars in one turn of the chain.
 const TURN: f64 = 8.0;

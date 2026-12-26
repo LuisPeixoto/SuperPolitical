@@ -98,7 +98,10 @@ impl Stem {
         if is_line(self.inst) {
             let reed = synth::reed(self.inst);
             // The swell is written in sixteenths and heard in seconds.
-            let secs: Vec<(f64, f32)> = self.swell.iter().map(|(t, v)| (clock.at(*t), *v)).collect();
+            let mut secs: Vec<(f64, f32)> = self.swell.iter().filter(|(t, _)| *t > 0.0).map(|(t, v)| (clock.at(*t), *v)).collect();
+            if !self.swell.is_empty() {
+                secs.insert(0, (0.0, self.strength(0.0)));
+            }
             let timed = Stem { swell: secs, parts: vec![], ..Stem::new(self.inst, 0.0, 0.0, 0.0, vec![]) };
             let timed = &timed;
             // One melody breathes with its phrases; the voices of a chord do not.
@@ -155,6 +158,25 @@ impl Stem {
 }
 
 impl Song {
+    /// The same music with one instrument only, between two points, to listen to it alone.
+    pub fn solo(mut self, inst: &str, from: f64, to: f64, lufs: f32) -> Song {
+        self.stems.retain(|s| s.inst == inst);
+        for s in &mut self.stems {
+            for p in &mut s.parts {
+                p.retain_mut(|n| {
+                    let end = (n.t + n.d).min(to);
+                    // A bow that is already moving is heard from the start; a stroke that has passed is not.
+                    let start = if is_line(inst) { n.t.max(from) } else { n.t };
+                    (n.t, n.d) = (start - from, end - start);
+                    start >= from && n.d > 0.0
+                });
+            }
+            s.swell.iter_mut().for_each(|x| x.0 -= from);
+        }
+        self.tempo.iter_mut().for_each(|x| x.0 -= from);
+        Song { len: to - from, loops: false, lufs, ..self }
+    }
+
     /// How long it lasts, without the last echo.
     pub fn seconds(&self) -> f64 {
         Clock::new(&self.tempo, self.swing, self.len).at(self.len)
