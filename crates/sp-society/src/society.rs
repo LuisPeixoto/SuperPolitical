@@ -35,9 +35,31 @@ pub struct Town {
     pub births: u16,
     pub deaths: u16,
     pub school: u16,
+    /// What local laws and works that opened add to each service, in points. 100 is nothing.
+    pub extra: [u8; Service::COUNT],
 }
 
-codec!(Town { offer, choice, violence, content, without_work, development, births, deaths, school });
+codec!(Town { offer, choice, violence, content, without_work, development, births, deaths, school, extra });
+
+/// `Town::extra` where nothing was done.
+pub const NO_EXTRA: [u8; Service::COUNT] = [100; Service::COUNT];
+
+/// What the laws and the government of a country change in how its people live.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Rule {
+    /// Points of each service, out of a thousand.
+    pub quality: [i64; Service::COUNT],
+    /// More or less violence, in millionths.
+    pub violence: i64,
+    /// Points of trust, in thousandths.
+    pub trust: i64,
+    /// More or less inequality, in millionths.
+    pub inequality: i64,
+    /// What each group thinks of the last decisions, in thousandths.
+    pub moods: [i64; Crowd::COUNT],
+}
+
+codec!(Rule { quality, violence, trust, inequality, moods });
 
 impl Town {
     pub fn idle_share(&self, country: i64) -> i64 {
@@ -83,6 +105,7 @@ pub struct Climate {
     pub crossed: [u64; 4],
     /// Which of the forces hurts the most.
     pub worst: u8,
+    pub rule: Rule,
 }
 
 codec!(Climate {
@@ -107,6 +130,7 @@ codec!(Climate {
     reasons,
     crossed,
     worst,
+    rule
 });
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -213,6 +237,7 @@ impl Society {
                 births: 1000,
                 deaths: 1000,
                 school: 1000,
+                extra: NO_EXTRA,
             })
             .collect();
         let countries = geography.countries.len();
@@ -275,6 +300,7 @@ impl Society {
                 reasons: [0; Reason::COUNT],
                 crossed: [0; 4],
                 worst: 0,
+                rule: Rule::default(),
                 average,
             });
         }
@@ -308,6 +334,7 @@ impl Society {
             births: 1000,
             deaths: 1000,
             school: 1000,
+            extra: NO_EXTRA,
         }
     }
 
@@ -527,7 +554,8 @@ fn live(
             let own = scale(local, i64::from(town.choice[service]), 250) / people as i64;
             let spent = nation[service] + region_money.1[service] + own;
             let against = scale(spent, ONE, part(climate.usual_money[service], cost).max(1));
-            let goal = services::goal(base[service], against, richer);
+            let added = climate.rule.quality[service] + i64::from(town.extra[service]) - 100;
+            let goal = (services::goal(base[service], against, richer) + added).clamp(15, 995);
             town.offer[service] = services::step(town.offer[service], goal, service, i64::from(random.below(1 << 20)));
         }
 
@@ -554,7 +582,8 @@ fn live(
         for ((weight, &now), share) in weight.iter_mut().zip(&causes).zip(CAUSES) {
             *weight += i128::from(now / 1000 * share) * i128::from(people);
         }
-        let goal = scale(i64::from(ground.violence[index]), sum, ONE).clamp(1, 60_000);
+        let goal = scale(i64::from(ground.violence[index]), sum, ONE);
+        let goal = scale(goal, (ONE + climate.rule.violence).clamp(ONE / 3, 3 * ONE), ONE).clamp(1, 60_000);
         town.violence = toward(i64::from(town.violence), goal, 14).clamp(1, 60_000) as u16;
 
         // Life there against the country: work, safety and services.
@@ -616,7 +645,10 @@ impl Climate {
         if matches!(day.parts(), (_, 1 | 4 | 7 | 10, _)) {
             self.mood_before = self.mood;
         }
-        let goals = mood::goals(&forces);
+        let mut goals = mood::goals(&forces);
+        for (goal, said) in goals.iter_mut().zip(self.rule.moods) {
+            *goal = (*goal + said).clamp(40, 960);
+        }
         mood::feel(&mut self.mood, &goals);
         let noise = i64::from(random.below(25)) - 12;
         self.mood.iter_mut().for_each(|mood| *mood = (*mood + noise / 2).clamp(30, 970));
@@ -636,7 +668,7 @@ impl Climate {
             .map_or(0, |(at, _)| at as u8);
         let satisfaction = mood::average(&self.mood, &self.sizes);
         self.approval = mood::approval(satisfaction, here.months_in_office, here.charm);
-        self.trust = toward(self.trust, (satisfaction * 2 + 500) / 3, 18);
+        self.trust = toward(self.trust, ((satisfaction * 2 + 500) / 3 + self.rule.trust).clamp(50, 950), 18);
         self.sickness(id, here, sick, &mut random, news);
         self.streets(id, here, &mut random, news);
 

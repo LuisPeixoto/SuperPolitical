@@ -49,6 +49,21 @@ impl Demand {
     }
 }
 
+/// What the laws and the government of a country add to its economy, in millionths. Zero is a country nobody governs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Policy {
+    /// More to produce each year.
+    pub productivity: i64,
+    /// People at work who would not be.
+    pub hiring: i64,
+    /// Part of the production that goes to workers.
+    pub wages: i64,
+    pub confidence: i64,
+    pub exports: i64,
+}
+
+codec!(Policy { productivity, hiring, wages, confidence, exports });
+
 /// What the rest of the world gives to the economy of a country this month. Shares and indexes in millionths.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Around {
@@ -174,6 +189,7 @@ pub struct Nation {
     pub past_demand: Vec<Demand>,
     pub past_idle: Vec<i64>,
     pub people: i64,
+    pub policy: Policy,
 }
 
 codec!(Nation {
@@ -241,6 +257,7 @@ codec!(Nation {
     past_demand,
     past_idle,
     people,
+    policy,
 });
 
 /// What a country starts from, before the world closes its trade.
@@ -369,6 +386,7 @@ impl Nation {
             past_demand: vec![Demand::default(); 13],
             past_idle: vec![0; 13],
             people: 0,
+            policy: Policy::default(),
         }
     }
 
@@ -760,7 +778,7 @@ impl Nation {
     fn hire(&mut self, around: &Around) {
         let heat = self.heat() - ONE;
         self.force = around.force;
-        let idle = (self.usual_idle - heat * 45 / 100).clamp(4_000, 600_000);
+        let idle = (self.usual_idle - heat * 45 / 100 - self.policy.hiring).clamp(4_000, 600_000);
         let goal = self.force - part(self.force, idle);
         // Companies take months to hire and to fire.
         self.employed = toward(self.employed.min(self.force), goal, 4).clamp(0, self.force);
@@ -768,7 +786,8 @@ impl Nation {
         self.usual_idle = toward(self.usual_idle, self.idle(), 200).clamp(5_000, 400_000);
         self.usual_idle = toward(self.usual_idle, 55_000, 600);
         let tight = self.usual_idle - self.idle();
-        self.wage_share = (toward(self.wage_share, self.usual_wage_share, 48) + tight / 120).clamp(200_000, 700_000);
+        self.wage_share = (toward(self.wage_share, self.usual_wage_share + self.policy.wages, 48) + tight / 120)
+            .clamp(200_000, 700_000);
     }
 
     /// Everybody pays what they owe. Returns what is left for the families to spend.
@@ -907,7 +926,8 @@ impl Nation {
         self.progress = toward(self.progress, goal, 180);
         // A country that had almost no school can have five times more of it, and still nobody learns everything in a year.
         let better = |now: i64| (now - ONE).clamp(-ONE / 2, ONE / 2);
-        let learned = self.progress + better(around.networks) / 25 + better(around.schooling) / 25;
+        let learned =
+            self.progress + better(around.networks) / 25 + better(around.schooling) / 25 + self.policy.productivity;
         let people = ratio(around.force - self.force_before, self.force_before.max(1)).clamp(-20_000, 20_000);
         self.force_before = around.force;
         // Monthly, in billionths, so that small countries do not lose their growth to rounding.
@@ -974,6 +994,7 @@ impl Nation {
         let trust =
             ONE + self.growth() * 3 / 2 - ((lived - target).abs() / 3).min(150_000) - self.premium.min(200_000) / 2
                 + (approval - 450_000) / 6
+                + self.policy.confidence
                 + noise;
         self.confidence = toward(self.confidence, trust.clamp(600_000, 1_350_000), 5);
     }
@@ -1051,7 +1072,11 @@ impl Nation {
 
     /// How much others want to buy from here: more when the money of the country is cheap and when it makes more than before.
     pub fn appeal(&self) -> i64 {
-        if self.active { (1000 + (self.worth - ONE) * 12 / 10_000).clamp(400, 2_200) } else { 0 }
+        if self.active {
+            (1000 + (self.worth - ONE) * 12 / 10_000 + self.policy.exports / 1000).clamp(400, 2_200)
+        } else {
+            0
+        }
     }
 
     /// Why less was produced than half a year ago: the part of the demand that fell the most, and what moves it.
