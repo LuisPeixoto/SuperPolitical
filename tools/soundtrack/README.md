@@ -8,8 +8,8 @@ It is a grave political drama, like the screens: dark, slow, in the minor. It ta
 - *The world advances without you*: a low pulse that never stops.
 - *Cause before event*: the **chain**, a bass of eight notes that goes down, each one pulling the next. Every track is built on it, and the
   crisis is the one place where it breaks.
-- *The orange dot is always you*: the **voice**, one line against the mass of strings, low brass and choir: a grand piano in octaves, or the
-  violas where a piano is already telling the story. It leaps and falls back by half a
+- *The orange dot is always you*: the **voice**, one line against the mass of strings, low brass and choir: a grand piano in
+  octaves, with the violins above it. It leaps and falls back by half a
   step; each leap wants more, and the phrase ends lower than it began.
 - *The State*: a **chorale** that belongs to nobody.
 
