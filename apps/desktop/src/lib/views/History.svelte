@@ -1,5 +1,6 @@
 <script lang="ts">
   import { ask } from "../engine/client.ts";
+  import type { ChangesDetails } from "../engine/affairs.ts";
   import { follow } from "../engine/follow.ts";
   import type { Answers, Day, EventInfo, PlaceId, Subject } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
@@ -14,6 +15,7 @@
   import Table from "../ui/Table.svelte";
   import Timeline from "../ui/Timeline.svelte";
   import { toasts } from "../ui/toasts.svelte.ts";
+  import { blocName } from "../world/affairs.ts";
   import { valueOf } from "../world/economy.ts";
   import EventList from "../world/EventList.svelte";
   import { headlines, story } from "../world/news.ts";
@@ -51,6 +53,26 @@
     const asked = { country, day: game.past };
     followChanges(JSON.stringify(asked), () => ask("compare", asked));
   });
+
+  /** Regimes, borders and groups that are not what they were on the first day (MUN-06). */
+  const changes = $derived(i18n.m.affairs.changes);
+  let changed = $state.raw<ChangesDetails | null>(null);
+  let sort = $state(0);
+  const followMap = follow<ChangesDetails>((found) => (changed = found));
+  $effect(() => {
+    void game.month;
+    followMap("changes", () => ask("changes", {}));
+  });
+  function changeOf(one: ChangesDetails["list"][number]): string {
+    const place = game.name(one.place);
+    if (one.kind === 0) return fill(changes.regime, { place, after: i18n.m.affairs.regimes[one.what]! });
+    if (one.kind === 2) return fill(one.before ? changes.left : changes.joined, { place, bloc: blocName(one.what) });
+    const region = one.region?.name ?? "";
+    if (!one.by) return fill(changes.state, { region });
+    return one.by.id === one.place.id
+      ? fill(changes.back, { region })
+      : fill(changes.border, { region, by: game.name(one.by) });
+  }
 
   async function travel(day: Day | null) {
     travelling = true;
@@ -133,6 +155,32 @@
       <p class="t-detail muted">{i18n.m.world.nothing}</p>
     {/if}
   </Card>
+  {#if changed}
+    <Card>
+      <CardTitle
+        title={changes.title}
+        note={changed.juntas.length ? format().plural(changes.juntas, changed.juntas.length) : undefined}
+      >
+        <Chips
+          label={changes.title}
+          options={changes.filters.map((label, at) => ({ value: String(at), label }))}
+          value={String(sort)}
+          onchange={(one) => (sort = Number(one))}
+        />
+      </CardTitle>
+      {const list = $derived(changed.list.filter((one) => one.kind === sort).slice(0, 7))}
+      {#if list.length}
+        <Timeline
+          label={changes.title}
+          moments={[...list].reverse().map((one) => ({
+            when: format().monthShort(asDate(one.day)),
+            title: changeOf(one),
+            tone: one.kind === 0 ? (one.what === 2 ? "critical" : "positive") : one.kind === 1 ? "warning" : "party-1",
+          }))}
+        />
+      {:else}<p class="t-detail muted">{changes.none}</p>{/if}
+    </Card>
+  {/if}
   <div class="grid">
     <Card>
       <CardTitle title={i18n.m.world.events} note={format().number(events.length)} />

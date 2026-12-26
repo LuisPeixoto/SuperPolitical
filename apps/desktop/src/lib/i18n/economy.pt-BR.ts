@@ -1,3 +1,5 @@
+import { affairsPtBR } from "./affairs.pt-BR.ts";
+
 // The words of the economy and of the society. The other catalogue has the same keys.
 export const economyPtBR = {
   lists: {
@@ -486,6 +488,7 @@ export const economyPtBR = {
       health: "Acesso à saúde",
       development: "Desenvolvimento",
       homicides: "Homicídios",
+      ...affairsPtBR.indicators,
     },
     how: {
       product: "Soma do que famílias, empresas, governo e outros países compraram, menos o que veio de fora.",
@@ -513,6 +516,7 @@ export const economyPtBR = {
       health: "Alcance da rede de saúde de cada município.",
       development: "Média entre a vida e a renda, de 0 a 1.",
       homicides: "Mortes violentas em um ano, pela soma das causas de cada município.",
+      ...affairsPtBR.how,
     },
     keys: {
       consumption: "Consumo das famílias",
@@ -587,5 +591,11 @@ export const economyPtBR = {
     "a violência",
     "uma doença",
     "o clima",
+    "as leis",
+    "as obras",
+    "as eleições",
+    "as relações com outros países",
+    "a guerra",
+    "a energia",
   ],
 };

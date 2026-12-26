@@ -2,7 +2,15 @@ import type { LayerName } from "../engine/types.ts";
 import { scaleSteps } from "../tokens.ts";
 
 /** More of these is worse, so their colours go the other way. */
-const harmful: ReadonlySet<LayerName> = new Set(["poverty", "inequality", "idle", "violence"]);
+const harmful: ReadonlySet<LayerName> = new Set([
+  "poverty",
+  "inequality",
+  "idle",
+  "violence",
+  "energy",
+  "environment",
+  "safety",
+]);
 export const scaleOf = (layer: LayerName): "risk" | "approval" => (harmful.has(layer) ? "risk" : "approval");
 
 /** The limits between the five steps of a layer, so that each one has about the same number of territories. */

@@ -1,3 +1,4 @@
+import { affairsEn } from "./affairs.en.ts";
 import { economyEn } from "./economy.en.ts";
 import { electionsEn } from "./elections.en.ts";
 import { governmentEn } from "./government.en.ts";
@@ -7,6 +8,7 @@ export const en: Messages = {
   ...economyEn,
   ...governmentEn,
   votes: electionsEn,
+  affairs: affairsEn,
   app: { name: "Superpolitical", loading: "Opening the game" },
   areas: {
     world: "World",
@@ -313,6 +315,7 @@ export const en: Messages = {
       violence: "Violence",
       moves: "Migration",
       votes: "Vote",
+      ...affairsEn.layer,
     },
     legend: {
       politics: "Each country in a colour unlike its neighbours",
@@ -331,6 +334,7 @@ export const en: Messages = {
       violence: "Homicides per 100,000",
       moves: "Net migration, 100 is even",
       votes: "Votes in the last round, %",
+      ...affairsEn.layerLegend,
     },
     upTo: "up to {value}",
     orMore: "{value} or more",
@@ -488,6 +492,7 @@ export const en: Messages = {
       ...governmentEn.subjectsOfPower,
       races: electionsEn.racesOfNews,
       causes: electionsEn.causesOfNews,
+      ...affairsEn.subjects,
     },
     why: "Why this happened",
     chain: { one: "{count} step", other: "chain of {count} steps" },

@@ -60,6 +60,11 @@ fn main() {
         let fuel = sp_geopolitics::energy::fuel_that_comes(&world.state().economy, id, 0, false);
         println!("{} margin {} water {} fuel {fuel} need {} mix {:?} plants {}", name(id, &world), one.energy.margin, one.energy.water, one.energy.need, one.energy.mix(), one.energy.plants.len());
     }
+    let ties = &world.state().affairs.ties;
+    let mut trust: Vec<i16> = ties.trust.iter().zip(&ties.near).filter(|(trust, _)| **trust != 500).map(|(trust, _)| *trust).collect();
+    trust.sort_unstable();
+    let at = |share: usize| trust[(trust.len() - 1) * share / 100];
+    println!("trust p1 {} p10 {} p50 {} p90 {} p99 {}", at(1), at(10), at(50), at(90), at(99));
     for (kind, count) in &kinds {
         println!("{kind:?} {:.1} a year", *count as f64 / f64::from(years));
     }

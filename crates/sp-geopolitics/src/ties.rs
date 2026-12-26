@@ -174,7 +174,7 @@ impl Ties {
             .map(|(_, cost)| cost)
             .sum::<i64>()
             + [flag::SANCTION, flag::EMBARGO].iter().flatten().filter(|&&flag| flags & flag != 0).count() as i64 * 110;
-        let goal = 455 + bonds + i64::from(self.trade[at]).min(260) / 3 - tension / 3 - cost;
+        let goal = 462 + bonds * 9 / 5 + i64::from(self.trade[at]).min(260) / 3 - tension / 3 - cost;
         self.trust[at] = toward(self.trust[at].into(), goal.clamp(5, 990), 22) as i16;
         self.tension[at] = toward(self.tension[at].into(), tension.clamp(0, 1000), 6) as i16;
     }

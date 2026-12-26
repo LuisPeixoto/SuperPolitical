@@ -32,6 +32,8 @@ export type AreaName =
   | "economy"
   | "society"
   | "business"
+  | "diplomacy"
+  | "defense"
   | "news"
   | "character"
   | "statistics"

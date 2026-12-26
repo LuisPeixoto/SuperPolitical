@@ -2,19 +2,24 @@
   import type { TradeDetails } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import WorldMap, { type Arc } from "../map/WorldMap.svelte";
-  import { format, game } from "../stores/game.svelte.ts";
+  import { asDate, format, game } from "../stores/game.svelte.ts";
+  import Button from "../ui/Button.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import Figure from "../ui/Figure.svelte";
+  import ItemRow from "../ui/ItemRow.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
   import Legend from "../ui/Legend.svelte";
   import Panel from "../ui/Panel.svelte";
+  import Rows from "../ui/Rows.svelte";
   import Table from "../ui/Table.svelte";
+  import { said, treatyOf } from "../world/affairs.ts";
   import Bars from "../world/Bars.svelte";
   import CountryPicker from "../world/CountryPicker.svelte";
   import CountryView from "../world/CountryView.svelte";
 
   /** What a country sells and buys, and with whom (ECO-08). Amounts are in dollars of a year. */
   const m = $derived(i18n.m.trade);
+  const deals = $derived(i18n.m.affairs.trade);
   const lists = $derived(i18n.m.lists);
   type Partner = TradeDetails["partners"][number];
   const label = (id: number) => game.info?.countries[id]?.label ?? [0, 0];
@@ -147,6 +152,46 @@
             { label: m.invested, value: f.money(data.invested, "USD") },
           ]}
         />
+        <CardTitle title={deals.deals} small />
+        {const list = $derived([
+          ...(data.deals.tables ?? []).map((one) => ({
+            key: `table${one.number}`,
+            title: `${said(treatyOf(one.kind))}: ${game.name(one.with)}`,
+            text: fill(deals.talking, { round: one.round ?? 1 }),
+            href: `#/negotiation/${one.number}`,
+            tone: "warning" as const,
+          })),
+          ...data.deals.disputes.map((one) => ({
+            key: `dispute${one.number}`,
+            title: `${deals.dispute}: ${game.name(one.sides.find((side) => side.id !== data.place.id) ?? one.sides[1])}`,
+            text: `${i18n.m.affairs.conflicts.tension}: ${f.number(one.tension)}`,
+            href: `#/conflicts/${one.number}`,
+            tone: "critical" as const,
+          })),
+          ...data.deals.hard.map((one) => ({
+            key: `hard${one.place.id}`,
+            title: `${one.embargo ? deals.embargo : one.given ? deals.given : deals.taken}: ${game.name(one.place)}`,
+            text: "",
+            href: "#/relations",
+            tone: "critical" as const,
+          })),
+          ...data.deals.treaties.map((one) => ({
+            key: `treaty${one.number}`,
+            title: `${said(treatyOf(one.kind))}: ${game.name(one.with)}`,
+            text: fill(deals.signed, { date: f.monthShort(asDate(one.until)) }),
+            href: "#/relations",
+            tone: "positive" as const,
+          })),
+        ])}
+        {#if list.length}
+          <Rows items={list.slice(0, 5)} label={deals.deals} padding={6} tall>
+            {#snippet row(one)}
+              <ItemRow title={one.title} text={one.text || undefined} icon="trade" tone={one.tone}>
+                <Button size="small" variant="quiet" href={one.href}>{i18n.m.power.open}</Button>
+              </ItemRow>
+            {/snippet}
+          </Rows>
+        {:else}<p class="t-detail muted">{deals.none}</p>{/if}
         <CardTitle title={m.prices} note={m.pricesNote} small />
         <KeyValues
           rows={data.prices.map((price, at) => ({

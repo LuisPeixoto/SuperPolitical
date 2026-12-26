@@ -251,7 +251,7 @@ impl Affairs {
             let close: Vec<CountryId> = scene
                 .geography
                 .country_ids()
-                .filter(|&id| id != home && briefs[id.index()].lived && self.ties.trust(home, id) > 540 && briefs[id.index()].power > 60)
+                .filter(|&id| id != home && briefs[id.index()].lived && self.ties.trust(home, id) > 520 && briefs[id.index()].power > 12)
                 .collect();
             random.pick(&close).copied().map(|with| Visit {
                 number,

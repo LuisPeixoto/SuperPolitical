@@ -12,7 +12,7 @@ use sp_geopolitics::state::{Conflict, Dispute, Motion, Table, phase, regime};
 use sp_geopolitics::ties::{flag, pair};
 use sp_geopolitics::{Affairs, Move, blocs, diplomacy, energy, forces, step};
 
-use crate::economy::{Months, OfCountry, alive};
+use crate::economy::{Months, OfCountry, alive, money_of};
 use crate::figures::{dollars, percent};
 use crate::people::card;
 use crate::places::name;
@@ -80,13 +80,13 @@ fn minister(world: &World, id: CountryId, body: &str) -> Value {
     })
 }
 
-/// The largest place of a region or of a town, where a pin goes.
+/// The largest place of a region or of a town, where a pin goes, in degrees.
 fn point(world: &World, towns: std::ops::Range<usize>) -> Value {
     let places = &world.geography().localities;
     towns
         .flat_map(|town| world.geography().localities_of(MunicipalityId::from_index(town)))
         .max_by_key(|&place| (places.populations[place], std::cmp::Reverse(place)))
-        .map_or(Value::Null, |place| json!([places.longitudes[place], places.latitudes[place]]))
+        .map_or(Value::Null, |place| json!([f64::from(places.longitudes[place]) / 1e5, f64::from(places.latitudes[place]) / 1e5]))
 }
 
 fn region_point(world: &World, id: u32) -> Value {
@@ -243,10 +243,13 @@ impl Session {
             let mut lines: Vec<(i64, Value)> = world
                 .geography()
                 .country_ids()
-                .filter(|&id| id != own && briefs[id.index()].lived)
+                .filter(|&id| id != own && briefs[id.index()].whole)
                 .map(|id| {
                     let at = pair(own, id);
-                    let weight = i64::from(affairs.ties.trade[at]) * 3 + briefs[id.index()].power + i64::from(affairs.ties.near[at]) * 120;
+                    // What a country sells to another one matters by the size of who lives from it.
+                    let least = briefs[own.index()].product.min(briefs[id.index()].product) / 1_000;
+                    let trade = least * i64::from(affairs.ties.trade[at]) / (briefs[own.index()].product / 1_000).max(1);
+                    let weight = trade * 6 + briefs[id.index()].power + i64::from(affairs.ties.near[at]) * 25 + affairs.between(own, id).count() as i64 * 30;
                     let line = json!({
                         "place": country(world, id), "trust": affairs.ties.trust(own, id) as f64 / 10.0, "tension": f64::from(affairs.ties.tension[at]) / 10.0,
                         "trade": f64::from(affairs.ties.trade[at]) / 10.0, "near": affairs.ties.near[at], "standing": standing(affairs, own, id),
@@ -498,7 +501,7 @@ impl Session {
                 })
                 .collect();
             Ok(json!({
-                "place": country(world, own), "active": force.active, "ready": force.ready.map(|value| value as f64 / 10.0), "modern": force.modern.map(|value| value as f64 / 10.0),
+                "coin": money_of(world, own)["code"], "place": country(world, own), "active": force.active, "ready": force.ready.map(|value| value as f64 / 10.0), "modern": force.modern.map(|value| value as f64 / 10.0),
                 "reserve": force.reserve, "service": force.service, "recruits": force.recruits(), "daysToCall": force.days_to_call(), "called": force.called,
                 "guard": force.guard as f64 / 10.0, "money": months.here(money), "share": percent(ratio(money, nation.year().max(1))), "war": months.here(posture.war),
                 "split": { "wages": percent(ratio(wages, money.max(1))), "use": percent(ratio(money - equipment - wages, money.max(1))), "equipment": force.equipment as f64 / 10.0 },
@@ -618,6 +621,7 @@ impl Session {
             value["strength"] = json!(one.strength.map(|value| value as f64 / 10.0));
             value["support"] = json!(one.support.map(|value| value as f64 / 10.0));
             value["cost"] = json!(([0, 1]).map(|side| one.sides[side].map(|id| { let nation = &world.state().economy.nations[id.index()]; dollars(scale(one.cost[side], ONE, nation.worth.max(1))) })));
+            value["coin"] = money_of(world, own)["code"].clone();
             value["daily"] = json!(mine.map(|side| months.here(one.monthly[side] / 30)));
             let worth = world.state().economy.nations[one.place.index()].worth.max(1);
             value["ruined"] = json!(dollars(scale(one.ruined, ONE, worth)));
@@ -674,11 +678,11 @@ impl Session {
                 })
                 .collect();
             Ok(json!({
-                "place": country(world, own), "known": grid.known, "all": grid.all(), "power": grid.power, "mix": mix.map(|share| share as f64 / 10.0), "clean": grid.clean() as f64 / 10.0,
+                "coin": money_of(world, own)["code"], "place": country(world, own), "known": grid.known, "all": grid.all(), "power": grid.power, "mix": mix.map(|share| share as f64 / 10.0), "clean": grid.clean() as f64 / 10.0,
                 "carbon": grid.carbon, "need": grid.need, "margin": grid.margin as f64 / 10.0, "risk": grid.risk() as f64 / 10.0, "short": grid.short, "water": grid.water as f64 / 10.0,
                 "past": grid.past.iter().rev().map(|&(water, margin)| json!([f64::from(water) / 10.0, f64::from(margin) / 10.0])).collect::<Vec<_>>(),
                 "resources": resources, "plants": grid.plants.iter().map(plant).collect::<Vec<_>>(), "projects": affairs.projects(&view, own).iter().map(plant).collect::<Vec<_>>(),
-                "places": places, "choices": grid.choices, "prices": { "fuel": percent(economy.trade.prices[Product::Fuel.index()]), "scarce": economy.trade.scarce[1] },
+                "places": places, "choices": grid.choices, "product": months.here(months.nation().year()), "prices": { "fuel": percent(economy.trade.prices[Product::Fuel.index()]), "scarce": economy.trade.scarce[1] },
                 "costs": { "fuel": months.here(part(months.nation().year(), (500 - grid.choices[0]) * 9)), "sun": months.here(part(months.nation().year(), grid.choices[1] * 3)),
                     "carbon": months.here(part(months.nation().year(), grid.choices[2] * 5)) },
             }))

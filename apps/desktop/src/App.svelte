@@ -40,6 +40,7 @@
     ...["cabinet", "ministries", "laws", "vote", "works", "crisis", "state", "hall", "council", "parties"],
     ...["decisions", "month", "electorate", "campaign", "debate", "count", "transition", "found", "career"],
     ...["movements", "press", "reports", "fall"],
+    ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -78,10 +79,17 @@
     career: ["character", () => import("$lib/views/CareerView.svelte")],
     movements: ["character", () => import("$lib/views/Movements.svelte")],
     press: ["news", () => import("$lib/views/Press.svelte")],
+    relations: ["diplomacy", () => import("$lib/views/Relations.svelte")],
+    forces: ["defense", () => import("$lib/views/Forces.svelte")],
+    energy: ["economy", () => import("$lib/views/Energy.svelte")],
   };
   /** The screens of the government that open one thing by its number: a law, a ministry, a region, a city. */
   const oneOf: Record<string, [string, () => Promise<{ default: any }>, AreaName?]> = {
     count: ["number", () => import("$lib/views/Count.svelte"), "politics"],
+    negotiation: ["number", () => import("$lib/views/Negotiation.svelte"), "diplomacy"],
+    organizations: ["bloc", () => import("$lib/views/Organizations.svelte"), "diplomacy"],
+    conflicts: ["number", () => import("$lib/views/Conflicts.svelte"), "defense"],
+    conflict: ["number", () => import("$lib/views/Conflict.svelte"), "defense"],
     laws: ["law", () => import("$lib/views/Laws.svelte")],
     vote: ["number", () => import("$lib/views/Vote.svelte")],
     ministries: ["body", () => import("$lib/views/Ministries.svelte")],

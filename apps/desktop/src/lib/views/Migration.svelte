@@ -3,11 +3,18 @@
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import WorldMap, { type Arc } from "../map/WorldMap.svelte";
   import { format, game } from "../stores/game.svelte.ts";
+  import { world } from "../stores/world.svelte.ts";
+  import Button from "../ui/Button.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import Figure from "../ui/Figure.svelte";
+  import ItemRow from "../ui/ItemRow.svelte";
+  import KeyValues from "../ui/KeyValues.svelte";
   import Legend from "../ui/Legend.svelte";
   import Panel from "../ui/Panel.svelte";
+  import Slider from "../ui/Slider.svelte";
   import Table from "../ui/Table.svelte";
+  import Tag from "../ui/Tag.svelte";
+  import { conflictOf, said } from "../world/affairs.ts";
   import Bars from "../world/Bars.svelte";
   import CountryPicker from "../world/CountryPicker.svelte";
   import CountryView from "../world/CountryView.svelte";
@@ -15,6 +22,8 @@
 
   /** Who arrives in a country, who leaves it, who moves inside it and why (SOC-03). */
   const m = $derived(i18n.m.migration);
+  const policy = $derived(i18n.m.affairs.migration);
+  let picked = $state<(number | null)[]>([null, null, null, null]);
   type Town = MigrationDetails["growing"][number];
   const f = $derived(format());
   const label = (id: number) => game.info?.countries[id]?.label ?? [0, 0];
@@ -49,6 +58,7 @@
 <CountryView question="migration">
   {#snippet children(data)}
     {const lines = $derived(arcs(data))}
+    {const mine = $derived(world.governs(data.place.id))}
     {const net = $derived(data.arrived - data.left)}
     <div class="screen">
       <div class="main">
@@ -115,6 +125,51 @@
           <Figure label={m.leave} value={people(data.left)} valueTone="critical" />
           <Figure label={m.balance} value={`${net > 0 ? "+" : ""}${f.compact(net)}`} />
         </div>
+        <CardTitle title={policy.policy}>
+          <Tag
+            text={`${policy.open} ${f.percent(data.policy.open)}`}
+            tone={data.policy.open >= 100 ? "positive" : "warning"}
+          />
+        </CardTitle>
+        {#each policy.doors as name, which (name)}
+          {const value = $derived(picked[which] ?? data.policy.doors[which]!)}
+          <div class="door">
+            <Slider
+              label={name}
+              step={5}
+              disabled={!mine}
+              {value}
+              text={f.number(value)}
+              oninput={(now) => (picked[which] = now)}
+            />
+            {#if mine && value !== data.policy.doors[which]}
+              <Button
+                size="small"
+                busy={world.busy}
+                onclick={async () => {
+                  await world.deal({ world: "door", which, value }, policy.applied);
+                  picked[which] = null;
+                }}
+              >
+                {policy.apply}
+              </Button>
+            {/if}
+          </div>
+        {/each}
+        <KeyValues height={32} rows={[{ label: policy.refugees, value: people(data.policy.refugees) }]} />
+        {#if data.policy.running.length}
+          <CardTitle title={policy.running} small />
+          <Bars rows={rows(data.policy.running, "positive")} />
+        {/if}
+        <CardTitle title={policy.crises} small />
+        {#each data.policy.crises.slice(0, 3) as one (one.number)}
+          <ItemRow
+            title={game.name(one.place)}
+            text={said(conflictOf(one.kind))}
+            tag={people(one.people)}
+            tone="critical"
+          />
+        {:else}<p class="t-detail muted">{policy.none}</p>{/each}
         <CardTitle title={m.from} small />
         <Bars rows={rows(data.from, "positive")} />
         <CardTitle title={m.to} small />
@@ -196,6 +251,16 @@
     flex-direction: column;
     gap: var(--space-10);
     min-width: 0;
+  }
+
+  .door {
+    display: flex;
+    align-items: end;
+    gap: var(--space-10);
+  }
+
+  .door > :global(:first-child) {
+    flex: 1;
   }
 
   .row {

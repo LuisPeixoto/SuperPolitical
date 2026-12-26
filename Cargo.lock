@@ -3423,6 +3423,7 @@ dependencies = [
  "sp-economy",
  "sp-elections",
  "sp-geo",
+ "sp-geopolitics",
  "sp-government",
  "sp-people",
  "sp-politics",
@@ -3435,6 +3436,22 @@ version = "0.4.0"
 dependencies = [
  "sp-core",
  "zstd",
+]
+
+[[package]]
+name = "sp-geopolitics"
+version = "0.4.0"
+dependencies = [
+ "rayon",
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-geo",
+ "sp-government",
+ "sp-people",
+ "sp-politics",
+ "sp-society",
 ]
 
 [[package]]
@@ -3507,6 +3524,7 @@ dependencies = [
  "sp-elections",
  "sp-engine",
  "sp-geo",
+ "sp-geopolitics",
  "sp-government",
  "sp-people",
  "sp-politics",

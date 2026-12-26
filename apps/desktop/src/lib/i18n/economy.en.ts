@@ -1,3 +1,4 @@
+import { affairsEn } from "./affairs.en.ts";
 import type { economyPtBR } from "./economy.pt-BR.ts";
 
 type Widen<T> = T extends string ? string : { [K in keyof T]: Widen<T[K]> };
@@ -484,6 +485,7 @@ export const economyEn: Widen<typeof economyPtBR> = {
       health: "Access to health",
       development: "Development",
       homicides: "Homicides",
+      ...affairsEn.indicators,
     },
     how: {
       product: "What families, companies, the government and other countries bought, less what came from abroad.",
@@ -511,6 +513,7 @@ export const economyEn: Widen<typeof economyPtBR> = {
       health: "Reach of the health network of each municipality.",
       development: "Average of life and income, from 0 to 1.",
       homicides: "Violent deaths in a year, by the sum of the causes of each municipality.",
+      ...affairsEn.how,
     },
     keys: {
       consumption: "Household consumption",
@@ -583,5 +586,11 @@ export const economyEn: Widen<typeof economyPtBR> = {
     "violence",
     "a disease",
     "the weather",
+    "laws",
+    "works",
+    "elections",
+    "relations with other countries",
+    "war",
+    "energy",
   ],
 };

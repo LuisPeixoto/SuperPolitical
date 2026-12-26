@@ -393,7 +393,9 @@ impl Affairs {
             });
             let choice = |id: &String| -> Option<(i64, &MotionKind, Option<CountryId>, Option<u32>, EventId)> {
                 let kind = rules.motions.iter().find(|kind| kind.id == *id)?;
-                let luck = i64::from(random_of(scene, one.number, kind.number));
+                // What was just voted waits for some years.
+                let lately = self.motions.iter().filter(|old| old.bloc == one.number && old.kind == kind.number).count() as i64;
+                let luck = i64::from(random_of(scene, one.number, kind.number)) - lately * 45;
                 let mood = scene.memory.of(Some(by), Topic::Diplomacy);
                 Some(match id.as_str() {
                     "statement" | "mission" | "aid" => {
@@ -666,5 +668,5 @@ pub fn influence(affairs: &Affairs, one: &Organization, briefs: &[Brief], countr
     let inside = bloc.members.binary_search(&country).is_ok();
     let chair = i64::from(bloc.chair == country) * 8;
     let weight = (share / 5_000).min(30);
-    ((trust - 300) / 8 + weight + chair + briefs[country.index()].power / 40 - if inside { 0 } else { 25 }).clamp(1, 99)
+    ((trust - 330) / 4 + weight + chair + briefs[country.index()].power / 40 - if inside { 0 } else { 25 }).clamp(1, 99)
 }

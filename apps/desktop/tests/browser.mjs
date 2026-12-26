@@ -86,6 +86,12 @@ async function play(address, office) {
   }
   await ask(address, "step", { do: "run", office });
   await ask(address, "step", { do: "press" });
+  // A table with the closest of the largest countries, and something for the world to vote.
+  if (office !== "head") return;
+  const { leaders } = await ask(address, "relations", { country: 30 });
+  const friend = leaders.toSorted((a, b) => b.trust - a.trust)[0].place.id;
+  await ask(address, "deal", { world: "table", country: friend, kind: 5 });
+  await ask(address, "deal", { world: "motion", bloc: 1, kind: 5, about: null });
 }
 
 export async function start({ game = false, office = process.env.OFFICE ?? "head" } = {}) {

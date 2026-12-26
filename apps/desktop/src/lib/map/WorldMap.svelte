@@ -18,6 +18,7 @@
   import type { LayerName, PlaceId } from "../engine/types.ts";
   import { i18n } from "../i18n/index.svelte.ts";
   import { game } from "../stores/game.svelte.ts";
+  import { world } from "../stores/world.svelte.ts";
   import Pin from "../ui/Pin.svelte";
   import type { Tone } from "../ui/types.ts";
   import { limits, scaleOf, step, steps } from "./layers.ts";
@@ -48,6 +49,8 @@
     label: string;
     /** What the colours say. Without a layer, each country has a colour different from its neighbours. */
     layer?: LayerName | null;
+    /** The country that the others are seen from, in the layers of trust and trade. */
+    about?: number | null;
     selected?: PlaceId | null;
     /** The country of the player, in the colour of the player. */
     mine?: number | null;
@@ -56,6 +59,10 @@
     /** The part of the window covered by panels, so the focus stays in sight. */
     padding?: { top?: number; right?: number; bottom?: number; left?: number };
     marks?: readonly Mark[];
+    /** A colour for some countries, such as how each one votes. The others stay in the dark. */
+    tones?: ReadonlyMap<number, Tone>;
+    /** The same for regions, such as who holds each one. They go over the colours of the countries. */
+    held?: ReadonlyMap<number, Tone>;
     /** A map that is only a picture: it does not move and has no names. */
     still?: boolean;
     past?: boolean;
@@ -72,11 +79,14 @@
   let {
     label,
     layer = null,
+    about = null,
     selected = null,
     mine = null,
     focus = null,
     padding = {},
     marks = [],
+    tones,
+    held,
     still = false,
     past = false,
     only = null,
@@ -474,7 +484,8 @@
 
   // The colours of the territories.
   $effect(() => {
-    const [view, info, outlines, name] = [map, game.info, shapes, layer];
+    const [view, info, outlines, name, from] = [map, game.info, shapes, layer, about];
+    const [chosen, taken, moved] = [tones, held, world.controls];
     void [game.month, i18n.language, past, only, arcs.length];
     if (!view || !info || !outlines) return;
     const now = only === null ? level : "region";
@@ -489,12 +500,20 @@
       );
       if (!name) {
         for (const { id } of outlines.regions.features) {
-          const country = info.countries[info.regions[id as number]![1]]!;
-          const own = info.regions[id as number]![1] === mine;
+          // A region that changed hands has the colour of who governs it now. A new country has one of its own.
+          const [home, by] = [info.regions[id as number]![1], moved.get(id as number)];
+          const owner = by ?? home;
+          const country = info.countries[owner]!;
+          const own = owner === mine;
           const hidden = only !== null && info.regions[id as number]![1] !== only;
+          const special = taken?.get(id as number) ?? (chosen && !own ? (chosen.get(owner) ?? "off") : undefined);
+          if (special) {
+            paint(id as number, special, hidden ? 0.08 : special === "off" ? 0.3 : 0.62);
+            continue;
+          }
           paint(
             id as number,
-            own ? "you" : tints[country.color]!,
+            own ? "you" : by === null ? "undecided" : tints[country.color]!,
             hidden ? 0.08 : own ? 0.75 : arcs.length ? 0.22 : 0.5,
           );
         }
@@ -503,8 +522,8 @@
       }
       const [numbers, towns] = (
         await Promise.all([
-          askNumbers("layer", { layer: name, level: now, past }),
-          askNumbers("layer", { layer: name, level: "town", past }),
+          askNumbers("layer", { layer: name, level: now, past, about: from }),
+          askNumbers("layer", { layer: name, level: "town", past, about: from }),
         ])
       ).map((buffer) => new Float32Array(buffer));
       if (old || !map) return;

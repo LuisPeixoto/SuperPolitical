@@ -27,7 +27,7 @@
   import { axis, changeTone, digits, upCloseValue } from "../world/economy.ts";
   import { date } from "../world/text.ts";
 
-  /** A country against others, against the world and against itself, in six reports (REL-01, REL-03, REL-07). */
+  /** A country against others, against the world and against itself, in eleven reports (REL-01, REL-03, REL-07). */
   const m = $derived(i18n.m.votes.reports);
   const f = $derived(format());
   const icons: Record<ReportName, string> = {
@@ -37,6 +37,11 @@
     electoral: "elections",
     demographic: "demographics",
     social: "society",
+    military: "defense",
+    diplomatic: "diplomacy",
+    business: "business",
+    environmental: "environment",
+    infrastructure: "infrastructure",
   };
   const colors: Tone[] = ["you", "positive", "party-1", "party-2"];
   let kind = $state<ReportName>("economic");

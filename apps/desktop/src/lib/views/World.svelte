@@ -19,7 +19,12 @@
 
   /** The planet: the map takes most of the screen, and from it one reaches any city (MAP-01). */
   const m = $derived(i18n.m.world);
-  const views = ["politics", "economy", "demographics", "elections", "social", "infrastructure"] as const;
+  const views = [
+    ...(["politics", "economy", "demographics", "elections", "social", "infrastructure"] as const),
+    ...(["military", "diplomatic", "trade", "energy", "environment", "safety", "logistics"] as const),
+  ];
+  /** Two layers have the icon of the area where one can act on them. */
+  const icons: Partial<Record<LayerName | "politics", string>> = { diplomatic: "diplomacy" };
   type View = (typeof views)[number];
   let view = $state<View>("politics");
   let limits = $state<number[]>([]);
@@ -84,6 +89,7 @@
     <WorldMap
       label={m.map}
       {layer}
+      about={mine}
       {marks}
       {mine}
       {focus}
@@ -101,7 +107,7 @@
     <div class="at layers">
       <LayerBar
         label={m.layers}
-        layers={views.map((value) => ({ value, label: m.layer[value], icon: value }))}
+        layers={views.map((value) => ({ value, label: m.layer[value], icon: icons[value] ?? value }))}
         on={[view]}
         onchange={(on) => (view = on.find((value) => value !== view) ?? "politics")}
       />

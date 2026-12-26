@@ -45,8 +45,8 @@ impl Kind {
     fn names(self) -> &'static [Name] {
         use Name::{
             Approval, Babies, Balance, Carbon, Clean, Companies, Confidence, Debt, Defence, Deficit, Development, Each, Grid, Growth, Health, Homicides, Hunger, Internet,
-            Idle, Income, Inequality, Inflation, Life, Literacy, Margin, People, Policy, Poverty, Power, Product, Profits, Readiness,
-            Roads, Sanitation, Schooling, Tension, Water, WorldTrust,
+            Idle, Income, Inequality, Inflation, Life, Literacy, Margin, People, Policy, Poverty, Product, Profits, Readiness,
+            Roads, Sanitation, Schooling, Strength, Tension, Water, WorldTrust,
         };
         match self {
             Self::Economic => &[Product, Each, Growth, Inflation, Idle, Confidence],
@@ -55,8 +55,8 @@ impl Kind {
             Self::Electoral => &[Approval, Income, Idle, Inflation, Poverty, Homicides],
             Self::Demographic => &[People, Life, Babies, Development, Income, Health],
             Self::Social => &[Poverty, Inequality, Hunger, Schooling, Literacy, Sanitation],
-            Self::Military => &[Power, Defence, Readiness, Tension, WorldTrust, Homicides],
-            Self::Diplomatic => &[WorldTrust, Tension, Balance, Power, Confidence, Growth],
+            Self::Military => &[Strength, Defence, Readiness, Tension, WorldTrust, Homicides],
+            Self::Diplomatic => &[WorldTrust, Tension, Balance, Strength, Confidence, Growth],
             Self::Business => &[Companies, Profits, Confidence, Growth, Policy, Idle],
             Self::Environmental => &[Carbon, Clean, Margin, Water, Life, Sanitation],
             Self::Infrastructure => &[Roads, Grid, Water, Internet, Margin, Sanitation],

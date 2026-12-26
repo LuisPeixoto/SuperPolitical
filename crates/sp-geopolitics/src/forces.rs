@@ -1,7 +1,7 @@
 //! Armies, navies and air forces: who serves, how ready they are, what is being built and what it costs (DEF-01, DEF-10).
 
 use sp_core::random::stream;
-use sp_core::{CountryId, Date, MunicipalityId, ONE, RegionId, scale, toward};
+use sp_core::{CountryId, Date, MunicipalityId, ONE, RegionId, ratio, scale, toward};
 use sp_economy::Area;
 use sp_geo::Geography;
 use sp_government::View;
@@ -91,6 +91,7 @@ impl Forces {
             called: 0,
             since_called: None,
             guard: around(300 + rich / 4, &mut random),
+            usual: ratio(nation.areas[Area::Defence.index()], nation.year().max(1)),
         };
         // Some programmes were already going on.
         if budget(scene, country) > 200_000_000_000 {

@@ -829,14 +829,21 @@ impl World {
         }
         let around = around(&geography, &self.derived, &self.state, self.seed);
         for id in deciding {
-            let State { economy, society, people, offices, memory, .. } = &mut self.state;
-            let needs = needs(
+            let State { economy, society, people, offices, memory, affairs, .. } = &mut self.state;
+            let mut needs = needs(
                 society,
                 id,
                 offices
                     .holder(&geography, Place::Country(id))
                     .map(|(person, ..)| people.traits(&geography, self.seed, person).beliefs),
             );
+            // Neighbours that argue spend more on defence, and nobody goes far from what they are used to for long.
+            let nation = &economy.nations[id.index()];
+            let usual = affairs.postures[id.index()].forces.usual;
+            let share = ratio(nation.areas[Area::Defence.index()], nation.year().max(1));
+            let far = scale(usual - share, 90_000, usual.max(1_000)).clamp(-90_000, 90_000);
+            needs[Area::Defence.index()] =
+                needs[Area::Defence.index()] / 2 + far + (affairs.tension_of(id) - 300).max(0) * 110;
             let parliament = geography.country(id).offices.legislature.vote.is_some();
             if let Some(news) =
                 economy.budget(&geography, id, &around[id.index()], &needs, parliament, self.seed, self.today)

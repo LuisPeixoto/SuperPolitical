@@ -53,9 +53,11 @@ pub struct Forces {
     pub since_called: Option<Date>,
     /// How well energy, ports and networks are protected, in thousandths.
     pub guard: i64,
+    /// What the country was used to spend on defence, over its production, in millionths.
+    pub usual: i64,
 }
 
-codec!(Forces { active, reserve, ready, modern, service, equipment, programs, bases, called, since_called, guard });
+codec!(Forces { active, reserve, ready, modern, service, equipment, programs, bases, called, since_called, guard, usual });
 
 /// A source of energy that is being built.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
