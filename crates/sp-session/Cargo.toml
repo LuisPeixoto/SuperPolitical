@@ -16,6 +16,7 @@ sp-core.workspace = true
 sp-economy.workspace = true
 sp-engine.workspace = true
 sp-geo.workspace = true
+sp-government.workspace = true
 sp-people.workspace = true
 sp-politics.workspace = true
 sp-save.workspace = true

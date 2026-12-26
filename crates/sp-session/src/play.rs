@@ -156,6 +156,16 @@ impl Play {
             .map_err(|_| "The world stopped by mistake. Open the game again: nothing saved was lost.".into())
     }
 
+    /// The player does something between two days.
+    pub fn change<T>(&self, work: impl FnOnce(&mut World) -> T) -> Result<T> {
+        self.shared.waiting.fetch_add(1, Ordering::SeqCst);
+        let world = self.shared.world.write();
+        self.shared.waiting.fetch_sub(1, Ordering::SeqCst);
+        world
+            .map(|mut world| work(&mut world))
+            .map_err(|_| "The world stopped by mistake. Open the game again: nothing saved was lost.".into())
+    }
+
     /// Looks at the day of the history that is open, or at today when there is none.
     pub fn look_back<T>(&self, question: impl FnOnce(&World) -> T) -> Result<T> {
         let past = self.shared.past.read().map_err(|_| "The history stopped by mistake.")?;

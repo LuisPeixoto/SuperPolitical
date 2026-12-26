@@ -14,7 +14,8 @@ use sp_core::{
 };
 use sp_economy::{Area, Around, Companies, Economy, Links, Outside, Sector};
 use sp_geo::{Field, Geography};
-use sp_government::{Act, Governments, Refusal, Scene, rules};
+use sp_government::law::Floor;
+use sp_government::{Act, Governments, Parliament, Refusal, Scene, rules};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
@@ -268,6 +269,41 @@ impl World {
         let event = self.with_governments(|governments, scene| governments.act(scene, act))?;
         self.state.orders.push(Order { day: self.today, act: serde_json::to_string(act).unwrap_or_default() });
         Ok(event)
+    }
+
+    /// What the members of a room look at when they vote today.
+    pub fn floor<'a>(&self, parliament: &'a Parliament, country: CountryId) -> Floor<'a> {
+        let climate = &self.state.society.climates[country.index()];
+        Floor {
+            rules: rules(),
+            parliament,
+            seed: self.seed,
+            country,
+            day: self.today,
+            approval: climate.approval,
+            sizes: climate.sizes,
+        }
+    }
+
+    /// How many people approve who governs a place, in millionths.
+    pub fn approval_of(&self, place: Place) -> i64 {
+        let State { society, population, people, offices, .. } = &self.state;
+        let country = match place {
+            Place::Country(id) => return society.climates[id.index()].approval,
+            Place::Region(id) => self.geography.regions[id.index()].country,
+            Place::Municipality(id) => self.geography.country_of(id),
+            Place::World | Place::Locality(_) => return 0,
+        };
+        let towns = match place {
+            Place::Region(id) => self.geography.municipalities_of_region(id),
+            Place::Municipality(id) => id.index()..id.index() + 1,
+            _ => 0..0,
+        };
+        let (months, charm) = offices.holder(&self.geography, place).map_or((24, 50), |(person, since, _)| {
+            let charm = people.traits(&self.geography, self.seed, person).nature[4];
+            (i64::from(self.today.days() - since.days()) / 30, i64::from(charm))
+        });
+        society.approval_of(population, towns, country, months, charm)
     }
 
     /// Whether the player could do something now.
