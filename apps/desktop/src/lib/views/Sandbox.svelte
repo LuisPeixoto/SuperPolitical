@@ -360,7 +360,7 @@
             <Select
               label={m.bloc}
               options={[
-                { value: "-1", label: i18n.m.newGame.choose },
+                { value: "-1", label: m.nothing },
                 ...(world.rules?.organizations ?? []).map((bloc) => ({
                   value: String(bloc.number),
                   label: fill(data!.blocs.includes(bloc.number) ? m.leave : m.enter, { bloc: blocName(bloc.number) }),
@@ -431,7 +431,7 @@
           {:else if tool === "conflict"}
             <Select
               label={m.against}
-              options={[{ value: "", label: i18n.m.newGame.choose }, ...countries]}
+              options={[{ value: "", label: m.nothing }, ...countries]}
               value={moved.against === undefined ? "" : String(moved.against)}
               onchange={(id) => id !== "" && set("against")(id)}
             />
@@ -439,7 +439,7 @@
               <Select
                 label={m.ending}
                 options={[
-                  { value: "-1", label: i18n.m.newGame.choose },
+                  { value: "-1", label: m.nothing },
                   ...conflicts.map((one) => ({
                     value: String(one.number),
                     label: `${saidOf(conflictOf(one.kind))}, ${game.name(one.place)}`,

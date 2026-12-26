@@ -244,6 +244,11 @@ fn next_exam(today: Date) -> Date {
     Date::new(then, at, 15).unwrap_or(today.plus_days(180))
 }
 
+/// Trades that a university teaches: medicine, engineering, law, technology, education, management, economics, communication, politics and research.
+const TEACH: [u8; 10] = [0, 1, 2, 3, 4, 5, 6, 10, 12, 14];
+/// Trades that a government does not hire: farming, industry and commerce.
+const PRIVATE: [u8; 3] = [7, 8, 9];
+
 impl crate::Lives {
     /// Openings of the month, for who looks at them.
     fn draw_openings(&mut self, scene: &Scene<'_>, career: &Career) {
@@ -253,7 +258,10 @@ impl crate::Lives {
         let mut random = scene.random(stream::WORK, career.person.0);
         let reach = work.reach();
         work.openings.retain(|one| one.until > scene.day);
-        while work.openings.len() < 9 {
+        for _ in 0..60 {
+            if work.openings.len() >= 9 {
+                break;
+            }
             // Most are of the trade of the player, and some are doors to another one.
             let profession =
                 if random.chance(3, 4) { work.profession } else { random.below(rules.professions.len() as u32) as u8 };
@@ -271,16 +279,25 @@ impl crate::Lives {
                 0 if level > 1 && matches!(profession, 2 | 3 | 5 | 6 | 13 | 14) => {
                     (employer::WORLD, [1, 7, 8, 6][random.below(4) as usize], Place::World, false)
                 }
-                1 | 2 => (employer::SCHOOL, 0, home, false),
-                3 | 4 => (employer::STATE, 0, home, true),
+                1 | 2 if TEACH.contains(&profession) => (employer::SCHOOL, 0, home, false),
+                3 | 4 if !PRIVATE.contains(&profession) => (employer::STATE, 0, home, true),
                 _ => match random.pick(&named) {
                     Some(&at) => {
                         let town = scene.companies.list[at as usize].town;
                         (employer::COMPANY, at, Place::Municipality(town), false)
                     }
+                    // A trade that no company of the country with a name hires has nobody to offer it.
+                    None if PRIVATE.contains(&profession) => continue,
                     None => (employer::STATE, 0, home, true),
                 },
             };
+            let same = |one: &Opening| {
+                let post = &one.post;
+                (post.profession, post.level, post.employer, post.which) == (profession, level, employer, which)
+            };
+            if work.openings.iter().any(same) {
+                continue;
+            }
             let mut pay = pay_of(scene, country, profession, level, public, &mut random);
             if employer == employer::WORLD {
                 // Paid in dollars of the world.

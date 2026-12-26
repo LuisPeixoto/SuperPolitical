@@ -2,6 +2,7 @@ import { ask } from "../engine/client.ts";
 import type { Deed, WorkRules } from "../engine/lives.ts";
 import { i18n } from "../i18n/index.svelte.ts";
 import { toasts } from "../ui/toasts.svelte.ts";
+import { game } from "./game.svelte.ts";
 import { power } from "./power.svelte.ts";
 import { race } from "./race.svelte.ts";
 
@@ -14,6 +15,7 @@ class Life {
 
   async load(): Promise<void> {
     this.rules ??= await ask("workRules", {});
+    if (game.pulse.mode !== "career") return void (this.waiting = false);
     this.waiting = await ask("life", {})
       .then((life) => life.waiting)
       .catch(() => false);

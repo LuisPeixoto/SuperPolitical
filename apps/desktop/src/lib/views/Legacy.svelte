@@ -30,8 +30,11 @@
     .catch(() => (location.hash = "/"));
 
   const year = (day: number) => String(asDate(day).getUTCFullYear());
+  /** Meetings and speeches happen every month; what changed the life stays. */
+  const everyday = [94];
+  const lived = $derived([...(data?.life ?? [])].filter((one) => !everyday.includes(one.kind)).reverse());
   const moments = $derived.by(() => {
-    const told = [...(data?.life ?? [])].reverse().map((event, at, all) => {
+    const told = lived.map((event, at, all) => {
       const { title, tone } = story(event, all[at - 1]);
       return { when: year(event.day), title, tone };
     });
@@ -57,7 +60,7 @@
       `${m.richer}: ${f.signed(past.richer)}%`,
       `${m.laws}: ${past.laws[0]}, ${f.plural(m.hold, past.laws[1])}`,
       `${m.votes}: ${f.plural(m.wins, past.votes[0])}, ${f.plural(m.losses, past.votes[1])}`,
-      ...[...(data?.life ?? [])].reverse().map((event) => `${year(event.day)}: ${story(event).title}`),
+      ...lived.map((event) => `${year(event.day)}: ${story(event).title}`),
     ];
     await navigator.clipboard.writeText(lines.join("\n"));
     toasts.show(m.copied, { tone: "positive" });
@@ -65,7 +68,10 @@
 </script>
 
 {#if !data}
-  <div class="alone"><Loading lines={8} /></div>
+  <main class="alone">
+    <h1 class="t-title">{m.how}</h1>
+    <Loading lines={8} />
+  </main>
 {:else if !data.past}
   <main class="alone">
     <h1 class="t-title">{m.how}</h1>
@@ -132,7 +138,7 @@
                 person={portrait(one.person)}
                 name={one.person.name}
                 role={`${fill(i18n.m.lives.family.line, { kind: kinOf(one), age: one.person.age })}. ${doing(one)}`}
-                height={200}
+                height={280}
               >
                 <span class={["t-base", { mine: at === 0 }]}>
                   {one.inherits.savings === null
@@ -209,7 +215,7 @@
   .page {
     flex: 1;
     min-width: 0;
-    padding: var(--space-40) var(--space-50) var(--space-26);
+    padding: var(--space-40) var(--space-40) var(--space-26);
     overflow-y: auto;
     display: flex;
     flex-direction: column;

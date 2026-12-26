@@ -105,7 +105,7 @@
     const { stops, stopsHere } = settings.choices;
     const chosen = { ...stops };
     if (!game.id) return;
-    void ask("person", { id: null })
+    void (game.pulse.mode === "career" ? ask("person", { id: null }) : Promise.reject())
       .then((me) => me.country.id)
       .catch(() => null)
       .then((mine) => game.stops({ ...chosen, country: stopsHere ? mine : null }))

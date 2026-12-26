@@ -269,6 +269,15 @@
     gap: var(--space-14);
   }
 
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: var(--raised);
+  }
+
   .plain {
     font-weight: 400;
   }
@@ -285,6 +294,10 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-10);
+  }
+
+  .course > :global(.button) {
+    flex: none;
   }
 
   .course > span {

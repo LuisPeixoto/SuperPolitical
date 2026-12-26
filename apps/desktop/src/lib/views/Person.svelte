@@ -166,6 +166,10 @@
         height={460}
       />
     {/if}
+    {#if !links.length}
+      <CardTitle title={m.network} />
+      <p class="t-base muted">{k.noAround}</p>
+    {/if}
     {#if shown.family.length}
       <CardTitle title={i18n.m.lives.family.title} />
       <ul class="kin">
@@ -252,6 +256,17 @@
     border-left: 1px solid var(--line);
   }
 
+  .kin a {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: var(--radius-nav);
+  }
+
+  .kin a:hover {
+    background: var(--raised);
+  }
+
   .plain {
     font-weight: 400;
   }
@@ -262,7 +277,7 @@
 
   .pair {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: var(--space-8);
   }
 
