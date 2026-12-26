@@ -1,0 +1,418 @@
+{
+ "$comment": "How votes become offices. `head` is how who governs the country is chosen: twoRounds needs more than half, softRounds also accepts 40% with 10 points ahead, plurality needs only the most votes, college adds the regions won, and parliament follows the seats. `house` is how the lower house is filled. `threshold` is in ten-thousandths of the votes and other shares are in thousandths. `turnout` is how many of each hundred usually vote. It was compiled from general knowledge of public law, with small rules left out, and not checked one by one; a country that is not here follows `default`.",
+ "default": {
+  "head": "twoRounds",
+  "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 300, "least": 1, "most": 0 },
+  "turnout": 62
+ },
+ "countries": {
+  "AR": {
+   "head": "softRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 5, "most": 0 },
+   "turnout": 76,
+   "duty": true,
+   "voting": 16
+  },
+  "AT": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "nation", "threshold": 400, "least": 1, "most": 0 },
+   "turnout": 76,
+   "voting": 16
+  },
+  "AU": {
+   "head": "parliament",
+   "house": { "kind": "majority", "rounds": 2 },
+   "turnout": 90,
+   "duty": true
+  },
+  "BD": {
+   "head": "parliament",
+   "house": { "kind": "majority"},
+   "turnout": 60
+  },
+  "BE": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 88,
+   "duty": true
+  },
+  "BG": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "hare", "districts": "nation", "threshold": 400, "least": 1, "most": 0 },
+   "turnout": 40
+  },
+  "BO": {
+   "head": "softRounds",
+   "house": { "kind": "majority"},
+   "turnout": 88,
+   "duty": true
+  },
+  "BR": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 8, "most": 70 },
+   "turnout": 79,
+   "duty": true,
+   "voting": 16,
+   "signatures": 5
+  },
+  "CA": {
+   "head": "parliament",
+   "house": { "kind": "majority"},
+   "turnout": 63
+  },
+  "CH": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 46
+  },
+  "CI": {
+   "head": "twoRounds",
+   "house": { "kind": "majority"},
+   "turnout": 45
+  },
+  "CL": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 3, "most": 16 },
+   "turnout": 85,
+   "duty": true
+  },
+  "CO": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 2, "most": 0 },
+   "turnout": 55
+  },
+  "CR": {
+   "head": "softRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 60
+  },
+  "CZ": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 65
+  },
+  "DE": {
+   "head": "parliament",
+   "house": { "kind": "mixed", "method": "sainteLague", "threshold": 500, "proportional": 500, "corrects": true },
+   "turnout": 80
+  },
+  "DK": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "sainteLague", "districts": "nation", "threshold": 200, "least": 1, "most": 0 },
+   "turnout": 84
+  },
+  "DO": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 55
+  },
+  "DZ": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 35
+  },
+  "EC": {
+   "head": "softRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 2, "most": 0 },
+   "turnout": 82,
+   "duty": true,
+   "voting": 16
+  },
+  "EG": {
+   "head": "twoRounds",
+   "house": { "kind": "mixed", "method": "sainteLague", "threshold": 500, "proportional": 500, "corrects": false },
+   "turnout": 40
+  },
+  "ES": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 300, "least": 2, "most": 0 },
+   "turnout": 68
+  },
+  "ET": {
+   "head": "parliament",
+   "house": { "kind": "majority"},
+   "turnout": 75
+  },
+  "FI": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 70
+  },
+  "FR": {
+   "head": "twoRounds",
+   "house": { "kind": "majority", "rounds": 2 },
+   "turnout": 70
+  },
+  "GB": {
+   "head": "parliament",
+   "house": { "kind": "majority"},
+   "turnout": 62
+  },
+  "GH": {
+   "head": "twoRounds",
+   "house": { "kind": "majority"},
+   "turnout": 70
+  },
+  "GR": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "hare", "districts": "nation", "threshold": 300, "least": 1, "most": 0 },
+   "turnout": 56,
+   "duty": true
+  },
+  "GT": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 60
+  },
+  "HN": {
+   "head": "plurality",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 68
+  },
+  "HR": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 55
+  },
+  "HU": {
+   "head": "parliament",
+   "house": { "kind": "mixed", "method": "dhondt", "threshold": 500, "proportional": 467, "corrects": false },
+   "turnout": 70
+  },
+  "ID": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "sainteLague", "districts": "region", "threshold": 400, "least": 1, "most": 0 },
+   "turnout": 81,
+   "voting": 17
+  },
+  "IE": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "droop", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 60
+  },
+  "IL": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "nation", "threshold": 330, "least": 1, "most": 0 },
+   "turnout": 70
+  },
+  "IN": {
+   "head": "parliament",
+   "house": { "kind": "majority"},
+   "turnout": 66
+  },
+  "IQ": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "sainteLague", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 42
+  },
+  "IR": {
+   "head": "twoRounds",
+   "house": { "kind": "majority", "rounds": 2 },
+   "turnout": 50
+  },
+  "IS": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 80
+  },
+  "IT": {
+   "head": "parliament",
+   "house": { "kind": "mixed", "method": "hare", "threshold": 300, "proportional": 630, "corrects": false },
+   "turnout": 65
+  },
+  "JP": {
+   "head": "parliament",
+   "house": { "kind": "mixed", "method": "dhondt", "threshold": 0, "proportional": 380, "corrects": false },
+   "turnout": 55
+  },
+  "KE": {
+   "head": "twoRounds",
+   "house": { "kind": "majority"},
+   "turnout": 70
+  },
+  "KR": {
+   "head": "plurality",
+   "house": { "kind": "mixed", "method": "hare", "threshold": 300, "proportional": 155, "corrects": false },
+   "turnout": 70
+  },
+  "LK": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 78
+  },
+  "LU": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 87,
+   "duty": true
+  },
+  "MA": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 50
+  },
+  "MX": {
+   "head": "plurality",
+   "house": { "kind": "mixed", "method": "sainteLague", "threshold": 500, "proportional": 400, "corrects": false },
+   "turnout": 60
+  },
+  "MY": {
+   "head": "parliament",
+   "house": { "kind": "majority"},
+   "turnout": 75
+  },
+  "NG": {
+   "head": "twoRounds",
+   "house": { "kind": "majority"},
+   "turnout": 35
+  },
+  "NL": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "nation", "threshold": 66, "least": 1, "most": 0 },
+   "turnout": 78
+  },
+  "NO": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "sainteLague", "districts": "region", "threshold": 400, "least": 1, "most": 0 },
+   "turnout": 78
+  },
+  "NP": {
+   "head": "parliament",
+   "house": { "kind": "mixed", "method": "sainteLague", "threshold": 300, "proportional": 400, "corrects": false },
+   "turnout": 62
+  },
+  "NZ": {
+   "head": "parliament",
+   "house": { "kind": "mixed", "method": "sainteLague", "threshold": 500, "proportional": 400, "corrects": true },
+   "turnout": 79
+  },
+  "PA": {
+   "head": "plurality",
+   "house": { "kind": "majority"},
+   "turnout": 77
+  },
+  "PE": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 70,
+   "duty": true
+  },
+  "PH": {
+   "head": "plurality",
+   "house": { "kind": "mixed", "method": "hare", "threshold": 200, "proportional": 200, "corrects": false },
+   "turnout": 80
+  },
+  "PK": {
+   "head": "parliament",
+   "house": { "kind": "mixed", "method": "hare", "threshold": 0, "proportional": 200, "corrects": false },
+   "turnout": 48
+  },
+  "PL": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 70
+  },
+  "PT": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 2, "most": 0 },
+   "turnout": 57
+  },
+  "PY": {
+   "head": "plurality",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 63,
+   "duty": true
+  },
+  "RO": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 50
+  },
+  "RS": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "nation", "threshold": 300, "least": 1, "most": 0 },
+   "turnout": 58
+  },
+  "RU": {
+   "head": "twoRounds",
+   "house": { "kind": "mixed", "method": "sainteLague", "threshold": 500, "proportional": 500, "corrects": false },
+   "turnout": 60
+  },
+  "SE": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "sainteLague", "districts": "nation", "threshold": 400, "least": 1, "most": 0 },
+   "turnout": 85
+  },
+  "SK": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "hare", "districts": "nation", "threshold": 500, "least": 1, "most": 0 },
+   "turnout": 65
+  },
+  "SN": {
+   "head": "twoRounds",
+   "house": { "kind": "mixed", "method": "hare", "threshold": 0, "proportional": 400, "corrects": false },
+   "turnout": 60
+  },
+  "SV": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 50
+  },
+  "TH": {
+   "head": "parliament",
+   "house": { "kind": "mixed", "method": "hare", "threshold": 0, "proportional": 200, "corrects": false },
+   "turnout": 75
+  },
+  "TN": {
+   "head": "twoRounds",
+   "house": { "kind": "majority"},
+   "turnout": 40
+  },
+  "TR": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "region", "threshold": 700, "least": 1, "most": 0 },
+   "turnout": 87,
+   "duty": true
+  },
+  "TW": {
+   "head": "plurality",
+   "house": { "kind": "mixed", "method": "hare", "threshold": 500, "proportional": 300, "corrects": false },
+   "turnout": 72
+  },
+  "TZ": {
+   "head": "plurality",
+   "house": { "kind": "majority"},
+   "turnout": 60
+  },
+  "UA": {
+   "head": "twoRounds",
+   "house": { "kind": "mixed", "method": "sainteLague", "threshold": 500, "proportional": 500, "corrects": false },
+   "turnout": 58
+  },
+  "UG": {
+   "head": "twoRounds",
+   "house": { "kind": "majority"},
+   "turnout": 60
+  },
+  "US": {
+   "head": "college",
+   "house": { "kind": "majority"},
+   "turnout": 64
+  },
+  "UY": {
+   "head": "twoRounds",
+   "house": { "kind": "proportional", "method": "dhondt", "districts": "nation", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 90,
+   "duty": true
+  },
+  "VE": {
+   "head": "plurality",
+   "house": { "kind": "majority"},
+   "turnout": 55
+  },
+  "ZA": {
+   "head": "parliament",
+   "house": { "kind": "proportional", "method": "droop", "districts": "nation", "threshold": 0, "least": 1, "most": 0 },
+   "turnout": 62}
+ }
+}

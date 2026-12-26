@@ -3460,6 +3460,8 @@ dependencies = [
 name = "sp-politics"
 version = "0.4.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "sp-core",
  "sp-geo",
  "sp-people",
