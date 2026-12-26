@@ -540,6 +540,16 @@ impl Affairs {
         }
     }
 
+    /// Who belongs to an organization when a world begins, when it is not as today. Nobody is an organization that does not exist yet.
+    pub fn set_members(&mut self, bloc: u8, mut members: Vec<CountryId>) {
+        members.sort_unstable();
+        members.dedup();
+        if let Some(line) = self.blocs.iter_mut().find(|one| one.number == bloc) {
+            line.chair = members.first().copied().unwrap_or(line.chair);
+            (line.members, line.doubts) = (members, Vec::new());
+        }
+    }
+
     pub fn move_member(&mut self, scene: &mut Scene<'_>, bloc: u8, id: CountryId, joins: bool) -> Option<EventId> {
         let line = self.blocs.iter_mut().find(|one| one.number == bloc)?;
         match (line.members.binary_search(&id), joins) {

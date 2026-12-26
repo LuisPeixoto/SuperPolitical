@@ -4,6 +4,7 @@
 pub mod fact;
 pub mod geography;
 pub mod package;
+pub mod past;
 pub mod shapes;
 
 pub use fact::{Confidence, Fact, Facts, Field, Measure, Method, MethodId};

@@ -34,6 +34,7 @@ use crate::indicators;
 use crate::legacy;
 use crate::sandbox;
 use crate::sandbox::Tool;
+use crate::scenario::Quest;
 use crate::seats::Seats;
 use crate::statistics::{Line, Series, Statistics};
 
@@ -70,6 +71,8 @@ pub struct State {
     pub orders: Vec<Order>,
     /// Who else plays in this world.
     pub seats: Seats,
+    /// What the scenario of this world asks to reach.
+    pub quest: Option<Quest>,
 }
 
 codec!(State {
@@ -92,7 +95,8 @@ codec!(State {
     counsel,
     free,
     orders,
-    seats
+    seats,
+    quest
 });
 
 /// Something the player did, as they asked for it.
@@ -983,6 +987,7 @@ impl World {
             counsel: Vec::new(),
             free: None,
             seats: Seats::default(),
+            quest: None,
             population,
             people,
             offices,
@@ -1081,6 +1086,9 @@ impl World {
         let end = Instant::now();
         self.govern(first, of_month == 4);
         self.live_seats(first);
+        if of_month == 2 {
+            self.follow_quest();
+        }
         self.sit(back);
         let governed = Instant::now();
 
@@ -1496,6 +1504,10 @@ impl World {
         &self.state
     }
 
+    pub(crate) fn shared_geography(&self) -> Arc<Geography> {
+        self.geography.clone()
+    }
+
     pub(crate) fn state_mut(&mut self) -> &mut State {
         &mut self.state
     }
@@ -1623,6 +1635,10 @@ impl World {
         }
         if !copy.state.culture.fits(geography.countries.len(), copy.next_event) {
             return Err(WorldError::Inconsistent("its culture"));
+        }
+        let aims = copy.state.quest.iter().flat_map(|quest| &quest.aims);
+        if !aims.clone().all(|aim| aim.country.is_none_or(|country| country.index() < countries)) || aims.count() > 8 {
+            return Err(WorldError::Inconsistent("its goals"));
         }
         if let Some(fault) = misfit(&geography, &copy.state, copy.today, copy.next_event) {
             return Err(WorldError::Inconsistent(fault));

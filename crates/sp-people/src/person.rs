@@ -34,13 +34,29 @@ pub struct People {
     former: Vec<Player>,
     /// Who other people play in the same world, while it is not their turn.
     guests: Vec<Player>,
+    /// Who a scenario named.
+    cast: Vec<Player>,
     /// The parents of who was born from two people of the record, in the order of the children.
     parents: Vec<(PersonId, [PersonId; 2])>,
     /// Family names that are in no list, because they come from a player.
     surnames: Vec<(PersonId, String)>,
 }
 
-codec!(People { countries, sexes, given, family, births, deaths, origins, player, former, guests, parents, surnames });
+codec!(People {
+    countries,
+    sexes,
+    given,
+    family,
+    births,
+    deaths,
+    origins,
+    player,
+    former,
+    guests,
+    cast,
+    parents,
+    surnames
+});
 
 /// Traits come from the parents, theirs from their own, and so on. Farther than this nobody sees a likeness.
 const GENERATIONS: u8 = 4;
@@ -139,6 +155,21 @@ impl People {
 
     /// Brings the player to the world.
     pub fn play(&mut self, geography: &Geography, new: NewPlayer, origin: EventId) -> PersonId {
+        let player = self.design(geography, new, origin);
+        let person = player.person;
+        self.player = Some(player);
+        person
+    }
+
+    /// Somebody of a scenario, with the name it gives. Nobody plays them.
+    pub fn cast(&mut self, geography: &Geography, new: NewPlayer, origin: EventId) -> PersonId {
+        let player = self.design(geography, new, origin);
+        let person = player.person;
+        self.cast.push(player);
+        person
+    }
+
+    fn design(&mut self, geography: &Geography, new: NewPlayer, origin: EventId) -> Player {
         let country = geography.country_of(new.home);
         self.countries.push(country);
         self.sexes.push(new.sex);
@@ -149,8 +180,7 @@ impl People {
         self.origins.push(origin);
         let person = PersonId::from_index(self.births.len() - 1);
         let (given, family) = (new.given.trim().to_string(), new.family.trim().to_string());
-        self.player = Some(Player { person, given, family, home: new.home, traits: new.traits, mortal: new.mortal });
-        person
+        Player { person, given, family, home: new.home, traits: new.traits, mortal: new.mortal }
     }
 
     /// A child of two people of the record, with the family name of the first one.
@@ -205,7 +235,12 @@ impl People {
 
     /// Somebody the player is, or was.
     fn designed(&self, person: PersonId) -> Option<&Player> {
-        self.player.iter().chain(&self.guests).chain(&self.former).find(|player| player.person == person)
+        self.player
+            .iter()
+            .chain(&self.guests)
+            .chain(&self.former)
+            .chain(&self.cast)
+            .find(|player| player.person == person)
     }
 
     pub fn player(&self) -> Option<&Player> {
@@ -371,7 +406,7 @@ impl People {
             self.deaths.len(),
             self.origins.len(),
         ];
-        let player = self.player.iter().chain(&self.guests).chain(&self.former).all(|player| {
+        let player = self.player.iter().chain(&self.guests).chain(&self.former).chain(&self.cast).all(|player| {
             player.person.index() < count
                 && player.home.index() < geography.municipalities.names.len()
                 && player.traits.is_valid()

@@ -3458,6 +3458,8 @@ dependencies = [
 name = "sp-geo"
 version = "0.4.0"
 dependencies = [
+ "serde",
+ "serde_json",
  "sp-core",
  "zstd",
 ]

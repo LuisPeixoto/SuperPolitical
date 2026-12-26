@@ -107,6 +107,7 @@ pub fn culture_rules() -> &'static CultureRules {
         assert!(rules.countries.is_sorted_by(|a, b| a.code < b.code), "{wrong}");
         let whole = |faiths: &[i64; FAITHS]| faiths.iter().sum::<i64>() == 1000;
         assert!(rules.countries.iter().filter_map(|one| one.faiths.as_ref()).all(whole), "{wrong}");
+        assert!(rules.by_continent.0.keys().eq(["AF", "AN", "AS", "EU", "NA", "OC", "SA"]), "{wrong}");
         assert!(rules.by_continent.0.values().all(whole), "{wrong}");
         rules
     })
