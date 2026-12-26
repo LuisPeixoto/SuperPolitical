@@ -1,5 +1,5 @@
 {
- "$comment": "The laws the game knows. Each one has a number that is never used again for another law, because saved games keep it. A parameter goes from `least` to `most` and starts at `start`, where the country is on the first day. `effects` and `moods` say what changes when it goes through its whole range, and a part of the range changes a part of it. `position` says what who wants more of it believes: economy (state -100, market 100), customs (liberal, traditional), nature (use, protect), world (alone, together). `delay` is in months.",
+ "$comment": "The laws the game knows. Each one has a number that is never used again for another law, because saved games keep it. A parameter goes from `least` to `most` and starts at `start`, where the country is on the first day. `effects` and `moods` say what changes when it goes through its whole range, and a part of the range changes a part of it. `position` says what who wants more of it believes: economy (state -100, market 100), customs (liberal, traditional), nature (use, protect), world (alone, together). `delay` is in months. `against` marks a parameter whose growth is less of the law, and not more.",
  "areas": [
   {
    "id": "economy",
@@ -599,7 +599,8 @@
       "idle": 8
      },
      "pt": "Quanto o gasto pode crescer por ano",
-     "en": "How much spending may grow in a year"
+     "en": "How much spending may grow in a year",
+     "against": true
     }
    ],
    "pt": "Limite de gastos",
@@ -1348,7 +1349,8 @@
       "idle": 4
      },
      "pt": "Horas de trabalho por semana",
-     "en": "Hours of work in a week"
+     "en": "Hours of work in a week",
+     "against": true
     }
    ],
    "pt": "Jornada de trabalho",
@@ -1466,7 +1468,8 @@
       "idle": -4
      },
      "pt": "Idade para se aposentar",
-     "en": "Age to retire"
+     "en": "Age to retire",
+     "against": true
     },
     {
      "id": "value",
@@ -1748,7 +1751,8 @@
       "idle": -14
      },
      "pt": "Conta de luz das famílias pobres, contra a de hoje",
-     "en": "Bill of poor families, against today"
+     "en": "Bill of poor families, against today",
+     "against": true
     }
    ],
    "pt": "Setor elétrico",
@@ -2051,7 +2055,8 @@
       "idle": -4
      },
      "pt": "Meses até uma decisão",
-     "en": "Months until a decision"
+     "en": "Months until a decision",
+     "against": true
     }
    ],
    "pt": "Rapidez dos processos",
@@ -2097,7 +2102,8 @@
       "idle": -8
      },
      "pt": "Teto dos salários altos, contra o de hoje",
-     "en": "Limit of the highest pay, against today"
+     "en": "Limit of the highest pay, against today",
+     "against": true
     }
    ],
    "pt": "Teto dos supersalários",
@@ -2189,7 +2195,8 @@
       "idle": -12
      },
      "pt": "Quanto o aluguel pode subir por ano",
-     "en": "How much rent may rise in a year"
+     "en": "How much rent may rise in a year",
+     "against": true
     }
    ],
    "pt": "Regras do aluguel",
