@@ -8,7 +8,7 @@ use sp_people::{Moves, Population};
 
 use crate::ground::Ground;
 use crate::services::{self, list};
-use crate::society::{Climate, Conditions, Town};
+use crate::society::{Climate, Conditions, Door, Town};
 
 list!(Reason { Work, Pay, Safety, Services, Calm });
 
@@ -40,6 +40,7 @@ pub struct Scene<'a> {
     pub near: &'a [u32],
     /// How well each town does, in thousandths.
     pub vigor: &'a [u16],
+    pub doors: &'a [Door],
     pub seed: Seed,
     pub day: Date,
 }
@@ -61,7 +62,7 @@ pub fn plan(
     passages: &mut [Passage],
     corridors: &mut [u32],
 ) -> Moves {
-    let Scene { geography, ground, population, conditions, near, vigor, seed, day } = *scene;
+    let Scene { geography, ground, population, conditions, near, vigor, doors, seed, day } = *scene;
     let count = geography.countries.len();
     let plans: Vec<Plan> = (0..count)
         .into_par_iter()
@@ -89,7 +90,8 @@ pub fn plan(
                 let own = scale(product[town], 1, first[town]);
                 let pay = scale(own, i64::from(vigor[town]), ground.each[country].max(1));
                 let (parts, appeal) = appeal(&towns[town], average, pay, towns[town].idle_share(here.idle), here.idle);
-                let rate = RESTLESS / 12 * (2_000 - appeal).clamp(400, 2_200) / 1000;
+                // A war empties places much faster than a better job somewhere else.
+                let rate = RESTLESS / 12 * (2_000 - appeal).clamp(400, 2_200) / 1000 * i64::from(doors[country].flight) / 1000;
                 let mut random = Random::new(seed, stream::MIGRATION, town as u32, day);
                 let exact = i128::from(people) * i128::from(rate);
                 let leaving = (exact / i128::from(ONE)) as u32
@@ -115,7 +117,9 @@ pub fn plan(
     let emigrants: Vec<u64> = (0..count)
         .map(|country| {
             let push = (2 * ONE - score[country]).clamp(ONE / 4, 5 * ONE);
-            let wanted = scale(scale(conditions[country].people, ground.leaving[country], ONE), push, ONE) / 12;
+            let wanted = scale(scale(conditions[country].people, ground.leaving[country], ONE), push, ONE) / 12
+                * i64::from(doors[country].flight)
+                / 1000;
             let moving: u64 = plans[country].leaving.iter().map(|&l| u64::from(l)).sum();
             (wanted.max(0) as u64).min(moving * 6 / 10)
         })
@@ -123,7 +127,7 @@ pub fn plan(
     let draw: Vec<u64> = (0..count)
         .map(|country| {
             let base = scale(conditions[country].people, ground.coming[country], ONE).max(0);
-            scale(base, score[country].clamp(ONE / 5, 4 * ONE), ONE) as u64
+            scale(base, score[country].clamp(ONE / 5, 4 * ONE), ONE) as u64 * u64::from(doors[country].open) / 1000
         })
         .collect();
     let lines: Vec<Vec<u64>> = emigrants

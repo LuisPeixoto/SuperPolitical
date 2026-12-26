@@ -19,9 +19,11 @@ pub struct Trade {
     pub changes: [i64; Product::COUNT],
     /// Months left of a world without enough food and of one without enough fuel.
     pub scarce: [u8; 2],
+    /// How freely each country sells to each other, a line for each buyer. A hundred is as on the first day; treaties are above and sanctions below.
+    pub terms: Vec<u8>,
 }
 
-codec!(Trade { strength, prices, changes, scarce });
+codec!(Trade { strength, prices, changes, scarce, terms });
 
 /// The strength of who sells fits in 40 bits, so that what is multiplied by it fits in 64.
 const STRONGEST: i64 = 1 << 40;
@@ -37,6 +39,7 @@ impl Trade {
             prices: [ONE; Product::COUNT],
             changes: [0; Product::COUNT],
             scarce: [0; 2],
+            terms: vec![100; first.len() * first.len()],
         };
         let all_bought: [i64; Product::COUNT] = std::array::from_fn(|p| bought.iter().map(|b| b[p]).sum());
         let all_sold: [i64; Product::COUNT] = std::array::from_fn(|p| first.iter().map(|f| f.exports[p]).sum());
@@ -65,6 +68,7 @@ impl Trade {
         nations: Option<&[Nation]>,
     ) -> Vec<u64> {
         let near = links.sellers_to(buyer);
+        let terms = &self.terms[buyer * near.len()..][..near.len()];
         let weights: Vec<u64> = near
             .iter()
             .enumerate()
@@ -75,7 +79,8 @@ impl Trade {
                 let strength = self.strength[seller][product].max(0) as u64;
                 // Strength is kept below 40 bits and closeness below 12.
                 let cheap = nations.map_or(1000, |nations| nations[seller].appeal() as u64);
-                (strength >> 4).max(u64::from(strength > 0)) * u64::from(near) / 16 * cheap / 1000
+                let free = u64::from(terms[seller]);
+                (strength >> 4).max(u64::from(strength > 0)) * u64::from(near) / 16 * cheap / 1000 * free / 100
             })
             .collect();
         apportion(amount.max(0) as u64, &weights)

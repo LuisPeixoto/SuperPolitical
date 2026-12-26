@@ -1,0 +1,921 @@
+{
+ "$comment": "What countries want, what they sign, what they argue about and how a conflict goes. In `position` of a motion: market, tradition, nature and world, as in the laws. Values of a clause are points for who gives it and for who receives it. An order has the losses it causes and suffers against the usual ones, and what people think of it.",
+ "goals": [
+  {
+   "id": "energy",
+   "pt": "Garantir energia",
+   "en": "Secure energy"
+  },
+  {
+   "id": "sell",
+   "pt": "Vender mais ao mundo",
+   "en": "Sell more to the world"
+  },
+  {
+   "id": "influence",
+   "pt": "Ganhar influência",
+   "en": "Gain influence"
+  },
+  {
+   "id": "border",
+   "pt": "Proteger as fronteiras",
+   "en": "Protect the borders"
+  },
+  {
+   "id": "money",
+   "pt": "Atrair investimento",
+   "en": "Attract investment"
+  },
+  {
+   "id": "peace",
+   "pt": "Manter a paz na região",
+   "en": "Keep the region at peace"
+  },
+  {
+   "id": "minerals",
+   "pt": "Garantir minerais",
+   "en": "Secure minerals"
+  },
+  {
+   "id": "food",
+   "pt": "Garantir comida",
+   "en": "Secure food"
+  }
+ ],
+ "treaties": [
+  {
+   "number": 1,
+   "id": "trade",
+   "pt": "Comércio",
+   "en": "Trade"
+  },
+  {
+   "number": 2,
+   "id": "defence",
+   "pt": "Defesa",
+   "en": "Defence"
+  },
+  {
+   "number": 3,
+   "id": "energy",
+   "pt": "Energia",
+   "en": "Energy"
+  },
+  {
+   "number": 4,
+   "id": "technology",
+   "pt": "Tecnologia",
+   "en": "Technology"
+  },
+  {
+   "number": 5,
+   "id": "infrastructure",
+   "pt": "Infraestrutura",
+   "en": "Infrastructure"
+  }
+ ],
+ "clauses": [
+  {
+   "number": 1,
+   "id": "tariffZero",
+   "kinds": [
+    "trade"
+   ],
+   "pt": "Tarifa zero para produtos do outro",
+   "en": "No tariff on goods of the other",
+   "notePt": "Mais compras, menos emprego em parte da indústria.",
+   "noteEn": "More purchases, fewer jobs in part of the industry.",
+   "gives": -8,
+   "gets": 14,
+   "sector": "industry"
+  },
+  {
+   "number": 2,
+   "id": "quota",
+   "kinds": [
+    "trade"
+   ],
+   "pt": "Compra garantida por cinco anos",
+   "en": "Guaranteed purchases for five years",
+   "notePt": "Quem vende planeja com segurança.",
+   "noteEn": "Who sells can plan.",
+   "gives": -6,
+   "gets": 11,
+   "sector": "farm"
+  },
+  {
+   "number": 3,
+   "id": "standards",
+   "kinds": [
+    "trade",
+    "technology"
+   ],
+   "pt": "Aceitar as normas técnicas do outro",
+   "en": "Accept the technical standards of the other",
+   "notePt": "Menos papel na fronteira.",
+   "noteEn": "Less paper at the border.",
+   "gives": -3,
+   "gets": 7,
+   "sector": "industry"
+  },
+  {
+   "number": 4,
+   "id": "defend",
+   "kinds": [
+    "defence"
+   ],
+   "pt": "Defender o outro se for atacado",
+   "en": "Defend the other if attacked",
+   "notePt": "Um ataque a um vira problema dos dois.",
+   "noteEn": "An attack on one is a problem of both.",
+   "gives": -14,
+   "gets": 18,
+   "sector": "defence"
+  },
+  {
+   "number": 5,
+   "id": "bases",
+   "kinds": [
+    "defence"
+   ],
+   "pt": "Permitir uma base no território",
+   "en": "Allow a base in the territory",
+   "notePt": "Tropas de fora perto de casa.",
+   "noteEn": "Foreign troops close to home.",
+   "gives": -15,
+   "gets": 16,
+   "sector": "defence"
+  },
+  {
+   "number": 6,
+   "id": "arms",
+   "kinds": [
+    "defence"
+   ],
+   "pt": "Vender equipamento com desconto",
+   "en": "Sell equipment at a discount",
+   "notePt": "Forças mais modernas para quem compra.",
+   "noteEn": "More modern forces for who buys.",
+   "gives": -5,
+   "gets": 10,
+   "sector": "defence"
+  },
+  {
+   "number": 7,
+   "id": "intel",
+   "kinds": [
+    "defence",
+    "technology"
+   ],
+   "pt": "Trocar informações de segurança",
+   "en": "Share security information",
+   "notePt": "Ajuda contra crime e ataques.",
+   "noteEn": "Helps against crime and attacks.",
+   "gives": -4,
+   "gets": 8,
+   "sector": "defence"
+  },
+  {
+   "number": 8,
+   "id": "fuel",
+   "kinds": [
+    "energy"
+   ],
+   "pt": "Fornecer combustível por dez anos",
+   "en": "Supply fuel for ten years",
+   "notePt": "Preço combinado, mesmo em crise.",
+   "noteEn": "An agreed price, even in a crisis.",
+   "gives": -10,
+   "gets": 17,
+   "sector": "energy"
+  },
+  {
+   "number": 9,
+   "id": "grid",
+   "kinds": [
+    "energy",
+    "infrastructure"
+   ],
+   "pt": "Ligar as redes elétricas",
+   "en": "Connect the power grids",
+   "notePt": "Um cobre a falta do outro.",
+   "noteEn": "Each covers what the other lacks.",
+   "gives": -5,
+   "gets": 10,
+   "sector": "energy"
+  },
+  {
+   "number": 10,
+   "id": "minerals",
+   "kinds": [
+    "energy",
+    "infrastructure",
+    "technology"
+   ],
+   "pt": "Fornecer minerais por dez anos",
+   "en": "Supply minerals for ten years",
+   "notePt": "Lítio, cobre e terras raras com prioridade.",
+   "noteEn": "Lithium, copper and rare earths with priority.",
+   "gives": -12,
+   "gets": 18,
+   "sector": "environment"
+  },
+  {
+   "number": 11,
+   "id": "labs",
+   "kinds": [
+    "technology"
+   ],
+   "pt": "Laboratórios em conjunto",
+   "en": "Joint laboratories",
+   "notePt": "Pesquisa dividida entre os dois.",
+   "noteEn": "Research shared by both.",
+   "gives": -6,
+   "gets": 12,
+   "sector": "industry"
+  },
+  {
+   "number": 12,
+   "id": "transfer",
+   "kinds": [
+    "technology",
+    "defence"
+   ],
+   "pt": "Ensinar como se fabrica",
+   "en": "Teach how it is made",
+   "notePt": "Quem recebe passa a produzir.",
+   "noteEn": "Who receives begins to produce.",
+   "gives": -13,
+   "gets": 19,
+   "sector": "industry"
+  },
+  {
+   "number": 13,
+   "id": "railway",
+   "kinds": [
+    "infrastructure"
+   ],
+   "pt": "Construir uma ferrovia no outro país",
+   "en": "Build a railway in the other country",
+   "notePt": "Obra longa, com empresas de quem paga.",
+   "noteEn": "A long work, with companies of who pays.",
+   "gives": -14,
+   "gets": 21,
+   "sector": "works"
+  },
+  {
+   "number": 14,
+   "id": "port",
+   "kinds": [
+    "infrastructure"
+   ],
+   "pt": "Modernizar um porto do outro",
+   "en": "Modernize a port of the other",
+   "notePt": "O comércio sai mais rápido.",
+   "noteEn": "Trade leaves faster.",
+   "gives": -9,
+   "gets": 15,
+   "sector": "works"
+  },
+  {
+   "number": 15,
+   "id": "factory",
+   "kinds": [
+    "technology",
+    "infrastructure",
+    "trade"
+   ],
+   "pt": "Abrir uma fábrica no outro país",
+   "en": "Open a factory in the other country",
+   "notePt": "Empregos diretos e aprendizado.",
+   "noteEn": "Direct jobs and learning.",
+   "gives": -7,
+   "gets": 13,
+   "sector": "industry"
+  },
+  {
+   "number": 16,
+   "id": "support",
+   "kinds": [
+    "trade",
+    "defence",
+    "energy",
+    "technology",
+    "infrastructure"
+   ],
+   "pt": "Apoiar o outro nas organizações",
+   "en": "Support the other in organizations",
+   "notePt": "Votos em troca do acordo.",
+   "noteEn": "Votes in exchange for the deal.",
+   "gives": -5,
+   "gets": 8,
+   "sector": "foreign"
+  },
+  {
+   "number": 17,
+   "id": "visas",
+   "kinds": [
+    "trade",
+    "technology"
+   ],
+   "pt": "Vistos mais fáceis",
+   "en": "Easier visas",
+   "notePt": "Estudantes e profissionais circulam.",
+   "noteEn": "Students and professionals travel.",
+   "gives": -3,
+   "gets": 6,
+   "sector": "people"
+  },
+  {
+   "number": 18,
+   "id": "credit",
+   "kinds": [
+    "infrastructure",
+    "trade",
+    "energy"
+   ],
+   "pt": "Crédito com juro baixo",
+   "en": "Credit at low interest",
+   "notePt": "Quem empresta corre o risco.",
+   "noteEn": "Who lends takes the risk.",
+   "gives": -9,
+   "gets": 14,
+   "sector": "debt"
+  }
+ ],
+ "motions": [
+  {
+   "number": 1,
+   "id": "statement",
+   "pt": "Declaração pela paz",
+   "en": "A statement for peace",
+   "notePt": "Pede que as partes de um conflito parem.",
+   "noteEn": "Asks the sides of a conflict to stop.",
+   "position": [0, 0, 20, 35],
+   "force": false
+  },
+  {
+   "number": 2,
+   "id": "mission",
+   "pt": "Missão de paz",
+   "en": "Peace mission",
+   "notePt": "Envia tropas de vários países para separar quem luta.",
+   "noteEn": "Sends troops of several countries to keep fighters apart.",
+   "position": [-5, 0, 0, 45],
+   "force": true
+  },
+  {
+   "number": 3,
+   "id": "sanctions",
+   "pt": "Sanções contra quem ataca",
+   "en": "Sanctions on who attacks",
+   "notePt": "Os membros compram menos de quem começou um conflito.",
+   "noteEn": "Members buy less from who began a conflict.",
+   "position": [-10, 5, 0, 30],
+   "force": true
+  },
+  {
+   "number": 4,
+   "id": "aid",
+   "pt": "Fundo de emergência",
+   "en": "Emergency fund",
+   "notePt": "Dinheiro para quem sofre uma guerra, uma seca ou uma epidemia.",
+   "noteEn": "Money for who suffers a war, a drought or an epidemic.",
+   "position": [-25, -5, 10, 40],
+   "force": false
+  },
+  {
+   "number": 5,
+   "id": "climate",
+   "pt": "Fundo mundial de florestas",
+   "en": "World fund for forests",
+   "notePt": "Paga quem mantém a floresta e cobra de quem polui.",
+   "noteEn": "Pays who keeps forests and charges who pollutes.",
+   "position": [-25, -15, 60, 30],
+   "force": false
+  },
+  {
+   "number": 6,
+   "id": "defence",
+   "pt": "Mais gasto em defesa",
+   "en": "More spending on defence",
+   "notePt": "Cada membro promete gastar mais com as forças.",
+   "noteEn": "Each member promises to spend more on its forces.",
+   "position": [5, 25, -10, 20],
+   "force": false
+  },
+  {
+   "number": 7,
+   "id": "exercise",
+   "pt": "Exercício militar conjunto",
+   "en": "Joint military exercise",
+   "notePt": "As forças treinam juntas e ficam mais prontas.",
+   "noteEn": "Forces train together and become more ready.",
+   "position": [0, 20, 0, 25],
+   "force": false
+  },
+  {
+   "number": 8,
+   "id": "tariff",
+   "pt": "Tarifa comum menor",
+   "en": "Lower common tariff",
+   "notePt": "Os membros cobram menos imposto uns dos outros.",
+   "noteEn": "Members charge each other less.",
+   "position": [40, 0, 0, 30],
+   "force": false
+  },
+  {
+   "number": 9,
+   "id": "rules",
+   "pt": "Regra comum para o orçamento",
+   "en": "Common rule for budgets",
+   "notePt": "Limita a dívida dos membros.",
+   "noteEn": "Limits the debt of members.",
+   "position": [35, 0, 0, 15],
+   "force": false
+  },
+  {
+   "number": 10,
+   "id": "trade",
+   "pt": "Acordo de comércio com outro bloco",
+   "en": "Trade deal with another bloc",
+   "notePt": "Abre mercados fora do grupo.",
+   "noteEn": "Opens markets outside the group.",
+   "position": [35, -5, -10, 35],
+   "force": false
+  },
+  {
+   "number": 11,
+   "id": "bank",
+   "pt": "Crédito na moeda dos membros",
+   "en": "Credit in the money of the members",
+   "notePt": "Um banco do grupo empresta para obras.",
+   "noteEn": "A bank of the group lends for works.",
+   "position": [-10, 5, -5, 15],
+   "force": false
+  },
+  {
+   "number": 12,
+   "id": "case",
+   "pt": "Julgamento de uma disputa comercial",
+   "en": "Ruling on a trade dispute",
+   "notePt": "Decide quem quebrou as regras do comércio.",
+   "noteEn": "Decides who broke the rules of trade.",
+   "position": [15, 0, 0, 25],
+   "force": false
+  },
+  {
+   "number": 13,
+   "id": "loan",
+   "pt": "Empréstimo a um país em crise",
+   "en": "Loan to a country in crisis",
+   "notePt": "Dinheiro com condições para quem não consegue pagar.",
+   "noteEn": "Money with conditions for who cannot pay.",
+   "position": [15, 0, 0, 25],
+   "force": false
+  },
+  {
+   "number": 14,
+   "id": "project",
+   "pt": "Obras em países pobres",
+   "en": "Works in poor countries",
+   "notePt": "Estradas, água e escolas com juro baixo.",
+   "noteEn": "Roads, water and schools at low interest.",
+   "position": [-15, -5, 5, 30],
+   "force": false
+  }
+ ],
+ "disputes": [
+  {
+   "number": 1,
+   "id": "border",
+   "pt": "Fronteira",
+   "en": "Border",
+   "notePt": "Uma linha que os dois países desenham de outro jeito.",
+   "noteEn": "A line that the two countries draw differently.",
+   "icon": "border"
+  },
+  {
+   "number": 2,
+   "id": "resources",
+   "pt": "Recursos naturais",
+   "en": "Natural resources",
+   "notePt": "Uma riqueza que fica perto dos dois.",
+   "noteEn": "Wealth that is close to both.",
+   "icon": "environment"
+  },
+  {
+   "number": 3,
+   "id": "water",
+   "pt": "Água de rios",
+   "en": "River water",
+   "notePt": "Quem está rio acima e quem está rio abaixo.",
+   "noteEn": "Who is upstream and who is downstream.",
+   "icon": "environment"
+  },
+  {
+   "number": 4,
+   "id": "trade",
+   "pt": "Comércio",
+   "en": "Trade",
+   "notePt": "Tarifas, preços e empregos perdidos.",
+   "noteEn": "Tariffs, prices and lost jobs.",
+   "icon": "trade"
+  },
+  {
+   "number": 5,
+   "id": "people",
+   "pt": "Pessoas que cruzam a fronteira",
+   "en": "People who cross the border",
+   "notePt": "Refugiados e trabalho dos dois lados.",
+   "noteEn": "Refugees and work on both sides.",
+   "icon": "population"
+  },
+  {
+   "number": 6,
+   "id": "influence",
+   "pt": "Influência na região",
+   "en": "Influence in the region",
+   "notePt": "Os dois querem ser ouvidos primeiro pelos vizinhos.",
+   "noteEn": "Both want to be heard first by the neighbours.",
+   "icon": "diplomacy"
+  },
+  {
+   "number": 7,
+   "id": "regime",
+   "pt": "Tipo de governo",
+   "en": "Kind of government",
+   "notePt": "Um não aceita como o outro chegou ao poder.",
+   "noteEn": "One does not accept how the other came to power.",
+   "icon": "government"
+  }
+ ],
+ "conflicts": [
+  {
+   "number": 1,
+   "id": "war",
+   "pt": "Guerra convencional",
+   "en": "Conventional war",
+   "countries": 2,
+   "icon": "defense"
+  },
+  {
+   "number": 2,
+   "id": "civilWar",
+   "pt": "Guerra civil",
+   "en": "Civil war",
+   "countries": 1,
+   "icon": "alert"
+  },
+  {
+   "number": 3,
+   "id": "separatism",
+   "pt": "Separatismo",
+   "en": "Separatism",
+   "countries": 1,
+   "icon": "politics"
+  },
+  {
+   "number": 4,
+   "id": "borderClash",
+   "pt": "Disputa de fronteira",
+   "en": "Border dispute",
+   "countries": 2,
+   "icon": "infrastructure"
+  },
+  {
+   "number": 5,
+   "id": "coup",
+   "pt": "Golpe de Estado",
+   "en": "Coup",
+   "countries": 1,
+   "icon": "government"
+  },
+  {
+   "number": 6,
+   "id": "insurgency",
+   "pt": "Insurgência",
+   "en": "Insurgency",
+   "countries": 1,
+   "icon": "alert"
+  },
+  {
+   "number": 7,
+   "id": "terrorism",
+   "pt": "Terrorismo",
+   "en": "Terrorism",
+   "countries": 1,
+   "icon": "alert"
+  },
+  {
+   "number": 8,
+   "id": "blockade",
+   "pt": "Bloqueio econômico",
+   "en": "Economic blockade",
+   "countries": 2,
+   "icon": "trade"
+  },
+  {
+   "number": 9,
+   "id": "resourceWar",
+   "pt": "Conflito por recursos",
+   "en": "Conflict over resources",
+   "countries": 2,
+   "icon": "energy"
+  },
+  {
+   "number": 10,
+   "id": "tradeWar",
+   "pt": "Guerra comercial",
+   "en": "Trade war",
+   "countries": 2,
+   "icon": "trade"
+  },
+  {
+   "number": 11,
+   "id": "proxy",
+   "pt": "Conflito por procuração",
+   "en": "Proxy conflict",
+   "countries": 1,
+   "icon": "diplomacy"
+  },
+  {
+   "number": 12,
+   "id": "peacekeeping",
+   "pt": "Missão de paz",
+   "en": "Peacekeeping",
+   "countries": 0,
+   "icon": "defense"
+  }
+ ],
+ "orders": [
+  {
+   "id": "hold",
+   "pt": "Segurar a posição",
+   "en": "Hold the position",
+   "notePt": "Proteger as pessoas e esperar aliados.",
+   "noteEn": "Protect people and wait for allies.",
+   "hits": 45,
+   "loses": 60,
+   "support": -2
+  },
+  {
+   "id": "advance",
+   "pt": "Avançar",
+   "en": "Advance",
+   "notePt": "Tentar retomar uma região.",
+   "noteEn": "Try to take back a region.",
+   "hits": 150,
+   "loses": 120,
+   "support": 3
+  },
+  {
+   "id": "supply",
+   "pt": "Cortar o suprimento",
+   "en": "Cut supplies",
+   "notePt": "Atacar estradas, portos e combustível do outro lado.",
+   "noteEn": "Hit roads, ports and fuel of the other side.",
+   "hits": 80,
+   "loses": 90,
+   "support": 0
+  },
+  {
+   "id": "retreat",
+   "pt": "Recuar",
+   "en": "Retreat",
+   "notePt": "Salvar as tropas e perder terreno.",
+   "noteEn": "Save the troops and lose ground.",
+   "hits": 20,
+   "loses": 30,
+   "support": -8
+  }
+ ],
+ "programs": [
+  {
+   "number": 1,
+   "id": "submarine",
+   "pt": "Submarino",
+   "en": "Submarine",
+   "force": 1,
+   "months": 108,
+   "cost": 14
+  },
+  {
+   "number": 2,
+   "id": "fighter",
+   "pt": "Caça nacional",
+   "en": "National fighter",
+   "force": 2,
+   "months": 84,
+   "cost": 16
+  },
+  {
+   "number": 3,
+   "id": "satellite",
+   "pt": "Satélite de vigilância",
+   "en": "Surveillance satellite",
+   "force": 2,
+   "months": 60,
+   "cost": 9
+  },
+  {
+   "number": 4,
+   "id": "radar",
+   "pt": "Radar de fronteira",
+   "en": "Border radar",
+   "force": 0,
+   "months": 48,
+   "cost": 8
+  },
+  {
+   "number": 5,
+   "id": "armour",
+   "pt": "Blindados novos",
+   "en": "New armour",
+   "force": 0,
+   "months": 54,
+   "cost": 10
+  },
+  {
+   "number": 6,
+   "id": "cyber",
+   "pt": "Defesa digital",
+   "en": "Digital defence",
+   "force": 0,
+   "months": 36,
+   "cost": 7
+  }
+ ],
+ "sources": [
+  {
+   "id": "hydro",
+   "pt": "Hidrelétrica",
+   "en": "Hydro",
+   "carbon": 24,
+   "price": 0,
+   "tone": "positive"
+  },
+  {
+   "id": "solar",
+   "pt": "Solar",
+   "en": "Solar",
+   "carbon": 0,
+   "price": 45,
+   "tone": "warning"
+  },
+  {
+   "id": "wind",
+   "pt": "Eólica",
+   "en": "Wind",
+   "carbon": 11,
+   "price": 34,
+   "tone": "party-1"
+  },
+  {
+   "id": "nuclear",
+   "pt": "Nuclear",
+   "en": "Nuclear",
+   "carbon": 12,
+   "price": 75,
+   "tone": "party-2"
+  },
+  {
+   "id": "oil",
+   "pt": "Térmica a óleo",
+   "en": "Oil",
+   "carbon": 650,
+   "price": 120,
+   "tone": "critical"
+  },
+  {
+   "id": "biomass",
+   "pt": "Biomassa",
+   "en": "Biomass",
+   "carbon": 230,
+   "price": 60,
+   "tone": "party-3"
+  },
+  {
+   "id": "gas",
+   "pt": "Gás natural",
+   "en": "Natural gas",
+   "carbon": 490,
+   "price": 70,
+   "tone": "undecided"
+  },
+  {
+   "id": "coal",
+   "pt": "Carvão",
+   "en": "Coal",
+   "carbon": 820,
+   "price": 65,
+   "tone": "muted"
+  }
+ ],
+ "resources": [
+  {
+   "id": "oil",
+   "pt": "Petróleo",
+   "en": "Oil",
+   "unit": "bbl",
+   "price": 75,
+   "cost": 25
+  },
+  {
+   "id": "gas",
+   "pt": "Gás natural",
+   "en": "Natural gas",
+   "unit": "km3",
+   "price": 280,
+   "cost": 110
+  },
+  {
+   "id": "coal",
+   "pt": "Carvão",
+   "en": "Coal",
+   "unit": "t",
+   "price": 110,
+   "cost": 55
+  },
+  {
+   "id": "uranium",
+   "pt": "Urânio",
+   "en": "Uranium",
+   "unit": "t",
+   "price": 180000,
+   "cost": 90000
+  },
+  {
+   "id": "iron",
+   "pt": "Minério de ferro",
+   "en": "Iron ore",
+   "unit": "t",
+   "price": 105,
+   "cost": 32
+  },
+  {
+   "id": "gold",
+   "pt": "Ouro",
+   "en": "Gold",
+   "unit": "kg",
+   "price": 85000,
+   "cost": 42000
+  },
+  {
+   "id": "copper",
+   "pt": "Cobre",
+   "en": "Copper",
+   "unit": "t",
+   "price": 9200,
+   "cost": 4600
+  },
+  {
+   "id": "lithium",
+   "pt": "Lítio",
+   "en": "Lithium",
+   "unit": "t",
+   "price": 13000,
+   "cost": 6000
+  },
+  {
+   "id": "rareEarths",
+   "pt": "Terras raras",
+   "en": "Rare earths",
+   "unit": "t",
+   "price": 60000,
+   "cost": 38000
+  },
+  {
+   "id": "water",
+   "pt": "Água doce",
+   "en": "Fresh water",
+   "unit": "km3y",
+   "price": 0,
+   "cost": 0
+  },
+  {
+   "id": "farmland",
+   "pt": "Terra para plantar",
+   "en": "Farmland",
+   "unit": "ha",
+   "price": 0,
+   "cost": 0
+  },
+  {
+   "id": "forests",
+   "pt": "Florestas",
+   "en": "Forests",
+   "unit": "ha",
+   "price": 0,
+   "cost": 0
+  },
+  {
+   "id": "fish",
+   "pt": "Pesca",
+   "en": "Fisheries",
+   "unit": "ty",
+   "price": 1600,
+   "cost": 900
+  }
+ ]
+}

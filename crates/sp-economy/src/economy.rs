@@ -738,6 +738,7 @@ impl Economy {
         self.nations.len() == geography.countries.len()
             && self.currencies.len() == geography.currencies.len()
             && self.trade.strength.len() == geography.countries.len()
+            && self.trade.terms.len() == geography.countries.len() * geography.countries.len()
             && self.trade.strength.iter().flatten().all(|&strength| (0..=1 << 41).contains(&strength))
             && self.trade.prices.iter().all(|price| (1..=100 * ONE).contains(price))
             && self.trade.changes.iter().all(|change| change.abs() <= 100 * ONE)

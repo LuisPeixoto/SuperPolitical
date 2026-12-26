@@ -1,0 +1,23 @@
+[package]
+name = "sp-geopolitics"
+description = "Relations, treaties, organizations, forces, conflicts, energy and resources of the Superpolitical world"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sp-core.workspace = true
+sp-economy.workspace = true
+sp-geo.workspace = true
+sp-government.workspace = true
+sp-people.workspace = true
+sp-politics.workspace = true
+sp-society.workspace = true
+
+[lints]
+workspace = true

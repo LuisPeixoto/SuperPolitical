@@ -165,6 +165,62 @@ kinds! {
     OfficeLost = 67,
     /// Somebody answered the press.
     PressHeard = 68,
+    /// Two countries signed a treaty.
+    TreatySigned = 69,
+    /// A treaty ended before its time.
+    TreatyBroken = 70,
+    /// A country buys and sells less with another one, to press it.
+    SanctionsImposed = 71,
+    /// Sanctions ended.
+    SanctionsLifted = 72,
+    /// A country sent diplomats home.
+    DiplomatsExpelled = 73,
+    /// Two countries do not speak any more.
+    RelationsBroken = 74,
+    /// Two countries speak again.
+    RelationsRestored = 75,
+    /// An old disagreement became public.
+    DisputeBegan = 76,
+    /// A disagreement was solved, or forgotten.
+    DisputeSettled = 77,
+    /// A dispute became a conflict.
+    ConflictBegan = 78,
+    /// Who fights agreed to stop for a time.
+    ConflictTruce = 79,
+    /// A conflict ended.
+    ConflictEnded = 80,
+    /// Somebody took power by force.
+    CoupHappened = 81,
+    /// A country is governed in another way.
+    RegimeChanged = 82,
+    /// A region has another government over it.
+    BorderChanged = 83,
+    /// A region says it is a country.
+    StateDeclared = 84,
+    /// More countries accept a new one.
+    StateRecognized = 85,
+    /// An organization decided something.
+    ResolutionPassed = 86,
+    /// An organization refused something.
+    ResolutionRejected = 87,
+    /// A country entered an organization.
+    BlocJoined = 88,
+    /// A country left an organization.
+    BlocLeft = 89,
+    /// Troops of several countries went to keep the peace.
+    MissionBegan = 90,
+    /// A peace mission ended.
+    MissionEnded = 91,
+    /// A country does not have enough power for everybody.
+    EnergyShort = 92,
+    /// A country helped another one.
+    AidSent = 93,
+    /// Who governs visited another country.
+    VisitMade = 94,
+    /// A country called its reserve.
+    ForcesMobilized = 95,
+    /// A new source of energy began to work.
+    PlantOpened = 96,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -252,6 +308,26 @@ effects! {
     Second = 26,
     /// A position in a list of offices: 0 the head, 2 a region, 3 a town, and from 4 on the seats.
     Seat = 27,
+    /// The number of a kind of treaty.
+    Treaty = 28,
+    /// The number of a kind of conflict.
+    Conflict = 29,
+    /// Another country.
+    Country = 30,
+    /// The number of an organization.
+    Organization = 31,
+    /// The number of a kind of resolution.
+    Motion = 32,
+    /// The number of a kind of dispute.
+    Dispute = 33,
+    /// How many died.
+    Dead = 34,
+    /// How many had to leave.
+    Refugees = 35,
+    /// The position of a source of energy.
+    Source = 36,
+    /// A region.
+    Region = 37,
 }
 
 /// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.
@@ -276,10 +352,13 @@ pub enum Topic {
     Laws,
     Works,
     Votes,
+    Diplomacy,
+    War,
+    Energy,
 }
 
 impl Topic {
-    pub const COUNT: usize = 18;
+    pub const COUNT: usize = 21;
 }
 
 /// The last event of each topic in each country, and in the world as a whole in the last line.
