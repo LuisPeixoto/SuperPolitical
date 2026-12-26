@@ -14,7 +14,7 @@ export const affairsEn = {
     energy: "Energy and resources",
   },
   standing: ["At war", "Broken or punished", "Tense", "Neutral", "Partner", "Ally"],
-  regimes: ["Chosen by vote", "No vote for the government", "Rule by force"],
+  regimes: ["Elections set by law", "No vote for the government", "Rule by force"],
   relations: {
     title: "Relations: {place}",
     sub: "{countries} countries, {embassies} embassies",

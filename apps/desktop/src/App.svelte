@@ -137,25 +137,28 @@
     month = now;
   });
   // The end of an office or of a race is read once, on a page of its own.
+  let fallen: number | null = null;
   $effect(() => {
     const fall = race.career?.fall;
-    if (fall && !fall.seen && game.speedNow === 0 && !game.pulse.advancing && area !== "fall" && area !== "count")
+    if (!fall || fall.seen || fall.event === fallen) return;
+    if (game.speedNow === 0 && !game.pulse.advancing && area !== "fall" && area !== "count") {
+      fallen = fall.event;
       toasts.show(m.votes.fall.titles[fall.kind]!, {
         tone: "warning",
         action: { label: m.news.why, run: () => (location.hash = "/fall") },
       });
+    }
   });
   // A debate does not wait.
+  let debated: number | null = null;
   $effect(() => {
-    if (
-      race.campaign?.debates.some((one) => one.day === game.day && !one.done) &&
-      area !== "debate" &&
-      area !== "campaign"
-    )
-      toasts.show(m.votes.campaign.debateToday, {
-        tone: "warning",
-        action: { label: m.votes.campaign.enter, run: () => (location.hash = "/debate") },
-      });
+    const today = race.campaign?.debates.some((one) => one.day === game.day && !one.done) ? game.day! : null;
+    if (today === null || today === debated || area === "debate" || area === "campaign") return;
+    debated = today;
+    toasts.show(m.votes.campaign.debateToday, {
+      tone: "warning",
+      action: { label: m.votes.campaign.enter, run: () => (location.hash = "/debate") },
+    });
   });
   let warned = "";
   $effect(() => {

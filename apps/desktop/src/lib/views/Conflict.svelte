@@ -234,15 +234,20 @@
           </ItemRow>
         {/if}
         {#each one.ways.peace as chance, terms (terms)}
-          <ItemRow title={m.terms[terms]!} text={m.termsText[terms]} tag={f.percent(chance)} tone={levelTone(chance)}>
-            <Button
-              size="small"
-              busy={world.busy}
-              onclick={() => world.deal({ world: "peace", conflict: one.number, terms }, m.tried)}
+          {#if one.fronts.length || terms === 1}<ItemRow
+              title={m.terms[terms]!}
+              text={m.termsText[terms]}
+              tag={f.percent(chance)}
+              tone={levelTone(chance)}
             >
-              {i18n.m.affairs.relations.sure}
-            </Button>
-          </ItemRow>
+              <Button
+                size="small"
+                busy={world.busy}
+                onclick={() => world.deal({ world: "peace", conflict: one.number, terms }, m.tried)}
+              >
+                {i18n.m.affairs.relations.sure}
+              </Button>
+            </ItemRow>{/if}
         {/each}
       {/if}
     {/if}
@@ -264,7 +269,7 @@
             {m.give}
           </Button>
         {/if}
-        {#if one.kind !== 1 && one.sides[1]}
+        {#if one.kind !== 1 && one.force === 1}
           <Button variant="danger" onclick={() => (declaring = true)}>{m.war}</Button>
         {/if}
       </div>

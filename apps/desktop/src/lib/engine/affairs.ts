@@ -379,6 +379,8 @@ export interface ConflictDetails {
         votes: MotionLine[];
         mission: MissionInfo | null;
         ways: { truce: number | null; peace: number[] } | null;
+        /** What the player could still do by force: 1 a war, 8 a blockade. */
+        force: number | null;
       })
     | null;
   others?: ConflictLine[];

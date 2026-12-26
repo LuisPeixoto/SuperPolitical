@@ -660,6 +660,7 @@ impl Session {
             value["mission"] = json!(one.mission.and_then(|number| affairs.missions.iter().find(|line| line.number == number)).map(|line| mission(world, own, line)));
             value["ways"] = json!(mine.map(|_| json!({ "truce": (one.phase == phase::ACTIVE).then(|| affairs.truce_chance(at)),
                 "peace": ([0, 1, 2].map(|terms| affairs.peace_chance(at, own, terms))) })));
+            value["force"] = json!(mine.and_then(|side| one.sides[1 - side]).map(|enemy| affairs.reach(&briefs, own, enemy)));
             let others: Vec<Value> = affairs.conflicts.iter().filter(|line| line.is_open()).map(|line| conflict_line(world, line)).collect();
             Ok(json!({ "place": country(world, own), "conflict": value, "others": others }))
         })?

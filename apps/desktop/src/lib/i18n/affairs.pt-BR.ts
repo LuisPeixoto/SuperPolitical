@@ -14,7 +14,7 @@ export const affairsPtBR = {
     energy: "Energia e recursos",
   },
   standing: ["Em guerra", "Rompido ou punido", "Tenso", "Neutro", "Parceiro", "Aliado"],
-  regimes: ["Escolhido pelo voto", "Sem voto para o governo", "Governo pela força"],
+  regimes: ["Eleições previstas em lei", "Sem voto para o governo", "Governo pela força"],
   relations: {
     title: "Relações: {place}",
     sub: "{countries} países, {embassies} embaixadas",

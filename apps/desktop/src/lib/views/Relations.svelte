@@ -226,6 +226,7 @@
           onchange={(value) => (topic = value)}
         />
       {:else if doing === "aid"}
+        <p class="t-caption muted">{m.size}</p>
         <Chips
           label={m.size}
           options={m.sizes.map((label, at) => ({
@@ -386,7 +387,12 @@
   <CardTitle title={game.name(one.other)}>
     <Button size="small" variant="quiet" onclick={() => (other = null)}>{m.keep}</Button>
   </CardTitle>
-  <Tag text={i18n.m.affairs.standing[one.standing]!} tone={standingTones[one.standing]} />
+  <div>
+    <Tag
+      text={i18n.m.affairs.standing[one.standing]!}
+      tone={standingTones[one.standing] === "off" ? "muted" : standingTones[one.standing]}
+    />
+  </div>
   {#if one.head}
     <PersonRow
       person={portrait(one.head)}
@@ -402,12 +408,15 @@
     text={f.number(one.tension)}
     tone={one.tension > 50 ? "critical" : one.tension > 25 ? "warning" : "muted"}
   />
-  <KeyValues
-    rows={[
-      { label: m.dependence, value: f.percent(one.trade, 1) },
-      { label: m.goals, value: goalOf(one.goals[0]) },
-    ]}
-  />
+  <div>
+    <KeyValues
+      height={32}
+      rows={[
+        { label: m.dependence, value: f.percent(one.trade, 1) },
+        { label: m.goals, value: goalOf(one.goals[0]) },
+      ]}
+    />
+  </div>
   {#if one.dispute}
     <ItemRow
       icon="alert"
