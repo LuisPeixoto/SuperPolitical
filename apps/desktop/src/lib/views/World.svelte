@@ -5,7 +5,9 @@
   import { i18n } from "../i18n/index.svelte.ts";
   import WorldMap, { type Mark } from "../map/WorldMap.svelte";
   import { format, game } from "../stores/game.svelte.ts";
+  import { world } from "../stores/world.svelte.ts";
   import Button from "../ui/Button.svelte";
+  import Chips from "../ui/Chips.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
   import LayerBar from "../ui/LayerBar.svelte";
@@ -13,6 +15,7 @@
   import Portrait from "../ui/Portrait.svelte";
   import EventList from "../world/EventList.svelte";
   import LayerLegend from "../world/LayerLegend.svelte";
+  import { views as looks, type ViewName } from "../map/terrain.ts";
   import { headlines, point, story } from "../world/news.ts";
   import PlacePanel from "../world/PlacePanel.svelte";
   import { address, figure, people, portrait } from "../world/text.ts";
@@ -89,6 +92,7 @@
     <WorldMap
       label={m.map}
       {layer}
+      view={world.look}
       about={mine}
       {marks}
       {mine}
@@ -103,7 +107,23 @@
         <p class="t-caption muted">{format().plural(m.count, game.info?.countries.length ?? 0)}</p>
       </Panel>
     </div>
-    <div class="at legend"><Panel kind="float"><LayerLegend {layer} {limits} mine={mine !== null} /></Panel></div>
+    <div class="at looks">
+      <Panel kind="float">
+        <Chips
+          label={i18n.m.immersion.views.title}
+          options={looks.map((value: ViewName) => ({
+            value,
+            text: i18n.m.immersion.views[value],
+            label: i18n.m.immersion.views[value],
+          }))}
+          value={world.look}
+          onchange={(look) => ([world.look, view] = [look, "politics"])}
+        />
+      </Panel>
+    </div>
+    <div class="at legend">
+      <Panel kind="float"><LayerLegend {layer} {limits} mine={mine !== null} view={world.look} /></Panel>
+    </div>
     <div class="at layers">
       <LayerBar
         label={m.layers}
@@ -171,6 +191,11 @@
     left: 20px;
     top: 18px;
     pointer-events: none;
+  }
+
+  .looks {
+    right: 20px;
+    top: 18px;
   }
 
   .legend {

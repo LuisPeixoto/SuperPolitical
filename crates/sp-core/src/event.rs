@@ -327,6 +327,14 @@ kinds! {
     MissionDone = 148,
     /// Something an adviser said was right or wrong.
     AdviceJudged = 149,
+    /// A country won the world cup.
+    CupWon = 150,
+    /// Who governs received the team of the country.
+    TeamReceived = 151,
+    /// Who governs received the leaders of a faith.
+    FaithMet = 152,
+    /// Rents grew much more than wages in a year.
+    RentsSoared = 153,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -470,6 +478,8 @@ effects! {
     Illness = 54,
     /// The kind of something that is bought and sold.
     Asset = 55,
+    /// The number of a faith.
+    Faith = 56,
 }
 
 /// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.

@@ -12,6 +12,7 @@ use sp_core::{
     Because, CountryId, Date, Effect, EffectKind, Event, EventId, EventKind, EventLog, LocalityId, Memory,
     MunicipalityId, News, ONE, PersonId, Place, Random, Seed, Topic, apportion, ratio, scale,
 };
+use sp_culture::{Culture, Custom};
 use sp_economy::{Area, Around, Companies, Economy, Links, Outside, Sector};
 use sp_elections::{Elections, Order as Consequence, Step};
 use sp_geo::{Field, Geography};
@@ -58,6 +59,7 @@ pub struct State {
     pub lives: Lives,
     pub institutions: Institutions,
     pub progress: Progress,
+    pub culture: Culture,
     pub markets: Markets,
     /// What advisers said, the newest first.
     pub counsel: Vec<Advice>,
@@ -82,6 +84,7 @@ codec!(State {
     lives,
     institutions,
     progress,
+    culture,
     markets,
     counsel,
     free,
@@ -505,6 +508,14 @@ impl World {
         done
     }
 
+    /// Lends life outside politics, with everything it touches.
+    pub fn with_culture<T>(&mut self, work: impl FnOnce(&mut Culture, &mut Hands<'_, '_>) -> T) -> T {
+        let mut culture = std::mem::take(&mut self.state.culture);
+        let done = self.with_institutions(|_, hands| work(&mut culture, hands));
+        self.state.culture = culture;
+        done
+    }
+
     /// Lends the markets, with institutions that watch who buys what.
     pub fn with_markets<T>(
         &mut self,
@@ -538,6 +549,13 @@ impl World {
     pub fn plan(&mut self, plan: &Plan) -> Result<EventId, Refusal> {
         let event = self.with_progress(|progress, hands| progress.act(hands, plan))?;
         self.state.orders.push(Order { day: self.today, act: serde_json::to_string(plan).unwrap_or_default() });
+        Ok(event)
+    }
+
+    /// The player decides something about visitors, culture, sport or faith.
+    pub fn custom(&mut self, custom: &Custom) -> Result<EventId, Refusal> {
+        let event = self.with_culture(|culture, hands| culture.act(hands, custom))?;
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(custom).unwrap_or_default() });
         Ok(event)
     }
 
@@ -834,9 +852,12 @@ impl World {
                                         Ok(plan) => Some(self.plan(&plan)),
                                         Err(_) => match serde_json::from_str::<Venture>(&order.act) {
                                             Ok(venture) => Some(self.venture(&venture)),
-                                            Err(_) => serde_json::from_str::<Ask>(&order.act)
-                                                .ok()
-                                                .map(|ask| self.ask_adviser(&ask)),
+                                            Err(_) => match serde_json::from_str::<Custom>(&order.act) {
+                                                Ok(custom) => Some(self.custom(&custom)),
+                                                Err(_) => serde_json::from_str::<Ask>(&order.act)
+                                                    .ok()
+                                                    .map(|ask| self.ask_adviser(&ask)),
+                                            },
                                         },
                                     },
                                 },
@@ -899,6 +920,7 @@ impl World {
             lives: Lives::default(),
             institutions: Institutions::default(),
             progress: Progress::default(),
+            culture: Culture::default(),
             markets: Markets::default(),
             counsel: Vec::new(),
             free: None,
@@ -927,6 +949,8 @@ impl World {
         world.state.institutions = institutions;
         let progress = world.with_progress(|_, hands| Progress::new(hands));
         world.state.progress = progress;
+        let culture = world.with_culture(|_, hands| Culture::new(hands));
+        world.state.culture = culture;
         let markets = world.with_markets(|_, _, hands| Markets::new(hands));
         world.state.markets = markets;
         world.name_bankers();
@@ -1026,6 +1050,8 @@ impl World {
         self.with_lives(|lives, elections, governments, scene| lives.day(scene, governments, elections, &news));
         self.with_institutions(|institutions, hands| institutions.day(hands, &news));
         self.with_progress(|progress, hands| progress.day(hands, &news));
+        let patents: Vec<i64> = self.state.progress.knowhow.iter().map(|one| one.patents[0]).collect();
+        self.with_culture(|culture, hands| culture.day(hands, &patents));
         self.with_markets(|markets, institutions, hands| markets.day(institutions, hands));
         counsel::judge(self);
         let player = self.state.people.player().map(|player| player.person);
@@ -1520,6 +1546,9 @@ impl World {
         }
         if !copy.state.progress.fits(geography.countries.len(), geography.regions.len(), copy.next_event) {
             return Err(WorldError::Inconsistent("its science and its nature"));
+        }
+        if !copy.state.culture.fits(geography.countries.len(), copy.next_event) {
+            return Err(WorldError::Inconsistent("its culture"));
         }
         let towns = geography.municipalities.names.len();
         if !copy.state.markets.fits(

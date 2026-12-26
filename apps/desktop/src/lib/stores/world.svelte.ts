@@ -1,3 +1,4 @@
+import type { ViewName } from "../map/terrain.ts";
 import type { Move, WorldRules } from "../engine/affairs.ts";
 import { ask } from "../engine/client.ts";
 import { i18n } from "../i18n/index.svelte.ts";
@@ -9,6 +10,8 @@ import { power } from "./power.svelte.ts";
 class World {
   rules = $state.raw<WorldRules | null>(null);
   busy = $state(false);
+  /** How the land looks, in every map of the world. */
+  look = $state<ViewName>("political");
   /** Regions that somebody else governs today. Without a country, the region says it is one. */
   controls = $state.raw<ReadonlyMap<number, number | null>>(new Map());
 

@@ -515,6 +515,7 @@ export const affairsPtBR = {
     environment: "Ambiental",
     safety: "Segurança",
     logistics: "Logística",
+    areas: "Uso da terra",
   },
   layerLegend: {
     military: "Força militar, 100 é a maior",
@@ -524,6 +525,7 @@ export const affairsPtBR = {
     environment: "Gramas de carbono por kWh",
     safety: "Crime e conflitos, de 0 a 100",
     logistics: "Transporte, energia e internet, de 0 a 100",
+    areas: "Do que cada município vive",
   },
   reports: {
     military: "Militar",

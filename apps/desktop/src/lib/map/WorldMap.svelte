@@ -11,7 +11,7 @@
 <script lang="ts">
   import type { FeatureCollection } from "geojson";
   import relief from "$design/map/relief.jpg";
-  import { Map as MapView, type GeoJSONSource, type StyleSpecification } from "maplibre-gl";
+  import { Map as MapView, type GeoJSONSource, type ImageSource, type StyleSpecification } from "maplibre-gl";
   import "maplibre-gl/dist/maplibre-gl.css";
   import { untrack } from "svelte";
   import { ask, askNumbers } from "../engine/client.ts";
@@ -21,9 +21,10 @@
   import { world } from "../stores/world.svelte.ts";
   import Pin from "../ui/Pin.svelte";
   import type { Tone } from "../ui/types.ts";
-  import { limits, scaleOf, step, steps } from "./layers.ts";
+  import { areaTones, limits, scaleOf, step, steps } from "./layers.ts";
   import { nearest, PlacesLayer, type Places } from "./places.ts";
   import { outlineOf, type Shapes } from "./shapes.ts";
+  import { bandTones, topographic, type ViewName } from "./terrain.ts";
 
   /** Something that is happening somewhere, over the map. */
   export interface Mark {
@@ -49,6 +50,10 @@
     label: string;
     /** What the colours say. Without a layer, each country has a colour different from its neighbours. */
     layer?: LayerName | null;
+    /** How the land looks. A layer, or a colour for each country, goes over any of them. */
+    view?: ViewName;
+    /** In the layer of areas, the only kinds that are painted. */
+    kinds?: readonly number[];
     /** The country that the others are seen from, in the layers of trust and trade. */
     about?: number | null;
     selected?: PlaceId | null;
@@ -79,6 +84,8 @@
   let {
     label,
     layer = null,
+    view: look = "political",
+    kinds,
     about = null,
     selected = null,
     mine = null,
@@ -486,7 +493,8 @@
   $effect(() => {
     const [view, info, outlines, name, from] = [map, game.info, shapes, layer, about];
     const [chosen, taken, moved] = [tones, held, world.controls];
-    void [game.month, i18n.language, past, only, arcs.length];
+    const bare = look !== "political" && !name && !chosen && !taken && only === null;
+    void [game.month, i18n.language, past, only, arcs.length, kinds?.length];
     if (!view || !info || !outlines) return;
     const now = only === null ? level : "region";
     let old = false;
@@ -498,6 +506,22 @@
           rgb(color(tone), at ? 1 : 0.8),
         ),
       );
+      if (bare) {
+        for (const { id } of outlines.regions.features) paint(id as number, "off", 0);
+        if (look !== "satellite") {
+          dots?.color(undefined, false);
+          return onlimits?.([]);
+        }
+        // From the sky at night, a city shines by how many people it has and by what they can pay.
+        const light = rgb(color("warning"), 1);
+        dots?.paint([0.3, 0.16, 0.28, 0.45, 0.65, 0.9].map((alpha) => [...light.slice(0, 3), alpha]));
+        const wealth = new Float32Array(
+          await askNumbers("layer", { layer: "economy", level: "town", past, about: null }),
+        );
+        if (old || !map) return;
+        dots?.color(steps(wealth, limits(wealth)), false, true);
+        return onlimits?.([]);
+      }
       if (!name) {
         for (const { id } of outlines.regions.features) {
           // A region that changed hands has the colour of who governs it now. A new country has one of its own.
@@ -518,6 +542,25 @@
           );
         }
         dots?.color(undefined);
+        return onlimits?.([]);
+      }
+      if (name === "areas") {
+        // The number is already the kind, so there are no steps to work out.
+        const [regions, towns] = (
+          await Promise.all([
+            askNumbers("layer", { layer: name, level: "region", past, about: null }),
+            askNumbers("layer", { layer: name, level: "town", past, about: null }),
+          ])
+        ).map((buffer) => new Float32Array(buffer));
+        if (old || !map) return;
+        const kept = (kind: number) => (kind > 0 && (!kinds || kinds.includes(kind)) ? kind : 0);
+        dots?.paint([rgb(color("off"), 0.35), ...areaTones.map((tone) => rgb(color(tone), 1))]);
+        for (const { id } of outlines.regions.features) {
+          const kind = kept(regions![id as number]!);
+          const hidden = only !== null && info.regions[id as number]![1] !== only;
+          paint(id as number, kind ? areaTones[kind - 1]! : "off", hidden ? 0.05 : kind ? 0.3 : 0.15);
+        }
+        dots?.color(Uint8Array.from(towns!, kept));
         return onlimits?.([]);
       }
       const [numbers, towns] = (
@@ -543,6 +586,45 @@
     });
     return () => (old = true);
   });
+
+  // How the land looks. The palette of the player changes the colours of the height.
+  $effect(() => {
+    const [view, now] = [map, look];
+    if (!view) return;
+    void [i18n.language, game.month];
+    let old = false;
+    const set = (name: "saturation" | "contrast" | "brightness-min" | "brightness-max", value: number) =>
+      view.setPaintProperty("relief", `raster-${name}`, value);
+    const [saturation, contrast, least, most] = {
+      political: [0, 0, 0, 1],
+      geographic: [0.35, 0.12, 0.03, 1],
+      topographic: [0, 0, 0, 1],
+      satellite: [-0.55, 0.1, 0, 0.42],
+    }[now] as [number, number, number, number];
+    set("saturation", saturation);
+    set("contrast", contrast);
+    set("brightness-min", least);
+    set("brightness-max", most);
+    view.setPaintProperty("relief", "raster-opacity", [
+      "interpolate",
+      ["linear"],
+      ["zoom"],
+      5,
+      1,
+      8.5,
+      now === "political" ? 0.12 : now === "satellite" ? 0.3 : 0.6,
+    ]);
+    const address =
+      now === "topographic"
+        ? topographic(bandTones.map((tone) => rgb(color(tone), 1).map((part) => part * 255)))
+        : Promise.resolve(new URL(relief, location.href).href);
+    void address.then((url) => {
+      if (!old && map && drawnFrom !== url) (view.getSource("relief") as ImageSource).updateImage({ url });
+      if (!old) drawnFrom = url;
+    });
+    return () => (old = true);
+  });
+  let drawnFrom = new URL(relief, location.href).href;
 
   // The outline of what is selected.
   $effect(() => {

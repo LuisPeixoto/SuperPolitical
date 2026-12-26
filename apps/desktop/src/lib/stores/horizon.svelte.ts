@@ -1,5 +1,5 @@
 import { ask } from "../engine/client.ts";
-import type { HorizonRules, Plan, Venture } from "../engine/horizon.ts";
+import type { Custom, HorizonRules, Plan, Venture } from "../engine/horizon.ts";
 import { i18n } from "../i18n/index.svelte.ts";
 import { toasts } from "../ui/toasts.svelte.ts";
 import { life } from "./life.svelte.ts";
@@ -21,6 +21,10 @@ class Horizon {
 
   venture(venture: Venture, done?: string): Promise<boolean> {
     return this.answer(ask("venture", venture), done);
+  }
+
+  custom(custom: Custom, done?: string): Promise<boolean> {
+    return this.answer(ask("custom", custom), done);
   }
 
   future(body: number, topic: number, done?: string): Promise<boolean> {

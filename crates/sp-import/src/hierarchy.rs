@@ -129,6 +129,8 @@ pub fn divide(
                 latitude: place.latitude,
                 longitude: place.longitude,
                 population: share as u32,
+                height: place.height,
+                part: place.kind == "PPLX",
                 capital: place.kind == "PPLC",
             })
             .collect();
@@ -334,6 +336,7 @@ mod tests {
             country: "XX".into(),
             levels,
             population,
+            height: 0,
         }
     }
 

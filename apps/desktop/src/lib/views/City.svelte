@@ -4,9 +4,13 @@
   import type { Answers, EventInfo, PlaceDetails, PlaceId } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import WorldMap from "../map/WorldMap.svelte";
+  import { world } from "../stores/world.svelte.ts";
   import { format, game } from "../stores/game.svelte.ts";
+  import { areaTones } from "../map/layers.ts";
+  import ChipSet from "../ui/ChipSet.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
+  import Legend from "../ui/Legend.svelte";
   import Meter from "../ui/Meter.svelte";
   import Loading from "../ui/Loading.svelte";
   import Panel from "../ui/Panel.svelte";
@@ -41,6 +45,10 @@
   /** Nothing while the ones of this city have not arrived: the ones of another city would be a lie. */
   const events = $derived(happened?.at === town ? happened.events : null);
   const shown = $derived(details?.place.id === town ? details : null);
+  const w = $derived(i18n.m.immersion.areas);
+  let kinds = $state<string[]>([]);
+  const place = (row: (typeof places)[number], at: number) => (row[4] ? w.part : at === 0 ? w.seat : w.place);
+  const metres = (height: number) => (height < -1000 ? "" : fill(w.metres, { value: format().number(height) }));
   const places = $derived(shown?.places?.largest ?? []);
   function pick(place: PlaceId) {
     if (place.kind === "town") location.hash = `/city/${place.id}`;
@@ -48,7 +56,14 @@
 </script>
 
 <div class="stage">
-  <WorldMap label={i18n.m.world.map} focus={{ kind: "town", id: town }} onpick={pick} />
+  <WorldMap
+    label={i18n.m.world.map}
+    focus={{ kind: "town", id: town }}
+    layer={kinds.length ? "areas" : null}
+    kinds={kinds.map(Number)}
+    view={world.look}
+    onpick={pick}
+  />
   {#if shown}
     <div class="at">
       <Panel kind="float">
@@ -63,6 +78,22 @@
       </Panel>
     </div>
   {/if}
+  <div class="show">
+    <Panel kind="float">
+      <span class="t-caption muted">{w.show}</span>
+      <ChipSet
+        label={w.show}
+        options={w.kinds.map((text, at) => ({ value: String(at + 1), text, label: text }))}
+        values={kinds}
+        onchange={(chosen) => (kinds = chosen)}
+      />
+      {#if kinds.length}
+        <Legend
+          items={kinds.map((kind) => ({ label: w.kinds[Number(kind) - 1]!, tone: areaTones[Number(kind) - 1]! }))}
+        />
+      {/if}
+    </Panel>
+  </div>
 </div>
 <aside>
   {#if !shown}<Loading lines={10} />{:else}
@@ -76,17 +107,26 @@
     </section>
     <section>
       <CardTitle
-        title={m.places}
+        title={w.districts}
         note={fill(m.placesCount, { shown: places.length, count: format().number(shown.places?.count ?? 0) })}
       />
       <Table
-        label={m.places}
+        label={w.districts}
         columns={[
-          { key: "name", label: m.place, width: 70, text: (row) => row[0], sort: (row) => row[0] },
+          { key: "name", label: m.place, width: 40, text: (row) => row[0], sort: (row) => row[0] },
+          { key: "type", label: w.type, width: 20, text: (row) => place(row, places.indexOf(row)) },
+          {
+            key: "height",
+            label: w.height,
+            width: 18,
+            align: "right",
+            text: (row) => metres(row[5]),
+            sort: (row) => row[5],
+          },
           {
             key: "people",
             label: m.people,
-            width: 30,
+            width: 22,
             align: "right",
             text: (row) => people(row[1]),
             sort: (row) => row[1],
@@ -97,6 +137,20 @@
         height={Math.min(220, 40 + places.length * 34)}
       />
     </section>
+    {#if shown.land}
+      {const land = $derived(shown.land)}
+      <section>
+        <CardTitle title={w.size} />
+        <KeyValues
+          rows={[
+            { label: w.kind, value: w.kinds[land.kind - 1] ?? "", tone: areaTones[land.kind - 1] },
+            { label: w.size, value: fill(w.sizeOf, { area: format().number(land.area, land.area < 100 ? 1 : 0) }) },
+            { label: w.crowd, value: format().number(shown.people.total / Math.max(0.01, land.area), 1) },
+            { label: w.bases, value: land.bases.map((branch) => w.branches[branch]).join(", ") || w.noBases },
+          ]}
+        />
+      </section>
+    {/if}
     <section>
       <CardTitle title={m.tabs.economy} />
       <FigureGrid
@@ -198,6 +252,13 @@
     left: 20px;
     top: 18px;
     max-width: calc(100% - 40px);
+  }
+
+  .show {
+    position: absolute;
+    left: 20px;
+    bottom: 18px;
+    max-width: min(420px, calc(100% - 40px));
   }
 
   aside {

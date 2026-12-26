@@ -4,6 +4,7 @@ use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use sp_core::{CountryId, MunicipalityId, RegionId};
+use sp_economy::Sector;
 use sp_engine::World;
 use sp_geo::{Field, Geography};
 use sp_society::Service;
@@ -132,6 +133,41 @@ pub enum Layer {
     Safety,
     /// How well goods move: roads, energy and internet, and nothing where there is a fight, from 0 to 100.
     Logistics,
+    /// What the land is for: one of the numbers of `area`.
+    Areas,
+}
+
+/// What a place lives from (MAP-07). A base makes its city a military one; the rest comes from what is made there against the rest of the country.
+pub mod area {
+    pub const RURAL: u8 = 1;
+    pub const CITY: u8 = 2;
+    pub const INDUSTRIAL: u8 = 3;
+    /// Trade, money and technology.
+    pub const ECONOMIC: u8 = 4;
+    pub const MILITARY: u8 = 5;
+}
+
+fn area_of(made: &[i64; Sector::COUNT], country: &[i64; Sector::COUNT], people: i64, hectares: i64) -> u8 {
+    let share = |from: &[i64; Sector::COUNT], sectors: &[Sector]| {
+        let all = from.iter().sum::<i64>().max(1);
+        sectors.iter().map(|sector| from[sector.index()]).sum::<i64>() * 1000 / all
+    };
+    let against = |sectors: &[Sector]| (share(made, sectors), share(country, sectors).max(1));
+    let (farms, usual_farms) = against(&[Sector::Farming]);
+    let (works, usual_works) = against(&[Sector::Mining, Sector::Industry, Sector::Energy]);
+    let (trades, usual_trades) = against(&[Sector::Commerce, Sector::Finance, Sector::Technology]);
+    let crowd = people * 100 / hectares.max(1);
+    if crowd < 25 || (farms > 180 && farms * 2 > usual_farms * 3) {
+        area::RURAL
+    } else if works > 220 && works * 100 > usual_works * 112 {
+        area::INDUSTRIAL
+    } else if trades > 260 && trades * 100 > usual_trades * 108 && crowd > 150 {
+        area::ECONOMIC
+    } else if crowd > 120 {
+        area::CITY
+    } else {
+        area::RURAL
+    }
 }
 
 #[derive(Deserialize)]
@@ -181,7 +217,11 @@ impl Session {
             let parts: Vec<Vec<f32>> = ids
                 .into_par_iter()
                 .map(|id| {
-                    let outputs = if of.layer == Layer::Economy { figures::outputs(world, id) } else { Vec::new() };
+                    let outputs = if matches!(of.layer, Layer::Economy | Layer::Areas) {
+                        figures::outputs(world, id)
+                    } else {
+                        Vec::new()
+                    };
                     // What belongs to a whole country is the same in all of its places.
                     let whole = abroad.map(|what| {
                         affairs::layer(world, &briefs, what, id, about).map_or(NOTHING, |value| value as f32)
@@ -210,6 +250,15 @@ impl Session {
         };
         if of.past { play.look_back(answer) } else { play.look(answer) }
     }
+}
+
+/// What a municipality lives from, how large it is and which forces have a base there.
+pub fn land(world: &World, country: CountryId, town: usize) -> Value {
+    let outputs = figures::outputs(world, country);
+    let kind = value(world, Layer::Areas, country, town..town + 1, Tier::Town(town), &outputs);
+    let bases = &world.state().affairs.postures[country.index()].forces.bases;
+    let branches: Vec<u8> = bases.iter().filter(|&&(at, _)| at as usize == town).map(|&(_, branch)| branch).collect();
+    json!({ "kind": kind.max(0.0) as u8, "area": world.geography().total(town..town + 1, Field::Area) as f64 / 100.0, "bases": branches })
 }
 
 #[derive(Clone, Copy)]
@@ -264,6 +313,22 @@ fn value(
         Layer::Health => service(Service::Health),
         Layer::Education => service(Service::Education),
         Layer::Military | Layer::Diplomatic | Layer::Trade | Layer::Energy | Layer::Environment => NOTHING,
+        Layer::Areas => {
+            let first = geography.municipalities_of(country).start;
+            let sum = |rows: &[[i64; Sector::COUNT]]| {
+                rows.iter().fold([0; Sector::COUNT], |all, row| std::array::from_fn(|at| all[at] + row[at]))
+            };
+            let base = |town: usize| {
+                world.state().affairs.postures[country.index()].forces.bases.iter().any(|&(at, _)| at as usize == town)
+            };
+            match tier {
+                Tier::Town(at) if base(at) => f32::from(area::MILITARY),
+                _ => {
+                    let here = sum(&outputs[towns.start - first..towns.end - first]);
+                    f32::from(area_of(&here, &sum(outputs), people as i64, geography.total(towns, Field::Area)))
+                }
+            }
+        }
         Layer::Safety => {
             // Thirty homicides for a hundred thousand people are already half of the scale.
             let crime = (social().violence as f64 / 100.0 / 30.0 * 50.0).min(100.0);

@@ -109,7 +109,14 @@ pub struct Localities {
     pub latitudes: Vec<i32>,
     pub longitudes: Vec<i32>,
     pub populations: Vec<u32>,
+    /// Metres above the sea, or `UNKNOWN_HEIGHT`.
+    pub heights: Vec<i16>,
+    /// A part of a larger place: a district or a neighbourhood of a city.
+    pub parts: Vec<bool>,
 }
+
+/// What the source writes where it has no height.
+pub const UNKNOWN_HEIGHT: i16 = -9_999;
 
 /// Land with a status of its own that is not a country of the list: claimed by several, leased, a military base or an island nobody lives on.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -171,6 +178,8 @@ pub struct NewLocality {
     pub latitude: i32,
     pub longitude: i32,
     pub population: u32,
+    pub height: i16,
+    pub part: bool,
     pub capital: bool,
 }
 
@@ -256,6 +265,8 @@ impl Geography {
                         world.localities.latitudes.push(locality.latitude);
                         world.localities.longitudes.push(locality.longitude);
                         world.localities.populations.push(locality.population);
+                        world.localities.heights.push(locality.height);
+                        world.localities.parts.push(locality.part);
                     }
                 }
             }
@@ -280,6 +291,8 @@ impl Geography {
                         latitude: self.localities.latitudes[place],
                         longitude: self.localities.longitudes[place],
                         population: self.localities.populations[place],
+                        height: self.localities.heights[place],
+                        part: self.localities.parts[place],
                         capital: self
                             .countries
                             .iter()
@@ -411,10 +424,16 @@ impl Geography {
         if !ordered(towns.first_locality.iter().copied(), localities) {
             return Err("order of the localities");
         }
-        let same = [towns.regions.len(), towns.codes.len(), towns.first_locality.len()]
-            .iter()
-            .all(|&n| n == municipalities)
-            && [places.municipalities.len(), places.latitudes.len(), places.longitudes.len(), places.populations.len()]
+        let same =
+            [towns.regions.len(), towns.codes.len(), towns.first_locality.len()].iter().all(|&n| n == municipalities)
+                && [
+                    places.municipalities.len(),
+                    places.latitudes.len(),
+                    places.longitudes.len(),
+                    places.populations.len(),
+                    places.heights.len(),
+                    places.parts.len(),
+                ]
                 .iter()
                 .all(|&n| n == localities);
         if !same {
@@ -541,7 +560,7 @@ codec!(Country {
 codec!(Currency { code, rate });
 codec!(Region { name, country, first_municipality });
 codec!(Municipalities { names, regions, codes, first_locality });
-codec!(Localities { names, municipalities, latitudes, longitudes, populations });
+codec!(Localities { names, municipalities, latitudes, longitudes, populations, heights, parts });
 codec!(SpecialArea { name, name_pt, note, latitude, longitude });
 codec!(Culture { name, female, male, family, family_first, skin, hair, scarf });
 codec!(Geography { countries, regions, municipalities, localities, facts, methods, areas, cultures, currencies });

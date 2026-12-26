@@ -43,7 +43,7 @@
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
     ...["sandbox", "legacy", "justice", "lobby", "media", "network", "intelligence"],
-    ...["science", "environment", "market", "company", "forecasts", "advisers"],
+    ...["science", "environment", "culture", "market", "company", "forecasts", "advisers"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -86,6 +86,7 @@
     intelligence: ["defense", () => import("$lib/views/Intelligence.svelte")],
     science: ["economy", () => import("$lib/views/Science.svelte")],
     environment: ["society", () => import("$lib/views/Environment.svelte")],
+    culture: ["society", () => import("$lib/views/Culture.svelte")],
     market: ["business", () => import("$lib/views/Market.svelte")],
     company: ["business", () => import("$lib/views/Firm.svelte")],
     forecasts: ["statistics", () => import("$lib/views/Forecasts.svelte")],

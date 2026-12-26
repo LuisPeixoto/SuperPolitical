@@ -519,6 +519,7 @@ export const affairsEn = {
     environment: "Environmental",
     safety: "Safety",
     logistics: "Logistics",
+    areas: "Use of the land",
   },
   layerLegend: {
     military: "Military strength, 100 is the largest",
@@ -528,6 +529,7 @@ export const affairsEn = {
     environment: "Grams of carbon per kWh",
     safety: "Crime and conflicts, from 0 to 100",
     logistics: "Transport, energy and internet, from 0 to 100",
+    areas: "What each municipality lives from",
   },
   reports: {
     military: "Military",

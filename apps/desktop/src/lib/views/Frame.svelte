@@ -169,6 +169,7 @@
         { label: m.nav.safety, href: "#/safety" },
         { label: m.nav.migration, href: "#/migration" },
         { label: m.horizon.nav.environment, href: "#/environment" },
+        { label: m.immersion.nav.culture, href: "#/culture" },
       ],
       diplomacy: [
         { label: m.affairs.nav.relations, href: "#/relations" },

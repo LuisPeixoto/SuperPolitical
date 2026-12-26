@@ -93,10 +93,15 @@ void main() {
   color = colors[int(step_)];
 }`;
 const fragment = `#version 300 es
-precision mediump float; in vec4 color; out vec4 pixel;
+precision mediump float; in vec4 color; out vec4 pixel; uniform float glow;
 void main() {
   float edge = length(gl_PointCoord - 0.5);
   if (edge > 0.5) discard;
+  if (glow > 0.5) {
+    float light = pow(1.0 - edge * 2.0, 2.2);
+    pixel = vec4(color.rgb * light * color.a, light * color.a * 0.5);
+    return;
+  }
   pixel = vec4(color.rgb * (edge > 0.36 ? 0.35 : 1.0), 1.0) * color.a;
 }`;
 
@@ -110,6 +115,7 @@ export class PlacesLayer implements CustomLayerInterface {
   #buffers: WebGLBuffer[] = [];
   #fresh = false;
   #hidden = false;
+  #glow = false;
   readonly #order: Uint32Array;
   readonly #cells: Cell[];
   readonly #values: Uint8Array;
@@ -126,9 +132,9 @@ export class PlacesLayer implements CustomLayerInterface {
     this.#map?.triggerRepaint();
   }
 
-  /** The step of each municipality in the layer that is on, from 1 to 5, or nothing for the plain colour. `hidden` draws none of them. */
-  color(steps: Uint8Array | undefined, hidden = false): void {
-    this.#hidden = hidden;
+  /** The step of each municipality in the layer that is on, from 1 to 5, or nothing for the plain colour. `hidden` draws none of them, and `glow` draws lights. */
+  color(steps: Uint8Array | undefined, hidden = false, glow = false): void {
+    [this.#hidden, this.#glow] = [hidden, glow];
     for (let i = 0; i < this.#order.length; i++) this.#values[i] = steps?.[this.places.town[this.#order[i]!]!] ?? 0;
     this.#fresh = false;
     this.#map?.triggerRepaint();
@@ -195,7 +201,11 @@ export class PlacesLayer implements CustomLayerInterface {
     }
     gl.enableVertexAttribArray(place("step_"));
     gl.vertexAttribPointer(place("step_"), 1, gl.UNSIGNED_BYTE, false, 0, 0);
-    gl.uniform1f(gl.getUniformLocation(program, "size"), (2 + Math.max(0, zoom - 2) * 0.55) * devicePixelRatio);
+    gl.uniform1f(
+      gl.getUniformLocation(program, "size"),
+      (2 + Math.max(0, zoom - 2) * 0.55) * (this.#glow ? 2.6 : 1) * devicePixelRatio,
+    );
+    gl.uniform1f(gl.getUniformLocation(program, "glow"), this.#glow ? 1 : 0);
     gl.uniform4fv(gl.getUniformLocation(program, "colors"), this.#colors);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -213,7 +223,8 @@ export class PlacesLayer implements CustomLayerInterface {
         const left = cell.column * CELL - 180 + turn * 360;
         const bottom = cell.row * CELL - 90;
         if (
-          zoom < tiers[cell.tier]!.zoom ||
+          // Lights are small, so towns of a size below are also seen.
+          zoom < (this.#glow ? tiers[Math.max(0, cell.tier - 1)]! : tiers[cell.tier]!).zoom ||
           left > east ||
           left + CELL < west ||
           bottom > north ||

@@ -149,6 +149,7 @@ fn describe(world: &World, of: PlaceOf) -> Result<Value> {
             out["region"] = name(geography, Place::Region(region));
             out["above"] = json!([leader(world, Place::Region(region)), leader(world, Place::Country(country))]);
             out["code"] = json!(geography.municipalities.codes[id.index()]);
+            out["land"] = crate::map::land(world, country, id.index());
             let places = world.locality_populations(id);
             let row = |(place, people): &(sp_core::LocalityId, u64)| {
                 let at = place.index();
@@ -156,7 +157,9 @@ fn describe(world: &World, of: PlaceOf) -> Result<Value> {
                     geography.localities.names[at],
                     people,
                     geography.localities.longitudes[at],
-                    geography.localities.latitudes[at]
+                    geography.localities.latitudes[at],
+                    geography.localities.parts[at],
+                    geography.localities.heights[at]
                 ])
             };
             out["places"] =

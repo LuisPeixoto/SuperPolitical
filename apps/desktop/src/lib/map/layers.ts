@@ -13,6 +13,9 @@ const harmful: ReadonlySet<LayerName> = new Set([
 ]);
 export const scaleOf = (layer: LayerName): "risk" | "approval" => (harmful.has(layer) ? "risk" : "approval");
 
+/** What a municipality lives from, as the engine numbers it from 1 (MAP-07). */
+export const areaTones = ["positive", "ink", "warning", "party-1", "critical"] as const;
+
 /** The limits between the five steps of a layer, so that each one has about the same number of territories. */
 export function limits(values: Float32Array): number[] {
   const known = [...values].filter((value) => value >= 0).sort((a, b) => a - b);
