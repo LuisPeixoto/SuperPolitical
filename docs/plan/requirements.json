@@ -685,6 +685,11 @@
   "text": "Every number shown can open its composition and its change over time"
  },
  {
+  "id": "INT-06",
+  "phase": 11,
+  "text": "Each part of the game plays its own music from the original soundtrack, and one switch in Settings turns it off"
+ },
+ {
   "id": "REL-01",
   "phase": 6,
   "text": "There are economic, fiscal, political, electoral, demographic and social reports in V1"

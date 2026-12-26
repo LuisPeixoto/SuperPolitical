@@ -1280,6 +1280,7 @@
     "area": "settings",
     "requirements": [
       "MUN-03",
+      "INT-06",
       "IA-03",
       "NF-13",
       "NF-14",
@@ -1293,6 +1294,10 @@
       {
         "phase": 3,
         "delivers": "Time step, automatic pauses by type of event, texts without AI"
+      },
+      {
+        "phase": 11,
+        "delivers": "The switch of the music"
       }
     ]
   },

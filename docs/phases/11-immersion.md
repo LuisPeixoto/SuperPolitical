@@ -10,19 +10,20 @@ meets every measured goal.
 - **Map**: political, geographic, topographic and satellite views; neighbourhoods where open data exists; rural, industrial, economic and military areas.
 - **Culture, sport, tourism, religion, property, retail, telecommunications and patents**, each accepted only if it changes another system.
 - **Motion**: transitions between scales, the count of an election, the arrival of news; all of it respects reduced motion.
-- **Sound**: a small, discreet set, off with one switch.
+- **Sound**: the original [soundtrack](#soundtrack), ten tracks tied to the screens, off with one switch.
 - **Performance pass** with every system on, and an accessibility pass with people who use assistive technology.
 
 <!-- plan:start -->
 ## Screens
 
-1 new, 2 that grow. Each one follows its picture in `design/screens/`.
+1 new, 3 that grow. Each one follows its picture in `design/screens/`.
 
 | Screen |  | Delivers in this phase | Requirements |
 |---|---|---|---|
 | [World](../../design/screens/world.webp) | Grows | Political, geographic, topographic and satellite views | MAP-06 |
 | [City up close](../../design/screens/city.webp) | Grows | Neighbourhoods, rural areas, industrial regions, economic zones and military land | DAD-08, MAP-07 |
 | [Culture, sport and tourism](../../design/screens/culture-sport-tourism.webp) | New | Tourism, sport, culture, religion, property and retail, each with an effect on another system | EXT-01 |
+| [Settings](../../design/screens/settings.webp) | Grows | The switch of the music | INT-06 |
 
 ## Requirements
 
@@ -30,6 +31,7 @@ meets every measured goal.
 |---|---|
 | MAP-06 | The player switches between political, geographic, topographic and satellite views |
 | MAP-07 | The map tells apart rural areas, industrial regions, economic zones and military territories |
+| INT-06 | Each part of the game plays its own music from the original soundtrack, and one switch in Settings turns it off |
 | EXT-01 | Complementary modules (tourism, sports, religion, culture, real estate, retail, telecommunications, patents) are accepted only when they change another system |
 | DAD-08 | Districts and neighbourhoods come in where open data exists |
 
@@ -45,6 +47,39 @@ The items of the original idea this phase answers for. When a requirement summar
 | Territories | Recognized countries and territories with special status, continents, states, provinces, departments, regions, districts, cities, capitals, subdivisions with available data, dependencies, autonomous regions, islands, overseas territories | DAD-08 |
 <!-- plan:end -->
 
+## Soundtrack
+
+The music is composed and approved (26 December 2026, commit `619b438`). It lives as code in [`tools/soundtrack`](../../tools/soundtrack/README.md),
+which renders the same files again. This phase connects it to the game and **does not change it**.
+
+| Track | Screens |
+|---|---|
+| 01 Tema principal | Main menu, new game, create character, creating the world, scenario editor, shared world |
+| 02 Um mundo que não espera | World, country, city, world history, observer, sandbox, economy, central bank, foreign trade, energy, science, companies, my company, stock market, society, health and education, public safety, migration, environment, culture, relations, negotiation, organizations, armed forces |
+| 03 Primeiro mandato | City council, city hall, your character, career, movements |
+| 04 Gabinete | Cabinet, ministries, laws, floor vote, budget, public works, state government, advisors, my decisions, reports, forecasts, monthly summary |
+| 05 Campanha | Campaign, debate, electorate, parties, found a party |
+| 06 Noite de apuração | Election night |
+| 07 Sala de crise | Crisis room, conflict, world conflicts |
+| 08 Dossiê | Dossier, lobby, justice, intelligence, press, press conference, social network |
+| 09 Posse | Government transition, and the moment the player wins an office |
+| 10 Queda e legado | Fall from office, legacy |
+
+How it behaves:
+
+- Search, settings, saved games, the screen map and any indicator keep what is already playing.
+- Going to a screen of the same track does not start it again. Another track comes in with a fade, never a cut.
+- 02 and 04 to 08 use their looping version. 01 and 03 play to the end, rest and come back; 09 and 10 play once and give way to 02.
+- One switch, *Música*, in Settings. It takes effect at once, is kept between sessions, and off means that no music file is even loaded.
+- The music stops when the window is hidden. If a file fails or the system has no sound, the game goes on in silence.
+
+What is still to decide or do:
+
+- Draw the switch in the picture of [Settings](../../design/screens/settings.webp) before writing it.
+- Choose the format by playing it in the three webviews, WebKitGTK included, and check the seam of the loops there.
+- Decide where the rendered files live: they are not in the repository, and the size of the installer has to be measured.
+- Allow the game's own audio in the content security policy, which today forbids all media, and nothing from outside.
+
 ## Branches, in order
 
 1. `feat/map-views`, 2. `feat/map-areas`, 3. `feat/neighbourhoods`, 4. `feat/tourism-sport-culture`, 5. `feat/property-retail-telecom`, 6. `feat/motion`, 7. `feat/sound`
@@ -54,9 +89,13 @@ The items of the original idea this phase answers for. When a requirement summar
 
 - Every non-functional goal of the [requirements](../requirements.md) is measured and met with all systems on, on the three operating systems.
 - Each extra module has a test that proves its effect on another system.
+- Every screen has its music or keeps the current one, and a test fails when a new screen is left out of the list.
+- With the switch off, no sound is heard and no music file is loaded, on the three systems, also after opening the game again.
 
 ## Risks
 
 | Risk | Answer |
 |---|---|
 | Satellite images are heavy or have closed licences | Only open sources; the pack is optional and downloaded with consent |
+| Music tires in a long game | Long tracks, soft fades, rests between plays and one switch |
+| A webview does not play the format or cuts the loop | Measured on the three systems before the format is chosen |

@@ -26,7 +26,8 @@ It is a grave political drama, like the screens: dark, slow, in the minor. It ta
 | 09 Posse | Winning an office, transition | |
 | 10 Queda e legado | Fall from office, legacy | |
 
-The game does not play them yet: sound is part of [phase 11](../../docs/phases/11-immersion.md).
+The tracks are approved. The game does not play them yet: [phase 11](../../docs/phases/11-immersion.md#soundtrack) says which screens each one
+belongs to and how it behaves.
 
 ## Rendering
 

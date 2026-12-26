@@ -16,7 +16,7 @@ screens it delivers, which requirements it meets and which content it must cover
 | [8. People, families and careers](phases/08-people-careers.md) | v0.8.0 | 2 | 4 | 8 | [#10](https://github.com/LuisPeixoto/SuperPolitical/issues/10) |
 | [9. Justice, media and intelligence](phases/09-justice-media-intelligence.md) | v0.9.0 | 4 | 5 | 23 | [#11](https://github.com/LuisPeixoto/SuperPolitical/issues/11) |
 | [10. Markets, science, climate and advisors](phases/10-markets-science-climate.md) | v0.10.0 | 6 | 4 | 17 | [#12](https://github.com/LuisPeixoto/SuperPolitical/issues/12) |
-| [11. Immersion](phases/11-immersion.md) | v0.11.0 | 1 | 2 | 4 | [#13](https://github.com/LuisPeixoto/SuperPolitical/issues/13) |
+| [11. Immersion](phases/11-immersion.md) | v0.11.0 | 1 | 3 | 5 | [#13](https://github.com/LuisPeixoto/SuperPolitical/issues/13) |
 | [12. Expansion](phases/12-expansion.md) | v1.0.0 | 2 | 1 | 3 | [#14](https://github.com/LuisPeixoto/SuperPolitical/issues/14) |
 <!-- plan:end -->
 
