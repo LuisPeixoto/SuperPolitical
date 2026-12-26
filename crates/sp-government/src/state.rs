@@ -321,8 +321,10 @@ impl Government {
         for ministry in &self.ministries {
             let Some(body) = rules.body(ministry.body) else { continue };
             for goal in &body.goals {
-                if let Some(service) =
-                    goal.strip_suffix("Service").and_then(|name| Lever::read(&format!("{name}Quality"))).and_then(Lever::service)
+                if let Some(service) = goal
+                    .strip_suffix("Service")
+                    .and_then(|name| Lever::read(&format!("{name}Quality")))
+                    .and_then(Lever::service)
                 {
                     points[service.index()] += (i64::from(ministry.record) - 55) * 7 / 10;
                 }
@@ -337,9 +339,11 @@ impl Government {
             rules.law(law).is_some_and(|law| {
                 values.len() == law.parameters.len()
                     && before.len() == values.len()
-                    && values.iter().chain(before).zip(law.parameters.iter().cycle()).all(|(&value, parameter)| {
-                        (parameter.least..=parameter.most).contains(&value)
-                    })
+                    && values
+                        .iter()
+                        .chain(before)
+                        .zip(law.parameters.iter().cycle())
+                        .all(|(&value, parameter)| (parameter.least..=parameter.most).contains(&value))
             })
         };
         self.parliament.fits(rules, people)
@@ -357,9 +361,15 @@ impl Government {
                     && [ministry.skill, ministry.loyalty, ministry.record, ministry.power].iter().all(|&v| v <= 100)
             })
             && self.laws.iter().all(|l| {
-                line(l.law, &l.values, &l.before) && l.event < next && (0..=ONE).contains(&l.felt) && rules.kind(l.kind).is_some()
+                line(l.law, &l.values, &l.before)
+                    && l.event < next
+                    && (0..=ONE).contains(&l.felt)
+                    && rules.kind(l.kind).is_some()
             })
-            && self.bills.iter().all(|bill| fits_bill(rules, bill, people, next) && line(bill.law, &bill.values, &bill.before))
+            && self
+                .bills
+                .iter()
+                .all(|bill| fits_bill(rules, bill, people, next) && line(bill.law, &bill.values, &bill.before))
             && self.works.iter().all(|work| {
                 rules.work(work.kind).is_some()
                     && (work.town as usize) < towns
@@ -370,9 +380,10 @@ impl Government {
                     && work.level < 3
                     && work.event < next
             })
-            && self.opened.iter().all(|work| {
-                rules.work(work.kind).is_some() && (work.town as usize) < towns && work.condition <= 100
-            })
+            && self
+                .opened
+                .iter()
+                .all(|work| rules.work(work.kind).is_some() && (work.town as usize) < towns && work.condition <= 100)
             && self.crisis.is_none_or(|crisis| rules.crisis(crisis.kind).is_some() && crisis.event < next)
             && self.relief.iter().all(|relief| relief.amount.abs() < 1 << 56)
     }
@@ -380,7 +391,9 @@ impl Government {
 
 pub(crate) fn fits_bill(rules: &Rules, bill: &Bill, people: usize, next: EventId) -> bool {
     rules.kind(bill.kind).is_some()
-        && rules.law(bill.law).is_some_and(|law| law.parameters.len() == bill.values.len() && bill.before.len() == bill.values.len())
+        && rules
+            .law(bill.law)
+            .is_some_and(|law| law.parameters.len() == bill.values.len() && bill.before.len() == bill.values.len())
         && bill.author.index() < people
         && bill.stage < 10
         && bill.house < 2

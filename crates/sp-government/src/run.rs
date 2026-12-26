@@ -16,7 +16,7 @@ use sp_society::{Rule, Service, Society};
 use crate::law::{self, Bill, Floor, InForce, SANCTION, Step};
 use crate::parliament::{Parliament, Tally, pick};
 use crate::rules::{CrisisKind, Kind, Law, Level, Lever, Power, Rules};
-use crate::state::{Crisis, Governments, Government, Local, Ministry, Opened, Relief, Trouble, Work, byte_of};
+use crate::state::{Crisis, Government, Governments, Local, Ministry, Opened, Relief, Trouble, Work, byte_of};
 
 /// Everything a government can see and touch.
 pub struct Scene<'a> {
@@ -114,14 +114,16 @@ impl Governments {
             let country = scene.geography.country(id);
             let people = scene.people_of(id);
             let votes = country.offices.legislature.vote.is_some();
-            let parliament = Parliament::new(scene.rules, scene.seed, id, &country.code, people.max(1), votes, scene.day);
+            let parliament =
+                Parliament::new(scene.rules, scene.seed, id, &country.code, people.max(1), votes, scene.day);
             let mut government = Government::empty(parliament);
             if scene.is_lived(id) && people > 0 {
                 lead_parties(scene, id, &mut government.parliament, began);
                 government.form(scene, id, began, true);
                 government.begin_works(scene, id, began);
             } else {
-                government.parliament.seats = [vec![0; government.parliament.parties.len()], vec![0; government.parliament.parties.len()]];
+                government.parliament.seats =
+                    [vec![0; government.parliament.parties.len()], vec![0; government.parliament.parties.len()]];
             }
             nations.push(government);
         }
@@ -169,7 +171,10 @@ impl Governments {
                 lead_parties(scene, country, &mut government.parliament, id);
                 government.look_for_friends(scene, country, id);
             }
-            (_, place) if (EventKind::RecessionBegan as u16..=EventKind::WorldCrisis as u16).contains(&(event.kind as u16)) => {
+            (_, place)
+                if (EventKind::RecessionBegan as u16..=EventKind::WorldCrisis as u16)
+                    .contains(&(event.kind as u16)) =>
+            {
                 let Some(kind) = scene.rules.crises.iter().find(|kind| known(kind)) else { return };
                 let countries: Vec<CountryId> = match place {
                     Place::Country(country) => vec![country],
@@ -278,7 +283,8 @@ impl Governments {
                     .map(|at| (Level::Town, at, Place::Municipality(MunicipalityId::from_index(at)))),
             );
         for (level, at, place) in places {
-            let mut random = scene.random(stream::LAWS, at as u32 | if level == Level::Region { 1 << 29 } else { 1 << 28 });
+            let mut random =
+                scene.random(stream::LAWS, at as u32 | if level == Level::Region { 1 << 29 } else { 1 << 28 });
             if mine == Some(place) || !random.chance(if level == Level::Region { 2 } else { 1 }, 6) {
                 continue;
             }
@@ -286,7 +292,9 @@ impl Governments {
             let beliefs = scene.traits(holder).beliefs;
             let laws: Vec<&Law> = rules.laws_of(level).collect();
             let Some(&law) = random.pick(&laws) else { continue };
-            let now = i64::from(self.local.of(rules, level, at)[laws.iter().position(|l| l.number == law.number).unwrap_or(0)]);
+            let now = i64::from(
+                self.local.of(rules, level, at)[laws.iter().position(|l| l.number == law.number).unwrap_or(0)],
+            );
             // Where they would like it to be, from what they believe.
             let start = i64::from(byte_of(law, law.parameters[0].start));
             let goal = (start + wish(law, &beliefs) * 11 / 10 + i64::from(random.below(41)) - 20).clamp(0, 200);
@@ -308,7 +316,8 @@ impl Governments {
     pub fn refresh(&mut self, scene: &mut Scene<'_>, country: CountryId) {
         let (rules, geography) = (scene.rules, scene.geography);
         let government = &self.nations[country.index()];
-        let mut extra: std::collections::BTreeMap<(bool, u32), [i64; Service::COUNT]> = std::collections::BTreeMap::new();
+        let mut extra: std::collections::BTreeMap<(bool, u32), [i64; Service::COUNT]> =
+            std::collections::BTreeMap::new();
         for work in government.opened.iter().filter(|work| work.condition >= 25) {
             let Some(kind) = rules.work(work.kind) else { continue };
             let points = kind.points * i64::from(work.condition.min(80)) / 80;
@@ -325,16 +334,19 @@ impl Governments {
         };
         for region in geography.regions_of(country) {
             let effects = self.local.effects(rules, Level::Region, region);
-            scene.economy.regions.effort[region] = (1000 + effects[Lever::LocalTax as usize] / 50).clamp(400, 2000) as u16;
+            scene.economy.regions.effort[region] =
+                (1000 + effects[Lever::LocalTax as usize] / 50).clamp(400, 2000) as u16;
             let of_region = points(&effects);
             let works = extra.get(&(true, region as u32)).copied().unwrap_or_default();
             for town in geography.municipalities_of_region(sp_core::RegionId::from_index(region)) {
                 let effects = self.local.effects(rules, Level::Town, town);
-                scene.economy.towns.effort[town] = (1000 + effects[Lever::LocalTax as usize] / 50).clamp(400, 2000) as u16;
+                scene.economy.towns.effort[town] =
+                    (1000 + effects[Lever::LocalTax as usize] / 50).clamp(400, 2000) as u16;
                 let own = points(&effects);
                 let here = extra.get(&(false, town as u32)).copied().unwrap_or_default();
                 scene.society.towns[town].extra = std::array::from_fn(|at| {
-                    (i64::from(NO_EXTRA[at]) + of_region[at] + works[at] + own[at] + here[at].min(110)).clamp(0, 250) as u8
+                    (i64::from(NO_EXTRA[at]) + of_region[at] + works[at] + own[at] + here[at].min(110)).clamp(0, 250)
+                        as u8
                 });
             }
         }
@@ -383,9 +395,8 @@ impl Government {
         self.parliament.parties[own].inside = true;
         self.parliament.parties[own].bond = 950;
         let mut others: Vec<usize> = (0..self.parliament.parties.len()).filter(|&at| at != own).collect();
-        others.sort_by_key(|&at| {
-            std::cmp::Reverse(self.parliament.parties[at].close_to(&self.parliament.parties[own]))
-        });
+        others
+            .sort_by_key(|&at| std::cmp::Reverse(self.parliament.parties[at].close_to(&self.parliament.parties[own])));
         for at in others {
             let enough = u32::from(self.parliament.inside(0)) * 100 > u32::from(self.parliament.members(0)) * 53;
             let close = self.parliament.parties[at].close_to(&self.parliament.parties[own]);
@@ -421,9 +432,11 @@ impl Government {
             .iter()
             .zip(&self.parliament.seats[0])
             .zip(&posts)
-            .map(|((party, &seats), &posts)| {
-                if party.inside { u64::from(seats) * 1000 / (u64::from(posts) * 3 + 1) + 1 } else { 0 }
-            })
+            .map(
+                |((party, &seats), &posts)| {
+                    if party.inside { u64::from(seats) * 1000 / (u64::from(posts) * 3 + 1) + 1 } else { 0 }
+                },
+            )
             .collect();
         pick(&weights, &mut random).map(|at| at as u8)
     }
@@ -687,8 +700,7 @@ impl Government {
     }
 
     fn move_bills(&mut self, scene: &mut Scene<'_>, country: CountryId, mine: bool) {
-        let due: Vec<u32> =
-            self.bills.iter().filter(|bill| bill.due <= scene.day).map(|bill| bill.number).collect();
+        let due: Vec<u32> = self.bills.iter().filter(|bill| bill.due <= scene.day).map(|bill| bill.number).collect();
         for number in due {
             self.step(scene, country, number, mine);
         }
@@ -866,13 +878,18 @@ impl Government {
             let floor = scene.floor(&self.parliament, country);
             bill.count(&floor, 0)
         };
-        let all = count.iter().fold(Tally::default(), |a, b| Tally { yes: a.yes + b.yes, open: a.open + b.open, no: a.no + b.no });
+        let all = count.iter().fold(Tally::default(), |a, b| Tally {
+            yes: a.yes + b.yes,
+            open: a.open + b.open,
+            no: a.no + b.no,
+        });
         if all.passes(kind.majority) {
             return;
         }
         bill.offers.resize(self.parliament.parties.len(), 0);
-        let mut doubting: Vec<usize> =
-            (0..count.len()).filter(|&at| count[at].open + count[at].no > 2 && self.parliament.parties[at].bond > 300).collect();
+        let mut doubting: Vec<usize> = (0..count.len())
+            .filter(|&at| count[at].open + count[at].no > 2 && self.parliament.parties[at].bond > 300)
+            .collect();
         doubting.sort_by_key(|&at| std::cmp::Reverse(count[at].open * 2 + count[at].no));
         for &at in doubting.iter().take(3) {
             self.promise(scene, country, bill, at, 26);
@@ -1016,7 +1033,12 @@ impl Government {
     }
 
     /// What was chosen, whether it worked and what it changed. `None` is that nobody decided. Returns the event and whether it worked.
-    pub fn decide_crisis(&mut self, scene: &mut Scene<'_>, country: CountryId, choice: Option<usize>) -> Option<(EventId, bool)> {
+    pub fn decide_crisis(
+        &mut self,
+        scene: &mut Scene<'_>,
+        country: CountryId,
+        choice: Option<usize>,
+    ) -> Option<(EventId, bool)> {
         let crisis = self.crisis.take()?;
         let kind = scene.rules.crisis(crisis.kind)?;
         let option = choice.and_then(|at| kind.options.get(at));
@@ -1171,7 +1193,9 @@ impl Government {
             .iter()
             .enumerate()
             .filter(|(_, company)| {
-                company.country == country && company.ended.is_none() && usize::from(company.sector) == Sector::Building.index()
+                company.country == country
+                    && company.ended.is_none()
+                    && usize::from(company.sector) == Sector::Building.index()
             })
             .map(|(at, _)| at as u32)
             .collect();

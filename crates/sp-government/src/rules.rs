@@ -301,6 +301,45 @@ pub struct CrisisKind {
     pub texts: Texts,
 }
 
+/// What happens when somebody says yes or no to what was asked.
+#[derive(Clone, Debug, Deserialize)]
+pub struct Answer {
+    pub cost: i64,
+    pub mood: i64,
+    pub points: i64,
+    #[serde(flatten)]
+    pub texts: Texts,
+}
+
+/// Something people ask of a city hall, of a state or of a councillor.
+#[derive(Clone, Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AskKind {
+    pub number: u8,
+    pub id: String,
+    /// `town`, `region` or `seat`, which is somebody in a council.
+    pub level: String,
+    pub service: String,
+    pub days: u16,
+    #[serde(flatten)]
+    pub texts: Texts,
+    pub note_pt: String,
+    pub note_en: String,
+    pub yes: Answer,
+    pub no: Answer,
+}
+
+impl AskKind {
+    pub fn service(&self) -> Service {
+        service(&self.service).unwrap_or(Service::Transport)
+    }
+}
+
+#[derive(Deserialize)]
+struct Asks {
+    asks: Vec<AskKind>,
+}
+
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PartyKind {
@@ -333,6 +372,7 @@ pub struct Rules {
     pub stages: Vec<Stage>,
     pub works: Vec<WorkKind>,
     pub crises: Vec<CrisisKind>,
+    pub asks: Vec<AskKind>,
     pub currents: Vec<Named>,
     pub parties: Vec<PartyKind>,
     /// Members of the lower and of the upper house and how many parties matter, by the code of the country.
@@ -346,6 +386,7 @@ pub struct Files<'a> {
     pub bodies: &'a str,
     pub works: &'a str,
     pub crises: &'a str,
+    pub asks: &'a str,
     pub parties: &'a str,
     pub parliaments: &'a str,
 }
@@ -357,6 +398,7 @@ pub const FILES: Files<'static> = Files {
     bodies: include_str!("../../../data/government/bodies.json"),
     works: include_str!("../../../data/government/works.json"),
     crises: include_str!("../../../data/government/crises.json"),
+    asks: include_str!("../../../data/government/asks.json"),
     parties: include_str!("../../../data/government/parties.json"),
     parliaments: include_str!("../../../data/government/parliaments.json"),
 };
@@ -610,6 +652,16 @@ impl Rules {
         let crises: Vec<CrisisKind> =
             file::<Crises>("crises", files.crises)?.crises.into_iter().map(read_crisis).collect::<Result<_>>()?;
         unique("crises", crises.iter().map(|crisis| crisis.number))?;
+        let asks: Asks = file("asks", files.asks)?;
+        unique("asks", asks.asks.iter().map(|ask| ask.number))?;
+        for ask in &asks.asks {
+            let answers = [&ask.yes, &ask.no];
+            let calm =
+                answers.iter().all(|a| (0..=100).contains(&a.cost) && a.mood.abs() <= 50 && a.points.abs() <= 20);
+            if service(&ask.service).is_none() || !["town", "region", "seat"].contains(&ask.level.as_str()) || !calm {
+                return Err(format!("the ask {} is wrong", ask.id));
+            }
+        }
         let parties: Parties = file("parties", files.parties)?;
         unique("parties", parties.parties.iter().map(|party| party.number))?;
         for party in &parties.parties {
@@ -634,6 +686,7 @@ impl Rules {
             stages: works.stages,
             works: works.works,
             crises,
+            asks: asks.asks,
             currents: parties.currents,
             parties: parties.parties,
             houses: houses.houses,
