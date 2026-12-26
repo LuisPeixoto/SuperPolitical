@@ -27,10 +27,6 @@ fn main() -> std::io::Result<()> {
         }
         return Ok(());
     }
-    if let Some(o) = only.iter().find(|o| !all.iter().any(|(n, _)| n.starts_with(o.as_str()))) {
-        eprintln!("no such track: {o}");
-        std::process::exit(2);
-    }
     if only == ["solos"] {
         for (name, track, inst, from, to, lufs) in tracks::SOLOS {
             let path = dir.join(format!("{name}.wav"));
@@ -44,6 +40,10 @@ fn main() -> std::io::Result<()> {
             println!("{name}");
         }
         return Ok(());
+    }
+    if let Some(o) = only.iter().find(|o| !all.iter().any(|(n, _)| n.starts_with(o.as_str()))) {
+        eprintln!("no such track: {o}");
+        std::process::exit(2);
     }
     for (name, make) in all {
         if !only.is_empty() && !only.iter().any(|o| name.starts_with(o.as_str())) {
