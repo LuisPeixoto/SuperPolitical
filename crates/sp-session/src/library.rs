@@ -54,6 +54,9 @@ struct Character {
     town: u32,
     traits: CharacterTraits,
     mortal: bool,
+    /// The office they begin with, by its name in the rules.
+    #[serde(default)]
+    office: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -227,6 +230,7 @@ impl Session {
                     home: MunicipalityId(character.town),
                     traits: character.traits.build()?,
                     mortal: character.mortal,
+                    office: character.office,
                 };
                 if let Some(fault) = player.fault(&data.geography, start) {
                     return Err(fault.into());

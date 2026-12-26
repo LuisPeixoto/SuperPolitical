@@ -14,6 +14,7 @@ use sp_core::{
 };
 use sp_economy::{Area, Around, Companies, Economy, Links, Outside, Sector};
 use sp_geo::{Field, Geography};
+use sp_government::{Act, Governments, Refusal, Scene, rules};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
@@ -40,9 +41,21 @@ pub struct State {
     /// The last event of each topic in each country, where the next ones find their causes.
     pub memory: Memory,
     pub statistics: Statistics,
+    pub governments: Governments,
+    /// Everything the player decided, to live any day again as it was.
+    pub orders: Vec<Order>,
 }
 
-codec!(State { population, people, offices, economy, companies, society, memory, statistics });
+codec!(State { population, people, offices, economy, companies, society, memory, statistics, governments, orders });
+
+/// Something the player did, as they asked for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Order {
+    pub day: Date,
+    pub act: String,
+}
+
+codec!(Order { day, act });
 
 /// What comes from the geography or from the state and would only take space in a game.
 struct Derived {
@@ -124,6 +137,7 @@ pub struct Spent {
     /// The month of the economy, of the society and of what they write down.
     pub economy: Duration,
     pub society: Duration,
+    pub government: Duration,
     pub slowest_day: Duration,
 }
 
@@ -192,11 +206,83 @@ impl World {
             },
             BEGAN,
         );
-        if let Some(player) = player {
-            people.play(&geography, player, BEGAN);
-        }
+        let office = player.as_ref().and_then(|player| player.office.clone().map(|office| (office, player.home)));
+        let person = player.map(|player| people.play(&geography, player, BEGAN));
         let population = Population::new(&geography);
-        Self::found(geography, package, derived, (seed, start, start), population, people, offices, log)
+        let mut world =
+            Self::found(geography, package, derived, (seed, start, start), population, people, offices, log);
+        if let (Some(person), Some((office, home))) = (person, office) {
+            world.start_in_office(person, &office, home);
+        }
+        world
+    }
+
+    /// The player begins with an office: the one of the city, of the region or of the country where they were born.
+    fn start_in_office(&mut self, person: PersonId, office: &str, home: MunicipalityId) {
+        let geography = self.geography.clone();
+        let Some(rule) = rules().office(office) else { return };
+        let place = match rule.level {
+            sp_government::Level::Nation => Place::Country(geography.country_of(home)),
+            sp_government::Level::Region => Place::Region(geography.municipalities.regions[home.index()]),
+            sp_government::Level::Town => Place::Municipality(home),
+        };
+        if rule.powers.contains(&sp_government::Power::Sanction) {
+            let State { people, offices, .. } = &mut self.state;
+            let mut today = Today {
+                geography: &geography,
+                people,
+                log: &mut self.log,
+                seed: self.seed,
+                day: self.today,
+                approval: &|_| 450_000,
+                streets: &|_| None,
+            };
+            offices.install(&mut today, place, person, BEGAN);
+        }
+        self.with_governments(|governments, scene| governments.take_office(scene, person, office, place, BEGAN));
+    }
+
+    /// Lends everything a government can see and touch.
+    fn with_governments<T>(&mut self, work: impl FnOnce(&mut Governments, &mut Scene<'_>) -> T) -> T {
+        let State { population, people, offices, economy, companies, society, memory, governments, .. } =
+            &mut self.state;
+        let mut scene = Scene {
+            rules: rules(),
+            geography: &self.geography,
+            population,
+            people,
+            offices,
+            economy,
+            companies,
+            society,
+            log: &mut self.log,
+            memory,
+            seed: self.seed,
+            day: self.today,
+        };
+        work(governments, &mut scene)
+    }
+
+    /// The player decides something. What the office cannot do is refused and nothing changes.
+    pub fn act(&mut self, act: &Act) -> Result<EventId, Refusal> {
+        let event = self.with_governments(|governments, scene| governments.act(scene, act))?;
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(act).unwrap_or_default() });
+        Ok(event)
+    }
+
+    /// Whether the player could do something now.
+    pub fn may(&mut self, act: &Act) -> Result<(), Refusal> {
+        self.with_governments(|governments, scene| governments.may(scene, act))
+    }
+
+    /// Does again what the player did on this day, from a list that may have more of them. Used when the past is lived again.
+    pub fn repeat(&mut self, orders: &[Order]) {
+        while let Some(order) = orders.get(self.state.orders.len()).filter(|order| order.day == self.today) {
+            let done = serde_json::from_str::<Act>(&order.act).ok().map(|act| self.act(&act));
+            if !matches!(done, Some(Ok(_))) {
+                break;
+            }
+        }
     }
 
     /// Everything that starts together: money, companies, services and what is written down about them.
@@ -220,9 +306,29 @@ impl World {
                 (person, people.name_parts(person).1)
             });
         let memory = Memory::new(geography.countries.len(), BEGAN);
-        let state = State { population, people, offices, economy, companies, society, memory, statistics };
+        let governments = Governments {
+            nations: Vec::new(),
+            local: sp_government::state::Local::new(&geography, rules()),
+            local_bills: Vec::new(),
+            me: None,
+            decisions: Vec::new(),
+        };
+        let state = State {
+            population,
+            people,
+            offices,
+            economy,
+            companies,
+            society,
+            memory,
+            statistics,
+            governments,
+            orders: Vec::new(),
+        };
         let mut world =
             Self { geography, package, seed, start, today, state, derived, columns, log, spent: Spent::default() };
+        let governments = world.with_governments(|_, scene| Governments::new(scene, BEGAN));
+        world.state.governments = governments;
         world.name_bankers();
         world.write_down();
         world
@@ -250,6 +356,7 @@ impl World {
         self.today = self.today.plus_days(1);
         let (geography, seed, day) = (&*self.geography, self.seed, self.today);
         let begin = Instant::now();
+        let first = self.log.next();
 
         let life = Local {
             births: &self.columns.births,
@@ -284,6 +391,8 @@ impl World {
         }
         self.decide_locally();
         let end = Instant::now();
+        self.govern(first, of_month == 4);
+        let governed = Instant::now();
 
         self.spent.days += 1;
         self.spent.population += population - begin;
@@ -291,7 +400,30 @@ impl World {
         self.spent.offices += offices - people;
         self.spent.economy += society - offices;
         self.spent.society += end - society;
-        self.spent.slowest_day = self.spent.slowest_day.max(end - begin);
+        self.spent.government += governed - end;
+        self.spent.slowest_day = self.spent.slowest_day.max(governed - begin);
+    }
+
+    /// Governments hear what happened today and go on with their work.
+    fn govern(&mut self, first: EventId, month: bool) {
+        let news: Vec<(EventId, Event)> = self
+            .log
+            .since(first)
+            .iter()
+            .enumerate()
+            .filter(|(_, event)| matches!(event.place, Place::Country(_) | Place::World) || self.is_about_me(event))
+            .map(|(at, event)| (EventId(first.0 + at as u64), event.clone()))
+            .collect();
+        self.with_governments(|governments, scene| {
+            governments.day(scene, &news);
+            if month {
+                governments.month(scene);
+            }
+        });
+    }
+
+    fn is_about_me(&self, event: &Event) -> bool {
+        self.state.governments.me.as_ref().is_some_and(|me| me.place == event.place)
     }
 
     /// Somebody replaces who died, countries vote and winners take office.
@@ -501,14 +633,25 @@ impl World {
         let day = self.today.plus_days(-2);
         for id in geography.country_ids().filter(|&id| geography.country(id).offices.fiscal.in_year(day.year()) == day)
         {
-            let State { society, people, offices, .. } = &mut self.state;
+            let State { society, people, offices, governments, .. } = &mut self.state;
             let seed = self.seed;
+            // The town of the player divides its money as the player says.
+            let mine = governments.me.as_ref().and_then(|me| match me.place {
+                Place::Municipality(town) if me.governs(rules()) => {
+                    Some((town.index(), society.towns[town.index()].choice))
+                }
+                _ => None,
+            });
             society.decide_locally(&geography, id, |town| {
                 let place = Place::Municipality(MunicipalityId::from_index(town));
                 offices
                     .holder(&geography, place)
                     .map_or([50; Service::COUNT], |(person, ..)| cares(&people.traits(&geography, seed, person)))
             });
+            if let Some((town, choice)) = mine {
+                self.state.society.towns[town].choice = choice;
+            }
+            self.with_governments(|governments, scene| governments.local_year(scene, id));
         }
     }
 
@@ -682,6 +825,9 @@ impl World {
         }
         if !copy.state.society.fits(&geography) {
             return Err(WorldError::Inconsistent("its society"));
+        }
+        if !copy.state.governments.fits(&geography, rules(), copy.state.people.count(), copy.next_event) {
+            return Err(WorldError::Inconsistent("its governments"));
         }
         copy.state.offices.link();
         Ok(Self {

@@ -58,6 +58,8 @@ pub struct NewPlayer {
     pub home: MunicipalityId,
     pub traits: Traits,
     pub mortal: bool,
+    /// The office they start with, by its name in the rules. Without one they are somebody without power.
+    pub office: Option<String>,
 }
 
 /// A name longer than this does not fit any screen.

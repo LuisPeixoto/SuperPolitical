@@ -27,7 +27,16 @@ fn player(mortal: bool) -> NewPlayer {
     let culture = &geography.cultures[0];
     let traits = traits::of(Seed(1), PersonId(0), Sex::Female, culture);
     let birth = "1987-05-04".parse().unwrap();
-    NewPlayer { given: " Marina ".into(), family: "Couto".into(), sex: Sex::Female, birth, home, traits, mortal }
+    NewPlayer {
+        given: " Marina ".into(),
+        family: "Couto".into(),
+        sex: Sex::Female,
+        birth,
+        home,
+        traits,
+        mortal,
+        office: None,
+    }
 }
 
 fn run(world: &mut World, days: u32) {

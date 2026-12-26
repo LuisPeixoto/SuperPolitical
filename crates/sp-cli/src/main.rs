@@ -282,7 +282,7 @@ fn bench(years: i32, options: &NewWorld) -> Outcome {
     }
     let spent = world.spent();
     let each = |total: std::time::Duration| total.as_secs_f64() * 1000.0 / f64::from(spent.days.max(1));
-    let all = spent.population + spent.people + spent.offices + spent.economy + spent.society;
+    let all = spent.population + spent.people + spent.offices + spent.economy + spent.society + spent.government;
     println!(
         "{} days, {:.1} ms each, slowest {:.1} ms",
         spent.days,
@@ -290,12 +290,13 @@ fn bench(years: i32, options: &NewWorld) -> Outcome {
         spent.slowest_day.as_secs_f64() * 1000.0
     );
     println!(
-        "  population {:.1} ms, people {:.1} ms, offices {:.1} ms, economy {:.1} ms, society {:.1} ms",
+        "  population {:.1} ms, people {:.1} ms, offices {:.1} ms, economy {:.1} ms, society {:.1} ms, governments {:.1} ms",
         each(spent.population),
         each(spent.people),
         each(spent.offices),
         each(spent.economy),
-        each(spent.society)
+        each(spent.society),
+        each(spent.government)
     );
     println!("  {} people with a name, {} alive", world.state().people.count(), world.state().people.living());
     println!("  {} threads", std::thread::available_parallelism().map_or(1, usize::from));
