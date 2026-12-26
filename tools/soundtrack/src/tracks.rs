@@ -191,6 +191,8 @@ pub fn sketches() -> Vec<(&'static str, Song)> {
         ("8-harpa", vec![Stem::new("harp", -19.5, 0.0, 0.42, [octaves(1.0), vec![fill(0.4)]].concat())]),
         ("9-trompas", vec![sing("horns", -20.5, 0.6, &low).eq(80.0, 2500.0)]),
         ("10-murmurio-e-piano", vec![sing("hum", -21.5, 0.6, &theme).eq(120.0, 3500.0), sing("piano", -22.5, 0.42, &grand(&low))]),
+        ("11-murmurio-e-violino-solo", vec![sing("violin", -20.5, 0.5, &theme).eq(180.0, 5000.0), Stem::new("hum", -23.0, 0.0, 0.7, lines(&h, 4, 50, 69, 0.6)).eq(110.0, 3000.0)]),
+        ("12-murmurio-e-violinos", vec![sing("violins", -21.0, 0.55, &theme).eq(180.0, 5000.0), Stem::new("hum", -23.0, 0.0, 0.7, lines(&h, 4, 50, 69, 0.6)).eq(110.0, 3000.0)]),
     ];
     options
         .into_iter()
