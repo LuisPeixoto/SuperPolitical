@@ -187,7 +187,7 @@ impl Session {
             "legacy" => self.legacy().and_then(json),
             "liveOn" => self.live_on(&arguments).and_then(json),
             "free" => self.free(read(arguments)?).and_then(json),
-            "shape" => self.shape(&arguments).and_then(json),
+            "shape" => self.shape(&read(arguments)?).and_then(json),
             "undo" => self.undo().and_then(json),
             "foresee" => self.foresee(&read(arguments)?).and_then(json),
             "deal" => self.deal(&arguments).and_then(json),

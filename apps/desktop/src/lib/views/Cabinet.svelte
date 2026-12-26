@@ -89,6 +89,11 @@
                     <Bar value={post.loyalty} tone={markTone(post.loyalty)} />
                   </span>
                   <span class="t-caption" style:color={tone(shade)}>{word}</span>
+                  {#if data.mine && post.why}
+                    <span class="t-caption" style:color={tone(post.why.weight < 0 ? "critical" : "muted")}>
+                      {fill(i18n.m.lives.cabinet.remembers, { why: i18n.m.lives.known.whys[post.why.why] ?? "" })}
+                    </span>
+                  {/if}
                 </PortraitCard>
               </a>
             </li>
@@ -205,6 +210,14 @@
             </div>
           {/snippet}
         </Rows>
+        {#if data.leak}
+          <DecisionCard
+            title={i18n.m.lives.cabinet.leak}
+            text={`${i18n.m.lives.cabinet.leakText} ${ago(data.leak.day)}`}
+          >
+            {#snippet actions()}<Button href="#/news/{data.leak!.event}">{i18n.m.news.why}</Button>{/snippet}
+          </DecisionCard>
+        {/if}
         {#if data.crisis && data.mine}
           <DecisionCard
             title={said(power.rules?.crises.find((one) => one.number === data.crisis!.kind)?.name)}

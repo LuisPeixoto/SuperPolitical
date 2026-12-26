@@ -16,6 +16,8 @@ import {
   treatyOf,
 } from "./affairs.ts";
 import { companyName } from "./economy.ts";
+import { titleOf } from "./lives.ts";
+import { life } from "../stores/life.svelte.ts";
 
 /** A story written from an event, with ready templates (IA-03). It says nothing that is not in the event. */
 export interface Story {
@@ -70,8 +72,30 @@ export function story(event: EventInfo, cause?: EventInfo): Story {
     note: causeOf(event)?.note ?? "",
     heard: i18n.m.votes.heard[event.worked ? 0 : 1]!,
     ...abroad(event),
+    ...living(event),
   };
   return { title: fill(title ?? i18n.m.news.began[0]!, values), text: fill(text ?? "", values), icon, tone };
+}
+
+/** The words of what happens in a life. */
+function living(event: EventInfo): Record<string, string> {
+  const { words, work, free } = i18n.m.lives;
+  const exam = life.rules?.professions[event.profession ?? 0]?.exam;
+  const pt = i18n.language === "pt-BR";
+  const course = event.kind === 106 ? life.rules?.courses[event.topic ?? 0] : undefined;
+  const tools = Object.values(free.names);
+  // The number of each tool of the engine, and the button that has it.
+  const button = [0, 3, 3, 0, 0, 0, 7, 0, 0, 1, 2, 3, 4, 5, 5, 6, 8, 9][event.tool ?? 0] ?? 0;
+  return {
+    title: titleOf(event.profession ?? 0, event.level ?? 0, event.person?.female ?? false),
+    hired: event.worked ? words.hired : words.notHired,
+    exam: `${event.worked ? words.passed : words.failed}: ${exam ? (pt ? exam.pt : exam.en) : ""}`,
+    course: course ? (pt ? course.pt : course.en) : "",
+    how: work.hows[event.choice ?? 0] ?? "",
+    score: String(event.score ?? 0),
+    tool: tools[button] ?? "",
+    caught: event.worked ? words.quiet : words.caught,
+  };
 }
 
 /** The words of what happens between countries. */
@@ -223,6 +247,21 @@ const looks: Record<number, [string, Tone]> = {
   94: ["diplomacy", "party-1"],
   95: ["defense", "warning"],
   96: ["energy", "positive"],
+  97: ["government", "warning"],
+  98: ["news", "critical"],
+  99: ["society", "positive"],
+  100: ["society", "party-1"],
+  101: ["politics", "party-1"],
+  102: ["business", "you"],
+  103: ["business", "warning"],
+  104: ["business", "positive"],
+  105: ["education", "you"],
+  106: ["education", "positive"],
+  107: ["character", "you"],
+  108: ["character", "you"],
+  109: ["world", "you"],
+  110: ["search", "you"],
+  111: ["business", "you"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
@@ -233,6 +272,7 @@ function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, strin
     ...i18n.m.storiesOfPower,
     ...i18n.m.votes.storiesOfVotes,
     ...i18n.m.affairs.stories,
+    ...i18n.m.lives.stories,
   } as Record<number, readonly string[]>;
   if (event.kind === 54) {
     const { acts } = i18n.m.affairs;
@@ -280,6 +320,9 @@ export function subjectOf(kind: number): Subject | null {
   if (kind >= 21 && kind <= 23) return "companies";
   if ((kind >= 28 && kind <= 31) || kind === 92 || kind === 96) return "nature";
   if ([76, 77, 78, 79, 80, 81, 82, 83, 84, 90, 91, 95].includes(kind)) return "conflicts";
+  if (kind === 97 || kind === 98) return "government";
+  if ([99, 100, 101, 107, 108].includes(kind)) return "lives";
+  if (kind >= 102) return "mine";
   if (kind >= 69) return "diplomacy";
   if ((kind >= 37 && kind <= 41) || kind === 51) return "laws";
   if (kind >= 47 && kind <= 49) return "works";

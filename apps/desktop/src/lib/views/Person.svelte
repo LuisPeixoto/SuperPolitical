@@ -5,7 +5,12 @@
   import Radar from "../charts/Radar.svelte";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import { format, game } from "../stores/game.svelte.ts";
+  import { life } from "../stores/life.svelte.ts";
+  import { power } from "../stores/power.svelte.ts";
   import Button from "../ui/Button.svelte";
+  import ItemRow from "../ui/ItemRow.svelte";
+  import PersonRow from "../ui/PersonRow.svelte";
+  import Rows from "../ui/Rows.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import ErrorState from "../ui/ErrorState.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
@@ -15,6 +20,7 @@
   import Timeline from "../ui/Timeline.svelte";
   import type { Tone } from "../ui/types.ts";
   import EventList from "../world/EventList.svelte";
+  import { doing, feelingTone, kinOf, sureTones } from "../world/lives.ts";
   import { biography } from "../world/person.ts";
   import { address, belief, date, portrait, profession } from "../world/text.ts";
 
@@ -27,7 +33,7 @@
 
   $effect(() => {
     const wanted = id;
-    void game.month;
+    void [game.month, power.changed];
     let old = false;
     void ask("person", { id: wanted })
       .then((found) => !old && ([person, problem] = [found, ""]))
@@ -42,14 +48,39 @@
     above: "party-1",
     below: "positive",
   };
-  const links = $derived(
-    (shown?.relations ?? []).map((one) => ({
+  const k = $derived(i18n.m.lives.known);
+  /** What each remembers of the other comes first, and then who has the offices around theirs. */
+  const links = $derived.by(() => {
+    if (!shown) return [];
+    const felt = shown.known.around.map((one) => ({
+      id: one.person.id,
       person: portrait(one.person),
       name: one.person.name,
-      role: fill(m.relations[one.kind], { place: one.place ? game.name(one.place) : "" }),
-      tone: tones[one.kind],
-    })),
-  );
+      role: k.whys[one.why] ?? "",
+      tone: feelingTone(one.feeling),
+      conflict: one.feeling < -14,
+    }));
+    const posts = shown.relations
+      .filter((one) => !felt.some((other) => other.id === one.person.id))
+      .map((one) => ({
+        id: one.person.id,
+        person: portrait(one.person),
+        name: one.person.name,
+        role: fill(m.relations[one.kind], { place: one.place ? game.name(one.place) : "" }),
+        tone: tones[one.kind],
+        conflict: false,
+      }));
+    return [...felt, ...posts].slice(0, 7);
+  });
+  function fact({ kind, about, value }: PersonDetails["known"]["facts"][number]): string {
+    if (kind === 3 && !value) return k.stays;
+    return fill(k.facts[kind] ?? "", {
+      goal: words.goals[value] ?? "",
+      name: about?.name ?? "",
+      value: format().number(value),
+    });
+  }
+  const feeling = (value: number) => k.feelings[value > 18 ? 2 : value < -14 ? 0 : 1]!;
 </script>
 
 {#if problem}
@@ -74,10 +105,52 @@
         ...(shown.office ? [{ label: m.since, value: date(shown.office.since) }] : []),
       ]}
     />
-    <p class="t-caption muted">{m.pending}</p>
+    {#if shown.known.can}
+      <KeyValues
+        rows={[
+          ...(shown.known.feeling === null
+            ? []
+            : [
+                {
+                  label: k.feeling,
+                  value: feeling(shown.known.feeling),
+                  tone: feelingTone(shown.known.feeling),
+                },
+              ]),
+          { label: k.seen, value: format().percent(shown.known.seen) },
+        ]}
+      />
+      <div class="pair">
+        <Button
+          variant="primary"
+          full
+          busy={life.busy}
+          onclick={() => life.do({ life: "meet", person: shown.id }, k.met)}
+        >
+          {k.meet}
+        </Button>
+        <Button full busy={life.busy} onclick={() => life.do({ life: "deal", person: shown.id }, k.dealt)}>
+          {k.deal}
+        </Button>
+        <Button full busy={life.busy} onclick={() => life.do({ life: "investigate", person: shown.id }, k.looked)}>
+          {k.look}
+        </Button>
+        <Button
+          full
+          busy={life.busy}
+          onclick={() =>
+            life.do(
+              { life: "follow", person: shown.id, on: !shown.known.followed },
+              shown.known.followed ? undefined : k.followed,
+            )}
+        >
+          {shown.known.followed ? k.unfollow : k.follow}
+        </Button>
+      </div>
+    {/if}
     <div class="actions">
       {#if shown.office}
-        <Button variant="primary" full href={address(shown.office.place)}>{m.onMap}</Button>
+        <Button full href={address(shown.office.place)}>{m.onMap}</Button>
       {:else}
         <Button full href={address(shown.country)}>{game.name(shown.country)}</Button>
       {/if}
@@ -93,6 +166,23 @@
         height={460}
       />
     {/if}
+    {#if shown.family.length}
+      <CardTitle title={i18n.m.lives.family.title} />
+      <ul class="kin">
+        {#each shown.family as one (one.person.id)}
+          <li>
+            <a href="#/person/{one.person.id}">
+              <PersonRow
+                person={portrait(one.person)}
+                name={one.person.name}
+                role={fill(i18n.m.lives.family.line, { kind: kinOf(one), age: one.person.age })}
+                note={doing(one)}
+              />
+            </a>
+          </li>
+        {/each}
+      </ul>
+    {/if}
     <CardTitle title={m.biography} note={m.biographyNote} />
     <Timeline moments={biography(shown)} label={m.biography} />
     {#if shown.life.length}
@@ -101,16 +191,16 @@
     {/if}
   </div>
   <section>
+    <CardTitle title={k.title} note={k.note} />
+    <Rows items={shown.known.facts} padding={6}>
+      {#snippet row(one)}<ItemRow title={fact(one)} tag={k.sure[one.sure]} tone={sureTones[one.sure]} />{/snippet}
+    </Rows>
     <CardTitle title={m.nature} />
     <Radar
       label={m.nature}
       axes={words.nature.map((name, i) => ({ name, value: shown.traits.nature[i] ?? 0 }))}
       size={300}
     />
-    <CardTitle title={m.wants} />
-    <ol>
-      {#each shown.traits.goals as goal (goal)}<li class="t-row">{words.goals[goal]}</li>{/each}
-    </ol>
     <CardTitle title={m.ideology} />
     <KeyValues rows={words.beliefs.map((label, i) => ({ label, value: belief(i, shown.traits.beliefs[i] ?? 50) }))} />
     <CardTitle title={m.skills} />
@@ -170,9 +260,16 @@
     margin-top: auto;
   }
 
-  li {
-    border-top: 1px solid var(--line);
-    padding: var(--space-10) 0;
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8);
+  }
+
+  .kin {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--space-14);
   }
 
   @media (max-width: 1500px) {

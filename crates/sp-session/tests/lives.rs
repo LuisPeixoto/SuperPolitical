@@ -77,11 +77,16 @@ fn a_free_world_can_be_changed_and_undone() {
     live(&game, "day");
     let before = ask(&game, "free", json!({ "country": BRAZIL }));
     assert_eq!((&before["changes"], &before["undo"]), (&json!(0), &json!(false)));
-    let more = json!({ "tool": "product", "country": BRAZIL, "percent": 60 });
-    let after = ask(&game, "foresee", more.clone());
+    let more = json!({ "country": BRAZIL, "tools": [{ "tool": "product", "country": BRAZIL, "percent": 60 }] });
+    let after = ask(&game, "foresee", more);
     assert!(after["product"].as_f64().unwrap() < -10.0, "{after}");
-    assert!(ask(&game, "shape", more)["event"].is_u64());
-    assert!(ask(&game, "shape", json!({ "tool": "money", "country": BRAZIL, "millions": 1000 }))["event"].is_u64());
+    let money = json!({ "tool": "money", "country": BRAZIL, "millions": 1000 });
+    // All of them or none: the second one is over the limit.
+    let wrong = json!({ "tool": "product", "country": BRAZIL, "percent": 9000 });
+    assert_eq!(ask(&game, "shape", json!({ "country": BRAZIL, "tools": [money, wrong] }))["refused"], "outOfLimits");
+    assert_eq!(ask(&game, "free", json!({ "country": BRAZIL }))["changes"], json!(0));
+    let idle = json!({ "tool": "idle", "country": BRAZIL, "value": 120 });
+    assert!(ask(&game, "shape", json!({ "country": BRAZIL, "tools": [money, idle] }))["event"].is_u64());
     let changed = ask(&game, "free", json!({ "country": BRAZIL }));
     assert!(changed["created"].as_f64().unwrap() > 0.0 && changed["undo"] == json!(true));
     assert_eq!(ask(&game, "undo", json!({}))["undone"], json!(true));

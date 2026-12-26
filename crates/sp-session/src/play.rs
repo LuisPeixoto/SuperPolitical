@@ -64,6 +64,7 @@ enum Step {
     Week,
     Month,
     Year,
+    Decade,
 }
 
 /// What the interface needs to know all the time. It is small and never waits for the world.
@@ -291,6 +292,7 @@ impl Play {
                     if month == 12 { Date::new(year + 1, 1, 1) } else { Date::new(year, month + 1, 1) }.unwrap_or(today)
                 }
                 Step::Year => today.plus_years(1),
+                Step::Decade => today.plus_years(10),
             });
             clock.stopped_by = None;
         }

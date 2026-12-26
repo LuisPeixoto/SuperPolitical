@@ -1,5 +1,6 @@
 /** The first language of the game. Every other catalogue has exactly these keys. */
 import { affairsPtBR } from "./affairs.pt-BR.ts";
+import { livesPtBR } from "./lives.pt-BR.ts";
 import { economyPtBR } from "./economy.pt-BR.ts";
 import { electionsPtBR } from "./elections.pt-BR.ts";
 import { governmentPtBR } from "./government.pt-BR.ts";
@@ -9,6 +10,7 @@ export const ptBR = {
   ...governmentPtBR,
   votes: electionsPtBR,
   affairs: affairsPtBR,
+  lives: livesPtBR,
   app: { name: "Superpolitical", loading: "Abrindo o jogo" },
   areas: {
     world: "Mundo",
@@ -488,6 +490,7 @@ export const ptBR = {
       races: electionsPtBR.racesOfNews,
       causes: electionsPtBR.causesOfNews,
       ...affairsPtBR.subjects,
+      ...livesPtBR.subjects,
     },
     why: "Por que isso aconteceu",
     chain: { one: "{count} passo", other: "cadeia de {count} passos" },
@@ -572,7 +575,6 @@ export const ptBR = {
     died: "Morre aos {age} anos",
     onMap: "Ver no mapa",
     follow: "Acompanhar",
-    pending: "Partido, patrimônio e reputação chegam com a economia e os partidos, nas fases 6 e 8.",
     nobody: "Esta partida não tem personagem",
     nobodyText: "No modo observador, o mundo vive sozinho. Abra o dossiê de qualquer pessoa pelo mapa ou pela busca.",
   },
@@ -587,7 +589,6 @@ export const ptBR = {
     storyNote: "escrita com o que você viveu nesta partida",
     beliefs: "No que acredita",
     goals: "Objetivos de vida",
-    pending: "Trabalho, casa e família chegam com a fase das pessoas.",
     dead: "Sua vida terminou em {date}, aos {age} anos. O mundo continua.",
     city: "Ver sua cidade",
   },

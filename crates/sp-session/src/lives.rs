@@ -2,7 +2,7 @@
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use sp_core::{CountryId, Date, ONE, PersonId, Place, ratio, scale};
+use sp_core::{Date, EventId, ONE, PersonId, Place, ratio, scale};
 use sp_economy::{Area, Product};
 use sp_engine::sandbox::Tool;
 use sp_engine::{Series, World};
@@ -105,10 +105,23 @@ fn past(world: &World, one: &Past) -> Value {
     })
 }
 
+/// Changes that go together: all of them happen, or none.
 #[derive(Deserialize)]
-pub struct ToolOf {
-    #[serde(flatten)]
-    tool: Value,
+#[serde(deny_unknown_fields)]
+pub struct Changes {
+    country: u32,
+    tools: Vec<Tool>,
+}
+
+const MOST: usize = 24;
+
+/// Makes every change, or says why one of them cannot be made. The world is only good to go on when all were.
+fn change_all(world: &mut World, tools: &[Tool]) -> std::result::Result<Option<EventId>, sp_government::Refusal> {
+    let mut last = None;
+    for tool in tools {
+        last = Some(world.shape(tool)?);
+    }
+    Ok(last)
 }
 
 impl Session {
@@ -254,15 +267,26 @@ impl Session {
         })?
     }
 
-    pub(crate) fn shape(&self, arguments: &Value) -> Result<Value> {
-        let tool: Tool = serde_json::from_value(arguments.clone()).map_err(|why| format!("This is not something that can be changed: {why}."))?;
+    pub(crate) fn shape(&self, of: &Changes) -> Result<Value> {
+        if of.tools.is_empty() || of.tools.len() > MOST {
+            return Err("There is nothing to change, or too much at once.".into());
+        }
         let play = self.play()?;
-        let before = play.look(World::twin)?;
-        let done = play.change(|world| world.shape(&tool))?;
+        let done = play.change(|world| {
+            let before = world.twin();
+            let done = change_all(world, &of.tools);
+            match done {
+                Ok(event) => Ok((before, event)),
+                Err(why) => {
+                    *world = before;
+                    Err(why)
+                }
+            }
+        })?;
         Ok(match done {
-            Ok(event) => {
+            Ok((before, event)) => {
                 play.keep(before);
-                json!({ "event": event.0 })
+                json!({ "event": event.map(|event| event.0) })
             }
             Err(why) => json!({ "refused": why }),
         })
@@ -274,11 +298,15 @@ impl Session {
     }
 
     /// Lives two years with a change and without it, and says what is different.
-    pub(crate) fn foresee(&self, of: &ToolOf) -> Result<Value> {
+    pub(crate) fn foresee(&self, of: &Changes) -> Result<Value> {
         const DAYS: u32 = 730;
-        let tool: Tool = serde_json::from_value(of.tool.clone()).map_err(|why| format!("This is not something that can be changed: {why}."))?;
-        let mut worlds = self.play()?.look(|world| [world.twin(), world.twin()])?;
-        if let Err(why) = worlds[1].shape(&tool) {
+        if of.tools.len() > MOST {
+            return Err("There is too much to change at once.".into());
+        }
+        let play = self.play()?;
+        let (country, mut worlds) =
+            play.look(|world| alive(world, of.country).map(|country| (country, [world.twin(), world.twin()])))??;
+        if let Err(why) = change_all(&mut worlds[1], &of.tools) {
             return Ok(json!({ "refused": why }));
         }
         for world in &mut worlds {
@@ -287,8 +315,6 @@ impl Session {
             }
             world.forget_events();
         }
-        let country = of.tool["country"].as_u64().or(of.tool["one"].as_u64()).unwrap_or(0) as u32;
-        let country = CountryId(country);
         let value = |world: &World, series: Series| world.state().statistics.ago(series, country, 0);
         let percent_of = |series: Series| percent(ratio(value(&worlds[1], series), value(&worlds[0], series).max(1)) - ONE);
         let points = |series: Series| percent(value(&worlds[1], series) - value(&worlds[0], series));
