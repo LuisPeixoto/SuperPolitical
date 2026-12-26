@@ -11,6 +11,8 @@ use crate::state::{Affairs, regime};
 #[derive(Clone, Debug)]
 pub struct Brief {
     pub lived: bool,
+    /// It has a foreign policy of its own: it does not belong to another country.
+    pub whole: bool,
     /// Production of a year in cents of dollar.
     pub product: i64,
     pub people: i64,
@@ -88,6 +90,7 @@ pub fn briefs(scene: &View<'_>, affairs: &Affairs, mine: Option<CountryId>) -> V
             let climate = &scene.society.climates[id.index()];
             Brief {
                 lived: nation.active,
+                whole: nation.active && country.standing != sp_geo::Standing::Dependent,
                 product: if nation.active { scale(nation.year(), ONE, nation.worth.max(1)) } else { 0 },
                 people: nation.people,
                 beliefs: traits.as_ref().map_or([50; 4], |traits| traits.beliefs.map(i64::from)),

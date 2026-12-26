@@ -63,7 +63,7 @@ pub struct Plant {
     pub number: u32,
     pub source: u8,
     pub region: u32,
-    /// In tenths of a gigawatt.
+    /// In megawatts.
     pub power: i64,
     pub left: u16,
     pub since: Date,
@@ -73,13 +73,13 @@ codec!(Plant { number, source, region, power, left, since });
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Energy {
-    /// Power of each source, in tenths of a gigawatt.
+    /// Power of each source, in megawatts.
     pub power: [i64; SOURCES],
     /// Whether the first mix is known or worked out.
     pub known: bool,
     /// Water of the dams, in thousandths.
     pub water: i64,
-    /// What the country needs of its power, in tenths of a gigawatt, and its production on the first day.
+    /// What the country needs of its power, in megawatts, and its production on the first day.
     pub need: i64,
     first_need: i64,
     first_product: i64,

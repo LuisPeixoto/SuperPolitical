@@ -283,9 +283,9 @@ impl WorldRules {
         self.clauses.iter().find(|one| one.number == number)
     }
 
-    /// Capacity in tenths of a gigawatt and the mix in thousandths, when it is known.
+    /// Capacity in megawatts and the mix in thousandths, when it is known.
     pub fn energy_of(&self, code: &str) -> Option<(i64, [i64; SOURCES])> {
-        self.energy.get(code).map(|mix| (mix.capacity * 10, mix.mix.map(|share| share * 10)))
+        self.energy.get(code).map(|mix| (mix.capacity * 1000, mix.mix.map(|share| share * 10)))
     }
 
     pub fn forces_of(&self, code: &str) -> Option<&Armed> {

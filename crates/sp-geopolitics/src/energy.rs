@@ -50,10 +50,10 @@ impl Energy {
             // About a kilowatt for each person in a country of middle income, and more where there is more money.
             let each = scale(nation.year().max(0), ONE, nation.worth.max(1)) / nation.people.max(1) / 100;
             let kilowatts = nation.people * each.clamp(300, 60_000) / 12_000;
-            ((kilowatts / 100_000).max(1), worked_out(place, i64::from(random.below(90))))
+            ((kilowatts / 1000).max(1), worked_out(place, i64::from(random.below(90))))
         });
         let whole: i64 = mix.iter().sum::<i64>().max(1);
-        let power = mix.map(|share| if share == 0 { 0 } else { (all * share / whole).max(i64::from(all > 12)) });
+        let power = mix.map(|share| all * share / whole);
         let sum: i64 = power.iter().sum::<i64>().max(1);
         let need = sum * 1000 / (1130 + i64::from(random.below(110)));
         let mut energy = Self::new(power, known.is_some(), need.max(1), nation.months.first().copied().unwrap_or(1));
@@ -130,7 +130,9 @@ impl Energy {
         // Better machines need a little less each year.
         let years = i64::from(scene.day.year() - 2026).clamp(0, 200);
         let thrift = (1000 - years * 7).max(500);
+        // Richer people use more power, but not as much more as they earn.
         let product = scale(first_need, nation.months[0], first_product);
+        let product = first_need + (product - first_need) * 3 / 4;
         self.need = toward(self.need, (product * thrift / 1000).max(1), 6).max(1);
 
         let mut opened = Vec::new();
@@ -150,7 +152,7 @@ impl Energy {
                 self.power[GAS] += closes / 2;
             }
         }
-        let roofs = self.choices[1] * self.all() / 1_600_000 + i64::from(random.chance(self.choices[1] as u32, 3_000));
+        let roofs = self.choices[1] * self.all() / 1_600_000;
         self.power[SOLAR] += roofs;
         if destroyed > 0 {
             for power in &mut self.power {
@@ -171,18 +173,18 @@ impl Energy {
         let mix = self.mix();
         (0..SOURCES)
             .filter(|&at| at != HYDRO || water)
-            .filter(|&at| at != NUCLEAR || mix[NUCLEAR] > 0 || self.all() > 400)
+            .filter(|&at| at != NUCLEAR || mix[NUCLEAR] > 0 || self.all() > 40_000)
             .max_by_key(|&at| {
                 let source = &rules.sources[at];
                 let luck = i64::from((turn >> (at * 3)) & 63);
-                (300 - source.price * 2) + (700 - source.carbon) * nature / 260 + mix[at] / 8 - source.months + luck * 2
+                (300 - source.price * 2) + (700 - source.carbon) * nature / 260 + mix[at] / 8 - source.months * 2 + luck * 2
             })
             .unwrap_or(SOLAR)
     }
 
     /// Money for a plant, in cents of dollar.
     pub fn price_of(rules: &WorldRules, source: usize, power: i64) -> i64 {
-        rules.sources[source].build * power / 10 * 100_000_000
+        rules.sources[source].build * power * 100_000
     }
 }
 

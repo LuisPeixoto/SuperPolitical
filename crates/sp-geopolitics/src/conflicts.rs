@@ -45,7 +45,9 @@ pub const RETREAT: u8 = 3;
 const ACTS: i64 = 520;
 const BREAKS: i64 = 690;
 pub const FIGHTS: i64 = 800;
-const SETTLED: i64 = 170;
+const SETTLED: i64 = 240;
+/// Strain where a part of a country gets up.
+const CRACKS: i64 = 400;
 
 /// What the rest of the world has to do because of what happened here.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -58,14 +60,14 @@ pub enum Duty {
 /// where it happens, both in millionths, and part of the production that is lost there each month, in millionths.
 fn hardness(kind: u8) -> (i64, i64, i64, i64) {
     match kind {
-        kind::WAR => (260, 4_600, 55, 1_900),
-        kind::CIVIL_WAR => (240, 3_300, 60, 1_700),
-        kind::RESOURCE_WAR => (70, 2_300, 7, 500),
-        kind::BORDER_CLASH => (45, 2_000, 9, 260),
-        kind::SEPARATISM => (110, 1_500, 16, 500),
-        kind::PROXY => (170, 2_600, 38, 1_100),
-        kind::INSURGENCY => (120, 1_050, 11, 320),
-        kind::TERRORISM => (25, 260, 3, 60),
+        kind::WAR => (300, 9_000, 130, 1_900),
+        kind::CIVIL_WAR => (320, 7_500, 160, 1_700),
+        kind::RESOURCE_WAR => (70, 4_000, 12, 500),
+        kind::BORDER_CLASH => (45, 3_200, 12, 260),
+        kind::SEPARATISM => (150, 3_600, 32, 500),
+        kind::PROXY => (260, 6_000, 95, 1_100),
+        kind::INSURGENCY => (170, 2_600, 26, 320),
+        kind::TERRORISM => (30, 700, 7, 60),
         kind::COUP => (40, 300, 1, 40),
         _ => (12, 90, 0, 0),
     }
@@ -176,7 +178,7 @@ impl Affairs {
             *strain = toward(*strain, wanted.clamp(0, 1000), 9);
             let now = *strain;
             let already = self.disputes.iter().any(|one| one.ended.is_none() && one.is_inside() && one.sides[0] == id);
-            if already || before >= 470 || now < 470 {
+            if already || !brief.whole || before >= CRACKS || now < CRACKS {
                 continue;
             }
             // What hurts the most says who gets up: a region that is far from the capital, armed groups, or who wants the government.
@@ -210,6 +212,7 @@ impl Affairs {
     /// A month of every disagreement: it grows, it is negotiated, or it breaks.
     pub fn move_disputes(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, briefs: &[Brief]) -> Vec<Duty> {
         let mut duties = Vec::new();
+        let bits = diplomacy::memberships(self, briefs.len());
         for at in 0..self.disputes.len() {
             if self.disputes[at].ended.is_some() {
                 continue;
@@ -225,7 +228,7 @@ impl Affairs {
             let mut random = scene.random(stream::DISPUTES, dispute.number);
             let inside = dispute.is_inside();
             let wanted = if inside {
-                self.postures[a.index()].strain * 5 / 4 + 40
+                self.postures[a.index()].strain * 17 / 10 + 60
             } else {
                 let line = pair(a, b);
                 let of = diplomacy::pressures(scene.seed, &self.ties, briefs, (a.0.min(b.0) as usize, a.0.max(b.0) as usize), line);
@@ -235,12 +238,17 @@ impl Affairs {
                     &briefs[a.index()],
                     &briefs[b.index()],
                     self.ties.trust(a, b),
-                    self.between(a, b).count() as i64 * 45,
+                    self.between(a, b).count() as i64 * 45
+                        + diplomacy::shared(world_rules(), bits[a.index()], bits[b.index()]).1 * 60,
                 );
                 // What was done in anger feeds it.
                 let flags = self.ties.flags[line];
-                let harsh = i64::from((flags & (flag::HARSH | flag::EXPELLED | flag::TARIFF)).count_ones()) * 55;
-                calm + own / 2 + harsh + 60
+                let harsh = i64::from((flags & (flag::HARSH | flag::EXPELLED | flag::TARIFF)).count_ones()) * 60;
+                // What was once said in public is harder to let go.
+                let all = calm + own / 5 + harsh + 25;
+                // Who shares an alliance or a market argues in its rooms, and does not shoot.
+                let close = diplomacy::sit_close(world_rules(), bits[a.index()], bits[b.index()]);
+                if close { all.min(BREAKS - 60) } else { all }
             };
             let luck = i64::from(random.below(71)) - 35;
             let talked = if dispute.mediator.is_some() { 45 } else { 0 } + dispute.talks / 25;
@@ -463,8 +471,10 @@ impl Affairs {
         }
         let (share, ..) = hardness(what);
         let of = |id: CountryId| (self.postures[id.index()].forces.all() * share / 1000).max(200);
-        let group = (briefs[first.index()].people / 5_500).clamp(300, 70_000) * share / 200;
-        let people = [of(first), second.map_or(group, of)];
+        let group = (briefs[first.index()].people / 3_000).clamp(300, 90_000) * share / 200;
+        // A war at home calls more people than an army of peace has.
+        let home = if what == kind::CIVIL_WAR { briefs[first.index()].people / 800 } else { 0 };
+        let people = [of(first).max(home), second.map_or(group, of)];
         let fronts = if has_fronts(what) { self.fronts_of(scene, &dispute, what, place, second.map(|_| first)) } else { Vec::new() };
         let number = self.number();
         self.conflicts.push(Conflict {
@@ -733,6 +743,7 @@ impl Affairs {
             let [first, second] = front.orders.map(|order| &orders[usize::from(order)]);
             // Who attacks where the other waits loses more.
             let losses = [first.loses * second.hits / 100, second.loses * first.hits / 100];
+            let before = dead[0] + dead[1];
             for side in 0..2 {
                 let engaged = conflict.people[side] * conflict.strength[side] / 1000 / count;
                 let odds = (pushes[1 - side] * 1000 / (pushes[0] + pushes[1])).clamp(200, 800) * 2;
@@ -742,7 +753,9 @@ impl Affairs {
                 front.dead += lost;
             }
             let hard = (first.hits + second.hits) / 2;
-            let others = people * of_people / 1_000_000 * hard / 100 * heat / 1000;
+            // Who does not fight dies with who does: up to six for each one.
+            let fell = dead[0] + dead[1] - before;
+            let others = (people * of_people / 1_000_000 * hard / 100 * heat / 1000).min(fell * 6);
             let others = self.lose_people(scene, conflict.place, Some(front.region), others);
             dead[2] += others;
             front.dead += others;
@@ -755,6 +768,8 @@ impl Affairs {
                     + if front.orders[0] == RETREAT { -90 } else { 0 }
                     + if front.orders[1] == RETREAT { 90 } else { 0 }
                     + luck;
+                // Who fights at home knows the ground, and nobody clears it quickly.
+                let step = if conflict.sides[1].is_none() { step * 2 / 5 } else { step };
                 front.held = (front.held + step).clamp(0, 1000);
             }
             let nation = &mut scene.economy.nations[conflict.place.index()];
@@ -763,7 +778,7 @@ impl Affairs {
             nation.capacity = (nation.capacity - broken).max(1);
             front.ruined += broken;
             ruined += broken;
-            let gone = people * of_people / 1000 * heat / 1000 / 4;
+            let gone = people * of_people / 1000 * heat / 1000 / 12;
             front.moved += gone;
             conflict.refugees += gone / 3;
             conflict.fronts[line] = front;
@@ -784,7 +799,7 @@ impl Affairs {
             let share = lost * 1000 / conflict.people[side].max(1);
             let worn = share * 3 / 4 + if truce { -6 } else { 3 };
             // Friends, factories and recruits give strength back.
-            let given = 4 + conflict.allies[side].len() as i64 * 3;
+            let given = if conflict.sides[side].is_none() { 11 } else { 7 } + conflict.allies[side].len() as i64 * 3;
             conflict.strength[side] = (conflict.strength[side] - worn + given).clamp(0, 1300);
             let force = match conflict.sides[side] {
                 Some(id) => {
@@ -801,11 +816,11 @@ impl Affairs {
                 let brief = &briefs[id.index()];
                 let pain = lost * 1_000_000 / brief.people.max(1) * 2 + force * 1000 / (brief.product / 12).max(1) / 2;
                 let home = if conflict.place == id && conflict.sides[1].is_some() { 3 } else { 0 };
-                conflict.support[side] = (conflict.support[side] - pain.min(40) - if truce { 0 } else { 5 } + home).clamp(0, 1000);
+                conflict.support[side] = (conflict.support[side] - pain.min(40) - if truce { 0 } else { 4 } + home).clamp(0, 1000);
                 let government = &mut scene.society.climates[id.index()];
                 government.trust = (government.trust - pain.min(6)).max(60);
             } else {
-                conflict.support[side] = (conflict.support[side] - if truce { 5 } else { 4 } - share / 6).clamp(0, 1000);
+                conflict.support[side] = (conflict.support[side] - if truce { 5 } else { 6 } - share / 6).clamp(0, 1000);
             }
         }
         // What the rest of the people lived counts for the government of the place.
@@ -820,8 +835,9 @@ impl Affairs {
         // Tiredness brings people to a table. Somebody in the middle, and troops of others, help.
         let tired = (1000 - conflict.support[0].min(conflict.support[1])) / 24;
         let even = (150 - (conflict.strength[0] - conflict.strength[1]).abs()).max(0) / 8;
+        let apart = if conflict.sides[1].is_none() { -3 } else { 0 };
         let help = if conflict.mediator.is_some() { 26 } else { 0 } + if conflict.mission.is_some() { 14 } else { 0 };
-        conflict.talks = (conflict.talks + tired + even + help - 22).clamp(0, 1000);
+        conflict.talks = (conflict.talks + tired + even + help + apart - 13).clamp(0, 1000);
         self.conflicts[at] = conflict;
     }
 
@@ -874,7 +890,11 @@ impl Affairs {
             return if over && !mine { self.end_conflict(scene, governments, briefs, at, outcome::PEACE) } else { Vec::new() };
         }
         let held = conflict.fronts.iter().map(|front| front.held).sum::<i64>() / conflict.fronts.len().max(1) as i64;
-        let won = if held >= 930 || conflict.strength[1] < 220 || conflict.support[1] < 40 {
+        // Inside a country, two tired sides sign something, unless one of them already holds the ground.
+        let spent = conflict.support[0].min(conflict.support[1]) < 60 && conflict.sides[1].is_none();
+        let won = if spent && (330..700).contains(&held) {
+            Some(outcome::PEACE)
+        } else if held >= 930 || conflict.strength[1] < 220 || conflict.support[1] < 40 {
             Some(outcome::FIRST_WON)
         } else if held <= 40 && months > 5 && (conflict.sides[1].is_none() || conflict.fronts[0].held_first > 0)
             || conflict.strength[0] < 220
@@ -1001,8 +1021,10 @@ impl Affairs {
                 }
             }
             // Who won a war keeps the region they argued about, if they still hold it.
-            let ground = matches!(conflict.kind, kind::WAR | kind::RESOURCE_WAR) && how == outcome::FIRST_WON;
-            if let Some(front) = conflict.fronts.first().filter(|front| ground && front.held > 700) {
+            // Only who does not care what others say keeps it.
+            let alone = briefs[first.index()].beliefs[3] < 46;
+            let ground = conflict.kind == kind::WAR && how == outcome::FIRST_WON && alone;
+            if let Some(front) = conflict.fronts.first().filter(|front| ground && front.held > 820) {
                 self.take_region(scene, briefs, front.region, Some(first), String::new(), event);
             }
             return Vec::new();
@@ -1010,7 +1032,8 @@ impl Affairs {
         let id = conflict.place;
         self.postures[id.index()].strain = self.postures[id.index()].strain.min(if how == outcome::PEACE { 330 } else { 300 });
         match (conflict.kind, how) {
-            (kind::SEPARATISM, outcome::SECOND_WON) => {
+            // A new country needs the ground under it, and not only a tired government.
+            (kind::SEPARATISM, outcome::SECOND_WON) if conflict.fronts.first().is_some_and(|front| front.held < 90) => {
                 if let Some(front) = conflict.fronts.first() {
                     let name = scene.geography.regions[front.region as usize].name.clone();
                     self.take_region(scene, briefs, front.region, None, name, event);
@@ -1184,7 +1207,7 @@ impl Affairs {
                 self.postures[to].refugees += people;
             }
             for conflict in self.conflicts.iter_mut().filter(|one| one.is_open() && one.place.index() == from) {
-                conflict.refugees = conflict.refugees.max(conflict.refugees + ran / 4);
+                conflict.refugees += ran / 8;
                 break;
             }
         }

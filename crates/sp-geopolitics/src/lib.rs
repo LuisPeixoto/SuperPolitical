@@ -313,12 +313,14 @@ impl Affairs {
         let energy = &self.postures[at].energy;
         let coming: i64 = energy.plants.iter().map(|plant| plant.power).sum();
         let later = energy.margin + coming * 1000 / energy.need.max(1);
-        let ahead = 70 + briefs[at].nature[3];
+        let nation = &scene.economy.nations[at];
+        let grows = scale(nation.months[0], 1000, nation.months[12].max(1)) - 1000;
+        let ahead = 95 + briefs[at].nature[3] + (grows * 5 / 2).clamp(0, 220);
         let mut random = scene.random(stream::ENERGY, id.0 | 1 << 24);
-        if later < ahead && energy.plants.len() < 6 && random.chance(1, 5) {
+        if later < ahead && energy.plants.len() < 6 && random.chance(1, 3) {
             let water = energy.power[HYDRO] > 0;
             let source = energy.wish(rules, briefs[at].beliefs[2], water, random.next_u32());
-            let power = (energy.need / 14).max(1);
+            let power = (energy.need * (ahead - later).clamp(50, 200) / 1000).max(1);
             self.build_plant(scene, id, source, power, random.next_u32() >> 4);
         }
     }

@@ -40,8 +40,15 @@ pub fn memberships(affairs: &Affairs, countries: usize) -> Vec<u16> {
     bits
 }
 
+/// Whether two countries promised to defend each other, or share one market.
+pub fn sit_close(rules: &WorldRules, a: u16, b: u16) -> bool {
+    rules.organizations.iter().any(|one| {
+        matches!(one.id.as_str(), "nato" | "eu" | "mercosur") && a & b & (1 << one.number) != 0
+    })
+}
+
 /// How much sitting together brings two countries closer, and how many of the smaller groups they share.
-fn shared(rules: &WorldRules, a: u16, b: u16) -> (i64, i64) {
+pub fn shared(rules: &WorldRules, a: u16, b: u16) -> (i64, i64) {
     let both = a & b;
     let mut sum = (0, 0);
     for one in &rules.organizations {
@@ -59,6 +66,9 @@ pub fn pressures(seed: Seed, ties: &Ties, briefs: &[Brief], (a, b): (usize, usiz
     let near = ties.near[at];
     let trade = i64::from(ties.trade[at]);
     let mut of = [0; 7];
+    if !one.whole || !other.whole {
+        return of;
+    }
     if near == 2 {
         // Most borders are quiet. A few are not drawn in the same way on both sides.
         let line = history(seed, at, 1);
@@ -67,7 +77,9 @@ pub fn pressures(seed: Seed, ties: &Ties, briefs: &[Brief], (a, b): (usize, usiz
             of[WATER] = 210 + history(seed, at, 2) / 4;
         }
     }
-    if near >= 1 {
+    // Two countries that do not touch each other argue only when both can be heard from far.
+    let heard = one.product.min(other.product) > 4_000_000_000_000;
+    if near == 2 || (near == 1 && heard) {
         let rich = |brief: &Brief| brief.fuel.max(brief.ore);
         let wants = |brief: &Brief| (-brief.fuel).max(0);
         let gap = (rich(one).min(300) + wants(other).min(120)).max(rich(other).min(300) + wants(one).min(120));
@@ -84,7 +96,11 @@ pub fn pressures(seed: Seed, ties: &Ties, briefs: &[Brief], (a, b): (usize, usiz
     }
     if trade > 12 {
         let hard = i64::from(one.recession) + i64::from(other.recession);
-        of[TRADE] = (trade * 2).min(170) + hard * 85 + (100 - one.beliefs[0] + 100 - other.beliefs[0]) / 3;
+        let closed = (100 - one.beliefs[0] + 100 - other.beliefs[0]) / 3;
+        let whole = trade.min(90) + hard * 75 + closed + history(seed, at, 6) / 6;
+        // A giant does not argue about tariffs with somebody who sells it almost nothing: the smaller economy has to matter.
+        let size = one.product.min(other.product) / 1_000_000_000;
+        of[TRADE] = whole * size.min(30_000) / 30_000;
     }
     of
 }
@@ -150,7 +166,7 @@ impl Affairs {
                 if let Some((bonds, tension, most)) = next[at] {
                     let before = self.ties.tension[at];
                     self.ties.settle(at, bonds, tension);
-                    if before < 330 && self.ties.tension[at] >= 330 && arguing[at] == 0 {
+                    if before < 400 && self.ties.tension[at] >= 400 && arguing[at] == 0 {
                         hot.push((CountryId(low as u32), CountryId(high as u32), most));
                     }
                 }
@@ -334,7 +350,7 @@ impl Affairs {
 
         let rules = world_rules();
         let lived: Vec<CountryId> =
-            scene.geography.country_ids().filter(|id| briefs[id.index()].lived && !briefs[id.index()].mine).collect();
+            scene.geography.country_ids().filter(|id| briefs[id.index()].whole && !briefs[id.index()].mine).collect();
         for &id in &lived {
             let mut random = scene.random(stream::DIPLOMACY, id.0 | 1 << 20);
             let own = &briefs[id.index()];
