@@ -656,6 +656,11 @@ impl Nation {
         (self.book.cash(Holder::Families) + self.book.bonds_of_families() - self.book.owed(Debtor::Families)).max(0)
     }
 
+    /// The wealth of the families in years of production. A place that shrinks for decades keeps what it had, so there is a limit to count it.
+    fn years_saved(&self) -> i64 {
+        ratio(self.wealth(), self.year()).min(20 * ONE)
+    }
+
     pub fn year(&self) -> i64 {
         self.months[..12].iter().sum()
     }
@@ -709,7 +714,7 @@ impl Nation {
         // Families spend by the life they are used to. A bad month takes less than half of itself, and savings help.
         let earned =
             (ratio(self.income, part(self.capacity, self.usual_income)) - ONE).clamp(-300_000, 300_000) * 45 / 100;
-        let saved = ((ratio(self.wealth(), self.year()) - self.usual_wealth) / 8).clamp(-150_000, 150_000);
+        let saved = ((self.years_saved() - self.usual_wealth) / 8).clamp(-150_000, 150_000);
         let usual = part(self.capacity, self.consumption_share);
         let goal = part(part(part(usual, ONE + earned + saved), mood), patience);
         // Everybody counts on the growth they are used to. Only what is out of the ordinary takes them time.
@@ -727,9 +732,11 @@ impl Nation {
         self.demand.public = public;
 
         let asked = self.demand.consumption + self.demand.investment + public + self.demand.exports;
-        // A weak currency makes what comes from outside dearer, and who owes too much abroad finds nobody to sell on credit.
-        let owed = (ratio(-self.book.foreign(), self.year()) - 400_000).clamp(0, 2 * ONE) / 5;
-        let dear = (ONE - (self.worth - ONE) / 2 - owed).clamp(400_000, 1_800_000);
+        // A weak currency makes what comes from outside dearer. Who owes too much abroad finds nobody to sell on credit, and who has a lot there
+        // uses it to buy.
+        let abroad = ratio(self.book.foreign(), self.year());
+        let credit = (abroad - 400_000).clamp(0, 3 * ONE) / 5 - (-abroad - 400_000).clamp(0, 2 * ONE) / 5;
+        let dear = (ONE - (self.worth - ONE) / 2 + credit).clamp(400_000, 1_800_000);
         let wanted = part(part(asked, self.import_share), part(dear, ONE + heat / 2));
         for product in 0..Product::COUNT {
             // People buy less of what gets dearer, but not so much less that they pay the same.
@@ -829,9 +836,13 @@ impl Nation {
         book.pay_banks(Flow::CompanyInterest, Companies, owed);
         let from_families = part(book.owed(Debtor::Families), lending + 10_000) / MONTHS;
         book.pay_banks(Flow::FamilyInterest, Families, from_families);
+        // Banks pay for the money they can lend. The rest of it only waits there, as in a country that sells much more than it buys.
+        let working = book.lent() + book.bonds() - book.bonds_of_families();
+        let waiting = book.cash(Families).max(0) + book.cash(Companies).max(0);
+        let used = ratio(working, waiting.max(1)).clamp(0, ONE);
         for holder in [Families, Companies] {
             // Where prices run, banks have to pay almost as much as they charge.
-            let rate = part(policy, DEPOSITS).max(policy - 40_000).max(0);
+            let rate = part(part(policy, DEPOSITS).max(policy - 40_000).max(0), used);
             let paid = part(book.cash(holder).max(0), rate) / MONTHS;
             book.pay_banks(Flow::DepositInterest, holder, -paid);
         }
@@ -875,6 +886,12 @@ impl Nation {
         let enough = output * 3;
         let dividends = (kept * 9 / 10 + (book.cash(Companies) - enough) / 18).max(0);
         book.pay(Flow::Dividends, Companies, Families, dividends);
+        // When the banks would not lend more, the owners put their own money back, if they have it. Without this, a debt that only pays its interest
+        // would grow for ever, and so would what the owners receive from it.
+        let safe = part(self.capital, self.credit[1]).max(output * 6) * 5 / 4;
+        let spare = book.cash(Families) - self.income.max(output) * 6;
+        let returned = (book.owed(Debtor::Companies) - safe).min(spare).max(0) / 18;
+        book.pay(Flow::Dividends, Families, Companies, returned);
 
         let received = self.wages + payroll + pensions + assistance + dividends + held + part(output, self.support)
             - on_income
@@ -903,7 +920,7 @@ impl Nation {
             self.book.lend(debtor, change.max(-self.book.owed(debtor) / 30).max(need));
         }
         let assets = self.book.lent() + self.debt() - self.book.bonds_of_families();
-        let extra = self.book.equity() - assets * 11 / 100;
+        let extra = self.book.equity() - part(assets, 110_000);
         if extra > 0 {
             self.book.pay_banks(Flow::BankDividends, Holder::Families, -extra / MONTHS);
         }
@@ -942,7 +959,7 @@ impl Nation {
         let share = part(self.consumption_share, (ONE - self.heat()).clamp(-50_000, 100_000));
         self.consumption_share = (self.consumption_share + share / 60).clamp(150_000, 1_500_000);
         self.usual_income = toward(self.usual_income, ratio(self.income, self.capacity), 72);
-        self.usual_wealth = toward(self.usual_wealth, ratio(self.wealth(), self.year()), 120);
+        self.usual_wealth = toward(self.usual_wealth, self.years_saved(), 120);
         self.usual_rate = toward(self.usual_rate, 45_000, 200);
         self.productivity += scale(self.productivity, learned, ONE * MONTHS);
     }
