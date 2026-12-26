@@ -2,13 +2,18 @@
   import LineChart from "../charts/LineChart.svelte";
   import { ask } from "../engine/client.ts";
   import { follow } from "../engine/follow.ts";
-  import type { CompanyInfo, EventInfo } from "../engine/types.ts";
+  import type { BankDetails, CompanyInfo, EventInfo } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import { asDate, format, game } from "../stores/game.svelte.ts";
+  import { horizon } from "../stores/horizon.svelte.ts";
+  import { power } from "../stores/power.svelte.ts";
+  import Button from "../ui/Button.svelte";
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import Figure from "../ui/Figure.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
+  import ItemRow from "../ui/ItemRow.svelte";
+  import Meter from "../ui/Meter.svelte";
   import Legend from "../ui/Legend.svelte";
   import Panel from "../ui/Panel.svelte";
   import Portrait from "../ui/Portrait.svelte";
@@ -39,6 +44,14 @@
     return places.map((place) => place.id).sort((a, b) => size(b) - size(a));
   };
   const f = $derived(format());
+  const w = $derived(i18n.m.horizon.bank);
+  const mine = $derived(power.office?.level === "nation" && power.office.governs && game.home === game.subject);
+  /** Thin capital and loans that are not paid are what breaks banks. */
+  const crisis = (data: BankDetails) =>
+    Math.min(
+      95,
+      Math.max(1, 3 + Math.max(0, 11 - data.capital) * 7 + Math.max(0, data.unpaid[0] + data.unpaid[1] - 6) * 2.4),
+    );
 </script>
 
 <CountryView question="bank">
@@ -70,6 +83,26 @@
               },
             ]}
           />
+          {#if mine}
+            <p class="t-detail warning">{w.warn}</p>
+            <div class="talk">
+              <Button
+                variant="primary"
+                full
+                busy={horizon.busy}
+                onclick={() => horizon.venture({ venture: "banker", how: 0 }, w.talked)}
+              >
+                {w.talk}
+              </Button>
+              <Button
+                full
+                busy={horizon.busy}
+                onclick={() => horizon.venture({ venture: "banker", how: 1 }, w.criticized)}
+              >
+                {w.criticize}
+              </Button>
+            </div>
+          {/if}
           <CardTitle title={m.decisions} small />
           {#if decisions.length}<EventList events={decisions} short />{:else}
             <p class="t-detail muted">{m.noDecisions}</p>
@@ -148,6 +181,7 @@
                 { label: m.requirement, value: f.percent(data.requirement, 1) },
                 { label: m.lending, value: f.percent(data.lending, 1) },
                 { label: m.circulating, value: `${f.percent(data.circulating)} ${i18n.m.units.ofProduct}` },
+                { label: w.deposits, value: `${f.percent(data.deposits)} ${i18n.m.units.ofProduct}` },
                 { label: m.credit, value: `${f.percent(data.credit)} ${i18n.m.units.ofProduct}` },
                 {
                   label: m.familiesUnpaid,
@@ -188,6 +222,17 @@
             {/if}
             <p class="t-detail body">{f.plural(m.reservesLast, Math.round(data.reservesInMonths))}</p>
             {#if data.reforms}<p class="t-detail warning">{f.plural(m.reforms, data.reforms)}</p>{/if}
+            {#if mine}
+              <ItemRow title={w.sell} text={w.sellText}>
+                <Button
+                  size="small"
+                  busy={horizon.busy}
+                  onclick={() => horizon.venture({ venture: "banker", how: 2 }, w.soldReserves)}
+                >
+                  {w.sell}
+                </Button>
+              </ItemRow>
+            {/if}
           </Card>
           <Card>
             <CardTitle title={m.banks} />
@@ -216,6 +261,14 @@
                 ]}
               />
             {:else}<p class="t-detail muted">{m.noBanks}</p>{/if}
+            {const danger = $derived(crisis(data))}
+            <Meter
+              label={w.crisis}
+              value={danger}
+              text={f.percent(danger)}
+              tone={danger > 30 ? "critical" : danger > 12 ? "warning" : "positive"}
+            />
+            {#if danger > 12}<p class="t-detail warning">{w.clients}</p>{/if}
             <p class="t-detail body end">{fill(m.allBanks, { value: f.percent(data.capital, 1) })}</p>
           </Card>
         </div>
@@ -251,6 +304,12 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: var(--gap-cards);
+  }
+
+  .talk {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: var(--space-8);
   }
 
   .warning {

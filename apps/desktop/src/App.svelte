@@ -43,6 +43,7 @@
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
     ...["sandbox", "legacy", "justice", "lobby", "media", "network", "intelligence"],
+    ...["science", "environment", "market", "company", "forecasts", "advisers"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -83,6 +84,11 @@
     media: ["news", () => import("$lib/views/Media.svelte")],
     network: ["news", () => import("$lib/views/Network.svelte")],
     intelligence: ["defense", () => import("$lib/views/Intelligence.svelte")],
+    science: ["economy", () => import("$lib/views/Science.svelte")],
+    environment: ["society", () => import("$lib/views/Environment.svelte")],
+    market: ["business", () => import("$lib/views/Market.svelte")],
+    company: ["business", () => import("$lib/views/Firm.svelte")],
+    forecasts: ["statistics", () => import("$lib/views/Forecasts.svelte")],
     career: ["character", () => import("$lib/views/CareerView.svelte")],
     movements: ["character", () => import("$lib/views/Movements.svelte")],
     press: ["news", () => import("$lib/views/Press.svelte")],
@@ -236,6 +242,8 @@
     {@render framed(about[area][0], `#/${area}`, about[area][1], {})}
   {:else if area && oneOf[area]}
     {@render framed(oneOf[area][2] ?? "government", `#/${area}`, oneOf[area][1], { [oneOf[area][0]]: id })}
+  {:else if area === "advisers"}
+    {@render framed("character", "#/advisers", () => import("$lib/views/Advisers.svelte"), { settings })}
   {:else if area === "legacy"}
     {@render alone(() => import("$lib/views/Legacy.svelte"))}
   {:else if area === "sandbox"}

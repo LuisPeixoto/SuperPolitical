@@ -14,6 +14,7 @@
   import Table from "../ui/Table.svelte";
   import Tag from "../ui/Tag.svelte";
   import type { Tone } from "../ui/types.ts";
+  import Outbreak from "../world/Outbreak.svelte";
   import CountryPicker from "../world/CountryPicker.svelte";
   import CountryView from "../world/CountryView.svelte";
   import Figures from "../world/Figures.svelte";
@@ -44,6 +45,7 @@
             <CardTitle title={data.epidemic ? m.epidemicNow : m.noEpidemic}>
               {#if data.epidemic}<Tag text={m.epidemic} tone="critical" />{/if}
             </CardTitle>
+            <Outbreak />
             {#if data.epidemic}
               <Meter
                 label={m.severity}

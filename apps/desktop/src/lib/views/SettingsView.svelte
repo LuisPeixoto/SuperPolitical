@@ -15,10 +15,12 @@
   import Select from "../ui/Select.svelte";
   import Slider from "../ui/Slider.svelte";
   import Switch from "../ui/Switch.svelte";
+  import TextField from "../ui/TextField.svelte";
   import { version } from "../version.ts";
 
   let { settings }: { settings: Settings } = $props();
   const m = $derived(i18n.m.settings);
+  const w = $derived(i18n.m.horizon.writer);
   const choices = $derived(settings.choices);
 
   async function arrows(event: KeyboardEvent) {
@@ -52,7 +54,27 @@
         onchange={(advanceBy) => settings.change({ advanceBy })}
       />
       <span class="t-row plain">{m.writer}</span>
-      <p class="t-detail body">{m.writerText}</p>
+      <Chips
+        label={m.writer}
+        options={(["none", "local"] as const).map((value, at) => ({ value, label: w.options[at]! }))}
+        value={choices.writer}
+        onchange={(writer) => settings.change({ writer })}
+      />
+      <p class="t-detail body">{choices.writer === "none" ? m.writerText : w.hint}</p>
+      {#if choices.writer === "local"}
+        <TextField
+          label={w.address}
+          value={choices.writerAddress}
+          maxlength={60}
+          oninput={(writerAddress) => settings.change({ writerAddress })}
+        />
+        <TextField
+          label={w.model}
+          value={choices.writerModel}
+          maxlength={80}
+          oninput={(writerModel) => settings.change({ writerModel })}
+        />
+      {/if}
     </Card>
     <Card>
       <CardTitle title={m.stopWhen} />

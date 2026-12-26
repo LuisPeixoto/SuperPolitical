@@ -15,7 +15,12 @@ export interface Choices {
   stops: Record<StopName, boolean>;
   /** Stop only with what happens in the country of the player. */
   stopsHere: boolean;
+  /** Who writes what advisers say: the texts of the game, or a model that runs on this computer. */
+  writer: WriterName;
+  writerAddress: string;
+  writerModel: string;
 }
+export type WriterName = "none" | "local";
 export type StopName = "elections" | "leaders" | "deaths" | "crises" | "mine";
 
 export const palettes: readonly PaletteName[] = ["standard", "safe", "contrast"];
@@ -30,6 +35,9 @@ export const defaults: Choices = {
   advanceBy: "day",
   stops: { elections: false, leaders: false, deaths: false, crises: false, mine: true },
   stopsHere: true,
+  writer: "none",
+  writerAddress: "127.0.0.1:11434",
+  writerModel: "",
 };
 
 /** Reads what was saved, keeping only values that still make sense. An old or edited file never breaks the game. */
@@ -40,6 +48,7 @@ export function parse(text: string | null): Choices {
   const stops = (typeof saved.stops === "object" && saved.stops ? saved.stops : {}) as Partial<
     Record<StopName, unknown>
   >;
+  const line = (value: unknown, fallback: string) => (typeof value === "string" ? value.slice(0, 120) : fallback);
   const size =
     typeof saved.textSize === "number" && Number.isFinite(saved.textSize) ? saved.textSize : defaults.textSize;
   return {
@@ -52,6 +61,9 @@ export function parse(text: string | null): Choices {
       stopNames.map((name) => [name, typeof stops[name] === "boolean" ? stops[name] : defaults.stops[name]]),
     ) as Choices["stops"],
     stopsHere: saved.stopsHere !== false,
+    writer: saved.writer === "local" ? "local" : "none",
+    writerAddress: line(saved.writerAddress, defaults.writerAddress),
+    writerModel: line(saved.writerModel, defaults.writerModel),
   };
 }
 
