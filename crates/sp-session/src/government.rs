@@ -2,7 +2,7 @@
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use sp_core::{CountryId, EventKind, MunicipalityId, ONE, Place, RegionId, part, ratio, scale};
+use sp_core::{CountryId, EventKind, MunicipalityId, ONE, Place, part, ratio, scale};
 use sp_economy::{Area, Tax};
 use sp_engine::{Series, World};
 use sp_government::act::{CONTRACTS, Me, TALKS};
@@ -131,9 +131,17 @@ fn work(world: &World, work: &Work, months: &Months<'_>) -> Value {
         "number": work.number, "kind": work.kind, "town": name(geography, Place::Municipality(town)), "level": work.level, "stage": work.stage,
         "done": percent(work.done), "cost": months.here(work.cost), "extra": months.here(work.extra), "paid": months.here(work.paid), "late": work.late,
         "trouble": work.trouble.min(Trouble::ALL.len() as u8 - 1), "since": work.since.days(), "opens": world.today().plus_days(left * 30).days(),
-        "served": work.served, "company": work.company.and_then(|at| world.state().companies.list.get(at as usize)).map(|company| crate::economy::company(world, company, months)),
-        "at": [geography.municipalities.longitude(town), geography.municipalities.latitude(town)],
+        "served": work.served, "company": work.company.and_then(|at| Some(crate::economy::company(world, at, world.state().companies.list.get(at as usize)?))),
+        "at": spot(world, town),
     })
+}
+
+/// Where a town is on the map: where most of its people live. In degrees.
+fn spot(world: &World, town: MunicipalityId) -> [f64; 2] {
+    let places = &world.geography().localities;
+    let largest =
+        world.geography().localities_of(town).max_by_key(|&at| (places.populations[at], std::cmp::Reverse(at)));
+    largest.map_or([0.0, 0.0], |at| [f64::from(places.longitudes[at]) / 1e5, f64::from(places.latitudes[at]) / 1e5])
 }
 
 /// The small numbers of the country of the player that a screen shows beside a decision.
@@ -358,7 +366,7 @@ impl Session {
                 "works": government.works.iter().map(|one| work(world, one, &months)).collect::<Vec<_>>(),
                 "opened": government.opened.iter().rev().take(40).map(|one| json!({ "kind": one.kind, "town": name(geography, Place::Municipality(MunicipalityId(one.town))),
                     "since": one.since.days(), "condition": one.condition,
-                    "at": [geography.municipalities.longitude(MunicipalityId(one.town)), geography.municipalities.latitude(MunicipalityId(one.town))] })).collect::<Vec<_>>(),
+                    "at": spot(world, MunicipalityId(one.town)) })).collect::<Vec<_>>(),
                 "openedThisYear": government.opened.iter().filter(|one| one.since.year() == year).count(),
                 "worn": government.opened.iter().filter(|one| one.condition < 60).count(),
                 "invested": months.here(building), "budget": months.here(nation.areas[Area::Infrastructure.index()]),
@@ -455,7 +463,8 @@ impl Session {
         let (from, to, country, me) = play.look(|world| {
             let (year, month, _) = world.today().parts();
             let to = sp_core::Date::new(year, month, 1).unwrap_or(world.today());
-            let from = to.plus_days(-1).month_start();
+            let (year, month, _) = to.plus_days(-1).parts();
+            let from = sp_core::Date::new(year, month, 1).unwrap_or(to);
             let me = world.state().governments.me.clone();
             let country = me
                 .as_ref()
@@ -567,28 +576,10 @@ fn offers(world: &World, towns: &std::ops::Range<usize>) -> Vec<f64> {
     sums.iter().map(|&sum| percent(ratio(sum, people.max(1) * 1000))).collect()
 }
 
-/// The places of a city, each one a little better or worse than the average, by how large it is.
+/// The places inside a city, from the largest.
 fn quarters(world: &World, town: usize) -> Vec<Value> {
-    let id = MunicipalityId::from_index(town);
-    let geography = world.geography();
-    let state = &world.state().society.towns[town];
-    let mut places = world.locality_populations(id);
+    let mut places = world.locality_populations(MunicipalityId::from_index(town));
     places.sort_by_key(|&(place, people)| (std::cmp::Reverse(people), place));
-    let whole: u64 = places.iter().map(|(_, people)| people).sum();
-    places
-        .iter()
-        .take(8)
-        .map(|&(place, people)| {
-            // Services are thinner where fewer people live.
-            let share = people * 1000 / whole.max(1);
-            let note = i64::from(state.content) / 10 + (share as i64 - 200) / 40;
-            let worst = (0..Service::COUNT).min_by_key(|&at| i64::from(state.offer[at]) + i64::from((place.0 as usize * 7 + at * 13) as u16 % 160)).unwrap_or(0);
-            json!({ "name": geography.localities.names[place.index()], "people": people, "note": note.clamp(1, 99), "asks": worst })
-        })
-        .collect()
-}
-
-/// A region by its number, when it exists.
-pub fn region(world: &World, id: u32) -> Option<RegionId> {
-    ((id as usize) < world.geography().regions.len()).then_some(RegionId(id))
+    let names = &world.geography().localities.names;
+    places.iter().take(8).map(|&(place, people)| json!({ "name": names[place.index()], "people": people })).collect()
 }

@@ -330,7 +330,7 @@ impl Game {
         let mut world = world.ok_or(SaveError::NotLivedYet(day))?;
         if world.today() < day {
             // What the player did on those days is in the latest copy, and is done again.
-            let orders = last.map(|last| self.copy(last)).transpose()?.map(|latest| latest.state().orders.clone());
+            let orders = last.and_then(|last| self.copy(last).ok()).map(|latest| latest.state().orders.clone());
             while world.today() < day {
                 world.repeat(orders.as_deref().unwrap_or_default());
                 world.advance();

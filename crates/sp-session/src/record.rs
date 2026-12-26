@@ -39,6 +39,14 @@ enum Subject {
     Nature,
     /// Every change of an interest rate. There are too many of them to be with the rest.
     Rates,
+    /// Laws on their way, approved, refused and struck down.
+    Laws,
+    /// Ministers, parties that join and leave, crises and deals between levels.
+    Government,
+    /// Public works that begin, stop and open.
+    Works,
+    /// What the player decided.
+    Mine,
 }
 
 #[derive(Deserialize)]
@@ -81,6 +89,22 @@ fn subject(kind: EventKind) -> Option<Subject> {
         EventKind::DroughtBegan | EventKind::EnergyCrisis | EventKind::FoodCrisis | EventKind::MineralsFound => {
             Some(Subject::Nature)
         }
+        EventKind::LawProposed
+        | EventKind::LawPassed
+        | EventKind::LawRejected
+        | EventKind::LawVetoed
+        | EventKind::LawFell
+        | EventKind::LocalLaws => Some(Subject::Laws),
+        EventKind::MinisterNamed
+        | EventKind::MinisterLeft
+        | EventKind::MinistryChanged
+        | EventKind::PartyJoined
+        | EventKind::PartyLeft
+        | EventKind::CrisisDecided
+        | EventKind::LevelsAgreed
+        | EventKind::LevelsClashed => Some(Subject::Government),
+        EventKind::WorkBegan | EventKind::WorkStopped | EventKind::WorkOpened => Some(Subject::Works),
+        EventKind::PlayerDecided => Some(Subject::Mine),
     }
 }
 
@@ -102,6 +126,9 @@ pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
         "change": share(EffectKind::Change), "rate": share(EffectKind::Rate), "share": share(EffectKind::Share), "taxes": share(EffectKind::Taxes),
         "money": amount(EffectKind::Cents).map(|cents| cents as f64 / 100.0), "people": amount(EffectKind::People), "topic": amount(EffectKind::Topic),
         "sector": amount(EffectKind::Sector), "notch": amount(EffectKind::Notch), "companies": companies,
+        "law": amount(EffectKind::Law), "party": amount(EffectKind::Party), "yes": amount(EffectKind::Yes), "no": amount(EffectKind::No),
+        "body": amount(EffectKind::Body), "work": amount(EffectKind::Work), "choice": amount(EffectKind::Choice), "crisis": amount(EffectKind::Crisis),
+        "worked": amount(EffectKind::Worked).map(|worked| worked == 1),
         "id": id.0, "day": event.day.days(), "kind": event.kind as u16, "place": name(world.geography(), event.place),
         "person": event.people.first().copied().and_then(known), "tier": amount(EffectKind::Tier), "offices": amount(EffectKind::Offices),
         "age": amount(EffectKind::Age), "left": amount(EffectKind::Vacancy).and_then(|id| u32::try_from(id).ok()).map(PersonId).and_then(known),
@@ -116,7 +143,16 @@ fn is_large(world: &World, event: &Event) -> bool {
     let Place::Country(id) = event.place else { return true };
     let everyday = matches!(
         subject(event.kind),
-        Some(Subject::Economy | Subject::Companies | Subject::Society | Subject::Nature | Subject::Rates)
+        Some(
+            Subject::Economy
+                | Subject::Companies
+                | Subject::Society
+                | Subject::Nature
+                | Subject::Rates
+                | Subject::Laws
+                | Subject::Government
+                | Subject::Works
+        )
     );
     !everyday || world.state().population.of_towns(world.geography().municipalities_of(id)) >= FEW
 }
