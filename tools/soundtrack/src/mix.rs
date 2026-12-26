@@ -103,19 +103,8 @@ impl Stem {
             let timed = &timed;
             // One melody breathes with its phrases; the voices of a chord do not.
             let sung: Vec<Part> = if self.parts.len() == 1 { vec![phrase(&self.parts[0])] } else { self.parts.clone() };
-            let all: Vec<Stereo> = std::thread::scope(|sc| {
-                let hs: Vec<_> = sung
-                    .iter()
-                    .enumerate()
-                    .map(|(i, p)| {
-                        let reed = &reed;
-                        sc.spawn(move || synth::line(reed, p, clock, &|t| timed.strength(t), len, seed * 131 + i as u64))
-                    })
-                    .collect();
-                hs.into_iter().map(|h| h.join().unwrap()).collect()
-            });
-            for s in &all {
-                out.add(s, 1.0);
+            for (i, p) in sung.iter().enumerate() {
+                out.add(&synth::line(&reed, p, clock, &|t| timed.strength(t), len, seed * 131 + i as u64), 1.0);
             }
         } else {
             let notes: Vec<Note> = self.parts.concat();
@@ -130,14 +119,9 @@ impl Stem {
             };
             let indexed: Vec<(usize, &Note)> = notes.iter().enumerate().collect();
             for group in indexed.chunks(128) {
-                let sounds: Vec<(usize, Stereo)> = std::thread::scope(|sc| {
-                    let hs: Vec<_> = group
-                        .chunks(16)
-                        .map(|c| sc.spawn(|| synth::one_of_few(|| c.iter().map(|(k, n)| play(*k, n)).collect::<Vec<_>>())))
-                        .collect();
-                    hs.into_iter().flat_map(|h| h.join().unwrap()).collect()
-                });
-                for (i, s) in sounds {
+                let hands: Vec<_> = group.chunks(16).collect();
+                let sounds = synth::share(hands.len(), |h| hands[h].iter().map(|(k, n)| play(*k, n)).collect::<Vec<_>>());
+                for (i, s) in sounds.into_iter().flatten() {
                     for (o, x) in [(&mut out.l, &s.l), (&mut out.r, &s.r)] {
                         if i < o.len() {
                             for (a, b) in o[i..].iter_mut().zip(x) {
@@ -175,28 +159,16 @@ impl Song {
         let clock = Clock::new(&self.tempo, self.swing, self.len);
         let body = (clock.at(self.len) * SR as f64) as usize;
         let len = (body + (6.5 * SR) as usize).div_ceil(32) * 32;
-        let stems: Vec<Stereo> = std::thread::scope(|sc| {
-            let hs: Vec<_> = self
-                .stems
-                .iter()
-                .enumerate()
-                .map(|(i, s)| {
-                    let clock = &clock;
-                    sc.spawn(move || s.render(clock, len, i as u64 + 1))
-                })
-                .collect();
-            hs.into_iter().map(|h| h.join().unwrap()).collect()
-        });
-        if std::env::var("STEMS").is_ok() {
-            for (s, d) in stems.iter().zip(&self.stems) {
-                println!("  {:10} peak {:6.1} dB at {:6.1} LUFS", d.inst, 20.0 * s.peak().log10(), d.level);
-            }
-        }
         let mut mix = Stereo::new(len);
         let mut send = Stereo::new(len);
-        for (s, d) in stems.iter().zip(&self.stems) {
-            mix.add(s, 1.0);
-            send.add(s, d.hall);
+        // One instrument after the other: the threads are shared inside each, and only one is in memory.
+        for (i, d) in self.stems.iter().enumerate() {
+            let s = d.render(&clock, len, i as u64 + 1);
+            if std::env::var("STEMS").is_ok() {
+                println!("  {:10} peak {:6.1} dB at {:6.1} LUFS", d.inst, 20.0 * s.peak().log10(), d.level);
+            }
+            mix.add(&s, 1.0);
+            send.add(&s, d.hall);
         }
         send.filter(Biquad::highpass(140.0, 0.7));
         mix.add(&dsp::hall(&send, self.hall.0, self.hall.1, self.hall.2), 0.75);

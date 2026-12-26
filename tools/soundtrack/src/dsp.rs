@@ -310,7 +310,7 @@ fn limit(mix: &mut Stereo, ceil: f32) {
     }
 }
 
-/// Writes a 24-bit WAV file.
+/// Writes a 24-bit WAV file. It only gets its name when it is whole, so a fall never leaves half of one.
 pub fn write_wav(path: &std::path::Path, s: &Stereo) -> std::io::Result<()> {
     let n = s.len();
     let bytes = (n * 6) as u32;
@@ -333,5 +333,9 @@ pub fn write_wav(path: &std::path::Path, s: &Stereo) -> std::io::Result<()> {
             out.extend_from_slice(&q.to_le_bytes()[..3]);
         }
     }
-    std::fs::write(path, out)
+    let part = path.with_extension("part");
+    let mut f = std::fs::File::create(&part)?;
+    std::io::Write::write_all(&mut f, &out)?;
+    f.sync_all()?;
+    std::fs::rename(part, path)
 }

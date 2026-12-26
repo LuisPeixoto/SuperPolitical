@@ -96,17 +96,32 @@ fn body(peaks: &[Peak]) -> Vec<f32> {
 
 const BLOCK: usize = 32;
 
-/// Leaves two cores of the computer to its owner.
-pub fn one_of_few<T>(f: impl FnOnce() -> T) -> T {
-    static BUSY: (std::sync::Mutex<usize>, std::sync::Condvar) = (std::sync::Mutex::new(0), std::sync::Condvar::new());
-    let most = std::thread::available_parallelism().map_or(4, |n| n.get()).saturating_sub(2).max(1);
-    let mut n = BUSY.1.wait_while(BUSY.0.lock().unwrap(), |n| *n >= most).unwrap();
-    *n += 1;
-    drop(n);
-    let out = f();
-    *BUSY.0.lock().unwrap() -= 1;
-    BUSY.1.notify_one();
-    out
+/// How many threads the whole program uses, the first one included. More than this has brought a computer down.
+const THREADS: usize = 4;
+
+/// Shares `n` pieces of work among the threads and gives the answers back in order. The only place that starts
+/// threads: it is never called from inside itself, so `THREADS` is the total.
+pub fn share<T: Send>(n: usize, work: impl Fn(usize) -> T + Sync) -> Vec<T> {
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    let next = AtomicUsize::new(0);
+    let take = || {
+        let mut done = vec![];
+        loop {
+            let i = next.fetch_add(1, Ordering::Relaxed);
+            if i >= n {
+                return done;
+            }
+            done.push((i, work(i)));
+        }
+    };
+    let mut all = std::thread::scope(|sc| {
+        let others: Vec<_> = (1..THREADS.min(n)).map(|_| sc.spawn(take)).collect();
+        let mut all = take();
+        others.into_iter().for_each(|h| all.extend(h.join().unwrap()));
+        all
+    });
+    all.sort_by_key(|(i, _)| *i);
+    all.into_iter().map(|(_, t)| t).collect()
 }
 
 /// Plays a line, one note at a time, with every player of the section.
@@ -122,17 +137,10 @@ pub fn line(r: &Reed, notes: &[Note], clock: &Clock, dynamics: &(dyn Fn(f64) -> 
         (x * r.spread.1, cents)
     };
     let table = body(r.body);
-    std::thread::scope(|sc| {
-        let hs: Vec<_> = (0..r.players)
-            .map(|p| {
-                let table = &table;
-                sc.spawn(move || one_of_few(|| player(r, table, notes, clock, dynamics, len, place(p).1, &mut Rng::new(seed * 64 + p as u64))))
-            })
-            .collect();
-        for (p, h) in hs.into_iter().enumerate() {
-            out.put(&h.join().unwrap(), 0, place(p).0, 1.0 / (r.players as f32).sqrt());
-        }
-    });
+    let all = share(r.players, |p| player(r, &table, notes, clock, dynamics, len, place(p).1, &mut Rng::new(seed * 64 + p as u64)));
+    for (p, one) in all.iter().enumerate() {
+        out.put(one, 0, place(p).0, 1.0 / (r.players as f32).sqrt());
+    }
     out
 }
 
