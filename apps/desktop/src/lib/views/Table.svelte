@@ -78,13 +78,12 @@
       <ol class="links">
         {#each chain.links as link, at (at)}
           <li>
+            <strong class="t-card-title">{f.number(link.margin)}</strong>
             <span
               class="bar"
               style:height={`${Math.max(8, link.margin * 5)}px`}
               style:background={tone(ownerTone(link.power))}
-            >
-              <strong class="t-card-title">{f.number(link.margin)}</strong>
-            </span>
+            ></span>
             <strong class="t-lead">{m.links[chain.id][at]}</strong>
             <span class="t-detail muted">{m.owners[link.owner]}</span>
             {#if data.nation}
@@ -211,11 +210,6 @@
 
   .bar {
     width: 72px;
-    min-height: 34px;
-    display: grid;
-    place-items: start center;
-    padding-top: var(--space-6);
-    color: var(--bg);
     border-radius: var(--radius-tile) var(--radius-tile) 0 0;
   }
 

@@ -77,99 +77,120 @@
     }, m.got);
 </script>
 
-<Board>
-  <ScreenTitle title={m.title} sub={m.sub}><Button href="#/scenarios">{m.make}</Button></ScreenTitle>
-  {#if week}
-    <Card>
-      <CardTitle title={m.week} note={fill(m.weekText, { day: date(week.until) })} />
-      <strong class="t-screen-title">{inBoth(week.name)}</strong>
-      <span class="t-lead">{inBoth(week.story)}</span>
-      <div class="line">
-        <span class="t-base muted">
-          {tries.length ? `${m.tries}: ${tries.map((one) => date(one.day ?? 0)).join(", ")}` : m.noTries}
+<div class="page">
+  <main>
+    <Board>
+      <ScreenTitle title={m.title} sub={m.sub}>
+        <Button href="#/">{i18n.m.shell.home}</Button><Button href="#/scenarios">{m.make}</Button>
+      </ScreenTitle>
+      {#if week}
+        <Card>
+          <CardTitle title={m.week} note={fill(m.weekText, { day: date(week.until) })} />
+          <strong class="t-screen-title">{inBoth(week.name)}</strong>
+          <span class="t-lead">{inBoth(week.story)}</span>
+          <div class="line">
+            <span class="t-base muted">
+              {tries.length ? `${m.tries}: ${tries.map((one) => date(one.day ?? 0)).join(", ")}` : m.noTries}
+            </span>
+            <Button variant="primary" {busy} disabled={week.country === null || !!room} onclick={play}>{m.play}</Button>
+          </div>
+        </Card>
+      {/if}
+      <Card>
+        <CardTitle title={m.mine} note={m.safe} />
+        {#each rows as one (one.id)}
+          <div class="row">
+            <span class="words">
+              <strong class="t-card-title-small">{one.name}</strong>
+              <span class="t-base muted">{one.problem ?? one.story ?? ""}</span>
+            </span>
+            {#if one.scenes}
+              <Switch
+                label={m.on}
+                hint={f.plural(m.scenes, one.scenes)}
+                checked={!!one.on}
+                onchange={(on) => attempt(async () => (await ask("turnScenes", { id: one.id, on }), await list()))}
+              />
+            {/if}
+            {#if room && !one.problem}<Button size="small" {busy} onclick={() => leave(one)}>{m.leave}</Button>{/if}
+          </div>
+        {:else}<p class="t-lead muted">{m.none}</p>{/each}
+      </Card>
+    </Board>
+  </main>
+  <Panel width={420} label={m.shelf}>
+    <CardTitle title={m.shelf} />
+    <p class="t-base muted">{room ? m.shelfText : m.alone}</p>
+    {#each room?.shelf ?? [] as one (one.number)}
+      <article>
+        <strong class="t-card-title-small">{one.name}</strong>
+        <span class="t-detail muted">
+          {room!.people.find((who) => who.member === one.by)?.name ?? ""}, {f.plural(m.likes, one.likes)}
         </span>
-        <Button variant="primary" {busy} disabled={week.country === null || !!room} onclick={play}>{m.play}</Button>
-      </div>
-    </Card>
-  {/if}
-  <Card>
-    <CardTitle title={m.mine} note={m.safe} />
-    {#each rows as one (one.id)}
-      <div class="row">
-        <span class="words">
-          <strong class="t-card-title-small">{one.name}</strong>
-          <span class="t-base muted">{one.problem ?? one.story ?? ""}</span>
-        </span>
-        {#if one.scenes}
-          <Switch
-            label={m.on}
-            hint={f.plural(m.scenes, one.scenes)}
-            checked={!!one.on}
-            onchange={(on) => attempt(async () => (await ask("turnScenes", { id: one.id, on }), await list()))}
-          />
-        {/if}
-        {#if room && !one.problem}<Button size="small" {busy} onclick={() => leave(one)}>{m.leave}</Button>{/if}
-      </div>
-    {:else}<p class="t-lead muted">{m.none}</p>{/each}
-  </Card>
-</Board>
-<Panel width={420} label={m.shelf}>
-  <CardTitle title={m.shelf} />
-  <p class="t-base muted">{room ? m.shelfText : m.alone}</p>
-  {#each room?.shelf ?? [] as one (one.number)}
-    <article>
-      <strong class="t-card-title-small">{one.name}</strong>
-      <span class="t-detail muted">
-        {room!.people.find((who) => who.member === one.by)?.name ?? ""}, {f.plural(m.likes, one.likes)}
-      </span>
-      {#if one.story}<span class="t-base">{one.story}</span>{/if}
-      {#if one.hidden}<strong class="t-detail">{m.hidden}</strong>{/if}
-      <span class="acts">
-        <Button size="small" {busy} onclick={() => get(one.number)}>{m.get}</Button>
-        {#if one.by !== room!.me}
-          <Button
-            size="small"
-            onclick={() => shared.ask({ table: "do", deed: { do: "like", number: one.number, on: !one.liked } })}
-          >
-            {one.liked ? m.unlike : m.like}
-          </Button>
-          <Button
-            size="small"
-            disabled={one.reported}
-            onclick={() => shared.ask({ table: "do", deed: { do: "report", number: one.number } })}
-          >
-            {one.reported ? m.reported : m.report}
-          </Button>
-        {/if}
-        {#if room!.host}
-          {#if one.hidden}
+        {#if one.story}<span class="t-base">{one.story}</span>{/if}
+        {#if one.hidden}<strong class="t-detail">{m.hidden}</strong>{/if}
+        <span class="acts">
+          <Button size="small" {busy} onclick={() => get(one.number)}>{m.get}</Button>
+          {#if one.by !== room!.me}
             <Button
               size="small"
-              onclick={() => shared.ask({ table: "order", order: { do: "shelf", number: one.number, stays: true } })}
+              onclick={() => shared.ask({ table: "do", deed: { do: "like", number: one.number, on: !one.liked } })}
             >
-              {m.stays}
+              {one.liked ? m.unlike : m.like}
+            </Button>
+            <Button
+              size="small"
+              disabled={one.reported}
+              onclick={() => shared.ask({ table: "do", deed: { do: "report", number: one.number } })}
+            >
+              {one.reported ? m.reported : m.report}
             </Button>
           {/if}
-          <Button
-            size="small"
-            onclick={() => shared.ask({ table: "order", order: { do: "shelf", number: one.number, stays: false } })}
-          >
-            {m.off}
-          </Button>
-        {/if}
-      </span>
-    </article>
-  {/each}
-  <CardTitle title={medals.title} note={fill(medals.got, { count: got.length, all: Object.keys(medals.all).length })} />
-  {#each Object.entries(medals.all) as [id, [name, text]] (id)}
-    <div class={["medal", { got: got.includes(id) }]}>
-      <strong class="t-lead">{name}</strong><span class="t-detail">{text}</span>
-    </div>
-  {/each}
-  {#if !room}<Button full href="#/shared">{i18n.m.expansion.shared.title}</Button>{/if}
-</Panel>
+          {#if room!.host}
+            {#if one.hidden}
+              <Button
+                size="small"
+                onclick={() => shared.ask({ table: "order", order: { do: "shelf", number: one.number, stays: true } })}
+              >
+                {m.stays}
+              </Button>
+            {/if}
+            <Button
+              size="small"
+              onclick={() => shared.ask({ table: "order", order: { do: "shelf", number: one.number, stays: false } })}
+            >
+              {m.off}
+            </Button>
+          {/if}
+        </span>
+      </article>
+    {/each}
+    <CardTitle
+      title={medals.title}
+      note={fill(medals.got, { count: got.length, all: Object.keys(medals.all).length })}
+    />
+    {#each Object.entries(medals.all) as [id, [name, text]] (id)}
+      <div class={["medal", { got: got.includes(id) }]}>
+        <strong class="t-lead">{name}</strong><span class="t-detail">{text}</span>
+      </div>
+    {/each}
+    {#if !room}<Button full href="#/shared">{i18n.m.expansion.shared.title}</Button>{/if}
+  </Panel>
+</div>
 
 <style>
+  .page,
+  main {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .page {
+    height: 100%;
+  }
+
   .line,
   .row {
     display: flex;

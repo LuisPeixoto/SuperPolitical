@@ -244,9 +244,13 @@
   });
   // A day with something to live opens by itself, once.
   let lived: number | undefined;
+  let livedIn: string | undefined;
   $effect(() => {
     const { scene, day, speed, advancing } = game.pulse;
-    if (!scene || speed || advancing || day === lived) return;
+    if (day === undefined || day === lived) return;
+    // A game that was just opened shows what was asked for. Only a new day takes the player to it.
+    if (lived === undefined || game.id !== livedIn) return void ([lived, livedIn] = [day, game.id]);
+    if (!scene || speed || advancing) return;
     lived = day;
     // Whoever waits for a vote waits until it ends.
     if (area !== "today" && area !== "plenary") location.hash = "/today";

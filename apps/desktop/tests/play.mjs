@@ -93,7 +93,8 @@ await story("a refusal is read", async (page, shot) => {
   await page.getByRole("button", { name: "Criar", exact: true }).click();
   const dialog = page.getByRole("dialog");
   await dialog.locator("button", { hasText: "Criar" }).first().click();
-  const notice = page.locator(".toast").last();
+  // Something else may be said at the same time, such as what was reached for the first time.
+  const notice = page.locator(".toast", { hasText: "você tem" }).last();
   await notice.waitFor();
   await shot("said");
   must(await onTop(notice), "the notice must be above the dialog");
@@ -137,36 +138,6 @@ await story("a day is lived", async (page, shot) => {
   }
   const told = await ask(address, "story");
   must(told.now === null, "nothing stays open");
-});
-
-await story("a life begins", async (page, shot) => {
-  await open(page, address, "/new");
-  await page.getByRole("button", { name: "Viver esta vida" }).click();
-  for (let question = 0; question < 5; question += 1) {
-    await page
-      .getByRole("radio")
-      .nth(question % 4)
-      .click();
-    if (question === 1) await shot("question");
-    await page.getByRole("button", { name: /^(Próxima|Começar)$/ }).click();
-  }
-  // The first thing in a new life is a knock on the gate, and not a form.
-  const card = page.locator('button[data-card="first-night"]');
-  await card.waitFor({ timeout: 60_000 });
-  await shot("first-day");
-  await card.click();
-  await page.locator('main[data-scene="first-night"]').waitFor();
-  await shot("first-scene");
-  must((await ask(address, "office")) === null, "a teacher begins without an office");
-  // The map of the second visit is the one of the first, so it is there at once.
-  const map = page.locator("[data-map][data-ready]");
-  await open(page, address, "/world");
-  await map.waitFor({ timeout: 30_000 });
-  await open(page, address, "/matters");
-  await page.evaluate(() => (location.hash = "/world"));
-  const before = Date.now();
-  await map.waitFor();
-  must(Date.now() - before < 700, `the map took ${Date.now() - before} ms to come back`);
 });
 
 await story("a vote is watched", async (page, shot) => {
@@ -262,6 +233,37 @@ await story("a table is called and something of here is done", async (page, shot
   await page.getByRole("button", { name: "Pedir o fim desta" }).first().click();
   await page.getByText("2/7").waitFor();
   await shot("table");
+});
+
+// These begin other games, so they come after everything that needs the first one.
+await story("a life begins", async (page, shot) => {
+  await open(page, address, "/new");
+  await page.getByRole("button", { name: "Viver esta vida" }).click();
+  for (let question = 0; question < 5; question += 1) {
+    await page
+      .getByRole("radio")
+      .nth(question % 4)
+      .click();
+    if (question === 1) await shot("question");
+    await page.getByRole("button", { name: /^(Próxima|Começar)$/ }).click();
+  }
+  // The first thing in a new life is a knock on the gate, and not a form.
+  const card = page.locator('button[data-card="first-night"]');
+  await card.waitFor({ timeout: 60_000 });
+  await shot("first-day");
+  await card.click();
+  await page.locator('main[data-scene="first-night"]').waitFor();
+  await shot("first-scene");
+  must((await ask(address, "office")) === null, "a teacher begins without an office");
+  // The map of the second visit is the one of the first, so it is there at once.
+  const map = page.locator("[data-map][data-ready]");
+  await open(page, address, "/world");
+  await map.waitFor({ timeout: 30_000 });
+  await open(page, address, "/matters");
+  await page.evaluate(() => (location.hash = "/world"));
+  const before = Date.now();
+  await map.waitFor();
+  must(Date.now() - before < 700, `the map took ${Date.now() - before} ms to come back`);
 });
 
 await story("a life of another kind is lived", async (page, shot) => {
