@@ -28,6 +28,7 @@ sp-politics.workspace = true
 sp-society.workspace = true
 sp-story.workspace = true
 sp-supply.workspace = true
+sp-ages.workspace = true
 
 [lints]
 workspace = true
