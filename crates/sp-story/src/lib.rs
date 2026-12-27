@@ -362,6 +362,10 @@ impl Story {
         };
         story.meet(hands, player, cause);
         story.open_doors(hands);
+        // The first thing in a life without an office is a knock on the gate, whatever the luck of the world is.
+        if hands.governments.me.is_none() {
+            story.call("first-night", hands.world.day);
+        }
         story.plan(hands);
         Some(story)
     }

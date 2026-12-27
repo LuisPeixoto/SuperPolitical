@@ -27,3 +27,6 @@ new page that names the old one.
 | [0020](0020-music-without-a-seam.md) | Music without a seam, and outside of the repository |
 | [0021](0021-scenarios-are-data.md) | A scenario is data that goes through the tools of the free world |
 | [0022](0022-one-place-many-seats.md) | One place for who plays, and seats for the others |
+| [0023](0023-stories-as-data.md) | Scenes are data, and the world calls them |
+| [0024](0024-packs-of-scenes.md) | Scenes of strangers are read by the reader of the game |
+| [0025](0025-sealed-notes.md) | Notes between two people are sealed on their computers |

@@ -171,7 +171,9 @@
     <CardTitle title={m.order} />
     {#each now.order as one, place (one.country.id)}
       <div class="rank t-lead">
-        <span class="muted">{place + 1}</span><strong>{game.name(one.country)}</strong>
+        <span class="muted">{place + 1}</span><a href={`#/country/${one.country.id}`}>
+          <strong>{game.name(one.country)}</strong>
+        </a>
         <span style:color={tone(one.weight > one.before ? "positive" : one.weight < one.before ? "critical" : "muted")}>
           {f.number(one.weight)}
         </span>
@@ -246,6 +248,15 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
     gap: var(--space-10) var(--space-26);
+  }
+
+  .rank a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .rank a:hover {
+    text-decoration: underline;
   }
 
   .rank {

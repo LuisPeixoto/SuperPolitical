@@ -181,7 +181,7 @@
             alt=""
           />
           <span class="words">
-            <strong class="t-panel-title">{m.all[k]![life.female ? 0 : 1]}</strong>
+            <strong class="t-card-title">{m.all[k]![life.female ? 0 : 1]}</strong>
             <span class="t-lead">{m.all[k]![2]}</span>
             <span class="t-detail">{life.given} {life.family}, {life.town.name}</span>
           </span>
@@ -270,11 +270,12 @@
 
   .words {
     position: absolute;
-    inset: auto 44% 0 0;
+    inset: auto 38% 0 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    padding: var(--space-20);
+    padding: var(--space-16);
+    overflow-wrap: anywhere;
   }
 
   .words .t-lead {

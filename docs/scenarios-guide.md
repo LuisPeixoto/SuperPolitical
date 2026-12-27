@@ -56,7 +56,15 @@ A small text in JSON. Places go by codes and names, so a file works with other v
 `base` is `today` or one of the years above. Changes: `product`, `inflation`, `idle`, `approval`, `forces`, `regime`, `bloc`, `border`, `war`, `trust`, `law`,
 `price`, `head` and `party`. Goals: `inflation`, `idle`, `approval`, `growth`, `poverty`, `peace`, `bloc`, `warming` and `votes`.
 
+`scenes` brings scenes for the life of who plays: the [story guide](story-guide.md) has their format. In *Workshop* they can also enter every new life.
+
 A scenario of a stranger can only do what is in this list: [ADR 0021](adr/0021-scenarios-are-data.md).
+
+## Workshop
+
+*Workshop*, in the main menu, has the challenge of the week, what is on this computer and the shelf of the shared world you are in. The challenge comes from the
+calendar, so everybody has the same world without asking any server. On the shelf people leave scenarios, like them and report them; three reports hide one until
+who hosts looks at it.
 
 ## Checking it
 

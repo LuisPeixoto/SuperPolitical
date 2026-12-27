@@ -1,6 +1,7 @@
 # Security review of the shared world
 
-Done on 26 December 2026, before version 1.0.0, by who wrote it. Nobody from outside has looked at it yet.
+Done on 26 December 2026, before version 1.0.0, by who wrote it. Reviewed again on 27 December 2026 for version 2, by the same
+hands. Nobody from outside has looked at it yet.
 
 ## What there is to protect
 
@@ -25,12 +26,16 @@ Somebody of the network without the word, somebody who was let in, whoever wrote
 | A scenario that does more than it says | It is data with a closed list of changes and limits, up to 256 KB. Nothing of it is a path, an address or a program | `a_scenario_of_a_stranger_can_only_say_what_it_changes` |
 | A name of a file from outside | Made only of letters, numbers and `-` | `a_name_of_a_file_is_only_letters`, `a_scenario_is_kept_checked_and_played` |
 | A host that lies to its guests | The game reads answers as data, with a limit of 64 MB, and the content policy runs no script that is not of the game | The policy in `tauri.conf.json` |
+| Reading what two people wrote to each other | It is sealed on their computers and the server gives it only to them ([ADR 0025](adr/0025-sealed-notes.md)) | `friends_have_roles_secrets_and_a_shelf`, `seal.test.ts` |
+| A bad scenario on the shelf | It is read as any file of a stranger before it is shown, up to 60 KB, 8 for each person and 40 for a room. Three reports hide it until the host looks | `a_shelf_and_a_note_keep_their_limits` |
+| Scenes of a stranger | The reader of the game, with limits for size and for every number. A name never takes the place of one of the game | `a_pack_of_a_stranger_is_read_with_care` |
 
 ## What is not protected
 
-- **The talk is not encrypted.** Who is in the middle of the network can read it and take the secret of somebody. The server listens only on its own computer
+- **Only notes between two people are encrypted.** Everything else is not: who is in the middle of the network can read it and take the secret of somebody. The server listens only on its own computer
   unless somebody says otherwise, the interface warns, and the [hosting guide](hosting-guide.md) says what to put in front of it.
 - **Whoever hosts sees and can do everything** in their world: it is their computer.
+- **A host can hand out a false key** to read notes. The code on the screen shows it, when both people compare it outside of the game.
 - **There is no way to have a lost secret back.** The host sends the old person away, and they enter again as somebody else.
 - **Many computers at once** can fill the 96 connections. A world for strangers needs something in front of it that stops that.
 - A host of bad faith can send wrong numbers and strange names. They can fool a player, and not their computer.

@@ -31,7 +31,7 @@ seven copies are kept.
 
 ## On the internet
 
-**The talk between the game and the server is not encrypted.** Do not open its port to the internet. Put something that encrypts in front of it:
+**The talk between the game and the server is not encrypted**, except the notes between two people. Do not open its port to the internet. Put something that encrypts in front of it:
 
 - A private network, such as WireGuard or Tailscale: `--listen` with the address of that network. It is the simplest one.
 - A tunnel of SSH: `ssh -N -L 7788:127.0.0.1:7788 server`, and each one enters `127.0.0.1:7788`.
@@ -52,7 +52,7 @@ orders go with the secret it wrote:
 curl -X POST -H "Authorization: Bearer $SECRET" -d '{"do":"ban","member":2,"on":true}' http://127.0.0.1:7788/order
 ```
 
-Orders: `mute`, `ban`, `erase` (with `line`), `pause`, `pace` (from 0, an hour, to 5, four seconds), `copy` and `code`. `POST /room` has the numbers of people and
+Orders: `mute`, `ban`, `erase` (with `line`), `pause`, `pace` (from 0, an hour, to 5, four seconds, and 6, a week of the world for each day of ours), `shelf` (with `number` and `stays`), `copy` and `code`. `POST /room` has the numbers of people and
 lines.
 
 What was reviewed, and what the server does not protect from, is in the [security review](security-review.md).

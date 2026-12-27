@@ -1,32 +1,47 @@
 # Architecture
 
-This is the plan the first phases follow. A decision that is confirmed or changed becomes an ADR in `docs/adr/`.
+How the program is divided and the rules between its parts. Each decision that others will ask about has an ADR in `docs/adr/`.
 
 ## Two halves
 
 The **engine** is a set of Rust libraries that know nothing about windows. The **app** is a Tauri shell that starts the engine, sends it actions
-and shows what it answers. The same engine runs in the command line, in the tests and, in phase 12, in a server.
+and shows what it answers. The same engine runs in the command line, in the tests and in a server.
 
 ```
 crates/
-  sp-core        time, events, identifiers, random streams, fixed-point numbers
-  sp-geo         countries, regions, municipalities, localities, the data package
-  sp-import      builds the data package from its sources
-  sp-people      characters, groups, families, careers
-  sp-economy     ledger, companies, government finance, money, trade
-  sp-society     health, education, crime, opinion, migration
-  sp-politics    offices, parties, laws, elections, public bodies
-  sp-world       diplomacy, organizations, conflicts
-  sp-influence   justice, press, networks, intelligence
-  sp-save        games, history, recovery, upgrades between versions
-  sp-engine      the scheduler that puts the systems together
-  sp-cli         the command line
+  sp-ages         what a country remembers for generations, and what stops being impossible
+  sp-cli          superpolitical from the command line
+  sp-core         time, events, identifiers, randomness and exact numbers of the Superpolitical engine
+  sp-culture      tourism, sport, culture, religion, housing, retail and telecommunications of the Superpolitical world
+  sp-economy      accounts, companies, prices, budgets and trade of the Superpolitical world
+  sp-elections    voters, races, campaigns, parties of the player and movements of the Superpolitical world
+  sp-engine       the world of Superpolitical and the scheduler that advances it
+  sp-geo          countries, regions, municipalities and localities of the Superpolitical world, and the package they come in
+  sp-geopolitics  relations, treaties, organizations, forces, conflicts, energy and resources of the Superpolitical world
+  sp-government   parties, laws, ministries, works and decisions of the Superpolitical world
+  sp-import       builds the data package of Superpolitical from its sources
+  sp-institutions courts, cases, press, social network, lobby, agencies and intelligence of the Superpolitical world
+  sp-lives        memory, families, work, legacy and what is known about people of the Superpolitical world
+  sp-markets      shares, bonds, funds, property, goods and coins, the company of the player and the life of a diplomat
+  sp-people       population in groups and people with a name in the Superpolitical world
+  sp-planet       weak signs of rare things, projects of decades, the order of the world, tables of many countries, secrets, and what belongs to one country only
+  sp-politics     offices, terms and elections of the Superpolitical world
+  sp-progress     technology, climate, disasters, diseases and the environment of the Superpolitical world
+  sp-regimes      constitutions article by article, coups as long operations, dictatorships with an elite, crowns, cabinets that fall and regions that want to leave
+  sp-save         games of Superpolitical on disk
+  sp-server       one Superpolitical world for several people, that keeps going when everyone leaves
+  sp-session      the game that is open: the clock, the saves and the answers to the screens of Superpolitical
+  sp-society      services, crime, mood, health and migration of the Superpolitical world
+  sp-story        the days of who plays: scenes written by hand, the people around, promises and what comes back years later
+  sp-supply       from the field to the table: chains with owners and stocks, what is missing, who profits, the machine of the State and what lives outside of it
+  sp-war          the war as it is seen from the table of who decides it: why, by whom, with what, what is told and what it leaves
 apps/desktop     Tauri 2 shell (src-tauri) and interface in Svelte 5 and TypeScript (src)
+data/            real data, rules and scenes
 design/          the reference the interface follows
 tools/           checks and generators
 ```
 
-Each crate is created in the phase that needs it, not before.
+The [story guide](story-guide.md) says what each crate of version 2 does.
 
 ## Rules
 

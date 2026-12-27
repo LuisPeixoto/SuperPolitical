@@ -1,5 +1,7 @@
 # Player guide
 
+> New here? Begin with [a life](#a-life). The rest is the world around it.
+
 What you can do today. Money and people move by themselves, and any number says why. You watch the world, live in it as somebody without power,
 or govern: a city, a state or a country.
 
@@ -14,6 +16,25 @@ or govern: a city, a state or a country.
    country. Each one has a youngest age.
 
 The world takes about a second to be created. It saves itself, once a month of the game and when you close it.
+
+## A life
+
+*New game* shows eight people. Each one lives in another way, with something to do every day, a weapon and a danger: politics, soldier, judge, journalist, business,
+faith, union and diplomacy. Below them are three starts in the middle of something: a councillor in trouble, a governor in debt and a premier with one vote.
+
+| Where | What is there |
+|---|---|
+| *Your day* | Morning, afternoon and evening. One scene in each, and a choice. What you let go happens without you |
+| *What you want* | Goals with more than one way to get there, and who holds the paper |
+| *People* | Who is around you, what you know of them, what they want, and who owes whom |
+| *What life is yours* | What your way of living lets you do, your name in it, and how near the danger is. Difficulty is here too |
+| *Where you stopped* | The last scene, what you promised, who is who, and three steps when you do not know what to do |
+| *The book of your life* | What really happened, year by year. Any day can be lived again another way, and the front page can be kept as a picture |
+
+Chances are said in five words, from *unlikely* to *almost certain*. *Settings* shows them as numbers.
+
+If you govern a country there is more: *Constitution*, with every way to change it; *Only here*, with what no other country has; *War room*; *The planet*; *Summit*;
+and *Secret operation*.
 
 ## Time
 
@@ -188,8 +209,18 @@ They are files that end in `.world`, one for each game, in the folder of the app
 
 Copy one to keep it safe. *Verify*, in *Saved games*, checks a whole game.
 
-A game of version 0.3.0 opens in this one. It becomes a game of 1.0.0 and goes on from the same day, now with an economy. The old file stays beside it,
-with `-0.3.0` at the end of the name. Games of 0.2.0 do not open.
+A game of version 0.3.0 opens in this one. It becomes a game of this version and goes on from the same day, now with an economy. The old file stays beside it,
+with `-0.3.0` at the end of the name. Games of 1.0.0 open as they are, and a life begins in them on the next day. Games of 0.2.0 do not
+open.
+
+## With friends
+
+In *Shared world* each person has a role: who governs, who is against, the press, the military command, or none. *Only the two of you* is a talk that the server
+cannot read. Whoever receives a secret can show it to everybody. A room can also go at one week for each day of yours.
+
+## How to read the screen
+
+*Settings* has three ways: simple, normal and full. A game controller works too: the pad moves, A chooses, B goes back and Start passes the day.
 
 ## Without a mouse
 

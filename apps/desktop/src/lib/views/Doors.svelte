@@ -105,7 +105,7 @@
   button[type="button"] {
     width: 100%;
     display: grid;
-    grid-template-columns: minmax(280px, 1.1fr) minmax(120px, 1.4fr) 120px;
+    grid-template-columns: minmax(280px, 1.1fr) minmax(120px, 1.4fr) max-content;
     align-items: center;
     gap: var(--space-20);
     padding: var(--space-12) var(--space-16);
@@ -153,7 +153,12 @@
   .look {
     margin-top: auto;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--space-12);
+  }
+
+  .look > :global(button) {
+    flex: none;
   }
 </style>
