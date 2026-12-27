@@ -41,6 +41,7 @@ fn weight(kind: EventKind) -> Option<i16> {
     Some(match kind {
         EventKind::ConflictBegan => -70,
         EventKind::ConflictEnded => 62,
+        EventKind::FireFell => -100,
         EventKind::CupWon => 48,
         EventKind::EpidemicBegan => -44,
         EventKind::GovernmentFell => -30,

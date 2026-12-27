@@ -32,6 +32,8 @@ sp-story.workspace = true
 sp-supply.workspace = true
 sp-ages.workspace = true
 sp-regimes.workspace = true
+sp-war.workspace = true
+sp-planet.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

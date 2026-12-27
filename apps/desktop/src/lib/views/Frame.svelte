@@ -204,6 +204,7 @@
     more: [{ label: m.circle.menu.title, href: "#/menu" }],
     world: [
       { label: m.world.planet, href: "#/world" },
+      { label: m.far.nav.planet, href: "#/planet" },
       { label: game.countryName(chosen), href: `#/country/${chosen}` },
       ...(game.town === null ? [] : [{ label: m.world.city, href: `#/city/${game.town}` }]),
       ...(game.shared
@@ -225,6 +226,7 @@
       { label: m.navGovernment.works, href: "#/works" },
       { label: m.supply.nav.machine, href: "#/machine" },
       { label: m.regimes.nav.charter, href: "#/charter" },
+      { label: m.far.nav.ours, href: "#/ours" },
       { label: m.institutions.nav.justice, href: "#/justice" },
       { label: m.navGovernment.crisis, href: "#/crisis" },
       { label: m.navGovernment.state, href: "#/state" },
@@ -265,12 +267,15 @@
       { label: m.affairs.nav.relations, href: "#/relations" },
       { label: m.affairs.nav.negotiation, href: "#/negotiation" },
       { label: m.affairs.nav.organizations, href: "#/organizations" },
+      { label: m.far.nav.summit, href: "#/summit" },
     ],
     defense: [
       { label: m.affairs.nav.forces, href: "#/forces" },
+      { label: m.far.nav.war, href: "#/war" },
       { label: m.affairs.nav.conflicts, href: "#/conflicts" },
       { label: m.affairs.nav.conflict, href: "#/conflict" },
       { label: m.institutions.nav.intelligence, href: "#/intelligence" },
+      { label: m.far.nav.secret, href: "#/secret" },
     ],
     business: [
       { label: m.nav.companies, href: "#/companies" },

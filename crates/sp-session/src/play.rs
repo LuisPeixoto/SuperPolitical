@@ -535,6 +535,8 @@ fn stops_time(world: &World, event: &Event, stops: Stops) -> bool {
         EventKind::ElectionHeld => stops.elections && has(EffectKind::Tier, |tier| tier < 2),
         EventKind::TookOffice => stops.leaders && has(EffectKind::Vacancy, |_| true),
         EventKind::PersonDied => stops.deaths,
+        // Some minutes to answer. No setting can hide it.
+        EventKind::ScreenLit | EventKind::FireFell => true,
         EventKind::RecessionBegan
         | EventKind::DebtDefaulted
         | EventKind::BanksRescued

@@ -316,7 +316,7 @@ pub struct Book {
 }
 
 /// The files of the book, in the order they are read.
-const FILES: [(&str, &str); 9] = [
+const FILES: [(&str, &str); 10] = [
     ("day", include_str!("../../../data/story/day.json")),
     ("home", include_str!("../../../data/story/home.json")),
     ("calls", include_str!("../../../data/story/calls.json")),
@@ -326,6 +326,7 @@ const FILES: [(&str, &str); 9] = [
     ("palace", include_str!("../../../data/story/palace.json")),
     ("power", include_str!("../../../data/story/power.json")),
     ("small", include_str!("../../../data/story/small.json")),
+    ("world", include_str!("../../../data/story/world.json")),
 ];
 
 /// Pictures the interface can draw.
@@ -357,13 +358,16 @@ pub const CIRCLE: [&str; 12] = [
 ];
 
 /// Marks that the world leaves, and not a scene.
-pub const OF_THE_WORLD: [&str; 12] = [
+pub const OF_THE_WORLD: [&str; 15] = [
     "won-vote",
     "lost-vote",
     "took-office",
     "fell",
     "in-crisis",
     "at-war",
+    "war-over",
+    "rationed",
+    "fire-fell",
     "survived-scandal",
     "scarred-by-scandal",
     "broken-by-scandal",

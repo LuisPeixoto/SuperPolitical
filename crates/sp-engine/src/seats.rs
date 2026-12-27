@@ -36,7 +36,7 @@ pub struct Seat {
     /// Gone for long: the world decides for what they govern, as it does for everybody.
     pub away: bool,
     person: Option<PersonId>,
-    me: Option<Me>,
+    pub(crate) me: Option<Me>,
     bills: Vec<Bill>,
     decisions: Vec<Decision>,
     career: Option<Career>,

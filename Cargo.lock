@@ -3459,12 +3459,14 @@ dependencies = [
  "sp-lives",
  "sp-markets",
  "sp-people",
+ "sp-planet",
  "sp-politics",
  "sp-progress",
  "sp-regimes",
  "sp-society",
  "sp-story",
  "sp-supply",
+ "sp-war",
 ]
 
 [[package]]
@@ -3582,6 +3584,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-planet"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-geo",
+ "sp-geopolitics",
+ "sp-government",
+]
+
+[[package]]
 name = "sp-politics"
 version = "1.0.0"
 dependencies = [
@@ -3667,6 +3682,7 @@ dependencies = [
  "sp-lives",
  "sp-markets",
  "sp-people",
+ "sp-planet",
  "sp-politics",
  "sp-progress",
  "sp-regimes",
@@ -3674,6 +3690,7 @@ dependencies = [
  "sp-society",
  "sp-story",
  "sp-supply",
+ "sp-war",
  "tempfile",
 ]
 
@@ -3711,6 +3728,17 @@ dependencies = [
  "sp-core",
  "sp-economy",
  "sp-geo",
+ "sp-government",
+]
+
+[[package]]
+name = "sp-war"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "sp-core",
+ "sp-geo",
+ "sp-geopolitics",
  "sp-government",
 ]
 

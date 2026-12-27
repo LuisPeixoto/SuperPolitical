@@ -721,7 +721,7 @@ impl Affairs {
     }
 
     /// People who die in some regions, or in all of a country. Returns how many.
-    fn lose_people(&mut self, scene: &mut Scene<'_>, country: CountryId, region: Option<u32>, count: i64) -> i64 {
+    pub fn lose_people(&mut self, scene: &mut Scene<'_>, country: CountryId, region: Option<u32>, count: i64) -> i64 {
         let towns = region.map_or_else(
             || scene.geography.municipalities_of(country),
             |region| scene.geography.municipalities_of_region(RegionId(region)),
@@ -1260,6 +1260,10 @@ impl Affairs {
     pub fn move_refugees(&mut self, scene: &mut Scene<'_>) {
         let count = self.postures.len();
         let mut flight = vec![1000_i64; count];
+        // Where the land gave nothing, a part of who lived from it leaves, and somebody else has to open the door.
+        for (of, nation) in flight.iter_mut().zip(&scene.economy.nations) {
+            *of += i64::from(nation.drought) * 45;
+        }
         for conflict in self.conflicts.iter().filter(|one| one.phase == phase::ACTIVE && has_fronts(one.kind)) {
             let (_, _, of_people, _) = hardness(conflict.kind);
             let people: u64 = conflict

@@ -190,6 +190,8 @@ export const circleEn = {
       "made-a-fake": "Made a fake video",
       "bought-a-poll": "Printed a bought poll",
       "listened-to-generals": "Listened to the generals",
+      "hid-the-dead": "Hid the dead",
+      "burned-the-box": "Burned the box",
     },
   },
   desk: {

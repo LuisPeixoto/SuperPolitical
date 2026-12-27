@@ -123,6 +123,17 @@ fn subject(kind: EventKind) -> Option<Subject> {
         // What was said face to face is of who was there, and the world does not read it.
         EventKind::SceneLived => Some(Subject::Mine),
         EventKind::ShortageBegan | EventKind::ShortageEnded => Some(Subject::Society),
+        EventKind::SignSeen | EventKind::SwanCame => Some(Subject::Nature),
+        EventKind::ChainBroke => Some(Subject::Economy),
+        EventKind::OwnTrouble | EventKind::ProjectDone | EventKind::ToolSpread | EventKind::PlanetOrder => {
+            Some(Subject::Government)
+        }
+        EventKind::OrderShifted | EventKind::SecretFound | EventKind::SummitSigned | EventKind::SummitFailed => {
+            Some(Subject::Diplomacy)
+        }
+        EventKind::AllyLeft | EventKind::ScreenLit | EventKind::FireFell | EventKind::WarOrder => {
+            Some(Subject::Conflicts)
+        }
         EventKind::SupplyDecided | EventKind::CharterDecided | EventKind::RegionRose | EventKind::RegimeOrder => {
             Some(Subject::Government)
         }

@@ -1,0 +1,21 @@
+[package]
+name = "sp-planet"
+description = "Weak signs of rare things, projects of decades, the order of the world, tables of many countries, secrets, and what belongs to one country only"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sp-core.workspace = true
+sp-geo.workspace = true
+sp-economy.workspace = true
+sp-geopolitics.workspace = true
+sp-government.workspace = true
+
+[lints]
+workspace = true
