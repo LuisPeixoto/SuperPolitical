@@ -209,7 +209,7 @@ export const horizonEn = {
     demand: "Who wants to buy would fill {value} of the capacity.",
     branches: "Sites",
     branch: "Site",
-    part: "Production",
+    part: "Share",
     people: "People",
     newBranch: "Open a site in another city",
     branchText: "It costs {money} of the cash.",

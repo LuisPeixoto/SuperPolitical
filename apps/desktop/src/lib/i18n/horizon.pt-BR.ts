@@ -209,7 +209,7 @@ export const horizonPtBR = {
     demand: "Quem quer comprar enche {value} da capacidade.",
     branches: "Unidades",
     branch: "Unidade",
-    part: "Produção",
+    part: "Parte",
     people: "Pessoas",
     newBranch: "Abrir unidade em outra cidade",
     branchText: "Custa {money} do caixa.",

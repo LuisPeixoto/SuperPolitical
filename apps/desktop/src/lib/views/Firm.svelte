@@ -229,8 +229,8 @@
           rowHeight={42}
           onopen={(row) => (location.hash = `/city/${row.place.id}`)}
           columns={[
-            { key: "place", label: m.branch, width: 36, text: (row) => row.place.name },
-            { key: "part", label: m.part, width: 34, align: "right", text: (row) => f.percent(row.share) },
+            { key: "place", label: m.branch, width: 46, text: (row) => row.place.name },
+            { key: "part", label: m.part, width: 24, align: "right", text: (row) => f.percent(row.share) },
             { key: "people", label: m.people, width: 30, align: "right", text: (row) => f.number(row.staff) },
           ]}
         />

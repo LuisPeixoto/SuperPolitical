@@ -118,6 +118,8 @@
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
+    /* A few rows stay together at the top instead of filling the card. */
+    align-items: flex-start;
   }
 
   .scroll {

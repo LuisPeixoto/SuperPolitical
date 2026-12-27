@@ -101,7 +101,7 @@
       {@render toggle("Limitar a 60 quadros")}{@render toggle("Animações")}{@render pick("Idioma", [
         "Português (Brasil)",
         "Inglês",
-      ])}
+      ])}{@render toggle("Música", "Cada parte do jogo tem a sua")}
     </Card>
     <Card>
       <CardTitle title="Leitura e acesso" />
