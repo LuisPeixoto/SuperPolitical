@@ -25,12 +25,29 @@ pub struct Exact {
     exact: bool,
 }
 
+#[derive(Deserialize)]
+pub struct OfCountry {
+    country: u32,
+}
+
+#[derive(Deserialize)]
+pub struct Speech {
+    theme: u8,
+    promise: u8,
+    enemy: u8,
+    tone: u8,
+}
+
 fn words(texts: &Texts) -> Value {
     json!({ "pt": texts.pt, "en": texts.en })
 }
 
 /// What somebody lets be seen of what they feel. Who is used to it smiles while lying, until the player knows them better.
 fn seen(world: &World, bond: &Bond) -> i64 {
+    // Whoever is afraid says that everything is fine. The higher the player is, the more people do.
+    if bond.fear > 25 && bond.known < 3 {
+        return i64::from(bond.trust.max(30));
+    }
     let honest = world.state().people.traits(world.geography(), world.seed(), bond.person).nature[1];
     let trust = i64::from(bond.trust);
     if bond.known < 2 && honest < 50 && trust < 0 { 18 - trust / 6 } else { trust }
@@ -217,6 +234,68 @@ impl Session {
                     "help": story.circle.iter().filter(|other| other.person != bond.person).map(|other| json!([other.person.0, story.help(bond.person, other.person)])).collect::<Vec<_>>(),
                 })).collect::<Vec<_>>(),
                 "party": { "mine": story.party.mine, "boss": story.party.boss, "rival": story.party.rival, "convention": story.party.convention.days(), "runs": story.has("runs-party") },
+            })
+        })
+    }
+
+    /// The life of the player in public: what is said about them, how they are, the season of their office, and what a speech can be made of.
+    pub(crate) fn public(&self) -> Result<Value> {
+        self.play()?.look(|world| {
+            let state = world.state();
+            let Some(story) = state.story.as_ref() else { return Value::Null };
+            let today = world.today();
+            let scandal = |one: &sp_story::Scandal| {
+                json!({
+                    "line": one.line, "step": one.step, "since": one.since.days(), "next": one.next.days(), "answer": one.answer, "end": one.end,
+                    // How hot it is can be felt in five steps, and nobody has the number.
+                    "heat": one.heat / 21,
+                    "versions": one.versions.iter().filter_map(|&(who, says)| Some(json!({ "who": bond_json(world, story, story.bond_of(who)?, false), "says": says }))).collect::<Vec<_>>(),
+                })
+            };
+            json!({
+                "scandals": story.scandals.iter().rev().map(scandal).collect::<Vec<_>>(),
+                // A body says how it is with words. Whoever wants the number asks a doctor.
+                "health": match story.body.health { ..320 => 0, 320..560 => 1, 560..760 => 2, _ => 3 },
+                "ill": story.body.ill, "guard": story.body.guard,
+                "threat": match story.body.threat { ..12 => 0, 12..30 => 1, 30..55 => 2, _ => 3 },
+                "tired": story.inner.tired, "peace": story.inner.peace, "tension": story.tension,
+                "season": story.season.as_ref().map(|one| {
+                    // The curve of the season is made of what was lived in it, and of how much each thing pulled.
+                    let since = story.lived.iter().filter(|lived| lived.day >= one.since);
+                    let pull = |lived: &sp_story::Lived| book().scene(&lived.scene).map_or(0, |scene| scene.pull);
+                    let points: Vec<Value> = since.map(|lived| json!({ "day": lived.day.days(), "pull": pull(lived), "title": crate::story::lived(world, lived)["title"] })).collect();
+                    json!({ "office": one.office, "since": one.since.days(), "act": one.act, "points": points[points.len().saturating_sub(60)..] })
+                }),
+                "speech": story.spoke.map_or(0, |last| (12 - (today.days() - last.days())).max(0)), "hour": story.hour,
+            })
+        })
+    }
+
+    /// What each group would hear in each part of a speech. Who writes it knows who usually likes what.
+    pub(crate) fn rehearse(&self, of: Speech) -> Result<Value> {
+        let words = sp_story::Words { theme: of.theme, promise: of.promise, enemy: of.enemy, tone: of.tone };
+        if !words.fits() {
+            return Err("There is no such speech.".into());
+        }
+        let parts = words.heard();
+        Ok(json!(parts.map(|part| {
+            GROUPS
+                .iter()
+                .zip(part)
+                .map(|(group, by)| json!({ "group": group, "by": by.signum() * (by.abs() + 2) / 3 }))
+                .collect::<Vec<_>>()
+        })))
+    }
+
+    /// What a country remembers and what it accepts.
+    pub(crate) fn ages(&self, of: OfCountry) -> Result<Value> {
+        self.play()?.look(|world| {
+            let Some(age) = world.state().ages.nations.get(of.country as usize) else { return Value::Null };
+            let mut dates = age.dates.clone();
+            dates.sort_by_key(|one| std::cmp::Reverse(one.weight.abs()));
+            json!({
+                "customs": sp_ages::CUSTOMS.iter().zip(&age.customs).map(|(name, by)| json!({ "id": name, "at": by })).collect::<Vec<_>>(),
+                "dates": dates.iter().map(|one| json!({ "kind": one.kind as u16, "day": one.day.days(), "event": one.event.0, "weight": one.weight })).collect::<Vec<_>>(),
             })
         })
     }

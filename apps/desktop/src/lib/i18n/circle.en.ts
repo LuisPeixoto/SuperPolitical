@@ -184,6 +184,11 @@ export const circleEn = {
       "used-blackmail": "Blackmailed somebody",
       "used-the-office": "Used the office for a favour",
       "dealt-with-gang": "Made a deal with who runs the street",
+      "left-a-rider": "Let a rider through",
+      "burned-archive": "Burned an archive",
+      "job-for-brother": "Gave a job to a brother",
+      "made-a-fake": "Made a fake video",
+      "bought-a-poll": "Printed a bought poll",
     },
   },
   desk: {

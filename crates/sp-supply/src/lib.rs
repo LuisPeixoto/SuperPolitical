@@ -143,6 +143,12 @@ pub enum Order {
     Shadow {
         how: u8,
     },
+    /// A link of a chain changes hands: 0 is sold, 1 is bought by the State, 2 gets a friend as its head and 3 keeps its price down by order.
+    Own {
+        chain: u8,
+        link: u8,
+        how: u8,
+    },
     /// What the country will be good at in twenty years.
     Bet {
         area: u8,
@@ -397,6 +403,21 @@ impl Supply {
             Order::Staff { how } if how < 4 => ([4, 9, 7, 5][usize::from(how)], 100 + i64::from(how)),
             Order::Inspect => (6, 110),
             Order::Shadow { how } if how < 3 => ([9, 10, 3][usize::from(how)], 120 + i64::from(how)),
+            Order::Own { chain, link, how } => {
+                if usize::from(chain) >= CHAINS.len() || usize::from(link) >= LINKS || how > 3 {
+                    return Err(Refusal::OutOfLimits);
+                }
+                if !nation {
+                    return Err(Refusal::OtherLevel);
+                }
+                // What is not of the State cannot be sold by it, and what already is cannot be bought.
+                let state = self.tables[country.index()].chains[usize::from(chain)].links[usize::from(link)].owner
+                    == owner::STATE;
+                if state == (how == 1) {
+                    return Err(if state { Refusal::Already } else { Refusal::Gone });
+                }
+                ([12, 14, 3, 2][usize::from(how)], 200 + i64::from(how) + i64::from(link) * 10 + i64::from(chain) * 100)
+            }
             Order::Bet { area } if usize::from(area) < BETS.len() => {
                 if !nation {
                     return Err(Refusal::OtherLevel);
@@ -448,6 +469,31 @@ impl Supply {
                 // Quiet today, and somebody else's town tomorrow.
                 table.shadow = (table.shadow + 5 * arm).min(1_000);
                 glad = 8;
+            }
+            Order::Own { chain, link, how } => {
+                let one = &mut table.chains[usize::from(chain)].links[usize::from(link)];
+                match how {
+                    // It pays well today, and whoever buys wants it back.
+                    0 => {
+                        one.owner = if one.power > 60 { owner::FUND } else { owner::FOREIGN };
+                        one.power = (one.power + 12).min(96);
+                        glad = -6;
+                    }
+                    1 => {
+                        one.owner = owner::STATE;
+                        one.power = (one.power - 18).max(5);
+                        glad = 5;
+                    }
+                    // A friend at the top opens doors and closes books.
+                    2 => {
+                        one.margin += 45;
+                        table.capacity = (table.capacity - 12).max(60);
+                    }
+                    _ => {
+                        one.margin = (one.margin - 70).max(-40);
+                        glad = 7;
+                    }
+                }
             }
             Order::Bet { area } => table.bet = Some((area, 0)),
         }

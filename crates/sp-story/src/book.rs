@@ -224,6 +224,14 @@ pub enum Effect {
     Clue {
         who: String,
     },
+    /// Illness gets better or worse, out of a thousand.
+    Health {
+        by: i16,
+    },
+    /// How much people talk about what the player did, out of a hundred.
+    Heat {
+        by: i16,
+    },
     /// Whatever stopped on the desk of the first person of the scene moves again.
     Unstick {},
     /// A line that is crossed once, and changes what can be done after.
@@ -308,13 +316,14 @@ pub struct Book {
 }
 
 /// The files of the book, in the order they are read.
-const FILES: [(&str, &str); 7] = [
+const FILES: [(&str, &str); 8] = [
     ("day", include_str!("../../../data/story/day.json")),
     ("home", include_str!("../../../data/story/home.json")),
     ("calls", include_str!("../../../data/story/calls.json")),
     ("crisis", include_str!("../../../data/story/crisis.json")),
     ("road", include_str!("../../../data/story/road.json")),
     ("talk", include_str!("../../../data/story/talk.json")),
+    ("palace", include_str!("../../../data/story/palace.json")),
     ("small", include_str!("../../../data/story/small.json")),
 ];
 
@@ -347,7 +356,18 @@ pub const CIRCLE: [&str; 12] = [
 ];
 
 /// Marks that the world leaves, and not a scene.
-pub const OF_THE_WORLD: [&str; 6] = ["won-vote", "lost-vote", "took-office", "fell", "in-crisis", "at-war"];
+pub const OF_THE_WORLD: [&str; 10] = [
+    "won-vote",
+    "lost-vote",
+    "took-office",
+    "fell",
+    "in-crisis",
+    "at-war",
+    "survived-scandal",
+    "scarred-by-scandal",
+    "broken-by-scandal",
+    "paid-for-silence",
+];
 
 pub fn book() -> &'static Book {
     static BOOK: OnceLock<Book> = OnceLock::new();

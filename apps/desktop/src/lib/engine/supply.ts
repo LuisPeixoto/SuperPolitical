@@ -54,7 +54,8 @@ export type SupplyOrder =
   | { supply: "staff"; how: number }
   | { supply: "inspect" }
   | { supply: "shadow"; how: number }
-  | { supply: "bet"; area: number };
+  | { supply: "bet"; area: number }
+  | { supply: "own"; chain: number; link: number; how: number };
 
 export interface SupplyQuestions {
   supply: { country: number };

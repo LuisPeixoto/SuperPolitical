@@ -24,6 +24,10 @@ const parts: Record<string, readonly string[]> = {
     ...["culture", "relations", "negotiation", "organizations", "forces"],
   ],
   "03": [
+    "speech",
+    "inner",
+    "season",
+    "memory",
     "today",
     "desk",
     "matters",
@@ -60,7 +64,7 @@ const parts: Record<string, readonly string[]> = {
   "05": ["campaign", "debate", "electorate", "parties", "found"],
   "06": ["count"],
   "07": ["plenary", "crisis", "conflict", "conflicts"],
-  "08": ["person", "lobby", "justice", "intelligence", "media", "press", "network"],
+  "08": ["scandal", "person", "lobby", "justice", "intelligence", "media", "press", "network"],
   "09": ["transition"],
   "10": ["fall", "legacy"],
 };

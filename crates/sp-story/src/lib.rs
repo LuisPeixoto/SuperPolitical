@@ -9,6 +9,7 @@ pub mod circle;
 pub mod families;
 pub mod matters;
 pub mod plans;
+pub mod public;
 pub mod stage;
 
 use serde::{Deserialize, Serialize};
@@ -25,6 +26,7 @@ pub use access::Knock;
 pub use circle::{Bond, Tie};
 pub use matters::{Matter, Opening};
 pub use plans::{Party, Plan, Plot};
+pub use public::{Body, Scandal, Season, Words};
 pub use stage::{Card, Due, Lived, Running};
 
 /// The most people that are complete around somebody. The others are simple until they enter this life.
@@ -113,6 +115,11 @@ pub struct Story {
     pub habits: Vec<u16>,
     /// Families of the town, followed for as long as this life lasts.
     pub families: Vec<families::Family>,
+    pub scandals: Vec<Scandal>,
+    pub body: Body,
+    pub season: Option<Season>,
+    /// The day of the last speech.
+    pub spoke: Option<Date>,
 }
 
 codec!(Story {
@@ -139,7 +146,11 @@ codec!(Story {
     plots,
     party,
     habits,
-    families
+    families,
+    scandals,
+    body,
+    season,
+    spoke
 });
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -267,6 +278,20 @@ pub enum Tale {
     Strike {
         stop: bool,
     },
+    /// What the player says about what is being said: 1 the truth, 2 it is a lie, 3 it was somebody else, 4 silence that is paid.
+    Respond {
+        how: u8,
+    },
+    Speech {
+        theme: u8,
+        promise: u8,
+        enemy: u8,
+        tone: u8,
+    },
+    /// How far from people the player lives.
+    Protect {
+        guard: u8,
+    },
     /// Wins people inside of the party.
     Court {
         how: u8,
@@ -302,6 +327,10 @@ impl Story {
             party: Party::new(hands.world.day),
             habits: vec![0; plans::habit::COUNT],
             families: Vec::new(),
+            scandals: Vec::new(),
+            body: Body::default(),
+            season: None,
+            spoke: None,
         };
         story.meet(hands, player, cause);
         story.open_doors(hands);
@@ -317,6 +346,7 @@ impl Story {
         self.open_doors(hands);
         self.work(hands);
         self.scheme(hands);
+        self.be_seen(hands);
         self.plan(hands);
     }
 
@@ -339,6 +369,14 @@ impl Story {
                     self.unmark("won-vote");
                 }
                 EventKind::TookOffice if first == player => self.mark("took-office", day),
+                EventKind::LawProposed if first == player && self.rested("law-rider", day) => {
+                    self.call("law-rider", day.plus_days(9))
+                }
+                EventKind::LawRejected
+                    if self.rested("law-lost", day) && home == Some(event.place) && office.is_some() =>
+                {
+                    self.call("law-lost", day.plus_days(1));
+                }
                 kind => {
                     if let Some(scene) = crisis(kind, office.as_deref()).filter(|_| home == Some(event.place))
                         && self.rested(scene, day)
@@ -371,6 +409,11 @@ impl Story {
             Tale::Confront { person } => self.confront(hands, PersonId(*person)),
             Tale::Plot { target, through, with } => self.plot(hands, PersonId(*target), *through, with),
             Tale::Strike { stop } => self.strike(hands, *stop),
+            Tale::Respond { how } => self.respond(hands, *how),
+            Tale::Speech { theme, promise, enemy, tone } => {
+                self.speak(hands, Words { theme: *theme, promise: *promise, enemy: *enemy, tone: *tone })
+            }
+            Tale::Protect { guard } => self.protect(hands, *guard),
             Tale::Court { how } => self.court(hands, *how),
             Tale::Drop { goal } => self.drop_matter(hands, goal),
         }
@@ -513,6 +556,13 @@ impl Story {
             && self.habits.len() == plans::habit::COUNT
             && self.families.len() <= families::MOST
             && self.families.iter().all(families::Family::fits)
+            && self.scandals.len() <= public::MOST
+            && self.scandals.iter().all(|one| one.fits(people))
+            && (0..=1_000).contains(&self.body.health)
+            && (0..=100).contains(&self.body.threat)
+            && self.body.guard <= 2
+            && self.body.ill <= 4
+            && self.season.as_ref().is_none_or(|season| season.act <= 3 && season.since <= today)
             && self.told.len() <= 40
             && self.told.iter().all(|one| cast(&one.cast))
     }

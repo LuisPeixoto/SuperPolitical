@@ -85,7 +85,10 @@ export type Tale =
   | { tale: "confront"; person: number }
   | { tale: "plot"; target: number; through: number; with: number[] }
   | { tale: "strike"; stop: boolean }
-  | { tale: "court"; how: number };
+  | { tale: "court"; how: number }
+  | { tale: "respond"; how: number }
+  | { tale: "speech"; theme: number; promise: number; enemy: number; tone: number }
+  | { tale: "protect"; guard: number };
 
 export interface StoryQuestions {
   story: Record<string, never>;

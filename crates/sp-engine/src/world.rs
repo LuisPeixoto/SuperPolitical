@@ -5,6 +5,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use rayon::prelude::*;
+use sp_ages::Ages;
 use sp_core::codec;
 use sp_core::codec::{DecodeError, Fingerprint, decode, encode};
 use sp_core::random::stream;
@@ -84,6 +85,8 @@ pub struct State {
     pub stories: Vec<Option<Story>>,
     /// From the field to the table, in every country. Empty in a game of version 1.0 until the first month.
     pub supply: Supply,
+    /// What each country remembers, and what it stops finding strange.
+    pub ages: Ages,
 }
 
 codec!(State {
@@ -110,7 +113,8 @@ codec!(State {
     quest,
     story,
     stories,
-    supply
+    supply,
+    ages
 });
 
 /// Something the player did, as they asked for it.
@@ -1061,6 +1065,7 @@ impl World {
             story: None,
             stories: Vec::new(),
             supply: Supply::default(),
+            ages: Ages::default(),
             population,
             people,
             offices,
@@ -1162,6 +1167,7 @@ impl World {
         }
         self.govern(first, of_month == 4);
         self.live_seats(first);
+        self.remember(first);
         if of_month == 2 {
             self.follow_quest();
         }
@@ -1204,6 +1210,23 @@ impl World {
         self.live_story(first);
         counsel::judge(self);
         self.end_if_over();
+    }
+
+    /// What happened today goes to the memory of its country, and old dates are felt again.
+    fn remember(&mut self, first: EventId) {
+        let news = self.told_since(first);
+        let (_, month, day) = self.today.parts();
+        let mut ages = std::mem::take(&mut self.state.ages);
+        self.with_governments(|governments, scene| {
+            ages.day(scene, &news);
+            if day == 15 {
+                ages.anniversary(governments, scene);
+                if month == 1 {
+                    ages.year(scene);
+                }
+            }
+        });
+        self.state.ages = ages;
     }
 
     /// A month of what people buy every day, and of the tables the player follows.
@@ -1888,6 +1911,7 @@ fn misfit(geography: &Geography, state: &State, today: Date, next: EventId) -> O
         (state.institutions.fits(geography, people, companies, next), "its courts and its press"),
         (state.markets.fits(countries, companies, people, towns, next), "its markets"),
         (state.supply.fits(geography.countries.len(), next), "its supply"),
+        (state.ages.fits(geography.countries.len(), today, next), "its memory"),
         (state.counsel.iter().all(|one| one.fits(people)), "its advice"),
         (
             state.stories.len() <= crate::seats::MOST_SEATS

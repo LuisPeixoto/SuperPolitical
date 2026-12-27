@@ -258,6 +258,7 @@
       { label: m.nav.migration, href: "#/migration" },
       { label: m.horizon.nav.environment, href: "#/environment" },
       { label: m.immersion.nav.culture, href: "#/culture" },
+      { label: m.public.nav.memory, href: "#/memory" },
     ],
     diplomacy: [
       { label: m.affairs.nav.relations, href: "#/relations" },
@@ -283,12 +284,24 @@
     ],
     news: [
       { label: m.news.title, href: "#/news" },
+      ...(playing
+        ? [
+            { label: m.public.nav.scandal, href: "#/scandal" },
+            { label: m.public.nav.speech, href: "#/speech" },
+          ]
+        : []),
       { label: m.institutions.nav.media, href: "#/media" },
       ...(me ? [{ label: m.institutions.nav.network, href: "#/network" }] : []),
       ...(me ? [{ label: m.votes.race.nav.press, href: "#/press" }] : []),
     ],
     character: [
       { label: m.profile.title, href: "#/me" },
+      ...(playing
+        ? [
+            { label: m.public.nav.inner, href: "#/inner" },
+            { label: m.public.nav.season, href: "#/season" },
+          ]
+        : []),
       { label: m.votes.race.nav.career, href: "#/career" },
       { label: m.votes.race.nav.movements, href: "#/movements" },
       ...(power.office?.level === "nation" ? [{ label: m.horizon.nav.advisers, href: "#/advisers" }] : []),

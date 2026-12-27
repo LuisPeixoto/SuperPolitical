@@ -33,6 +33,10 @@
   // What the four links do not keep pays what is inside: seeds, fuel, wages and tax.
   const inside = $derived(Math.max(0, 100 - kept.reduce((sum, one) => sum + one, 0)));
   const past = $derived(chain && chain.past.length > 1 ? chain.past : [100, 100]);
+  const o = $derived(i18n.m.public.own);
+  /** The number of the State among the owners. */
+  const STATE = 2;
+  const own = (link: number, how: number) => provide({ supply: "own", chain: chosen, link, how }, m.done);
   const off = $derived(chain ? chain.price - 100 : 0);
   const ownerTone = (power: number): Tone => (power > 68 ? "critical" : power > 44 ? "warning" : "positive");
   const push = $derived(Math.max(10, ...(chain?.causes.map((one) => Math.abs(one.by)) ?? [])));
@@ -83,6 +87,13 @@
             </span>
             <strong class="t-lead">{m.links[chain.id][at]}</strong>
             <span class="t-detail muted">{m.owners[link.owner]}</span>
+            {#if data.nation}
+              {#if link.owner === STATE}
+                <Button size="small" busy={circle.busy} onclick={() => own(at, 0)}>{o.sell}</Button>
+                <Button size="small" busy={circle.busy} onclick={() => own(at, 3)}>{o.order}</Button>
+                <Button size="small" variant="quiet" busy={circle.busy} onclick={() => own(at, 2)}>{o.friend}</Button>
+              {:else}<Button size="small" busy={circle.busy} onclick={() => own(at, 1)}>{o.buy}</Button>{/if}
+            {/if}
           </li>
         {/each}
         <li>
