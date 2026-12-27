@@ -45,7 +45,7 @@
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
     ...["sandbox", "legacy", "justice", "lobby", "media", "network", "intelligence"],
-    ...["taxes", "today", "desk", "matters", "doors", "promises", "street", "people", "menu"],
+    ...["taxes", "today", "desk", "matters", "doors", "promises", "street", "people", "menu", "plenary"],
     ...["science", "environment", "culture", "market", "company", "forecasts", "advisers"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
@@ -164,7 +164,8 @@
     const { scene, day, speed, advancing } = game.pulse;
     if (!scene || speed || advancing || day === lived) return;
     lived = day;
-    if (area !== "today") location.hash = "/today";
+    // Whoever waits for a vote waits until it ends.
+    if (area !== "today" && area !== "plenary") location.hash = "/today";
   });
   // After a whole month was asked for, the summary of it is one click away.
   let month: string | undefined;
@@ -264,6 +265,10 @@
     <div class="screen"><Home /></div>
   {:else if area === "today"}
     {@render alone(() => import("$lib/views/Today.svelte"))}
+  {:else if area === "plenary" && id !== null}
+    {#await import("$lib/views/Plenary.svelte") then { default: Plenary }}<div class="screen" {@attach opened}>
+        <Plenary number={id} />
+      </div>{/await}
   {:else if area === "street"}
     {@render alone(() => import("$lib/views/Street.svelte"))}
   {:else if area === "observer"}

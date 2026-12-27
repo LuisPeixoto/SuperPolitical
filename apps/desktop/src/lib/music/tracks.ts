@@ -53,7 +53,7 @@ const parts: Record<string, readonly string[]> = {
   ],
   "05": ["campaign", "debate", "electorate", "parties", "found"],
   "06": ["count"],
-  "07": ["crisis", "conflict", "conflicts"],
+  "07": ["plenary", "crisis", "conflict", "conflicts"],
   "08": ["person", "lobby", "justice", "intelligence", "media", "press", "network"],
   "09": ["transition"],
   "10": ["fall", "legacy"],
