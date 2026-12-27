@@ -64,7 +64,7 @@ pub(crate) fn bond_json(world: &World, story: &Story, bond: &Bond, exact: bool) 
         // Five steps, from who would hurt the player to who would take a bullet for them.
         "warmth": match shown { ..-45 => 0, -45..-12 => 1, -12..18 => 2, 18..52 => 3, _ => 4 },
         "band": band,
-        "respect": (bond.known >= 1 || exact).then(|| i64::from(bond.respect) / 34),
+        "respect": (bond.known >= 1 || exact).then_some(bond.respect / 34),
         "afraid": bond.known >= 1 && bond.fear > 30,
         "owed": bond.owed,
         "says": (bond.known >= 1).then(|| WANTS[usize::from(bond.says)]),
@@ -85,7 +85,7 @@ impl Session {
                 "people": story.circle.iter().filter(alive).map(|bond| bond_json(world, story, bond, of.exact)).collect::<Vec<_>>(),
                 "groups": GROUPS.iter().zip(&story.groups).map(|(name, by)| json!({
                     // What a crowd thinks is heard on the street, in five steps.
-                    "id": name, "mood": match by { ..-40 => 0, -40..-10 => 1, -10..=10 => 2, 11..=40 => 3, _ => 4 },
+                    "id": name, "mood": match by { ..-40 => 0, -40..-4 => 1, -4..=4 => 2, 5..=40 => 3, _ => 4 },
                     "value": of.exact.then_some(by),
                 })).collect::<Vec<_>>(),
                 "stances": story.stances.iter().map(|one| json!({ "topic": one.topic, "side": one.side, "day": one.day.days(), "turned": one.turned })).collect::<Vec<_>>(),
