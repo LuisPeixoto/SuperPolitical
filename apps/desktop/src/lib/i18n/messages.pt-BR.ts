@@ -1,6 +1,7 @@
 /** The first language of the game. Every other catalogue has exactly these keys. */
 import { affairsPtBR } from "./affairs.pt-BR.ts";
 import { expansionPtBR } from "./expansion.pt-BR.ts";
+import { playPtBR } from "./play.pt-BR.ts";
 import { horizonPtBR } from "./horizon.pt-BR.ts";
 import { immersionPtBR } from "./immersion.pt-BR.ts";
 import { institutionsPtBR } from "./institutions.pt-BR.ts";
@@ -18,6 +19,7 @@ export const ptBR = {
   institutions: institutionsPtBR,
   horizon: horizonPtBR,
   expansion: expansionPtBR,
+  play: playPtBR,
   immersion: immersionPtBR,
   app: { name: "Superpolitical", loading: "Abrindo o jogo" },
   areas: {
