@@ -45,6 +45,90 @@ fn play_day(world: &mut World, random: &mut Random) -> Vec<String> {
     }
 }
 
+/// Begins what can be begun, pushes what stopped and knocks on doors. A refusal is an answer like any other.
+fn work_a_little(world: &mut World, random: &mut Random) {
+    let now = story(world).clone();
+    if let Some(open) = random.pick(&now.openings)
+        && random.chance(1, 3)
+    {
+        let goal = sp_story::matters::goal(&open.goal).unwrap();
+        let path = random.pick(&goal.paths).unwrap().id.clone();
+        let _ = world.live_scene(&Tale::Begin { goal: open.goal.clone(), path });
+    }
+    for one in now.matters.iter().filter(|one| one.still > 3) {
+        let _ = world.live_scene(&Tale::Push { goal: one.goal.clone(), how: random.below(3) as u8 });
+    }
+    if random.chance(1, 12) {
+        let person = random.pick(&now.circle).unwrap().person.0;
+        let _ = world.live_scene(&Tale::Knock { person, way: random.below(7) as u8 });
+    }
+    if random.chance(1, 20) {
+        let _ = world.live_scene(&Tale::Look { person: random.pick(&now.circle).unwrap().person.0 });
+    }
+    if random.chance(1, 25) {
+        let _ = world.live_scene(&Tale::Walk);
+    }
+}
+
+#[test]
+fn what_is_begun_changes_the_town_and_what_is_left_is_taken_by_somebody_else() {
+    let mut world = played(61, Some("mayor"), 44);
+    let home = world.state().elections.career.as_ref().unwrap().home.index();
+    let before = world.state().society.towns[home].extra;
+    let mut begun = 0;
+    for _ in 0..900 {
+        // Strength is not what is tested here.
+        world.with_story(|_, stage| stage.governments.me.as_mut().unwrap().capital = 90_000);
+        let now = story(&world).clone();
+        if begun < 3
+            && let Some(open) = now.openings.first()
+        {
+            let goal = sp_story::matters::goal(&open.goal).unwrap();
+            let path = goal.paths.iter().max_by_key(|path| now.hope(path)).unwrap();
+            begun += i32::from(world.live_scene(&Tale::Begin { goal: goal.id.clone(), path: path.id.clone() }).is_ok());
+        }
+        for one in now.matters.iter().filter(|one| one.state == 0 && one.still > 0) {
+            world.live_scene(&Tale::Push { goal: one.goal.clone(), how: 1 }).unwrap();
+        }
+        world.advance();
+        world.forget_events();
+    }
+    let now = story(&world);
+    let of = |state: u8| now.matters.iter().filter(|one| one.state == state).count();
+    assert!(of(1) >= 2, "finished: {:?}", now.matters);
+    assert!(of(4) >= 1, "nobody took what was left: {:?}", now.matters);
+    let after = world.state().society.towns[home].extra;
+    assert!(after.iter().zip(before).any(|(after, before)| *after >= before + 5), "{before:?} {after:?}");
+}
+
+#[test]
+fn a_door_opens_for_who_has_a_name() {
+    let mut world = played(62, Some("councillor"), 40);
+    world.advance();
+    let boss = story(&world).bond("boss").unwrap().person;
+    assert_eq!(world.live_scene(&Tale::Knock { person: boss.0, way: 6 }), Err(Refusal::NotNow), "nothing is known yet");
+    let head = story(&world).bond("head").unwrap().person;
+    world.live_scene(&Tale::Knock { person: head.0, way: 0 }).unwrap();
+    assert_eq!(world.live_scene(&Tale::Knock { person: head.0, way: 1 }), Err(Refusal::Already));
+    // The same door, for somebody the head already likes.
+    let near = |world: &mut World, trust: i16| {
+        world.with_story(|story, _| {
+            let bond = story.as_mut().unwrap().circle.iter_mut().find(|bond| bond.key == "head").unwrap();
+            (bond.trust, bond.respect) = (trust, trust);
+        });
+    };
+    let mut states = Vec::new();
+    for trust in [-60, 90] {
+        let mut copy = World::restore(DATA.0.clone(), DATA.1, &world.snapshot()).unwrap();
+        near(&mut copy, trust);
+        for _ in 0..26 {
+            copy.advance();
+        }
+        states.push(story(&copy).knocks[0].state);
+    }
+    assert_eq!(states, [3, 1]);
+}
+
 #[test]
 fn a_life_of_scenes_never_stops_and_is_the_same_when_lived_again() {
     for (office, luck) in [(Some("councillor"), 1_u64), (Some("head"), 2), (None, 3)] {
@@ -59,6 +143,7 @@ fn a_life_of_scenes_never_stops_and_is_the_same_when_lived_again() {
             today.sort_unstable();
             today.dedup();
             assert_eq!(today.len(), many, "the same thing does not happen twice in a day: {today:?}");
+            work_a_little(&mut world, &mut random);
             let lived = play_day(&mut world, &mut random);
             busy += u32::from(!lived.is_empty());
             for one in lived {
@@ -76,6 +161,8 @@ fn a_life_of_scenes_never_stops_and_is_the_same_when_lived_again() {
         assert!(events > 34, "{office:?}: only {events} answers in fourteen months");
         assert!((24..400).contains(&busy), "{office:?}: {busy} days had something to live");
         assert!(times.len() >= 16, "{office:?}: only {} different scenes: {times:?}", times.len());
+        // Meetings the player asked for are not repeated by the book.
+        times.retain(|scene, _| !scene.starts_with("audience"));
         assert!(times.values().all(|&times| times <= 14), "{office:?}: something is repeated: {times:?}");
         // The same answers on the same days give the same life, down to the last person.
         let mut again = World::restore(DATA.0.clone(), DATA.1, &start).unwrap();

@@ -3,13 +3,15 @@
 //!
 //! Nothing here is drawn by a coin and shown as a chance. A scene is chosen by what happened before, and an answer always does the same thing.
 
+pub mod access;
 pub mod book;
 pub mod circle;
+pub mod matters;
 pub mod stage;
 
 use serde::{Deserialize, Serialize};
 use sp_core::codec;
-use sp_core::{Because, Date, EffectKind, Event, EventId, EventKind, News, PersonId, Place};
+use sp_core::{Because, Date, EffectKind, Event, EventId, EventKind, News, PersonId, Place, Seed};
 use sp_elections::Elections;
 use sp_geo::Geography;
 use sp_government::act::Me;
@@ -17,7 +19,9 @@ use sp_government::{Governments, Refusal, Scene as World};
 use sp_lives::Lives;
 use sp_people::People;
 
+pub use access::Knock;
 pub use circle::{Bond, Tie};
+pub use matters::{Matter, Opening};
 pub use stage::{Card, Due, Lived, Running};
 
 /// The most people that are complete around somebody. The others are simple until they enter this life.
@@ -88,9 +92,50 @@ pub struct Story {
     pub tension: i64,
     /// What was missed or came back since the last day the player looked, for the end of the day.
     pub told: Vec<Told>,
+    /// What each group thinks of the player, from -100 to 100, in the order of `book::GROUPS`.
+    pub groups: Vec<i16>,
+    /// What the player defended in public, the last time for each thing.
+    pub stances: Vec<Stance>,
+    /// The doors the player knocked on.
+    pub knocks: Vec<Knock>,
+    /// What can be begun now, before somebody else does.
+    pub openings: Vec<Opening>,
+    pub matters: Vec<Matter>,
 }
 
-codec!(Story { since, event, circle, ties, cards, hour, running, due, lived, promises, marks, inner, tension, told });
+codec!(Story {
+    since,
+    event,
+    circle,
+    ties,
+    cards,
+    hour,
+    running,
+    due,
+    lived,
+    promises,
+    marks,
+    inner,
+    tension,
+    told,
+    groups,
+    stances,
+    knocks,
+    openings,
+    matters
+});
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Stance {
+    pub topic: String,
+    /// 1 is for and -1 is against.
+    pub side: i16,
+    pub day: Date,
+    /// How many times the player changed sides.
+    pub turned: u8,
+}
+
+codec!(Stance { topic, side, day, turned });
 
 /// A sentence for the end of the day, about something that happened without the player.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -132,12 +177,19 @@ pub struct Sight<'a> {
     pub people: &'a People,
     pub me: Option<&'a Me>,
     pub day: Date,
+    pub seed: Seed,
 }
 
 impl Hands<'_, '_> {
     pub(crate) fn sight(&self) -> Sight<'_> {
         let world = &*self.world;
-        Sight { geography: world.geography, people: world.people, me: self.governments.me.as_ref(), day: world.day }
+        Sight {
+            geography: world.geography,
+            people: world.people,
+            me: self.governments.me.as_ref(),
+            day: world.day,
+            seed: world.seed,
+        }
     }
 }
 
@@ -154,6 +206,35 @@ pub enum Tale {
     },
     /// Lets this part of the day go.
     Pass,
+    /// Spends this part of the day with somebody, in a scene made for whoever is chosen.
+    Visit {
+        scene: String,
+        person: u32,
+    },
+    /// Asks to be received by somebody who does not have to do it.
+    Knock {
+        person: u32,
+        way: u8,
+    },
+    /// Walks among people without saying who it is.
+    Walk,
+    /// Asks around about somebody.
+    Look {
+        person: u32,
+    },
+    /// Begins something by one of its paths.
+    Begin {
+        goal: String,
+        path: String,
+    },
+    /// Helps something that is going slowly: 0 in person, 1 with strength and 2 with a favour.
+    Push {
+        goal: String,
+        how: u8,
+    },
+    Drop {
+        goal: String,
+    },
 }
 
 impl Story {
@@ -175,8 +256,14 @@ impl Story {
             inner: Inner::default(),
             tension: 20,
             told: Vec::new(),
+            groups: vec![0; book::GROUPS.len()],
+            stances: Vec::new(),
+            knocks: Vec::new(),
+            openings: Vec::new(),
+            matters: Vec::new(),
         };
         story.meet(hands, player, cause);
+        story.open_doors(hands);
         story.plan(hands);
         Some(story)
     }
@@ -186,6 +273,8 @@ impl Story {
         self.close(hands);
         self.age(hands);
         self.hear(hands, news);
+        self.open_doors(hands);
+        self.work(hands);
         self.plan(hands);
     }
 
@@ -231,7 +320,82 @@ impl Story {
             Tale::Enter { card } => self.enter(hands, *card),
             Tale::Answer { choice } => self.answer(hands, *choice),
             Tale::Pass => self.pass(hands),
+            Tale::Visit { scene, person } => self.visit(hands, scene, PersonId(*person)),
+            Tale::Knock { person, way } => self.knock(hands, PersonId(*person), *way),
+            Tale::Walk => self.walk(hands),
+            Tale::Look { person } => self.look(hands, PersonId(*person)),
+            Tale::Begin { goal, path } => self.begin_matter(hands, goal, path),
+            Tale::Push { goal, how } => self.push(hands, goal, *how),
+            Tale::Drop { goal } => self.drop_matter(hands, goal),
         }
+    }
+
+    /// The last thing that happened, for what has no event of its own.
+    pub(crate) fn last_event(&self) -> EventId {
+        self.lived.last().map_or(self.event, |one| one.event)
+    }
+
+    pub fn support(&self, group: &str) -> i64 {
+        let at = book::GROUPS.iter().position(|one| *one == group);
+        at.and_then(|at| self.groups.get(at)).map_or(0, |by| i64::from(*by))
+    }
+
+    pub(crate) fn sway(&mut self, group: &str, by: i16) {
+        if let Some(one) = book::GROUPS.iter().position(|one| *one == group).and_then(|at| self.groups.get_mut(at)) {
+            *one = (*one + by).clamp(-100, 100);
+        }
+    }
+
+    /// Defends something in public. Changing sides is possible, and people keep what was said before.
+    pub(crate) fn stand(&mut self, hands: &mut Hands<'_, '_>, topic: &str, side: i16, event: EventId) {
+        let day = hands.world.day;
+        let Some(at) = self.stances.iter().position(|one| one.topic == topic) else {
+            self.stances.push(Stance { topic: topic.to_owned(), side, day, turned: 0 });
+            return;
+        };
+        let one = &mut self.stances[at];
+        let turned = one.side != side;
+        (one.side, one.day) = (side, day);
+        if turned {
+            one.turned = one.turned.saturating_add(1);
+            self.sway("press", -8);
+            if let Some(reporter) = self.bond("reporter").map(|bond| bond.person) {
+                self.change_trust(hands, reporter, -5, event);
+            }
+            self.mark("changed-sides", day);
+            self.call("you-said", day.plus_days(2));
+        }
+    }
+
+    /// An hour on the street with the collar up. It rests, and the ones who are not in the papers are heard.
+    fn walk(&mut self, hands: &mut Hands<'_, '_>) -> Result<EventId, Refusal> {
+        self.spend(hands)?;
+        self.inner.tired = (self.inner.tired - 5).max(0);
+        self.inner.peace = (self.inner.peace + 2).min(100);
+        self.mark("walked", hands.world.day);
+        Ok(self.last_event())
+    }
+
+    /// Finds out more about somebody. It takes strength, and who is asked about may hear of it.
+    fn look(&mut self, hands: &mut Hands<'_, '_>, person: PersonId) -> Result<EventId, Refusal> {
+        let known = self.bond_of(person).ok_or(Refusal::Gone)?.known;
+        if known >= 3 {
+            return Err(Refusal::Already);
+        }
+        access::pay(hands, 5 + i64::from(known) * 4)?;
+        let day = hands.world.day;
+        let mut random = hands.world.random(sp_core::random::stream::STORY, person.0 | 1 << 27);
+        let heard = random.chance(20 + u32::from(known) * 15, 100);
+        let event = self.last_event();
+        if let Some(bond) = self.bond_mut(person) {
+            bond.known += 1;
+            bond.seen = day;
+        }
+        if heard {
+            self.change_trust(hands, person, -7, event);
+            self.mark("asked-around", day);
+        }
+        Ok(event)
     }
 
     pub fn has(&self, mark: &str) -> bool {
@@ -287,6 +451,14 @@ impl Story {
             && (0..=100).contains(&self.inner.tired)
             && (0..=100).contains(&self.inner.peace)
             && (0..=100).contains(&self.tension)
+            && self.groups.len() == book::GROUPS.len()
+            && self.groups.iter().all(|by| (-100..=100).contains(by))
+            && self.stances.len() <= book::TOPICS.len()
+            && self.knocks.len() <= access::MOST
+            && self.knocks.iter().all(|one| known(one.who) && one.state < 4)
+            && self.openings.len() <= 8
+            && self.matters.len() <= matters::MOST
+            && self.matters.iter().all(|one| known(one.keeper) && one.fits())
             && self.told.len() <= 40
             && self.told.iter().all(|one| cast(&one.cast))
     }

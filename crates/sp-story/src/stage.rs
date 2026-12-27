@@ -1,12 +1,14 @@
 //! The scenes of a day: which ones come, how one is lived, and what is left of the ones the player did not go to.
 
+use std::collections::BTreeMap;
+
 use sp_core::codec;
 use sp_core::random::stream;
 use sp_core::{Date, EventId, PersonId};
 use sp_government::Refusal;
 
-use crate::book::{Beat, Choice, Effect, Role, START, Scene, Slot, When, book};
-use crate::circle::{Tie, weighted};
+use crate::book::{ANYBODY, Beat, Choice, Effect, Role, START, Scene, Slot, When, book};
+use crate::circle::{Bond, SECRETS, TEMPERS, Tie, WANTS, weighted};
 use crate::{Hands, MOST_LIVED, Promise, Sight, Story, Told};
 
 type Cast = Vec<(String, PersonId)>;
@@ -18,9 +20,11 @@ pub struct Card {
     pub cast: Cast,
     /// 0 waits, 1 was lived and 2 went on without the player.
     pub state: u8,
+    /// The part of the day.
+    pub slot: u8,
 }
 
-codec!(Card { scene, cast, state });
+codec!(Card { scene, cast, state, slot });
 
 /// The scene the player is in.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -75,7 +79,38 @@ impl Story {
             let player = sight.people.player().map(|player| player.person);
             player.map(|player| sight.geography.country(sight.people.country(player)).code.clone())
         };
-        (when.office.is_empty() || when.office.iter().any(|one| one == office))
+        let person_of = |name: &String| person(cast, name);
+        let nature =
+            |name: &String| person_of(name).map(|one| sight.people.traits(sight.geography, sight.seed, one).nature);
+        let coded = |map: &BTreeMap<String, String>, list: &[&str], of: fn(&Bond) -> u8| {
+            map.iter().all(|(name, word)| {
+                bond(name).is_some_and(|bond| {
+                    let now = list.get(usize::from(of(bond))).copied().unwrap_or_default();
+                    now == word || (word == "any" && of(bond) > 0)
+                })
+            })
+        };
+        let people = coded(&when.wants, &WANTS, |bond| bond.wants)
+            && coded(&when.hides, &SECRETS, |bond| bond.hides)
+            && when
+                .respect
+                .iter()
+                .all(|(name, least)| bond(name).is_some_and(|bond| i64::from(bond.respect) >= *least))
+            && when.scared.iter().all(|(name, least)| bond(name).is_some_and(|bond| i64::from(bond.fear) >= *least))
+            && when.owes.iter().all(|(name, least)| bond(name).is_some_and(|bond| i64::from(bond.owed) >= *least))
+            && when.owing.iter().all(|(name, least)| bond(name).is_some_and(|bond| i64::from(-bond.owed) >= *least))
+            && when.is.iter().all(|(name, keys)| bond(name).is_some_and(|bond| keys.contains(&bond.key)))
+            && when.temper.iter().all(|(name, word)| {
+                let at = TEMPERS.iter().position(|one| one == word);
+                at.zip(nature(name)).is_some_and(|(at, nature)| nature[at] >= 58)
+            });
+        let groups = when.group.iter().all(|(group, least)| self.support(group) >= *least)
+            && when.against.iter().all(|(group, most)| self.support(group) <= *most);
+        let turns = self.running.as_ref().map_or(0, |run| run.path.len());
+        people
+            && groups
+            && when.turns.is_none_or(|most| turns <= most)
+            && (when.office.is_empty() || when.office.iter().any(|one| one == office))
             && when.marks.iter().all(|mark| self.has(mark))
             && !when.not.iter().any(|mark| self.has(mark))
             && when.trust.iter().all(|(name, least)| bond(name).is_some_and(|bond| i64::from(bond.trust) >= *least))
@@ -109,6 +144,7 @@ impl Story {
                 // Somebody new can still arrive; somebody of the family who does not exist cannot.
                 None if !making && role.age.is_some() && self.bond(&role.key).is_none() => {}
                 None if role.optional => {}
+                None if role.key == ANYBODY => return None,
                 None => return None,
             }
         }
@@ -156,7 +192,7 @@ impl Story {
             if let Some(cast) = self.cast(hands, &scene.cast, &due.cast, true)
                 && self.holds(&hands.sight(), &scene.when, &cast)
             {
-                self.cards.push(Card { scene: due.scene, cast, state: 0 });
+                self.cards.push(Card { scene: due.scene, cast, state: 0, slot: scene.slot as u8 });
             }
         }
         let mut random = hands.world.random(stream::STORY, 1 << 29);
@@ -203,7 +239,7 @@ impl Story {
                 .collect();
             let (scene, _) = options.swap_remove(weighted(&mut random, &weights));
             let Some(cast) = self.cast(hands, &scene.cast, &Cast::new(), true) else { break };
-            self.cards.push(Card { scene: scene.id.clone(), cast, state: 0 });
+            self.cards.push(Card { scene: scene.id.clone(), cast, state: 0, slot: scene.slot as u8 });
         }
         self.cards.sort_by_key(slot);
     }
@@ -244,16 +280,48 @@ impl Story {
         if hour < self.hour {
             return Err(Refusal::NotNow);
         }
-        // Going somewhere is not being in another place.
-        for other in 0..self.cards.len() {
-            let early = slot(&self.cards[other]).is_none_or(|one| one as u8 <= hour);
-            if other != at && early && self.cards[other].state == 0 {
-                self.miss(hands, other);
-            }
-        }
+        self.leave_the_rest(hands, hour, Some(at));
         self.hour = hour;
         self.running = Some(Running { card: at as u8, beat: START.to_owned(), path: Vec::new() });
         Ok(self.lived.last().map_or(self.event, |one| one.event))
+    }
+
+    /// Going somewhere is not being in another place.
+    fn leave_the_rest(&mut self, hands: &mut Hands<'_, '_>, hour: u8, but: Option<usize>) {
+        for other in 0..self.cards.len() {
+            if Some(other) != but && self.cards[other].slot <= hour && self.cards[other].state == 0 {
+                self.miss(hands, other);
+            }
+        }
+    }
+
+    /// The player spends this part of the day with somebody they chose.
+    pub(crate) fn visit(&mut self, hands: &mut Hands<'_, '_>, scene: &str, who: PersonId) -> Result<EventId, Refusal> {
+        let found = book().scene(scene).filter(|scene| scene.cast.first().is_some_and(|role| role.key == ANYBODY));
+        let found = found.ok_or(Refusal::Gone)?;
+        if self.running.is_some() || self.hour >= 3 || self.cards.len() >= 9 {
+            return Err(Refusal::NotNow);
+        }
+        if self.bond_of(who).is_none() || !hands.world.people.is_alive(who) {
+            return Err(Refusal::Gone);
+        }
+        let given = vec![(found.cast[0].name.clone(), who)];
+        let cast = self.cast(hands, &found.cast, &given, true).ok_or(Refusal::Gone)?;
+        if !self.holds(&hands.sight(), &found.when, &cast) {
+            return Err(Refusal::NotNow);
+        }
+        self.cards.push(Card { scene: found.id.clone(), cast, state: 0, slot: self.hour });
+        self.enter(hands, self.cards.len() - 1)
+    }
+
+    /// Spends this part of the day on something that is not a scene.
+    pub(crate) fn spend(&mut self, hands: &mut Hands<'_, '_>) -> Result<(), Refusal> {
+        if self.running.is_some() || self.hour >= 3 {
+            return Err(Refusal::NotNow);
+        }
+        self.leave_the_rest(hands, self.hour, None);
+        self.hour += 1;
+        Ok(())
     }
 
     /// Where the player is, for whoever draws it.
@@ -289,7 +357,7 @@ impl Story {
             }
         }
         self.cards[usize::from(run.card)].state = 1;
-        self.hour = scene.slot as u8 + 1;
+        self.hour = self.cards[usize::from(run.card)].slot + 1;
         self.inner.tired = (self.inner.tired + [-4, 3, 6, 9][usize::from(scene.pull.min(3))]).clamp(0, 100);
         self.tension = (self.tension + [-10, 1, 7, 14][usize::from(scene.pull.min(3))]).clamp(0, 100);
         if self.lived.len() < MOST_LIVED {
@@ -304,11 +372,7 @@ impl Story {
         if self.running.is_some() || self.hour >= 3 {
             return Err(Refusal::NotNow);
         }
-        for at in 0..self.cards.len() {
-            if self.cards[at].state == 0 && slot(&self.cards[at]).is_none_or(|one| one as u8 <= self.hour) {
-                self.miss(hands, at);
-            }
-        }
+        self.leave_the_rest(hands, self.hour, None);
         self.hour += 1;
         self.inner.tired = (self.inner.tired - 3).max(0);
         Ok(self.lived.last().map_or(self.event, |one| one.event))
@@ -398,6 +462,14 @@ impl Story {
                     self.promises.push(Promise { to, key, pt, en, made: day, due, state: 0 });
                 }
             }
+            Effect::Unstick {} => {
+                let keeper = cast.first().map(|(_, who)| *who);
+                for one in self.matters.iter_mut().filter(|one| Some(one.keeper) == keeper) {
+                    one.still = 0;
+                }
+            }
+            Effect::Group { who, by } => self.sway(who, *by),
+            Effect::Stance { topic, side } => self.stand(hands, topic, *side, event),
             Effect::Keep { key } => self.settle(hands, key, 1, event),
             Effect::Break { key } => self.settle(hands, key, 2, event),
         }
@@ -428,5 +500,5 @@ impl Story {
 }
 
 fn slot(card: &Card) -> Option<Slot> {
-    book().scene(&card.scene).map(|scene| scene.slot)
+    Slot::ALL.get(usize::from(card.slot)).copied()
 }
