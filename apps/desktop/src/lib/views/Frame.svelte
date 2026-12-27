@@ -196,8 +196,10 @@
     ],
     people: [
       { label: m.circle.nav.people, href: "#/people" },
+      { label: m.circle.nav.plots, href: "#/plots" },
       { label: m.circle.nav.doors, href: "#/doors" },
       { label: m.circle.nav.promises, href: "#/promises" },
+      { label: m.circle.nav.account, href: "#/account" },
     ],
     more: [{ label: m.circle.menu.title, href: "#/menu" }],
     world: [
@@ -230,6 +232,7 @@
     ],
     politics: [
       { label: m.navGovernment.parties, href: "#/parties" },
+      ...(playing ? [{ label: m.circle.nav.inside, href: "#/inside" }] : []),
       { label: m.institutions.nav.lobby, href: "#/lobby" },
       { label: m.votes.race.nav.electorate, href: "#/electorate" },
       ...(me ? [{ label: m.votes.race.nav.campaign, href: "#/campaign" }] : []),

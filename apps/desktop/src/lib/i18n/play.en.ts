@@ -31,6 +31,10 @@ export const playEn = {
     fullFailed: "This system did not let the screen change.",
   },
   likely: ["unlikely", "risky", "uncertain", "good chance", "almost certain"],
+  voice: {
+    title: "Say the lines out loud",
+    hint: "Uses the voice of your system. Each person has a tone of their own",
+  },
   exact: {
     title: "Show chances as numbers",
     hint: "Without this, the game says: unlikely, risky, uncertain, good chance or almost certain",

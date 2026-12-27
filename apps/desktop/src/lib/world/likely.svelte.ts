@@ -1,8 +1,8 @@
 import { i18n } from "../i18n/index.svelte.ts";
 import { format } from "../stores/game.svelte.ts";
 
-/** Whether the player asked for the exact number of every chance. Set by the settings. */
-export const chances = $state({ exact: false });
+/** How the player wants to read: the exact number of every chance, and the lines said out loud. Set by the settings. */
+export const chances = $state({ exact: false, voice: false });
 
 /** Where each word begins. A word always means the same, in every screen. */
 const steps = [15, 40, 65, 90] as const;

@@ -9,6 +9,8 @@
   import { facePicture, type Mood } from "../../ui/face.ts";
   import { placePicture } from "../../ui/place.ts";
   import { sceneColors } from "../../tokens.ts";
+  import { chances } from "../likely.svelte.ts";
+  import { hush, speak } from "../voice.ts";
   import Brand from "./Brand.svelte";
 
   /** Somebody in front of you, in a place, with one sentence at a time. What can be answered appears when they are done. */
@@ -44,7 +46,14 @@
 
   /** Some things are not said face to face: a letter is read and a voice comes from far away. */
   const written = $derived(shown.set === "letter" ? shown.lines.filter((one) => quoted(one)) : []);
-  const way = $derived(written.length ? "letter" : shown.set === "phone" ? "phone" : "face");
+  const own = $derived(shown.scene.startsWith("write-"));
+  const way = $derived(own || written.length ? "letter" : shown.set === "phone" ? "phone" : "face");
+
+  // Every line can be heard, and what is said never goes on after the scene.
+  $effect(() => {
+    if (chances.voice && line) speak(inWords(line.text), line.who ? speaker?.person : undefined, line.mood);
+    return hush;
+  });
 
   // What matters most is heard without music.
   $effect(() => {
@@ -111,7 +120,10 @@
   <img class="place" src={placePicture(shown.set, shown.slot, 1, rank, tense)} alt="" />
   {#if way === "letter"}
     <div class="paper" style:background={sceneColors.paper[0]}>
-      {#each written as one, k (k)}<p class="t-panel-title">{inWords(one.text)}</p>{/each}
+      {#if own}{#each shown.written as one, k (k)}<p class="t-panel-title">
+            {inWords(one).replace(/^“|”$/g, "")}
+          </p>{/each}{/if}
+      {#each own ? [] : written as one, k (k)}<p class="t-panel-title">{inWords(one.text)}</p>{/each}
       {#if written[0]?.who}<span class="t-card-title sign">
           {cast.find((one) => one.as === written[0]?.who)?.person.name}
         </span>{/if}
