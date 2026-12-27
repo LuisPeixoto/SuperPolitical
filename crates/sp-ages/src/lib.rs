@@ -63,7 +63,7 @@ impl Ages {
                 let customs = [-22, -58, -40, -34, -76, -30]
                     .into_iter()
                     .map(|at: i64| {
-                        (at + (schooled - 500) / 9 + i64::from(random.below(25)) - 12).clamp(-100, 100) as i16
+                        (at + (schooled - 620) / 11 + i64::from(random.below(25)) - 12).clamp(-100, 100) as i16
                     })
                     .collect();
                 Age { customs, dates: Vec::new() }

@@ -259,7 +259,13 @@ impl Session {
                 "ill": story.body.ill, "guard": story.body.guard,
                 "threat": match story.body.threat { ..12 => 0, 12..30 => 1, 30..55 => 2, _ => 3 },
                 "tired": story.inner.tired, "peace": story.inner.peace, "tension": story.tension,
-                "season": story.season.as_ref().map(|one| json!({ "office": one.office, "since": one.since.days(), "act": one.act })),
+                "season": story.season.as_ref().map(|one| {
+                    // The curve of the season is made of what was lived in it, and of how much each thing pulled.
+                    let since = story.lived.iter().filter(|lived| lived.day >= one.since);
+                    let pull = |lived: &sp_story::Lived| book().scene(&lived.scene).map_or(0, |scene| scene.pull);
+                    let points: Vec<Value> = since.map(|lived| json!({ "day": lived.day.days(), "pull": pull(lived), "title": crate::story::lived(world, lived)["title"] })).collect();
+                    json!({ "office": one.office, "since": one.since.days(), "act": one.act, "points": points[points.len().saturating_sub(60)..] })
+                }),
                 "speech": story.spoke.map_or(0, |last| (12 - (today.days() - last.days())).max(0)), "hour": story.hour,
             })
         })
