@@ -11,6 +11,7 @@
   import CardTitle from "../ui/CardTitle.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import Figure from "../ui/Figure.svelte";
   import Icon from "../ui/Icon.svelte";
   import ItemRow from "../ui/ItemRow.svelte";
@@ -73,8 +74,10 @@
   );
 </script>
 
-{#if !data || !me}
-  <div class="alone"><EmptyState title={m.none} text={m.noneText} icon="government" /></div>
+{#if !race.known}
+  <div class="alone"><Loading lines={8} /></div>
+{:else if !data || !me}
+  <div class="alone"><EmptyState main title={m.none} text={m.noneText} icon="government" /></div>
 {:else}
   {const days = $derived(data.starts - (game.day ?? data.starts))}
   <Board>

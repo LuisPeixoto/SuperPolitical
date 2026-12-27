@@ -1,0 +1,29 @@
+[package]
+name = "sp-server"
+description = "One Superpolitical world for several people, that keeps going when everyone leaves"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "superpolitical-server"
+path = "src/main.rs"
+
+[dependencies]
+clap = { workspace = true, features = ["env"] }
+getrandom.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+sp-core.workspace = true
+sp-engine.workspace = true
+sp-session.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

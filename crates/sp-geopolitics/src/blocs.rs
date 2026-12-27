@@ -57,8 +57,9 @@ impl Affairs {
         if country == motion.by {
             return standing(100);
         }
-        if brief.mine && motion.mine > 0 {
-            return standing([0, 100, 0, -100][usize::from(motion.mine.min(3))]);
+        let said = motion.said_by(country);
+        if brief.mine && said > 0 {
+            return standing([0, 100, 0, -100][usize::from(said.min(3))]);
         }
         let beliefs =
             brief.beliefs.iter().zip(kind.position).map(|(own, wanted)| (own - 50) * wanted).sum::<i64>() / 60;
@@ -191,7 +192,7 @@ impl Affairs {
             due: scene.day.plus_days(DAYS),
             pushed: Vec::new(),
             softer: 0,
-            mine: 0,
+            said: Vec::new(),
             votes: [0; 3],
             passed: None,
             vetoed: None,
@@ -536,6 +537,16 @@ impl Affairs {
             for (id, joins) in moved {
                 self.move_member(scene, one.number, id, joins);
             }
+        }
+    }
+
+    /// Who belongs to an organization when a world begins, when it is not as today. Nobody is an organization that does not exist yet.
+    pub fn set_members(&mut self, bloc: u8, mut members: Vec<CountryId>) {
+        members.sort_unstable();
+        members.dedup();
+        if let Some(line) = self.blocs.iter_mut().find(|one| one.number == bloc) {
+            line.chair = members.first().copied().unwrap_or(line.chair);
+            (line.members, line.doubts) = (members, Vec::new());
         }
     }
 

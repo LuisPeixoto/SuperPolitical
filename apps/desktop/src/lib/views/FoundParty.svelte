@@ -8,6 +8,7 @@
   import CardTitle from "../ui/CardTitle.svelte";
   import ChipSet from "../ui/ChipSet.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import Icon from "../ui/Icon.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
   import Meter from "../ui/Meter.svelte";
@@ -55,8 +56,10 @@
   });
 </script>
 
-{#if !me}
-  <div class="alone"><EmptyState title={m.title} text={i18n.m.power.refusals.noOffice} icon="politics" /></div>
+{#if !race.known}
+  <div class="alone"><Loading lines={8} /></div>
+{:else if !me}
+  <div class="alone"><EmptyState main title={m.title} text={i18n.m.power.refusals.noOffice} icon="politics" /></div>
 {:else}
   <Board>
     <ScreenTitle

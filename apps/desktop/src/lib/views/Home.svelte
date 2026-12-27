@@ -16,6 +16,7 @@
 
   /** The first window: go on, begin, open and leave. Behind it, the planet. */
   const m = $derived(i18n.m.menu);
+  const w = $derived(i18n.m.expansion.menu);
   let games = $state.raw<SavedGame[]>([]);
   let busy = $state(false);
   const good = $derived(games.filter((one) => !one.problem));
@@ -70,6 +71,10 @@
             {m.open}<span class="t-base">{f.plural(m.saved, games.length)}</span>
           </a>
         {/if}
+      {/if}
+      {#if game.info}
+        <a href="#/scenarios" class="t-card-title-small">{w.scenarios}<span class="t-base">{w.scenariosHint}</span></a>
+        <a href="#/shared" class="t-card-title-small">{w.shared}<span class="t-base">{w.sharedHint}</span></a>
       {/if}
       <a href="#/settings" class="t-card-title-small">{m.settings}</a>
       <a href="#/gallery/foundations" class="t-card-title-small">{m.kit}</a>

@@ -51,10 +51,10 @@ Every question goes through one command, `engine`, with a name and typed argumen
 Both sides carry the number of the contract, and the interface says so when they differ. A screen that follows the days uses `follow`: one question
 at a time for each subject, and the last one is always answered.
 
-In a browser, `crates/sp-session/examples/serve.rs` answers the same questions, so the screens are developed and tested with the real world:
+In a browser, `crates/sp-server/examples/serve.rs` answers the same questions, so the screens are developed and tested with the real world:
 
 ```bash
-cargo run --release -p sp-session --example serve -- apps/desktop/dist target/games
+cargo run --release -p sp-server --example serve -- apps/desktop/dist target/games
 ```
 
 ## State and saves

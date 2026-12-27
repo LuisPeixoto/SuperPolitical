@@ -106,14 +106,8 @@ impl Lives {
         news: &[(EventId, Event)],
     ) {
         self.hear(scene, governments, news);
-        let (_, _, day) = scene.day.parts();
-        if let Some(career) = elections.career.as_mut().filter(|career| scene.people.is_alive(career.person)) {
-            self.work_day(scene, career);
-            if day == 9 {
-                self.work_month(scene, career, governments);
-            }
-        }
-        match day {
+        self.work_today(scene, governments, elections);
+        match scene.day.parts().2 {
             9 => self.families(scene, governments),
             10 => {
                 self.recalls.fade(|person| scene.people.is_alive(person));
@@ -121,6 +115,39 @@ impl Lives {
             }
             11 => self.look(scene),
             _ => {}
+        }
+    }
+
+    /// The day of a player who was not in their place while the world lived it.
+    pub fn seat_day(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+        elections: &mut Elections,
+        news: &[(EventId, Event)],
+    ) {
+        let player = scene.people.player().map(|player| player.person);
+        let took = |event: &Event| {
+            event.kind == EventKind::TookOffice
+                && event.people.first().copied() == player
+                && !matches!(event.place, Place::Locality(_) | Place::World)
+        };
+        if let Some(work) = self.work.as_mut().filter(|_| news.iter().any(|(_, event)| took(event))) {
+            work.leave_for_office(scene.day);
+        }
+        if player.is_some_and(|player| !scene.people.is_alive(player)) {
+            self.waiting = true;
+        }
+        self.work_today(scene, governments, elections);
+    }
+
+    fn work_today(&mut self, scene: &mut Scene<'_>, governments: &mut Governments, elections: &mut Elections) {
+        let (_, _, day) = scene.day.parts();
+        if let Some(career) = elections.career.as_mut().filter(|career| scene.people.is_alive(career.person)) {
+            self.work_day(scene, career);
+            if day == 9 {
+                self.work_month(scene, career, governments);
+            }
         }
     }
 
@@ -217,7 +244,7 @@ impl Lives {
     /// Ministers and allies who do not agree: some say it, some tell a journalist, some leave, and some take their party with them (GOV-08).
     fn dissent(&mut self, scene: &mut Scene<'_>, governments: &mut Governments) {
         for country in scene.lived() {
-            let mine = governments.is_mine(country);
+            let mine = governments.is_held(country);
             let Some(head) = scene.head(country) else { continue };
             let ideas = scene.traits(head).beliefs.map(i64::from);
             let mut random = scene.random(stream::LIVES, country.0 | 1 << 28);

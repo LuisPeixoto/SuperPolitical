@@ -14,7 +14,7 @@ export const tracks: Readonly<Record<string, Track>> = Object.fromEntries(
 
 /** The music of each part of the game, by the first word of its address (docs/phases/11-immersion.md). */
 const parts: Record<string, readonly string[]> = {
-  "01": ["", "new", "creating"],
+  "01": ["", "new", "creating", "scenarios", "shared"],
   "02": [
     ...["world", "country", "region", "city", "history", "observer", "sandbox", "economy", "bank", "trade", "energy"],
     ...["science", "companies", "company", "market", "society", "services", "safety", "migration", "environment"],

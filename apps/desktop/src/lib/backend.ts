@@ -9,6 +9,8 @@ export interface Backend {
   finishSelfCheck(passed: boolean, report: string): Promise<void>;
   /** Other words for what an adviser said, from a model of this computer. Nothing keeps the ones of the game. */
   rewrite(asked: Rewriting): Promise<string | null>;
+  /** The window of the system that prints the page, or keeps it in a PDF. */
+  print(): Promise<void>;
   /** A file of the soundtrack, or null when this copy came without it. */
   music(file: string): Promise<ArrayBuffer | null>;
 }
@@ -27,6 +29,7 @@ const shell: Backend = {
   selfCheckWanted: () => invoke<number>("self_check_wanted"),
   finishSelfCheck: (passed, report) => invoke("finish_self_check", { passed, report }),
   rewrite: (asked) => invoke<string | null>("rewrite", { ...asked }),
+  print: () => invoke("print"),
   music: async (file) => {
     const bytes = await invoke<ArrayBuffer>("music", { file });
     return bytes.byteLength > 0 ? bytes : null;
@@ -40,6 +43,7 @@ const page: Backend = {
   selfCheckWanted: async () => 0,
   finishSelfCheck: async () => {},
   rewrite: async () => null,
+  print: async () => window.print(),
   // A page has the files only where a test says that somebody serves them.
   music: async (file) => {
     if (localStorage.getItem("superpolitical.music") !== "served") return null;

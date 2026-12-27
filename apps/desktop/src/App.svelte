@@ -117,7 +117,7 @@
   $effect(() => {
     const { stops, stopsHere } = settings.choices;
     const chosen = { ...stops };
-    if (!game.id) return;
+    if (!game.id || game.shared) return;
     void (game.pulse.mode === "career" ? ask("person", { id: null }) : Promise.reject())
       .then((me) => me.country.id)
       .catch(() => null)
@@ -257,6 +257,10 @@
     {@render framed("character", "#/advisers", () => import("$lib/views/Advisers.svelte"), { settings })}
   {:else if area === "legacy"}
     {@render alone(() => import("$lib/views/Legacy.svelte"))}
+  {:else if area === "scenarios"}
+    {@render alone(() => import("$lib/views/Scenarios.svelte"))}
+  {:else if area === "shared"}
+    {@render alone(() => import("$lib/views/Shared.svelte"))}
   {:else if area === "sandbox"}
     {@render alone(() => import("$lib/views/Sandbox.svelte"))}
   {:else if area === "fall"}

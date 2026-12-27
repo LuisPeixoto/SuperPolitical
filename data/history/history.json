@@ -1,0 +1,682 @@
+{
+ "$comment": "How the world was on other days, against the day of the data package. People and production are percents of today; `measures` have one percent for rich countries and another for poor ones. They are round numbers written by hand from general knowledge, and not statistics. Countries have the borders and the names of today. Inflation is in tenths of a percent, warming in thousandths of a degree.",
+ "years": [
+  {
+   "id": "1945",
+   "start": "1945-10-24",
+   "pt": "O mundo depois da guerra",
+   "notePt": "Cidades destruídas, impérios no fim e uma organização nova para evitar a próxima guerra.",
+   "en": "The world after the war",
+   "noteEn": "Ruined cities, empires at their end and a new organization to avoid the next war.",
+   "people": {
+    "continents": {
+     "AF": 14,
+     "AS": 28,
+     "EU": 73,
+     "NA": 35,
+     "SA": 24,
+     "OC": 26,
+     "AN": 10
+    },
+    "countries": {
+     "BR": 22,
+     "US": 40,
+     "CN": 38,
+     "IN": 23,
+     "RU": 70,
+     "JP": 58,
+     "DE": 79,
+     "FR": 60,
+     "GB": 71,
+     "IT": 76,
+     "ES": 54,
+     "PT": 79,
+     "PL": 63,
+     "UA": 87,
+     "MX": 17,
+     "AR": 33,
+     "NG": 14,
+     "EG": 16,
+     "ID": 24,
+     "PK": 13,
+     "BD": 21,
+     "TR": 22,
+     "IR": 15,
+     "VN": 25,
+     "KR": 31,
+     "ZA": 18,
+     "ET": 13,
+     "CD": 11,
+     "CA": 30,
+     "AU": 27,
+     "PH": 15,
+     "SA": 9,
+     "IL": 6
+    }
+   },
+   "product": {
+    "continents": {
+     "AF": 40,
+     "AS": 8,
+     "EU": 14,
+     "NA": 25,
+     "SA": 22,
+     "OC": 30,
+     "AN": 100
+    },
+    "countries": {
+     "US": 24,
+     "BR": 15,
+     "CN": 2,
+     "IN": 10,
+     "JP": 5,
+     "DE": 12,
+     "FR": 14,
+     "GB": 28,
+     "IT": 10,
+     "ES": 8,
+     "PT": 9,
+     "RU": 20,
+     "KR": 3,
+     "MX": 22,
+     "AR": 35,
+     "NG": 40,
+     "EG": 15,
+     "ID": 10,
+     "TR": 10,
+     "PL": 15,
+     "SA": 10,
+     "ZA": 45
+    }
+   },
+   "measures": {
+    "Electricity": [85, 5],
+    "Water": [80, 25],
+    "Sanitation": [70, 15],
+    "Literacy": [93, 30],
+    "SecondarySchool": [50, 6],
+    "Doctors": [40, 8],
+    "Vaccination": [0, 0],
+    "LifeExpectancy": [79, 50],
+    "InfantMortality": [1100, 600],
+    "Hunger": [300, 400],
+    "Urban": [75, 35],
+    "Research": [30, 20],
+    "Internet": [0, 0]
+   },
+   "births": [180, 220],
+   "deaths": [190, 330],
+   "ages": [170, 115, 95, 70, 45],
+   "inflation": {},
+   "growth": 45,
+   "warming": 140,
+   "noVotes": ["AM", "AR", "AZ", "BA", "BG", "BY", "CN", "CZ", "EE", "EG", "ES", "ET", "GE", "HR", "HU", "IR", "KG", "KZ", "LT", "LV", "MD", "ME", "MK", "PL", "PT", "RO", "RS", "RU", "SA", "SI", "SK", "TH", "TJ", "TM", "UA", "UZ", "VE", "XK"],
+   "juntas": ["BO", "GT", "HT", "PY"],
+   "organizations": [
+    {
+     "number": 2,
+     "members": []
+    },
+    {
+     "number": 3,
+     "members": []
+    },
+    {
+     "number": 4,
+     "members": []
+    },
+    {
+     "number": 5,
+     "members": []
+    },
+    {
+     "number": 6,
+     "members": []
+    },
+    {
+     "number": 7,
+     "members": ["BE", "BO", "BR", "CA", "CL", "CN", "CO", "CR", "CU", "CZ", "DO", "EC", "EG", "ET", "FR", "GB", "GR", "GT", "HN", "IN", "IQ", "IR", "IS", "LU", "MX", "NL", "NO", "PE", "PH", "PL", "PY", "US", "UY", "ZA"]
+    },
+    {
+     "number": 8,
+     "members": ["BE", "BO", "BR", "CA", "CL", "CN", "CR", "CU", "CZ", "DO", "EC", "EG", "ET", "FR", "GB", "GR", "GT", "HN", "IN", "IQ", "IR", "IS", "LU", "MX", "NL", "NO", "PE", "PH", "PL", "PY", "US", "UY", "ZA"]
+    },
+    {
+     "number": 9,
+     "members": []
+    },
+    {
+     "number": 10,
+     "members": []
+    }
+   ],
+   "friends": [
+    ["US", "GB", "FR", "CA", "AU", "NZ", "BE", "NL", "NO", "DK", "BR"],
+    ["RU", "UA", "BY", "PL", "CZ", "SK", "HU", "RO", "BG"]
+   ],
+   "rivals": [
+    [
+     ["US", "GB"],
+     ["RU"],
+     560
+    ],
+    [
+     ["FR", "GB", "NL", "PL", "RU"],
+     ["DE"],
+     700
+    ],
+    [
+     ["CN", "KR", "US"],
+     ["JP"],
+     700
+    ]
+   ]
+  },
+  {
+   "id": "1964",
+   "start": "1964-01-01",
+   "pt": "Guerra Fria",
+   "notePt": "Dois blocos, generais no poder em muitos países e colônias que viram nações.",
+   "en": "Cold War",
+   "noteEn": "Two blocs, generals in power in many countries and colonies that become nations.",
+   "people": {
+    "continents": {
+     "AF": 20,
+     "AS": 38,
+     "EU": 85,
+     "NA": 47,
+     "SA": 38,
+     "OC": 37,
+     "AN": 30
+    },
+    "countries": {
+     "BR": 38,
+     "US": 55,
+     "CN": 49,
+     "IN": 33,
+     "RU": 87,
+     "JP": 79,
+     "DE": 90,
+     "FR": 73,
+     "GB": 78,
+     "IT": 88,
+     "ES": 67,
+     "PT": 87,
+     "PL": 82,
+     "UA": 115,
+     "MX": 33,
+     "AR": 48,
+     "NG": 20,
+     "EG": 25,
+     "ID": 34,
+     "PK": 19,
+     "BD": 31,
+     "TR": 35,
+     "IR": 26,
+     "VN": 37,
+     "KR": 54,
+     "ZA": 31,
+     "ET": 19,
+     "CD": 15,
+     "CA": 48,
+     "AU": 41,
+     "PH": 26,
+     "SA": 13,
+     "IL": 26
+    }
+   },
+   "product": {
+    "continents": {
+     "AF": 48,
+     "AS": 12,
+     "EU": 36,
+     "NA": 40,
+     "SA": 38,
+     "OC": 42,
+     "AN": 100
+    },
+    "countries": {
+     "US": 32,
+     "BR": 27,
+     "CN": 2,
+     "IN": 13,
+     "JP": 24,
+     "DE": 38,
+     "FR": 40,
+     "GB": 40,
+     "IT": 40,
+     "ES": 26,
+     "PT": 24,
+     "RU": 45,
+     "KR": 4,
+     "MX": 42,
+     "AR": 50,
+     "NG": 45,
+     "EG": 20,
+     "ID": 12,
+     "TR": 20,
+     "PL": 30,
+     "SA": 40,
+     "ZA": 70
+    }
+   },
+   "measures": {
+    "Electricity": [98, 18],
+    "Water": [92, 35],
+    "Sanitation": [85, 22],
+    "Literacy": [97, 42],
+    "SecondarySchool": [65, 15],
+    "Doctors": [50, 15],
+    "Vaccination": [0, 0],
+    "LifeExpectancy": [86, 68],
+    "InfantMortality": [650, 420],
+    "Hunger": [200, 330],
+    "Urban": [85, 48],
+    "Research": [70, 30],
+    "Internet": [0, 0]
+   },
+   "births": [190, 220],
+   "deaths": [160, 220],
+   "ages": [185, 110, 90, 70, 50],
+   "inflation": {
+    "BR": 920,
+    "AR": 220,
+    "ID": 1100
+   },
+   "growth": 35,
+   "warming": 260,
+   "noVotes": ["AM", "AO", "AZ", "BA", "BG", "BY", "CN", "CU", "CZ", "DZ", "EE", "EG", "ES", "ET", "GE", "GH", "HR", "HU", "ID", "IR", "KG", "KP", "KZ", "LT", "LV", "MD", "ME", "MK", "MZ", "PK", "PL", "PT", "RO", "RS", "RU", "SA", "SI", "SK", "SN", "TJ", "TM", "TN", "UA", "UZ", "VN", "XK", "ZA"],
+   "juntas": ["BO", "BR", "DO", "EC", "GT", "HN", "IQ", "KR", "MM", "SV", "SY", "TG"],
+   "organizations": [
+    {
+     "number": 2,
+     "members": ["BE", "CA", "DE", "DK", "FR", "GB", "GR", "IS", "IT", "LU", "NL", "NO", "PT", "TR", "US"]
+    },
+    {
+     "number": 3,
+     "members": ["BE", "DE", "FR", "IT", "LU", "NL"]
+    },
+    {
+     "number": 4,
+     "members": []
+    },
+    {
+     "number": 5,
+     "members": []
+    },
+    {
+     "number": 6,
+     "members": []
+    },
+    {
+     "number": 10,
+     "members": ["BF", "BI", "BJ", "CD", "CF", "CG", "CI", "CM", "DZ", "EG", "ET", "GA", "GH", "GN", "LR", "LY", "MA", "MG", "ML", "MR", "NE", "NG", "RW", "SD", "SL", "SN", "SO", "TD", "TG", "TN", "TZ", "UG"]
+    }
+   ],
+   "friends": [
+    ["US", "CA", "GB", "FR", "DE", "IT", "PT", "NL", "BE", "LU", "DK", "NO", "GR", "TR", "IS"],
+    ["RU", "UA", "BY", "KZ", "UZ", "TM", "KG", "TJ", "GE", "AM", "AZ", "MD", "LT", "LV", "EE", "PL", "CZ", "SK", "HU", "RO", "BG"],
+    ["US", "JP", "KR", "AU", "NZ", "PH", "TW"]
+   ],
+   "rivals": [
+    [
+     ["US", "GB", "FR", "DE", "TR"],
+     ["RU", "CN", "CU"],
+     760
+    ],
+    [
+     ["CN"],
+     ["TW", "IN"],
+     720
+    ],
+    [
+     ["KR"],
+     ["KP"],
+     820
+    ],
+    [
+     ["IL"],
+     ["EG", "SY", "JO", "IQ", "LB"],
+     800
+    ],
+    [
+     ["IN"],
+     ["PK"],
+     760
+    ],
+    [
+     ["US"],
+     ["VN"],
+     780
+    ]
+   ]
+  },
+  {
+   "id": "1989",
+   "start": "1989-01-01",
+   "pt": "O muro cai",
+   "notePt": "Regimes que duraram décadas perdem força de um mês para o outro.",
+   "en": "The wall falls",
+   "noteEn": "Regimes that lasted for decades lose their strength from one month to the next.",
+   "people": {
+    "continents": {
+     "AF": 40,
+     "AS": 65,
+     "EU": 97,
+     "NA": 68,
+     "SA": 66,
+     "OC": 57,
+     "AN": 80
+    },
+    "countries": {
+     "BR": 69,
+     "US": 71,
+     "CN": 79,
+     "IN": 58,
+     "RU": 102,
+     "JP": 100,
+     "DE": 94,
+     "FR": 87,
+     "GB": 83,
+     "IT": 97,
+     "ES": 81,
+     "PT": 96,
+     "PL": 100,
+     "UA": 133,
+     "MX": 63,
+     "AR": 70,
+     "NG": 39,
+     "EG": 47,
+     "ID": 62,
+     "PK": 41,
+     "BD": 60,
+     "TR": 61,
+     "IR": 60,
+     "VN": 65,
+     "KR": 81,
+     "ZA": 58,
+     "ET": 35,
+     "CD": 30,
+     "CA": 68,
+     "AU": 63,
+     "PH": 51,
+     "SA": 46,
+     "IL": 47
+    }
+   },
+   "product": {
+    "continents": {
+     "AF": 62,
+     "AS": 35,
+     "EU": 66,
+     "NA": 65,
+     "SA": 65,
+     "OC": 65,
+     "AN": 100
+    },
+    "countries": {
+     "US": 58,
+     "BR": 75,
+     "CN": 7,
+     "IN": 20,
+     "JP": 80,
+     "DE": 68,
+     "FR": 76,
+     "GB": 68,
+     "IT": 88,
+     "ES": 64,
+     "PT": 62,
+     "RU": 75,
+     "KR": 30,
+     "MX": 80,
+     "AR": 62,
+     "NG": 60,
+     "EG": 50,
+     "ID": 35,
+     "TR": 42,
+     "PL": 42,
+     "SA": 85,
+     "ZA": 90
+    }
+   },
+   "measures": {
+    "Electricity": [100, 55],
+    "Water": [98, 65],
+    "Sanitation": [95, 45],
+    "Literacy": [99, 68],
+    "SecondarySchool": [90, 45],
+    "Doctors": [80, 50],
+    "Vaccination": [85, 70],
+    "LifeExpectancy": [92, 86],
+    "InfantMortality": [220, 240],
+    "Hunger": [100, 200],
+    "Urban": [94, 72],
+    "Research": [85, 50],
+    "Internet": [0, 0]
+   },
+   "births": [130, 160],
+   "deaths": [125, 140],
+   "ages": [150, 120, 100, 75, 65],
+   "inflation": {
+    "BR": 2000,
+    "AR": 2000,
+    "PE": 2000,
+    "PL": 1800,
+    "NI": 2000
+   },
+   "growth": 8,
+   "warming": 580,
+   "noVotes": ["AE", "AF", "AL", "AM", "AO", "AZ", "BA", "BG", "BY", "CD", "CI", "CM", "CN", "CU", "CZ", "DZ", "EE", "EG", "ET", "GA", "GE", "HR", "HU", "ID", "IQ", "IR", "KE", "KG", "KH", "KP", "KW", "KZ", "LA", "LT", "LV", "LY", "MD", "ME", "MK", "MZ", "OM", "PL", "QA", "RO", "RS", "RU", "SA", "SG", "SI", "SK", "SY", "TJ", "TM", "TN", "TZ", "UA", "UZ", "VN", "XK", "YE", "ZA", "ZM"],
+   "juntas": ["BF", "CL", "GH", "HT", "LR", "MM", "NG", "PA", "SD"],
+   "organizations": [
+    {
+     "number": 2,
+     "members": ["BE", "CA", "DE", "DK", "ES", "FR", "GB", "GR", "IS", "IT", "LU", "NL", "NO", "PT", "TR", "US"]
+    },
+    {
+     "number": 3,
+     "members": ["BE", "DE", "DK", "ES", "FR", "GB", "GR", "IE", "IT", "LU", "NL", "PT"]
+    },
+    {
+     "number": 4,
+     "members": []
+    },
+    {
+     "number": 5,
+     "members": []
+    },
+    {
+     "number": 6,
+     "members": []
+    }
+   ],
+   "friends": [
+    ["US", "CA", "GB", "FR", "DE", "IT", "ES", "PT", "NL", "BE", "LU", "DK", "NO", "GR", "TR", "IS"],
+    ["RU", "UA", "BY", "KZ", "UZ", "TM", "KG", "TJ", "GE", "AM", "AZ", "MD", "LT", "LV", "EE", "PL", "CZ", "SK", "HU", "RO", "BG"],
+    ["US", "JP", "KR", "AU"]
+   ],
+   "rivals": [
+    [
+     ["US", "GB", "DE"],
+     ["RU"],
+     560
+    ],
+    [
+     ["KR"],
+     ["KP"],
+     780
+    ],
+    [
+     ["IL"],
+     ["SY", "IQ", "LB", "IR"],
+     760
+    ],
+    [
+     ["IN"],
+     ["PK"],
+     740
+    ],
+    [
+     ["IR"],
+     ["IQ", "US"],
+     780
+    ],
+    [
+     ["US"],
+     ["CU", "LY"],
+     740
+    ],
+    [
+     ["ZA"],
+     ["AO"],
+     700
+    ]
+   ]
+  },
+  {
+   "id": "2008",
+   "start": "2008-01-01",
+   "pt": "A crise dos bancos",
+   "notePt": "O dinheiro some, o desemprego sobe e governos têm de escolher quem salvar.",
+   "en": "The crisis of the banks",
+   "noteEn": "Money disappears, unemployment grows and governments have to choose who to save.",
+   "people": {
+    "continents": {
+     "AF": 63,
+     "AS": 86,
+     "EU": 99,
+     "NA": 87,
+     "SA": 88,
+     "OC": 78,
+     "AN": 100
+    },
+    "countries": {
+     "BR": 91,
+     "US": 88,
+     "CN": 94,
+     "IN": 82,
+     "RU": 99,
+     "JP": 104,
+     "DE": 98,
+     "FR": 96,
+     "GB": 90,
+     "IT": 100,
+     "ES": 96,
+     "PT": 102,
+     "PL": 100,
+     "UA": 118,
+     "MX": 85,
+     "AR": 87,
+     "NG": 63,
+     "EG": 68,
+     "ID": 83,
+     "PK": 70,
+     "BD": 83,
+     "TR": 81,
+     "IR": 79,
+     "VN": 85,
+     "KR": 94,
+     "ZA": 77,
+     "ET": 63,
+     "CD": 54,
+     "CA": 83,
+     "AU": 78,
+     "PH": 78,
+     "SA": 74,
+     "IL": 77
+    }
+   },
+   "product": {
+    "continents": {
+     "AF": 85,
+     "AS": 65,
+     "EU": 92,
+     "NA": 88,
+     "SA": 88,
+     "OC": 88,
+     "AN": 100
+    },
+    "countries": {
+     "US": 80,
+     "BR": 92,
+     "CN": 35,
+     "IN": 50,
+     "JP": 93,
+     "DE": 90,
+     "FR": 95,
+     "GB": 94,
+     "IT": 107,
+     "ES": 96,
+     "PT": 90,
+     "RU": 82,
+     "KR": 72,
+     "MX": 95,
+     "AR": 95,
+     "NG": 90,
+     "EG": 80,
+     "ID": 60,
+     "TR": 65,
+     "PL": 65,
+     "SA": 105,
+     "ZA": 100
+    }
+   },
+   "measures": {
+    "Electricity": [100, 80],
+    "Water": [99, 84],
+    "Sanitation": [98, 76],
+    "Literacy": [100, 86],
+    "SecondarySchool": [97, 80],
+    "Doctors": [93, 78],
+    "Vaccination": [100, 92],
+    "LifeExpectancy": [97, 93],
+    "InfantMortality": [130, 155],
+    "Hunger": [100, 130],
+    "Urban": [98, 87],
+    "Research": [90, 75],
+    "Internet": [72, 22]
+   },
+   "births": [115, 120],
+   "deaths": [108, 112],
+   "ages": [112, 112, 102, 92, 80],
+   "inflation": {},
+   "growth": -25,
+   "warming": 930,
+   "noVotes": ["AE", "AO", "AZ", "BH", "BY", "CM", "CN", "CU", "DZ", "EG", "ER", "ET", "GA", "IR", "KP", "KW", "KZ", "LA", "LY", "OM", "QA", "SA", "SD", "SY", "TJ", "TM", "TN", "UZ", "VN", "YE", "ZW"],
+   "juntas": ["FJ", "GN", "MM", "MR"],
+   "organizations": [
+    {
+     "number": 3,
+     "members": ["AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GB", "GR", "HU", "IE", "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"]
+    },
+    {
+     "number": 5,
+     "members": ["BR", "CN", "IN", "RU"]
+    }
+   ],
+   "friends": [],
+   "rivals": [
+    [
+     ["US", "IL"],
+     ["IR"],
+     760
+    ],
+    [
+     ["GE"],
+     ["RU"],
+     800
+    ],
+    [
+     ["IN"],
+     ["PK"],
+     700
+    ],
+    [
+     ["KR", "JP", "US"],
+     ["KP"],
+     760
+    ]
+   ]
+  }
+ ]
+}

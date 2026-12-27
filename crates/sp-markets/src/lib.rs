@@ -107,6 +107,11 @@ impl Markets {
 
     pub fn day(&mut self, _: &mut Institutions, hands: &mut Hands<'_, '_>) {
         self.move_prices(hands);
+        self.seat_day(hands);
+    }
+
+    /// What a player owns and does. For who was not in their place while the world lived the day, it is the only part.
+    pub fn seat_day(&mut self, hands: &mut Hands<'_, '_>) {
         self.end_missions(hands);
         let (_, _, day) = hands.scene.day.parts();
         let Some(home) = hands.home() else {

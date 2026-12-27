@@ -1,4 +1,5 @@
 <script lang="ts">
+  import QuestCard from "../world/QuestCard.svelte";
   import LineChart from "../charts/LineChart.svelte";
   import { ask } from "../engine/client.ts";
   import { follow } from "../engine/follow.ts";
@@ -53,7 +54,7 @@
 {#if !data}
   <div class="alone"><Loading lines={8} /></div>
 {:else if !data.decisions.length}
-  <div class="alone"><EmptyState title={m.none} text={m.noneText} icon="government" /></div>
+  <div class="alone"><EmptyState main title={m.none} text={m.noneText} icon="government" /></div>
 {:else}
   <Board>
     <ScreenTitle title={m.title} sub={m.sub}>
@@ -71,6 +72,7 @@
       </Figures>
       <Button href="#/month">{m.summary}</Button>
     </ScreenTitle>
+    <QuestCard />
     <div class="pair">
       <Card>
         <CardTitle title={m.history}>

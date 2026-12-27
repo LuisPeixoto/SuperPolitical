@@ -5,9 +5,9 @@ mod self_check;
 mod settings;
 mod writer;
 
-use std::path::PathBuf;
 use std::sync::Arc;
 
+use sp_server::table::Table;
 use sp_session::Session;
 use tauri::ipc::Response;
 use tauri::{AppHandle, Manager, RunEvent};
@@ -30,6 +30,12 @@ fn self_check_wanted() -> u32 {
 #[tauri::command]
 fn finish_self_check(app: AppHandle, passed: bool, report: String) -> Result<(), String> {
     self_check::finish(&app, passed, &report)
+}
+
+/// The window of the system that prints a page or keeps it in a PDF.
+#[tauri::command]
+fn print(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.print().map_err(|error| error.to_string())
 }
 
 /// Other words for what an adviser said, from a model of this computer. None keeps the ones of the game.
@@ -59,17 +65,21 @@ async fn music(app: AppHandle, file: String) -> Response {
 /// Opens the game and returns when its window closes.
 pub fn run() {
     // Without a place for the games, the first save says so in words.
-    let games = settings::data_dir().map_or_else(PathBuf::new, |home| home.join("games"));
+    let home = settings::data_dir().unwrap_or_default();
+    let games = home.join("games");
     let app = tauri::Builder::default()
         .manage(Arc::new(Session::new(games)))
+        .manage(Arc::new(Table::new(home)))
         .invoke_handler(tauri::generate_handler![
             load_settings,
             save_settings,
             self_check_wanted,
             finish_self_check,
+            print,
             rewrite,
             music,
             engine::engine,
+            engine::worlds,
             engine::watch
         ])
         .setup(|app| {

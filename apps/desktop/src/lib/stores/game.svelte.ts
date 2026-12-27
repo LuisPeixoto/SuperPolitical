@@ -29,6 +29,7 @@ class Game {
   readonly saved = $derived(this.pulse.saved);
   /** The day of the history that is open, if there is one. */
   readonly past = $derived(this.pulse.past ?? null);
+  readonly shared = $derived(this.pulse.shared ?? null);
   readonly speedNow = $derived(this.pulse.speed ?? 0);
   readonly stoppedBy = $derived(this.pulse.stoppedBy ?? null);
   readonly saveProblem = $derived(this.pulse.problem ?? "");
@@ -78,8 +79,13 @@ class Game {
 
   async close(): Promise<void> {
     await ask("close", {});
+    this.forget();
+  }
+
+  /** Nothing of the last world is left: the next pulse says which one it is now. */
+  forget(): void {
     this.pulse = {};
-    [this.selected, this.country, this.region, this.town] = [null, null, null, null];
+    [this.selected, this.country, this.region, this.town, this.home] = [null, null, null, null, null];
   }
 
   /** The name of a place in the language of the player. Only countries have more than one. */

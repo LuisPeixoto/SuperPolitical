@@ -4,7 +4,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
-Phases 4 to 12 are released together, in 1.0.0.
+## [1.0.0] - 2026-12-27
+
+Phases 4 to 12, released together. The world has an economy, governments, elections, wars, families, courts, markets and a climate, and somebody can
+prepare a world of their own or share one with others.
+
+### Corrected in the last full check
+
+- A small country that lives from what passes through it no longer sells four times what it makes, which broke its accounts after decades.
+- A crisis that goes from the economy to the streets, to the parliament and back is told with its causes again.
+- Games of 0.3.0 open again. A past day no longer shows what came after it.
+- Screens wait for the answer of the engine before saying that there is nothing to show.
+- The colours of a map by city take a tenth of the work, which a computer with few cores feels in every screen.
 
 ### Economy and society (phase 4)
 
@@ -182,6 +193,25 @@ The world has light, sound and a life outside politics.
 #### Changed
 
 - The data package has format 6, with the height of each place and which ones are a part of another.
+
+### Expansion (phase 12)
+
+The world is given to the players.
+
+#### Added
+
+- Games that begin in 1945, 1964, 1989 and 2008.
+- A scenario editor: production, regimes, wars, borders, blocs, people, parties and goals, with checks on the real world and a test of thirty years.
+- Scenarios as a small text that anybody can send and receive.
+- Goals that the game follows month by month.
+- A world for several people, from the game or from a server that never stops: talk, treaties between them, votes on the pace, and tools for who hosts.
+- `superpolitical-server`, for macOS, Windows and Linux.
+- Reports in PDF, from the window of the system that prints.
+- The [scenarios guide](docs/scenarios-guide.md), the [hosting guide](docs/hosting-guide.md) and the [security review](docs/security-review.md).
+
+#### Changed
+
+- A game can begin from 1945 on.
 
 ## [0.3.0] - 2026-12-25
 

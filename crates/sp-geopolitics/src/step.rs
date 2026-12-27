@@ -959,7 +959,7 @@ impl Affairs {
                     return Err(Refusal::Already);
                 }
                 // It pulls to where the player is.
-                let sign = if motion.mine == 3 { -1 } else { 1 };
+                let sign = if motion.said_by(home) == 3 { -1 } else { 1 };
                 motion.pushed.push((who, gain * sign));
                 let (number, cause) = (motion.kind, motion.event);
                 done(decided(scene, EffectKind::Motion, i64::from(number), Because::Event(cause), Topic::Diplomacy))
@@ -986,7 +986,8 @@ impl Affairs {
                     .iter_mut()
                     .find(|one| one.number == motion && one.passed.is_none())
                     .ok_or(Refusal::Gone)?;
-                motion.mine = vote;
+                motion.said.retain(|(id, _)| *id != home);
+                motion.said.push((home, vote));
                 let (number, by, cause) = (motion.kind, motion.by, motion.event);
                 self.ties.change(home, by, [0, 6, 0, -8][usize::from(vote)]);
                 done(decided(scene, EffectKind::Motion, i64::from(number), Because::Event(cause), Topic::Diplomacy))

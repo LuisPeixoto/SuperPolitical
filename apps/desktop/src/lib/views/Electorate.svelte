@@ -50,7 +50,7 @@
 
 {#if missing}
   <div class="alone">
-    <EmptyState title={i18n.m.votes.race.nobody} text="" icon="elections"><CountryPicker /></EmptyState>
+    <EmptyState main title={i18n.m.votes.race.nobody} text="" icon="elections"><CountryPicker /></EmptyState>
   </div>
 {:else if !data}
   <div class="alone"><Loading lines={8} /></div>

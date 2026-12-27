@@ -47,7 +47,7 @@
   <!-- A region that scrolls must be reachable by the keyboard. -->
   <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
   <div
-    class={["frame", { scroll: height }]}
+    class={["frame", { scroll: height, few: rows.length < 4 }]}
     style:height={height ? `${height}px` : undefined}
     role={height ? "region" : undefined}
     aria-label={height ? label : undefined}
@@ -118,6 +118,11 @@
     flex: 1 1 auto;
     min-width: 0;
     display: flex;
+  }
+
+  /* Many rows share the height of the card. A few would be far from each other, so they stay together at the top. */
+  .few {
+    align-items: flex-start;
   }
 
   .scroll {

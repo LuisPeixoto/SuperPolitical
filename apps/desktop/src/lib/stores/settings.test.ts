@@ -9,6 +9,7 @@ const fake = (changes: Partial<Backend>): Backend => ({
   selfCheckWanted: async () => 0,
   finishSelfCheck: async () => {},
   rewrite: async () => null,
+  print: async () => {},
   music: async () => null,
   ...changes,
 });

@@ -509,10 +509,12 @@ pub enum Topic {
     Energy,
     Justice,
     Press,
+    /// Protests and strikes, which the mood of a country forgets sooner than its elections and its parliament.
+    Streets,
 }
 
 impl Topic {
-    pub const COUNT: usize = 23;
+    pub const COUNT: usize = 24;
 }
 
 /// The last event of each topic in each country, and in the world as a whole in the last line.

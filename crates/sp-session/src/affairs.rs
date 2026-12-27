@@ -192,7 +192,7 @@ fn motion_line(world: &World, briefs: &[Brief], one: &Motion) -> Value {
     };
     json!({ "number": one.number, "bloc": one.bloc, "kind": one.kind, "by": country(world, one.by), "about": one.about.map(|id| country(world, id)),
         "since": one.since.days(), "due": one.due.days(), "votes": votes, "needed": affairs.needed(briefs, one), "passes": passes, "open": one.passed.is_none(),
-        "stopped": stopped.map(|id| country(world, id)), "mine": one.mine, "softer": one.softer, "event": one.event.0 })
+        "stopped": stopped.map(|id| country(world, id)), "mine": sp_geopolitics::Affairs::mine(&world.state().governments).map_or(0, |home| one.said_by(home)), "softer": one.softer, "event": one.event.0 })
 }
 
 /// What a country that could change its vote wants.

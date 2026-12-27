@@ -66,7 +66,7 @@
   <div class="alone"><Loading lines={8} /></div>
 {:else if !data.race}
   <div class="alone">
-    <EmptyState title={m.none} text={i18n.m.votes.race.nobody} icon="elections"><CountryPicker /></EmptyState>
+    <EmptyState main title={m.none} text={i18n.m.votes.race.nobody} icon="elections"><CountryPicker /></EmptyState>
   </div>
 {:else}
   {const one = $derived(data.race)}
@@ -144,7 +144,7 @@
             rowHeight={31}
             onopen={(row) => (location.hash = `/region/${row.place.id}`)}
             columns={[
-              { key: "place", label: i18n.m.votes.campaign.place, width: 36, text: (row) => game.name(row.place) },
+              { key: "place", label: i18n.m.votes.campaign.place, width: 32, text: (row) => game.name(row.place) },
               {
                 key: "ahead",
                 label: m.ahead,
@@ -159,7 +159,7 @@
                 align: "right",
                 text: (row) => f.percent(row.shares[last.runners.indexOf(row.best)]!),
               },
-              { key: "votes", label: m.valid, width: 16, align: "right", text: (row) => people(row.votes) },
+              { key: "votes", label: m.valid, width: 20, align: "right", text: (row) => people(row.votes) },
             ]}
           />
         </div>

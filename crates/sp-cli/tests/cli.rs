@@ -84,7 +84,7 @@ fn a_place_is_shown_with_the_origin_of_each_value() {
 fn a_game_shows_a_past_day_and_why_things_happened() {
     let folder = tempfile::tempdir().unwrap();
     let game = new_game(&folder.path().join("a.world"));
-    text(&run(&["run", &game, "--years", "3"]));
+    text(&run(&["run", &game, "--until", "2027-12-11"]));
     let shown = text(&run(&["inspect", "Argentina", "--game", &game]));
     assert!(
         shown.contains("took office in Argentina")

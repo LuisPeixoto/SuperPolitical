@@ -764,6 +764,7 @@ impl Climate {
                         // Whatever people shout, who lost a job is there too.
                         .because(Because::Of(if forces_out(here) { Topic::Jobs } else { Topic::Mood }))
                         .about(Topic::Mood)
+                        .about(Topic::Streets)
                         .with(EffectKind::Topic, angriest as i64)
                         .with(EffectKind::Share, self.approval),
                 );
@@ -773,12 +774,17 @@ impl Climate {
             let tired = self.approval > 380_000 || random.chance(u32::from(self.protest).min(12), 30);
             if tired {
                 (self.protest, self.calm[0]) = (0, 0);
-                news.push(News::of(EventKind::ProtestsEnded, id).because(Because::Of(Topic::Mood)).about(Topic::Mood));
+                news.push(
+                    News::of(EventKind::ProtestsEnded, id)
+                        .because(Because::Of(Topic::Streets))
+                        .about(Topic::Mood)
+                        .about(Topic::Streets),
+                );
             } else if self.protest > 3 && self.approval < 220_000 && random.chance(1, 7) {
                 (self.protest, self.calm[0]) = (0, 0);
                 news.push(
                     News::of(EventKind::GovernmentFell, id)
-                        .because(Because::Of(Topic::Mood))
+                        .because(Because::Of(Topic::Streets))
                         .because(Because::Of(why))
                         .about(Topic::Government)
                         .with(EffectKind::Share, self.approval),
@@ -793,6 +799,7 @@ impl Climate {
                     .because(Because::Of(if here.inflation > 60_000 { Topic::Prices } else { Topic::Jobs }))
                     .because(Because::Of(Topic::Mood))
                     .about(Topic::Mood)
+                    .about(Topic::Streets)
                     .with(EffectKind::People, self.sizes[Crowd::Formal.index()] / 12),
             );
         }

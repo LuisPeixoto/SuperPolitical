@@ -206,7 +206,7 @@ impl Institutions {
             let Some(&sides) = random.pick(&arguing) else { return };
             let turn = random.below(2) as usize;
             let (by, target) = (sides[turn], sides[1 - turn]);
-            if hands.governments.is_mine(by) || self.operations.iter().any(|one| one.by == by) {
+            if hands.governments.is_held(by) || self.operations.iter().any(|one| one.by == by) {
                 continue;
             }
             let goal = random.below(institution_rules().goals.len() as u32) as u8;

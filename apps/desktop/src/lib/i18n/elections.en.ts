@@ -515,6 +515,8 @@ export const electionsEn = {
     rising: "rising",
     falling: "falling",
     still: "still",
+    pdf: "Export as PDF",
+    noPrint: "The system could not open the window that prints.",
     copy: "Copy the numbers",
     copied: "Numbers copied. Paste them in a spreadsheet.",
   },

@@ -31,8 +31,8 @@
 <style>
   .row {
     display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
+    /* Large letters in a small window take a second line instead of being cut. */
+    grid-template-columns: repeat(auto-fit, minmax(calc(100px * var(--text-scale)), 1fr));
     gap: var(--space-12);
   }
 

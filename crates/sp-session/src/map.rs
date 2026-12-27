@@ -222,6 +222,7 @@ impl Session {
                     } else {
                         Vec::new()
                     };
+                    let all = Whole::new(world, id, outputs);
                     // What belongs to a whole country is the same in all of its places.
                     let whole = abroad.map(|what| {
                         affairs::layer(world, &briefs, what, id, about).map_or(NOTHING, |value| value as f32)
@@ -229,7 +230,7 @@ impl Session {
                     let value = |towns: std::ops::Range<usize>, tier| match whole {
                         Some(_) if world.state().population.of_towns(towns.clone()) == 0 => NOTHING,
                         Some(whole) => whole,
-                        None => value(world, of.layer, id, towns, tier, &outputs),
+                        None => value(world, of.layer, id, towns, tier, &all),
                     };
                     match of.level {
                         Level::Country => vec![value(geography.municipalities_of(id), Tier::Country(id))],
@@ -254,8 +255,8 @@ impl Session {
 
 /// What a municipality lives from, how large it is and which forces have a base there.
 pub fn land(world: &World, country: CountryId, town: usize) -> Value {
-    let outputs = figures::outputs(world, country);
-    let kind = value(world, Layer::Areas, country, town..town + 1, Tier::Town(town), &outputs);
+    let whole = Whole::new(world, country, figures::outputs(world, country));
+    let kind = value(world, Layer::Areas, country, town..town + 1, Tier::Town(town), &whole);
     let bases = &world.state().affairs.postures[country.index()].forces.bases;
     let branches: Vec<u8> = bases.iter().filter(|&&(at, _)| at as usize == town).map(|&(_, branch)| branch).collect();
     json!({ "kind": kind.max(0.0) as u8, "area": world.geography().total(town..town + 1, Field::Area) as f64 / 100.0, "bases": branches })
@@ -268,20 +269,39 @@ pub enum Tier {
     Town(usize),
 }
 
+/// What is of a whole country and every place of it needs, worked out once.
+struct Whole {
+    outputs: Outputs,
+    made: [i64; Sector::COUNT],
+    richer: i64,
+}
+
+impl Whole {
+    fn new(world: &World, country: CountryId, outputs: Outputs) -> Self {
+        let made = sum(&outputs);
+        Self { outputs, made, richer: world.richer(country) }
+    }
+}
+
+fn sum(rows: &[[i64; Sector::COUNT]]) -> [i64; Sector::COUNT] {
+    rows.iter().fold([0; Sector::COUNT], |all, row| std::array::from_fn(|at| all[at] + row[at]))
+}
+
 fn value(
     world: &World,
     layer: Layer,
     country: CountryId,
     towns: std::ops::Range<usize>,
     tier: Tier,
-    outputs: &Outputs,
+    whole: &Whole,
 ) -> f32 {
+    let outputs = &whole.outputs;
     let geography = world.geography();
     let people = world.state().population.of_towns(towns.clone());
     if people == 0 {
         return NOTHING;
     }
-    let social = || world.social(country, towns.clone());
+    let social = || world.social_with(country, towns.clone(), whole.richer);
     let service = |service: Service| (social().offers[service.index()] as f64 / 10.0) as f32;
     match layer {
         Layer::Economy => {
@@ -315,9 +335,6 @@ fn value(
         Layer::Military | Layer::Diplomatic | Layer::Trade | Layer::Energy | Layer::Environment => NOTHING,
         Layer::Areas => {
             let first = geography.municipalities_of(country).start;
-            let sum = |rows: &[[i64; Sector::COUNT]]| {
-                rows.iter().fold([0; Sector::COUNT], |all, row| std::array::from_fn(|at| all[at] + row[at]))
-            };
             let base = |town: usize| {
                 world.state().affairs.postures[country.index()].forces.bases.iter().any(|&(at, _)| at as usize == town)
             };
@@ -325,7 +342,7 @@ fn value(
                 Tier::Town(at) if base(at) => f32::from(area::MILITARY),
                 _ => {
                     let here = sum(&outputs[towns.start - first..towns.end - first]);
-                    f32::from(area_of(&here, &sum(outputs), people as i64, geography.total(towns, Field::Area)))
+                    f32::from(area_of(&here, &whole.made, people as i64, geography.total(towns, Field::Area)))
                 }
             }
         }

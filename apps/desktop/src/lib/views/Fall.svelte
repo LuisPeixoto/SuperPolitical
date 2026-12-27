@@ -46,9 +46,9 @@
   }
 </script>
 
-{#if !power.rules || !me}
+{#if !power.rules || !race.known}
   <div class="alone"><Loading lines={6} /></div>
-{:else if !fall}
+{:else if !me || !fall}
   <main class="alone">
     <h1 class="t-title">{i18n.m.votes.career.title}</h1>
     <EmptyState title={i18n.m.votes.career.none} text="" icon="character">

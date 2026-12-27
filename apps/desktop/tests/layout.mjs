@@ -32,7 +32,10 @@ try {
           page.on(
             "console",
             (message) =>
-              message.type() === "error" && errors.push({ kind: "error", where: view.route, detail: message.text() }),
+              message.type() === "error" &&
+              // The engine says no to what only who plays can ask, and the screens of an observer know it.
+              !(process.env.OFFICE === "observer" && message.text().includes("status of 400")) &&
+              errors.push({ kind: "error", where: view.route, detail: message.text() }),
           );
           await open(page, address, view.route);
           const found = [...errors, ...(await measure(page))];

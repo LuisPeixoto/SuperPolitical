@@ -12,6 +12,8 @@ class Power {
   founded = $state.raw<FoundingInfo | null>(null);
   /** Goes up when the player decides something, so the screens ask again. */
   changed = $state(0);
+  /** Whether the engine already answered. Before that, nothing is only not known yet. */
+  known = $state(false);
   busy = $state(false);
 
   async load(): Promise<void> {
@@ -21,6 +23,7 @@ class Power {
 
   async refresh(): Promise<void> {
     this.office = await ask("office", {}).catch(() => null);
+    this.known = true;
   }
 
   can(name: string): boolean {

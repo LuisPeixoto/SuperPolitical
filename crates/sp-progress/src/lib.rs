@@ -116,6 +116,12 @@ impl Progress {
         all
     }
 
+    /// How warm the world is when it begins on another day.
+    pub fn begin_at(&mut self, warming: i64) {
+        (self.warming, self.told) = (warming, warming);
+        self.past.iter_mut().for_each(|(_, value)| *value = warming);
+    }
+
     /// Looks at the geography again after a game is opened.
     pub fn link(&mut self, geography: &sp_geo::Geography) {
         self.lands = LandsBox(std::sync::Arc::new(Lands::new(geography)));

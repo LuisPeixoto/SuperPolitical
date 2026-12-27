@@ -151,3 +151,48 @@ fn a_president_sees_what_people_do_outside_politics() {
         .collect();
     assert_eq!(seen.into_iter().collect::<Vec<_>>(), [1, 2, 3, 4, 5], "a kind of land is missing");
 }
+
+#[test]
+fn a_scenario_is_kept_checked_and_played() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = Arc::new(Session::new(folder.path().to_path_buf()));
+    let text = json!({ "format": 1, "name": "União do Sul", "story": "", "author": "", "seed": "SUL", "start": "1989-01-01", "base": "1989",
+        "changes": [{ "change": "head", "country": "BR", "given": "Nair", "family": "Couto", "female": true, "age": 61 }],
+        "goals": [{ "kind": "inflation", "country": "BR", "value": 90000, "below": true, "years": 0, "main": true }] })
+    .to_string();
+    let check = ask(&game, "checkScenario", json!({ "text": text, "country": BRAZIL }));
+    assert_eq!((&check["problems"], &check["faults"], &check["empty"]), (&json!([]), &json!([]), &json!(0)));
+    assert_eq!(check["head"]["name"], "Nair Couto");
+    assert!(
+        check["blocs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|one| one["number"] == 3 && one["members"].as_array().unwrap().len() == 12)
+    );
+    let kept = ask(&game, "saveScenario", json!({ "text": text }));
+    assert_eq!(kept["id"], "uniao-do-sul");
+    assert_eq!(ask(&game, "scenario", json!({ "id": "uniao-do-sul" }))["name"], "União do Sul");
+    assert!(game.ask("scenario", json!({ "id": "../../etc/passwd" })).is_err());
+    assert!(game.ask("saveScenario", json!({ "text": "{}" })).is_err());
+
+    // A game of a past year is opened again with the data of that year, and with no other.
+    ask(
+        &game,
+        "create",
+        json!({ "seed": "ignored", "start": day("2026-01-01"), "player": null, "scenario": "uniao-do-sul" }),
+    );
+    let id = ask(&game, "pulse", json!({}))["id"].clone();
+    assert_eq!(ask(&game, "pulse", json!({}))["day"], json!(day("1989-01-01")));
+    live(&game, "month");
+    live(&game, "month");
+    let quest = ask(&game, "quest", json!({}));
+    assert_eq!((&quest["name"], quest["aims"][0]["done"].is_i64()), (&json!("União do Sul"), true));
+    let print = game.with_world(|world| world.fingerprint()).unwrap();
+    ask(&game, "close", json!({}));
+    ask(&game, "open", json!({ "id": id }));
+    assert_eq!(game.with_world(|world| world.fingerprint()).unwrap(), print);
+    assert_eq!(ask(&game, "games", json!({}))[0]["about"]["base"], "1989");
+    ask(&game, "deleteScenario", json!({ "id": "uniao-do-sul" }));
+    assert_eq!(ask(&game, "scenarios", json!({}))["all"], json!([]));
+}

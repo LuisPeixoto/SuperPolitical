@@ -78,7 +78,9 @@
 {#if !data}
   <div class="alone"><Loading lines={8} /></div>
 {:else if !data.conflict}
-  <div class="alone"><EmptyState title={m.none} text={m.noneText} icon="defense"><CountryPicker /></EmptyState></div>
+  <div class="alone">
+    <EmptyState main title={m.none} text={m.noneText} icon="defense"><CountryPicker /></EmptyState>
+  </div>
 {:else}
   {const one = $derived(data.conflict)}
   {const mine = $derived(one.mine !== null && one.phase !== 2 && world.governs(data.place.id))}

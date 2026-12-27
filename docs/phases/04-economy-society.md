@@ -1,4 +1,4 @@
-# Phase 4: Economy and society (v0.4.0)
+# Phase 4: Economy and society (v1.0.0)
 
 > **Done** on 26 December 2026. How it works is in the [economy guide](../economy-guide.md). What was delivered differently from the plan:
 >

@@ -85,9 +85,9 @@
 </script>
 
 {#if !advisers}
-  <main class="alone"><Loading lines={8} /></main>
+  <div class="alone"><Loading lines={8} /></div>
 {:else if !one}
-  <main class="alone"><EmptyState title={m.none} text={m.noneText} icon="government" /></main>
+  <div class="alone"><EmptyState main title={m.none} text={m.noneText} icon="government" /></div>
 {:else}
   <Panel width={380} label={m.title}>
     <CardTitle title={m.title} main />

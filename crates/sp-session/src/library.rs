@@ -8,6 +8,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use sp_core::{Date, MunicipalityId, PersonId, Place, Random, Seed};
 use sp_engine::World;
+use sp_engine::scenario::Scenario;
 use sp_people::{NewPlayer, Sex, Traits, traits};
 use sp_save::{Game, Rules};
 
@@ -44,12 +45,18 @@ pub struct Create {
     /// The player changes what they want, and the world goes on from there.
     #[serde(default)]
     free: bool,
+    /// The day of the past it begins on, and not `start`.
+    #[serde(default)]
+    base: Option<String>,
+    /// The name of the file of a scenario, which says when and from what it begins.
+    #[serde(default)]
+    scenario: Option<String>,
 }
 
 /// A character as the interface sends it and gets it.
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
-struct Character {
+pub struct Character {
     given: String,
     family: String,
     female: bool,
@@ -185,7 +192,9 @@ impl Session {
                         fill(glance.seed, glance.start, glance.day, glance.forward, about);
                         game["from"] = json!(glance.from.days());
                         game["old"] = json!(glance.old);
-                        if glance.package != data.fingerprint.0 && !glance.old {
+                        let base = game["about"]["base"].as_str().unwrap_or("today").to_owned();
+                        // Making the data of a past year only to list a game would take long: it is checked when the game opens.
+                        if base == "today" && glance.package != data.fingerprint.0 && !glance.old {
                             game["problem"] = json!("This game was started with another version of the world data.");
                         }
                     }
@@ -212,38 +221,41 @@ impl Session {
 
     fn create_steps(&self, new: Create) -> Result<Value> {
         self.step(Creating::Reading);
-        let data = self.data()?;
-        let Day(start) = new.start;
-        if !(1950..=2100).contains(&start.year()) {
-            return Err("A world begins between 1950 and 2100.".into());
+        let scenario = match &new.scenario {
+            Some(id) => Some(Scenario::read(&self.scenario_text(id)?)?),
+            None => None,
+        };
+        let base = scenario.as_ref().map(|one| one.base.clone()).or(new.base).unwrap_or_else(|| "today".into());
+        let data = self.base(&base)?;
+        let past = sp_geo::past::past_year(&base);
+        let Day(mut start) = new.start;
+        if let Some(day) = past.and_then(|year| year.start.parse().ok()) {
+            start = day;
         }
-        let text = new.seed.trim();
+        if let Some(day) = scenario.as_ref().and_then(Scenario::start) {
+            start = day;
+        }
+        if !(1945..=2100).contains(&start.year()) {
+            return Err("A world begins between 1945 and 2100.".into());
+        }
+        let text = scenario.as_ref().map_or(new.seed.trim(), |one| one.seed.trim());
         if text.is_empty() || text.chars().count() > 60 {
             return Err("Write a seed with up to 60 letters.".into());
         }
         let seed: Seed = text.parse().unwrap_or_else(|never| match never {});
         let player = match new.player {
             None => None,
-            Some(character) => {
-                let player = NewPlayer {
-                    given: character.given,
-                    family: character.family,
-                    sex: if character.female { Sex::Female } else { Sex::Male },
-                    birth: character.birth.0,
-                    home: MunicipalityId(character.town),
-                    traits: character.traits.build()?,
-                    mortal: character.mortal,
-                    office: character.office,
-                };
-                if let Some(fault) = player.fault(&data.geography, start) {
-                    return Err(fault.into());
-                }
-                Some(player)
-            }
+            Some(character) => Some(self.player_of(character, start)?),
         };
         self.step(Creating::Filling);
-        let about = json!({ "mode": if new.free { "sandbox" } else if player.is_some() { "career" } else { "observer" }, "seedText": text });
+        let about = json!({ "mode": if new.free { "sandbox" } else if player.is_some() { "career" } else { "observer" }, "seedText": text, "base": base, "scenario": scenario.as_ref().map(|one| one.name.clone()) });
         let mut world = World::new(data.geography.clone(), data.fingerprint, seed, start, player);
+        if let Some(year) = past {
+            world.begin_in_the_past(year);
+        }
+        if let Some(problem) = scenario.as_ref().and_then(|one| world.begin_scenario(one).into_iter().next()) {
+            return Err(format!("The scenario has something that cannot be: {}.", problem.what));
+        }
         if new.free {
             world.set_free();
         }
@@ -255,7 +267,7 @@ impl Session {
         std::fs::create_dir_all(&self.home)
             .map_err(|why| format!("The folder of the games could not be created: {why}."))?;
         let (id, path) = self.free_name()?;
-        let rules = Rules { countries: None, forward: new.forward };
+        let rules = Rules { countries: (base != "today").then_some(base.as_str()), forward: new.forward };
         let description = describe(&world, &about);
         let game = Game::create(&path, &mut world, data.geography.clone(), data.fingerprint, rules, &description)
             .map_err(|why| {
@@ -264,6 +276,24 @@ impl Session {
                 why.to_string()
             })?;
         self.begin(Play::start(id, path, about, new.forward, game, world)?)
+    }
+
+    /// A character of the interface as somebody of the world, or why they cannot be.
+    pub(crate) fn player_of(&self, character: Character, start: Date) -> Result<NewPlayer> {
+        let player = NewPlayer {
+            given: character.given,
+            family: character.family,
+            sex: if character.female { Sex::Female } else { Sex::Male },
+            birth: character.birth.0,
+            home: MunicipalityId(character.town),
+            traits: character.traits.build()?,
+            mortal: character.mortal,
+            office: character.office,
+        };
+        match player.fault(&self.data()?.geography, start) {
+            Some(fault) => Err(fault.into()),
+            None => Ok(player),
+        }
     }
 
     fn begin(&self, play: Play) -> Result<Value> {
@@ -290,13 +320,13 @@ impl Session {
 
     pub(crate) fn open(&self, id: &str) -> Result<Value> {
         self.close()?;
-        let data = self.data()?;
         let path = self.path(id)?;
         let glance = Game::glance(&path).map_err(|why| why.to_string())?;
+        let saved: Value = serde_json::from_str(&glance.about).unwrap_or_default();
+        let data = self.base_of(&saved)?;
         let (game, world) =
             Game::open(&path, |_| (data.geography.clone(), data.fingerprint)).map_err(|why| why.to_string())?;
-        let saved: Value = serde_json::from_str(&glance.about).unwrap_or_default();
-        let about = json!({ "mode": saved["mode"], "seedText": saved["seedText"] });
+        let about = json!({ "mode": saved["mode"], "seedText": saved["seedText"], "base": data.id, "scenario": saved["scenario"] });
         self.begin(Play::start(id.to_string(), path, about, glance.forward, game, world)?)
     }
 
@@ -344,9 +374,9 @@ impl Session {
                 copy(&play.disk(), today, play.forward, &about)?;
             }
             None => {
-                let data = self.data()?;
                 let from = self.path(&new.id)?;
                 let glance = Game::glance(&from).map_err(|why| why.to_string())?;
+                let data = self.base_of(&serde_json::from_str(&glance.about).unwrap_or_default())?;
                 let (game, _) =
                     Game::open(&from, |_| (data.geography.clone(), data.fingerprint)).map_err(|why| why.to_string())?;
                 copy(&game, glance.day, glance.forward, &glance.about)?;
@@ -375,6 +405,11 @@ impl Session {
             return json!({ "creating": creating as u8 });
         }
         self.play.read().ok().and_then(|play| play.clone()).map_or(Value::Null, |play| play.pulse())
+    }
+
+    /// The data a game was made from, by what it says about itself. A wrong word there only gives a package that is not the one of the game.
+    fn base_of(&self, about: &Value) -> Result<crate::scenarios::Base> {
+        self.base(about["base"].as_str().unwrap_or("today"))
     }
 
     fn path(&self, id: &str) -> Result<PathBuf> {

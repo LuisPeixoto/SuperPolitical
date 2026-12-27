@@ -14,6 +14,7 @@
   import Chips from "../ui/Chips.svelte";
   import Dialog from "../ui/Dialog.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import Figure from "../ui/Figure.svelte";
   import ItemRow from "../ui/ItemRow.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
@@ -117,8 +118,10 @@
           : (i18n.m.power.refusals[one.refused as "noParty"] ?? "");
 </script>
 
-{#if !data}
-  <div class="alone"><EmptyState title={m.title} text={i18n.m.power.refusals.noOffice} icon="character" /></div>
+{#if !race.known}
+  <div class="alone"><Loading lines={8} /></div>
+{:else if !data}
+  <div class="alone"><EmptyState main title={m.title} text={i18n.m.power.refusals.noOffice} icon="character" /></div>
 {:else}
   {const steps = $derived(order.map((seat) => data.ladder.find((one) => one.seat === seat)!))}
   {const one = $derived(

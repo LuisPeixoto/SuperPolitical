@@ -5,7 +5,7 @@ use std::sync::Arc;
 use sp_core::codec::{Fingerprint, decode};
 use sp_core::{Date, EventId, Seed, codec};
 use sp_geo::Geography;
-use sp_people::{People, Population};
+use sp_people::{PeopleBefore, Population};
 use sp_politics::Offices;
 
 use crate::world::{World, WorldError};
@@ -34,7 +34,7 @@ struct Snapshot {
     groups: Vec<u32>,
     births: Vec<u64>,
     deaths: Vec<u64>,
-    people: People,
+    people: PeopleBefore,
     offices: Offices,
     _months: Months,
 }
@@ -54,7 +54,7 @@ pub fn open(geography: Arc<Geography>, package: Fingerprint, bytes: &[u8]) -> Re
         package,
         (copy.seed, copy.start, copy.today, copy.next_event),
         population,
-        copy.people,
+        copy.people.into(),
         copy.offices,
     )
 }

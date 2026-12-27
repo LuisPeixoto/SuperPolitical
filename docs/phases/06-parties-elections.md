@@ -1,11 +1,11 @@
-# Phase 6: Parties and elections (v0.6.0), the first playable version
+# Phase 6: Parties and elections (v1.0.0), the first playable version
 
 > **Done** on 26 December 2026. How it works is in the [elections guide](../elections-guide.md). What was delivered differently from the plan:
 >
 > - Sessions with people who never saw the game did not happen. They need people, and are still to do before calling the game balanced.
 > - Of the thirteen offices of the original idea, seven are won by votes here. Party and movement leaders are positions of the career. Ministers,
 >   diplomats and the head of a world organization arrive with phases 7 and 8.
-> - Reports are copied as columns for a spreadsheet. Files in PDF arrive with phase 12.
+> - Reports are copied as columns for a spreadsheet. Files in PDF came with phase 12, from the window of the system that prints.
 > - The electorate is shown by income, age, school, region and work. Religion is not there, because no source for it was chosen.
 > - The seats of a real past vote are tested with the Netherlands (2023) and Uruguay (2019), whose votes by party were read from public pages.
 

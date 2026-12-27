@@ -15,11 +15,14 @@ class Draft {
   female = $state(true);
   age = $state(29);
   traits = $state<TraitsInfo | null>(null);
+  /** A day of the past to begin on, or the file of a scenario, which says when it begins. */
+  base = $state<string | null>(null);
+  scenario = $state<string | null>(null);
   /** The office to begin with, or nothing. */
   office = $state<string | null>(null);
 
   again(): void {
-    [this.seed, this.office] = [newSeed(), null];
+    [this.seed, this.office, this.base, this.scenario] = [newSeed(), null, null, null];
     [this.town, this.country, this.traits, this.given, this.family, this.townName] = [null, null, null, "", "", ""];
   }
 
@@ -34,7 +37,7 @@ class Draft {
 }
 
 /** Short enough to write down and to tell a friend. */
-function newSeed(): string {
+export function newSeed(): string {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const pick = () => letters[Math.floor(Math.random() * letters.length)];
   return `PLENARIO-${Array.from({ length: 5 }, pick).join("")}`;

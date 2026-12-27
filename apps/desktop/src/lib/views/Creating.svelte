@@ -22,7 +22,15 @@
     if (draft.mode === "career" && !player) return void (location.hash = "/new");
     const free = draft.mode === "sandbox";
     try {
-      await game.act("create", { seed: draft.seed, start: draft.start, player, forward: draft.forward, free });
+      await game.act("create", {
+        seed: draft.seed,
+        start: draft.start,
+        player,
+        forward: draft.forward,
+        free,
+        base: draft.base,
+        scenario: draft.scenario,
+      });
       done = true;
       const observer = player === null;
       if (draft.country !== null) game.country = draft.country;

@@ -1,4 +1,5 @@
 import type { AffairAnswers, AffairQuestions, DealsInfo, DoorsInfo } from "./affairs.ts";
+import type { ExpansionAnswers, ExpansionQuestions } from "./expansion.ts";
 import type { HorizonAnswers, HorizonQuestions } from "./horizon.ts";
 import type { InstitutionAnswers, InstitutionQuestions } from "./institutions.ts";
 import type { KnownInfo, LifeAnswers, LifeQuestions, Relative } from "./lives.ts";
@@ -62,6 +63,8 @@ export interface Pulse {
   cost?: number;
   past?: Day | null;
   creating?: number;
+  /** The world is shared with other people, and its time is of everybody. */
+  shared?: { world: string; seconds: number; paused: boolean };
 }
 
 export interface PlaceName extends PlaceId {
@@ -671,6 +674,8 @@ export interface SavedGame {
   problem?: string;
   about?: {
     mode?: "career" | "observer";
+    base?: string;
+    scenario?: string | null;
     seedText?: string;
     name?: string;
     looks?: number[];
@@ -757,14 +762,23 @@ export interface Questions
     AffairQuestions,
     LifeQuestions,
     InstitutionQuestions,
-    HorizonQuestions {
+    HorizonQuestions,
+    ExpansionQuestions {
   contract: Nothing;
   data: Nothing;
   names: { west: number; south: number; east: number; north: number; limit: number };
   town: { id: number };
   cities: { text: string; limit: number };
   games: Nothing;
-  create: { seed: string; start: Day; player: Character | null; forward: boolean; free?: boolean };
+  create: {
+    seed: string;
+    start: Day;
+    player: Character | null;
+    forward: boolean;
+    free?: boolean;
+    base?: string | null;
+    scenario?: string | null;
+  };
   invent: { country: number; number: number; female: boolean | null };
   open: { id: string };
   close: Nothing;
@@ -828,7 +842,14 @@ export type CountryQuestion =
   | "forces"
   | "energy";
 export interface Answers
-  extends GovernmentAnswers, ElectionAnswers, AffairAnswers, LifeAnswers, InstitutionAnswers, HorizonAnswers {
+  extends
+    GovernmentAnswers,
+    ElectionAnswers,
+    AffairAnswers,
+    LifeAnswers,
+    InstitutionAnswers,
+    HorizonAnswers,
+    ExpansionAnswers {
   contract: number;
   data: WorldInfo;
   /** Name, longitude, latitude, people, municipality and whether it is a capital. */

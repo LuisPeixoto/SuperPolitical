@@ -8,6 +8,7 @@
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import Figure from "../ui/Figure.svelte";
   import ItemRow from "../ui/ItemRow.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
@@ -44,9 +45,11 @@
     value > 55 ? [m.strange[2]!, "critical"] : value > 25 ? [m.strange[1]!, "warning"] : [m.strange[0]!, "positive"];
 </script>
 
-{#if !office?.council}
+{#if !power.known}
+  <div class="alone"><Loading lines={8} /></div>
+{:else if !office?.council}
   <div class="alone">
-    <EmptyState title={m.title} text={i18n.m.power.refusals.noOffice} icon="laws">
+    <EmptyState main title={m.title} text={i18n.m.power.refusals.noOffice} icon="laws">
       <Button href="#/me">{i18n.m.power.open}</Button>
     </EmptyState>
   </div>

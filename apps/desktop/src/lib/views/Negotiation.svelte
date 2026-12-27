@@ -61,7 +61,7 @@
   <div class="alone"><Loading lines={8} /></div>
 {:else if !data.table}
   <div class="alone">
-    <EmptyState title={m.empty} text={mine ? m.emptyText : i18n.m.affairs.relations.onlyHead} icon="diplomacy">
+    <EmptyState main title={m.empty} text={mine ? m.emptyText : i18n.m.affairs.relations.onlyHead} icon="diplomacy">
       <CountryPicker />
     </EmptyState>
     {#if mine}<div class="start">{@render partners(data)}</div>{/if}

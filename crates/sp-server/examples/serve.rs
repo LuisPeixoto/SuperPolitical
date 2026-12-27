@@ -1,6 +1,6 @@
 //! Serves the built interface and the engine to a browser of this computer, to develop and to test the screens with the real world.
 //!
-//!     cargo run --release -p sp-session --example serve -- <folder of the interface> <folder of the games> [port]
+//!     cargo run --release -p sp-server --example serve -- <folder of the interface> <folder of the games> [port]
 //!
 //! It is not part of the game. It listens only on this computer and answers only pages it served itself.
 
@@ -9,6 +9,7 @@ use std::net::{TcpListener, TcpStream};
 use std::path::{Component, Path, PathBuf};
 use std::sync::Arc;
 
+use sp_server::table::Table;
 use sp_session::Session;
 
 /// A page of another site cannot send this header without asking first, and nobody answers that it may.
@@ -22,15 +23,16 @@ fn main() {
     let port: u16 = port.first().map_or(1431, |port| port.parse().expect("the port is a number"));
     let listener = TcpListener::bind(("127.0.0.1", port)).expect("the port is free");
     let session = Arc::new(Session::new(PathBuf::from(games)));
+    let table = Arc::new(Table::new(PathBuf::from(games)));
     // Whoever started this program reads the address from its first line.
     println!("http://127.0.0.1:{}", listener.local_addr().expect("it listens").port());
     for stream in listener.incoming().flatten() {
-        let (session, pages) = (session.clone(), PathBuf::from(pages));
-        std::thread::spawn(move || answer(&stream, &session, &pages));
+        let (session, table, pages) = (session.clone(), table.clone(), PathBuf::from(pages));
+        std::thread::spawn(move || answer(&stream, &session, &table, &pages));
     }
 }
 
-fn answer(stream: &TcpStream, session: &Arc<Session>, pages: &Path) -> Option<()> {
+fn answer(stream: &TcpStream, session: &Arc<Session>, table: &Table, pages: &Path) -> Option<()> {
     let mut reader = BufReader::new(stream);
     let mut first = String::new();
     reader.read_line(&mut first).ok()?;
@@ -47,15 +49,20 @@ fn answer(stream: &TcpStream, session: &Arc<Session>, pages: &Path) -> Option<()
     }
     let mut parts = first.split(' ');
     let (method, path) = (parts.next()?, parts.next()?.split(['?', '#']).next()?);
-    if let ("POST", Some(name)) = (method, path.strip_prefix("/engine/")) {
+    if method == "POST" {
         if !ours || length > 1 << 20 {
             return send(stream, 403, "text/plain", b"");
         }
         let mut body = vec![0; length];
         reader.read_exact(&mut body).ok()?;
         let arguments = serde_json::from_slice(&body).ok()?;
-        return match session.ask(name, arguments) {
-            Ok(answer) => send(stream, 200, "application/octet-stream", &answer.into_bytes()),
+        // What the shell of the game would do about shared worlds, and the questions to the engine, wherever it is.
+        let answered = match path.strip_prefix("/engine/") {
+            Some(name) => table.engine(session, name, arguments),
+            None => table.wish(session, arguments).map(|told| told.to_string().into_bytes()),
+        };
+        return match answered {
+            Ok(answer) => send(stream, 200, "application/octet-stream", &answer),
             Err(why) => send(stream, 400, "text/plain; charset=utf-8", why.as_bytes()),
         };
     }

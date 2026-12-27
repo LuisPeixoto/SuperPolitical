@@ -115,7 +115,7 @@ pub fn commit(
 pub fn tempt(hands: &mut Hands<'_, '_>, country: CountryId, control: i64, next: &mut u32) -> Option<Act> {
     let scene = &hands.scene;
     let head = scene.head(country)?;
-    let mine = hands.governments.is_mine(country);
+    let mine = hands.governments.is_held(country);
     let mut random = scene.random(stream::ACTS, country.0);
     let ministries = &hands.governments.nations[country.index()].ministries;
     let (person, body, cause) = match random.below(10) {

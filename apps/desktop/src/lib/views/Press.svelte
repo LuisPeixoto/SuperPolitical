@@ -45,7 +45,7 @@
 
 {#if !me || (!press && !open)}
   <div class="alone">
-    <EmptyState title={m.none} text={may ? m.noneText : m.noOffice} icon="news">
+    <EmptyState main title={m.none} text={may ? m.noneText : m.noOffice} icon="news">
       {#if may}<Button variant="primary" busy={race.busy} onclick={() => race.step({ do: "press" })}>
           {m.open}
         </Button>{/if}

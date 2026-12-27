@@ -120,6 +120,12 @@ impl Ties {
         }
     }
 
+    /// How two countries are with each other when a world begins, when it is not as usual.
+    pub fn begin(&mut self, a: CountryId, b: CountryId, trust: i16, tension: i16) {
+        let at = pair(a, b);
+        (self.trust[at], self.tension[at]) = (trust.clamp(0, 1_000), tension.clamp(0, 1_000));
+    }
+
     pub fn trust(&self, a: CountryId, b: CountryId) -> i64 {
         if a == b { 1000 } else { self.trust[pair(a, b)].into() }
     }

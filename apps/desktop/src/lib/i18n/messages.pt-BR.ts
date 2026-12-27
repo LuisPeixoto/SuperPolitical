@@ -1,5 +1,6 @@
 /** The first language of the game. Every other catalogue has exactly these keys. */
 import { affairsPtBR } from "./affairs.pt-BR.ts";
+import { expansionPtBR } from "./expansion.pt-BR.ts";
 import { horizonPtBR } from "./horizon.pt-BR.ts";
 import { immersionPtBR } from "./immersion.pt-BR.ts";
 import { institutionsPtBR } from "./institutions.pt-BR.ts";
@@ -16,6 +17,7 @@ export const ptBR = {
   lives: livesPtBR,
   institutions: institutionsPtBR,
   horizon: horizonPtBR,
+  expansion: expansionPtBR,
   immersion: immersionPtBR,
   app: { name: "Superpolitical", loading: "Abrindo o jogo" },
   areas: {
@@ -172,7 +174,7 @@ export const ptBR = {
     fictional: "Fictícias",
     rules: "Regras",
     mortal: "Envelhecer e morrer",
-    mortalHint: "Quando sua vida acaba, você continua como observador",
+    mortalHint: "Quando sua vida acaba, você continua como herdeiro, aliado ou observador",
     forward: "Partida sem volta",
     forwardHint: "Não dá para voltar no tempo e jogar de novo",
     where: "Onde",

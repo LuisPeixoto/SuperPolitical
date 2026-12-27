@@ -62,7 +62,7 @@ fn raw_power(affairs: &Affairs, at: usize, defence: i64) -> u128 {
 }
 
 /// The countries as they are this month.
-pub fn briefs(scene: &View<'_>, affairs: &Affairs, mine: Option<CountryId>) -> Vec<Brief> {
+pub fn briefs(scene: &View<'_>, affairs: &Affairs, mine: impl Fn(CountryId) -> bool + Sync) -> Vec<Brief> {
     let ids: Vec<CountryId> = scene.geography.country_ids().collect();
     let strengths: Vec<u64> = ids
         .iter()
@@ -103,7 +103,7 @@ pub fn briefs(scene: &View<'_>, affairs: &Affairs, mine: Option<CountryId>) -> V
                 food: net(Product::Food),
                 power: (strengths[id.index()] * 1000 / most) as i64,
                 culture: country.culture,
-                mine: mine == Some(id),
+                mine: mine(id),
             }
         })
         .collect()

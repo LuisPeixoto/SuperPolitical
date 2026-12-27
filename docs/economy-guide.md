@@ -1,6 +1,6 @@
 # Economy and society guide
 
-How money and people behave since version 0.4.0, what comes from published data and what was worked out. The code is in `crates/sp-economy` and
+How money and people behave since phase 4, what comes from published data and what was worked out. The code is in `crates/sp-economy` and
 `crates/sp-society`, and the [engine guide](engine-guide.md) says how a day works.
 
 ## See it move

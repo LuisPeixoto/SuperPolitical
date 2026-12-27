@@ -246,8 +246,8 @@ pub struct Motion {
     pub pushed: Vec<(CountryId, i16)>,
     /// How soft the text was made.
     pub softer: u8,
-    /// What the player chose: 1 yes, 2 abstains and 3 no.
-    pub mine: u8,
+    /// What who plays chose for their country: 1 yes, 2 abstains and 3 no.
+    pub said: Vec<(CountryId, u8)>,
     /// Yes, abstentions and no, when it was counted.
     pub votes: [i64; 3],
     pub passed: Option<bool>,
@@ -266,12 +266,19 @@ codec!(Motion {
     due,
     pushed,
     softer,
-    mine,
+    said,
     votes,
     passed,
     vetoed,
     event
 });
+
+impl Motion {
+    /// What somebody who plays chose for a country, or nothing.
+    pub fn said_by(&self, country: CountryId) -> u8 {
+        self.said.iter().find(|(id, _)| *id == country).map_or(0, |(_, vote)| *vote)
+    }
+}
 
 /// A disagreement with a history (GEO-07, DEF-02). Between two countries, or inside one when both sides are the same.
 #[derive(Clone, Debug, PartialEq, Eq)]

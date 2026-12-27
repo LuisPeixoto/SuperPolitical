@@ -51,6 +51,16 @@ pub struct Elections {
 
 codec!(Elections { races, career, movements, next });
 
+/// A race that a player is in: which candidate they are, and how a list went for them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Run {
+    pub race: u32,
+    pub you: Option<u8>,
+    pub mine: Option<race::Mine>,
+}
+
+codec!(Run { race, you, mine });
+
 impl Elections {
     /// The people of each region of a country.
     pub fn weights(&self, scene: &View<'_>, country: CountryId) -> Vec<u64> {
@@ -275,6 +285,13 @@ impl Elections {
             news = news.with(EffectKind::Party, kind.into());
         }
         race.event = scene.write(news);
+        self.result(scene, at);
+    }
+
+    /// What the result of a race means for the player who was in it.
+    fn result(&mut self, scene: &mut Scene<'_>, at: usize) {
+        let race = &self.races[at];
+        let Some(winner) = race.winner else { return };
         let (event, won, seat, place, starts) =
             (race.event, race.you == Some(winner), race.seat, race.place, race.starts);
         let votes = race.rounds.last().map_or(0, |round| {
@@ -423,6 +440,15 @@ impl Elections {
     ) -> Vec<Order> {
         let mut orders = Vec::new();
         let (_, _, of_month) = scene.day.parts();
+        for (_, event) in news {
+            if event.kind == EventKind::LawPassed
+                && let Place::Country(country) = event.place
+                && let Some(law) = event.effects.iter().find(|effect| effect.what == EffectKind::Law)
+                && let Some(law) = scene.rules.law(law.amount as u16)
+            {
+                movement::answered(&mut self.movements, country, &law.id);
+            }
+        }
         self.listen(scene, governments, news, &mut orders);
         if of_month == 5 {
             self.open_races(scene, governments);
@@ -453,7 +479,53 @@ impl Elections {
         orders
     }
 
-    /// What happened today that changes the life of the player or of a movement.
+    /// The day of a player who was not in their place while the world lived it.
+    pub fn seat_day(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+        news: &[(EventId, Event)],
+    ) -> Vec<Order> {
+        let mut orders = Vec::new();
+        self.listen(scene, governments, news, &mut orders);
+        // The votes were counted while somebody else was in the place. What they mean for this player is seen now.
+        let counted = |race: &Race| {
+            race.you.is_some()
+                && race.seat().governs()
+                && race.winner.is_some()
+                && race.rounds.last().is_some_and(|round| round.day == scene.day)
+        };
+        for at in (0..self.races.len()).filter(|&at| counted(&self.races[at])).collect::<Vec<_>>() {
+            self.result(scene, at);
+        }
+        self.campaign_day(scene, scene.day.days().rem_euclid(7) == 1);
+        self.dress(&scene.view(), governments);
+        if scene.day.parts().2 == 5 {
+            self.open_races(scene, governments);
+            self.career_month(scene, governments);
+        }
+        self.leave(scene, governments, news);
+        orders
+    }
+
+    /// Which races a player is in, taken out of them for who comes next.
+    pub fn take_runs(&mut self) -> Vec<Run> {
+        self.races
+            .iter_mut()
+            .filter(|race| race.you.is_some() || race.mine.is_some())
+            .map(|race| Run { race: race.number, you: race.you.take(), mine: race.mine.take() })
+            .collect()
+    }
+
+    pub fn put_runs(&mut self, runs: Vec<Run>) {
+        for run in runs {
+            if let Some(race) = self.races.iter_mut().find(|race| race.number == run.race) {
+                (race.you, race.mine) = (run.you, run.mine);
+            }
+        }
+    }
+
+    /// What happened today that changes the life of the player.
     fn listen(
         &mut self,
         scene: &mut Scene<'_>,
@@ -462,13 +534,6 @@ impl Elections {
         orders: &mut Vec<Order>,
     ) {
         for (id, event) in news {
-            if event.kind == EventKind::LawPassed
-                && let Place::Country(country) = event.place
-                && let Some(law) = event.effects.iter().find(|effect| effect.what == EffectKind::Law)
-                && let Some(law) = scene.rules.law(law.amount as u16)
-            {
-                movement::answered(&mut self.movements, country, &law.id);
-            }
             let Some(career) = &self.career else { continue };
             if event.kind == EventKind::TookOffice && event.people.first() == Some(&career.person) {
                 let seat = match event.place {
@@ -626,6 +691,10 @@ impl Elections {
     fn month(&mut self, scene: &mut Scene<'_>, governments: &mut Governments) {
         let home = self.home(scene.geography);
         movement::month(scene, governments, &mut self.movements, &mut self.next, home);
+        self.career_month(scene, governments);
+    }
+
+    fn career_month(&mut self, scene: &mut Scene<'_>, governments: &mut Governments) {
         let Some(career) = self.career.as_mut() else { return };
         let country = career.country(scene.geography);
         let skills = scene.traits(career.person).skills;
