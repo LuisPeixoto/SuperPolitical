@@ -85,8 +85,9 @@ impl Story {
         while self.families.len() < MOST {
             let at = self.families.len() as u32;
             let mut random = hands.world.random(stream::STORY, 1 << 18 | at);
-            let children =
-                (0..1 + random.below(3)).map(|_| day.plus_days(-(400 + random.below(5_600) as i32))).collect();
+            // Who lives of a pension raises nobody any more.
+            let many = if at as usize == TRADES.len() - 1 { 0 } else { 1 + random.below(3) };
+            let children = (0..many).map(|_| day.plus_days(-(400 + random.below(5_600) as i32))).collect();
             self.families.push(Family {
                 seed: home.0.wrapping_mul(31).wrapping_add(at * 7_919 + 11),
                 trade: at as u8 % TRADES.len() as u8,
