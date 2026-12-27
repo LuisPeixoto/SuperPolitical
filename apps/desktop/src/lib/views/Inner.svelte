@@ -17,16 +17,23 @@
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import { tone, type Tone } from "../ui/types.ts";
   import Face from "../world/circle/Face.svelte";
+  import NoLife from "./NoLife.svelte";
 
   /** What the office does to who holds it: the body, the peace, the walls and who still tells the truth. */
   const m = $derived(i18n.m.public.inner);
   let data = $state.raw<PublicInfo | null>(null);
   let around = $state.raw<StoryAnswers["circle"]>(null);
+  /** Nobody lives here: there is a world, and no life in it. */
+  let empty = $state(false);
   let me = $state.raw<PersonDetails | null>(null);
   $effect(() => {
     circle.follow();
     void Promise.all([ask("public", {}), ask("circle", {}), ask("person", { id: null })]).then(
-      (found) => ([data, around, me] = found),
+      (found) => {
+        [data, around, me] = found;
+        empty = !data || !me;
+      },
+      () => (empty = true),
     );
   });
   const bad = (value: number): Tone => (value > 66 ? "critical" : value > 38 ? "warning" : "positive");
@@ -41,7 +48,9 @@
   );
 </script>
 
-{#if !data || !me}
+{#if empty}
+  <NoLife />
+{:else if !data || !me}
   <Board><Loading lines={8} /></Board>
 {:else}
   <Panel width={360} edge="right" label={m.title}>

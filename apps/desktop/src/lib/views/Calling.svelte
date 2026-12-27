@@ -14,17 +14,23 @@
   import Meter from "../ui/Meter.svelte";
   import Panel from "../ui/Panel.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
+  import NoLife from "./NoLife.svelte";
   import { inBoth } from "../world/both.ts";
 
   /** What the player does with their life: something of every day, a weapon, and what keeps danger away. */
   const m = $derived(i18n.m.ways.calling);
   const f = $derived(format());
   let data = $state.raw<CallingInfo | null>(null);
+  /** Nobody lives here: there is a world, and no life in it. */
+  let empty = $state(false);
   let changing = $state(false);
   let again = $state(0);
   $effect(() => {
     void [game.day, circle.changed, again];
-    void ask("calling", {}).then((found) => (data = found));
+    void ask("calling", {}).then(
+      (found) => ([data, empty] = [found, !found]),
+      () => (empty = true),
+    );
   });
   const now = $derived(data?.now ?? null);
   const way = $derived(now ? data!.ways[now.way]! : null);
@@ -34,7 +40,9 @@
   }
 </script>
 
-{#if !data}
+{#if empty}
+  <NoLife />
+{:else if !data}
   <Board><Loading lines={8} /></Board>
 {:else}
   <Board>
