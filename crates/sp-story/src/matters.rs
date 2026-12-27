@@ -324,7 +324,9 @@ impl Story {
                 .filter(|goal| !self.openings.iter().any(|one| one.goal == goal.id))
                 .filter(|goal| {
                     let last = self.matters.iter().rev().find(|one| one.goal == goal.id);
-                    last.is_none_or(|one| one.ended.is_some_and(|end| day.days() - end.days() > 900))
+                    // What was done lasts. What somebody else did, or nobody, comes back sooner.
+                    let rest = |one: &Matter| [0, 900, 150, 200, 260][usize::from(one.state)];
+                    last.is_none_or(|one| one.ended.is_some_and(|end| day.days() - end.days() > rest(one)))
                 })
                 .collect();
             // What is missing the most in the town comes first.

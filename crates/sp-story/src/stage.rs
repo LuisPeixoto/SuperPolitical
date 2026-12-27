@@ -59,6 +59,8 @@ pub struct Lived {
 
 codec!(Lived { scene, day, cast, path, event });
 
+/// Who is not lost by being missed.
+const FAMILY: [&str; 4] = ["partner", "child", "mother", "father"];
 /// How long a scene that was called waits for a day with room.
 const PATIENCE: i32 = 45;
 /// The most that can happen in one day.
@@ -251,6 +253,14 @@ impl Story {
         let Some(missed) = book().scene(&card.scene).and_then(|scene| scene.missed.as_ref()) else { return };
         let event = self.record(hands, card.cast.first().map(|(_, who)| *who), 99);
         for effect in &missed.effects {
+            // Being away makes people colder and never turns them into enemies: for that, something has to be done to them.
+            if let Effect::Trust { who, by } = effect
+                && *by < 0
+                && let Some(bond) = person(&card.cast, who).and_then(|one| self.bond_of(one))
+                && bond.trust <= if FAMILY.contains(&bond.key.as_str()) { 24 } else { -24 }
+            {
+                continue;
+            }
             self.apply(hands, effect, &card.cast, event);
         }
         self.told.push(Told { scene: card.scene, day: hands.world.day, cast: card.cast });

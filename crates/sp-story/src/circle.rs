@@ -37,8 +37,8 @@ pub mod secret {
 pub const WANTS: [&str; want::COUNT as usize] =
     ["power", "money", "recognition", "safety", "revenge", "belonging", "justice", "peace"];
 pub const SECRETS: [&str; secret::COUNT as usize] = ["none", "debt", "affair", "illness", "spy", "bribe", "past"];
-/// In the order of the nature of a person: ambition, honesty, warmth, caution and vanity.
-pub const TEMPERS: [&str; 5] = ["bold", "honest", "warm", "careful", "vain"];
+/// In the order of the nature of a person: ambition, honesty, warmth, caution, charm and loyalty.
+pub const TEMPERS: [&str; 6] = ["bold", "honest", "warm", "careful", "charming", "loyal"];
 
 pub(crate) fn is_word(word: &str) -> bool {
     word == "any" || WANTS.contains(&word) || SECRETS.contains(&word) || TEMPERS.contains(&word)

@@ -159,7 +159,7 @@ impl Story {
         let today = hands.world.day;
         // Who was just received does not come back the next week.
         let recent = |one: &&Knock| one.who == who && today.days() - one.answer.days() < 75;
-        if self.knocks.iter().any(|one| recent(&&one) && one.state == 1) {
+        if self.knocks.iter().any(|one| recent(&one) && one.state == 1) {
             return Err(Refusal::NotNow);
         }
         let event = self.last_event();

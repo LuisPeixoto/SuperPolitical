@@ -67,7 +67,7 @@ pub struct When {
     pub scared: BTreeMap<String, i64>,
     pub owes: BTreeMap<String, i64>,
     pub owing: BTreeMap<String, i64>,
-    /// How somebody is: `bold`, `honest`, `warm`, `careful` or `vain`.
+    /// How somebody is: `bold`, `honest`, `warm`, `careful`, `charming` or `loyal`.
     pub temper: BTreeMap<String, String>,
     /// Who somebody is for the player, one of these.
     pub is: BTreeMap<String, Vec<String>>,
