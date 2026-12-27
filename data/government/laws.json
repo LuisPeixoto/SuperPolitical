@@ -78,7 +78,7 @@
    ],
    "by": [
     "head",
-    "legislator"
+    "legislator", "senator"
    ],
    "sanction": false,
    "pt": "Constituição",
@@ -101,7 +101,7 @@
    ],
    "by": [
     "head",
-    "legislator"
+    "legislator", "senator"
    ],
    "sanction": false,
    "pt": "Emenda",
@@ -126,8 +126,8 @@
     "head",
     "governor",
     "mayor",
-    "legislator",
-    "councillor"
+    "legislator", "senator",
+    "councillor", "assembly"
    ],
    "sanction": true,
    "pt": "Lei ordinária",
@@ -150,7 +150,7 @@
    ],
    "by": [
     "head",
-    "legislator"
+    "legislator", "senator"
    ],
    "sanction": true,
    "pt": "Lei complementar",
@@ -241,8 +241,8 @@
     3
    ],
    "by": [
-    "legislator",
-    "councillor"
+    "legislator", "senator",
+    "councillor", "assembly"
    ],
    "sanction": false,
    "pt": "Resolução",
@@ -312,8 +312,8 @@
     "head",
     "governor",
     "mayor",
-    "legislator",
-    "councillor"
+    "legislator", "senator",
+    "councillor", "assembly"
    ],
    "sanction": true,
    "pt": "Revogação",

@@ -57,7 +57,7 @@
     <section class="front">
       <Symbol size={56} on="accent" />
       <p class="t-lead">{fill(m.range, { from: date(data.from), to: date(data.to) })}</p>
-      <h1 class="t-hero">{headline}</h1>
+      <h1 class="t-display">{headline}</h1>
       {#if data.home[0]}<p class="t-control-large">{story(data.home[0]).text}</p>{/if}
       <div class="faces">
         {#if me}<Portrait person={portrait(me)} name={me.name} shape="photo" size={300} height={300} />{/if}

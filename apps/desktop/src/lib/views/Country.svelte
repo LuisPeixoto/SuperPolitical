@@ -15,7 +15,16 @@
   /** A country with its regions, and the municipalities of the region that is open (MAP-03). */
   let { country, region = null }: { country: number; region?: number | null } = $props();
   const m = $derived(i18n.m);
-  const views = ["politics", "economy", "demographics", "elections", "social", "infrastructure"] as const;
+  const views = [
+    "politics",
+    "economy",
+    "demographics",
+    "elections",
+    "votes",
+    "social",
+    "infrastructure",
+    "moves",
+  ] as const;
   type View = (typeof views)[number];
   let view = $state<View>("economy");
   let limits = $state<number[]>([]);

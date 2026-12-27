@@ -34,6 +34,29 @@ pub struct Scene<'a> {
     pub day: Date,
 }
 
+/// The same without the right to change anything, for whoever only looks.
+#[derive(Clone, Copy)]
+pub struct View<'a> {
+    pub geography: &'a Geography,
+    pub population: &'a Population,
+    pub people: &'a People,
+    pub offices: &'a Offices,
+    pub economy: &'a Economy,
+    pub society: &'a Society,
+    pub seed: Seed,
+    pub day: Date,
+}
+
+impl View<'_> {
+    pub fn random(&self, stream: u32, entity: u32) -> Random {
+        Random::new(self.seed, stream, entity, self.day)
+    }
+
+    pub fn traits(&self, person: PersonId) -> Traits {
+        self.people.traits(self.geography, self.seed, person)
+    }
+}
+
 /// What each area of the laws is about, for whoever looks for causes.
 const TOPICS: [Topic; 12] = [
     Topic::Production,
@@ -55,6 +78,19 @@ const FOR_WORKS: i64 = 450_000;
 const ENOUGH_LAWS: usize = 80;
 
 impl Scene<'_> {
+    pub fn view(&self) -> View<'_> {
+        View {
+            geography: self.geography,
+            population: self.population,
+            people: self.people,
+            offices: self.offices,
+            economy: self.economy,
+            society: self.society,
+            seed: self.seed,
+            day: self.day,
+        }
+    }
+
     pub fn random(&self, stream: u32, entity: u32) -> Random {
         Random::new(self.seed, stream, entity, self.day)
     }
@@ -180,7 +216,8 @@ impl Governments {
             }
             (EventKind::LegislatureBegan, Place::Country(country)) if scene.is_lived(country) => {
                 let government = &mut self.nations[country.index()];
-                government.parliament.renew(scene.seed, country, scene.day);
+                let counted = government.elected.take();
+                government.parliament.renew(scene.seed, country, scene.day, counted);
                 lead_parties(scene, country, &mut government.parliament, id);
                 government.look_for_friends(scene, country, id);
             }
@@ -397,7 +434,9 @@ impl Government {
         let Some(head) = scene.head(country) else { return };
         let traits = scene.traits(head);
         let before = self.head;
-        self.head = self.parliament.natural(scene.seed, head, &traits).map(|at| at as u8);
+        // Who was chosen by votes brings the party of the campaign.
+        let coming = self.coming.take();
+        self.head = coming.or_else(|| self.parliament.natural(scene.seed, head, &traits).map(|at| at as u8));
         if !first && before == self.head && !self.ministries.is_empty() {
             return;
         }

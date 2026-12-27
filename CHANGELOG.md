@@ -52,6 +52,27 @@ Power exists, and has limits.
 - What the player decides is kept in the game and done again when the game goes back to a past day.
 - The tests of the screens use the small Chromium of Playwright on a computer, and Chrome in the pipeline.
 
+### Parties and elections (phase 6)
+
+You can win an office, and lose it. This is the first version somebody can play from a city council to the head of a country.
+
+#### Added
+
+- Votes counted by crowd, region and town, with the reasons of each one, and the electoral rules of 78 countries in a data file.
+- Seats by D'Hondt, Sainte-Laguë, quotas, districts, mixed houses, thresholds, two rounds and electoral colleges, checked against two real votes.
+- Campaigns with team, running mate, tone, promises, agenda, money with limits, debates and polls with margin and side.
+- A career with reputation by place and by group, seven offices, parties to join, lead or found, and movements to support, lead or create.
+- Press conferences, government transition, defeat with ways to go on, and a recount of close votes.
+- Six reports, with comparison, world ranking, links between numbers, governments and trends.
+- Eleven screens, and a way to begin a game governing a country.
+- The [elections guide](docs/elections-guide.md).
+
+#### Changed
+
+- The head of every country is chosen among candidates of its parties, and parliaments get the seats of a counted vote.
+- An office ends with its term when nobody runs again.
+- Owners pay back what banks would not lend, and banks pay only for the money they lend, so no debt grows for ever.
+
 ## [0.3.0] - 2026-12-25
 
 The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.

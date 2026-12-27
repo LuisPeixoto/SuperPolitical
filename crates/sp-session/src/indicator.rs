@@ -1,6 +1,6 @@
 //! Any number opened up (INT-05, DAD-06): how it changed, what it is made of, where it weighs the most, where it came from and why it moved.
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sp_core::{CountryId, Place, RegionId, Topic, ratio};
 use sp_economy::{Flow, Sector};
@@ -13,7 +13,7 @@ use crate::figures::{self, percent};
 use crate::places::name;
 use crate::{Result, Session};
 
-#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub enum Name {
     Product,
@@ -51,7 +51,7 @@ pub struct IndicatorOf {
 
 impl Name {
     /// The value of a country some months ago.
-    fn of(self, months: &Months<'_>, ago: usize) -> f64 {
+    pub fn of(self, months: &Months<'_>, ago: usize) -> f64 {
         let share = |series| percent(months.ago(series, ago));
         match self {
             Self::Product => months.year(Series::Product, ago),
@@ -146,7 +146,7 @@ impl Name {
     }
 
     /// Lower is better.
-    fn hurts(self) -> bool {
+    pub fn hurts(self) -> bool {
         matches!(
             self,
             Self::Inflation

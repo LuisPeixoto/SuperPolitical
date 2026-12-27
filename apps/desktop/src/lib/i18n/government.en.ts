@@ -5,6 +5,10 @@ export const governmentEn: typeof governmentPtBR = {
     capital: "Political strength",
     capitalOf: "Political strength {value} of 100",
     refusals: {
+      tooYoung: "The law asks for more years for this office.",
+      noParty: "Nobody runs without a party here.",
+      notWanted: "They do not accept yet. Reputation and close ideas help.",
+      noMoreTerms: "The law does not allow another term in a row.",
       noOffice: "You have no office.",
       notYourPower: "Your office cannot do this.",
       otherLevel: "Another level of government decides this.",
@@ -28,6 +32,8 @@ export const governmentEn: typeof governmentPtBR = {
     mayor: ["Mayor", "Mayor"],
     councillor: ["Councillor", "Councillor"],
     legislator: ["Member of parliament", "Member of parliament"],
+    senator: ["Senator", "Senator"],
+    assembly: ["State deputy", "State deputy"],
     minister: ["Minister", "Minister"],
   },
   measures: {

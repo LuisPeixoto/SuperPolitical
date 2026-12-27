@@ -3,6 +3,7 @@ import { fill, i18n } from "../i18n/index.svelte.ts";
 import { format, game } from "../stores/game.svelte.ts";
 import type { Tone } from "../ui/types.ts";
 import { bodyName, lawName, partyName, power, said, workName } from "../stores/power.svelte.ts";
+import { race } from "../stores/race.svelte.ts";
 import { companyName } from "./economy.ts";
 
 /** A story written from an event, with ready templates (IA-03). It says nothing that is not in the event. */
@@ -51,11 +52,32 @@ export function story(event: EventInfo, cause?: EventInfo): Story {
     no: f.number(event.no ?? 0),
     crisis: said(crisisOf(event)?.name),
     choice: chosen(event),
+    seat: officeOf(event.seat, false),
+    rival: event.other?.name ?? "",
+    second: share(event.second),
+    movement: causeOf(event)?.name ?? "",
+    note: causeOf(event)?.note ?? "",
+    heard: i18n.m.votes.heard[event.worked ? 0 : 1]!,
   };
   return { title: fill(title ?? i18n.m.news.began[0]!, values), text: fill(text ?? "", values), icon, tone };
 }
 
+/** The cause of a movement, in the language of the player. */
+export function causeOf(event: Pick<EventInfo, "cause">): { name: string; note: string; icon: string } | undefined {
+  const found = race.rules?.causes.find((one) => one.number === event.cause);
+  if (!found) return undefined;
+  const pt = i18n.language === "pt-BR";
+  return { name: pt ? found.pt : found.en, note: pt ? found.notePt : found.noteEn, icon: found.icon };
+}
+
 const crisisOf = (event: EventInfo) => power.rules?.crises.find((crisis) => crisis.number === event.crisis);
+
+/** The name of an office in dispute: what it governs, or who has it. */
+export function officeOf(seat: number | null, person: boolean, female = true): string {
+  const texts = i18n.m.votes.race;
+  if (seat === null) return "";
+  return person ? (texts.seats[seat as 0]?.[female ? 0 : 1] ?? "") : (texts.office[seat as 0] ?? "");
+}
 
 /** What was decided in a crisis and whether it worked. */
 function chosen(event: EventInfo): string {
@@ -116,12 +138,29 @@ const looks: Record<number, [string, Tone]> = {
   52: ["government", "positive"],
   53: ["government", "warning"],
   54: ["government", "you"],
+  55: ["elections", "party-1"],
+  56: ["elections", "positive"],
+  57: ["elections", "warning"],
+  58: ["politics", "you"],
+  59: ["politics", "warning"],
+  60: ["politics", "party-1"],
+  61: ["news", "party-2"],
+  62: ["elections", "you"],
+  63: ["justice", "critical"],
+  64: ["society", "party-1"],
+  65: ["alert", "warning"],
+  66: ["society", "muted"],
+  67: ["government", "you"],
+  68: ["news", "you"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
   const m = i18n.m.news;
   const look = looks[event.kind];
-  const told = { ...i18n.m.stories, ...i18n.m.storiesOfPower } as Record<number, readonly string[]>;
+  const told = { ...i18n.m.stories, ...i18n.m.storiesOfPower, ...i18n.m.votes.storiesOfVotes } as Record<
+    number,
+    readonly string[]
+  >;
   if (look) return [...pair(told[event.kind] ?? []), ...look];
   // Two ways to say the same, so a year of news does not read like a list. The number of the event chooses.
   const other = event.id % 2 === 1;
@@ -164,7 +203,9 @@ export function subjectOf(kind: number): Subject | null {
   if (kind >= 28 && kind <= 31) return "nature";
   if ((kind >= 37 && kind <= 41) || kind === 51) return "laws";
   if (kind >= 47 && kind <= 49) return "works";
-  if (kind === 54) return "mine";
+  if ([54, 63, 67, 68].includes(kind)) return "mine";
+  if (kind >= 64 && kind <= 66) return "causes";
+  if (kind >= 55 && kind <= 62) return "races";
   if (kind >= 42 && kind <= 53) return "government";
   if ((kind >= 7 && kind <= 20) || kind === 36) return "economy";
   return kind >= 24 && kind <= 35 ? "society" : null;
@@ -180,6 +221,7 @@ export const headlines: Subject[] = [
   "companies",
   "society",
   "nature",
+  "races",
 ];
 
 /** Where to put the event on the map: the point of the name of its place. */

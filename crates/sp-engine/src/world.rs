@@ -13,9 +13,10 @@ use sp_core::{
     MunicipalityId, News, ONE, PersonId, Place, Random, Seed, Topic, apportion, ratio, scale,
 };
 use sp_economy::{Area, Around, Companies, Economy, Links, Outside, Sector};
+use sp_elections::{Elections, Order as Consequence, Step};
 use sp_geo::{Field, Geography};
 use sp_government::law::Floor;
-use sp_government::{Act, Governments, Parliament, Refusal, Scene, rules};
+use sp_government::{Act, Governments, Parliament, Refusal, Scene, View, rules};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
@@ -43,11 +44,24 @@ pub struct State {
     pub memory: Memory,
     pub statistics: Statistics,
     pub governments: Governments,
+    pub elections: Elections,
     /// Everything the player decided, to live any day again as it was.
     pub orders: Vec<Order>,
 }
 
-codec!(State { population, people, offices, economy, companies, society, memory, statistics, governments, orders });
+codec!(State {
+    population,
+    people,
+    offices,
+    economy,
+    companies,
+    society,
+    memory,
+    statistics,
+    governments,
+    elections,
+    orders
+});
 
 /// Something the player did, as they asked for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -204,6 +218,7 @@ impl World {
                 day: start,
                 approval: &|_| 450_000,
                 streets: &|_| None,
+                chosen: &|_| None,
             },
             BEGAN,
         );
@@ -214,6 +229,12 @@ impl World {
             Self::found(geography, package, derived, (seed, start, start), population, people, offices, log);
         if let (Some(person), Some((office, home))) = (person, office) {
             world.start_in_office(person, &office, home);
+        }
+        if let Some(person) = person {
+            world.with_elections(|elections, governments, scene| {
+                let home = scene.people.player().map_or(MunicipalityId(0), |player| player.home);
+                elections.begin(scene, governments, person, home);
+            });
         }
         world
     }
@@ -237,15 +258,35 @@ impl World {
                 day: self.today,
                 approval: &|_| 450_000,
                 streets: &|_| None,
+                chosen: &|_| None,
             };
             offices.install(&mut today, place, person, BEGAN);
         }
         self.with_governments(|governments, scene| governments.take_office(scene, person, office, place, BEGAN));
     }
 
-    /// Lends everything a government can see and touch.
+    /// Everything a vote or a government looks at.
+    pub fn view(&self) -> View<'_> {
+        let State { population, people, offices, economy, society, .. } = &self.state;
+        View {
+            geography: &self.geography,
+            population,
+            people,
+            offices,
+            economy,
+            society,
+            seed: self.seed,
+            day: self.today,
+        }
+    }
+
     fn with_governments<T>(&mut self, work: impl FnOnce(&mut Governments, &mut Scene<'_>) -> T) -> T {
-        let State { population, people, offices, economy, companies, society, memory, governments, .. } =
+        self.with_elections(|_, governments, scene| work(governments, scene))
+    }
+
+    /// Lends everything a government, or somebody who wants to be one, can see and touch.
+    pub fn with_elections<T>(&mut self, work: impl FnOnce(&mut Elections, &mut Governments, &mut Scene<'_>) -> T) -> T {
+        let State { population, people, offices, economy, companies, society, memory, governments, elections, .. } =
             &mut self.state;
         let mut scene = Scene {
             rules: rules(),
@@ -261,7 +302,7 @@ impl World {
             seed: self.seed,
             day: self.today,
         };
-        work(governments, &mut scene)
+        work(elections, governments, &mut scene)
     }
 
     /// The player decides something. What the office cannot do is refused and nothing changes.
@@ -269,6 +310,45 @@ impl World {
         let event = self.with_governments(|governments, scene| governments.act(scene, act))?;
         self.state.orders.push(Order { day: self.today, act: serde_json::to_string(act).unwrap_or_default() });
         Ok(event)
+    }
+
+    /// The player does something for a campaign, a party or a cause.
+    pub fn step(&mut self, step: &Step) -> Result<EventId, Refusal> {
+        let (event, orders) =
+            self.with_elections(|elections, governments, scene| elections.step(scene, governments, step))?;
+        self.follow(&orders);
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(step).unwrap_or_default() });
+        Ok(event)
+    }
+
+    /// What a vote or a step asks from the offices.
+    fn follow(&mut self, orders: &[Consequence]) {
+        for order in orders {
+            match *order {
+                Consequence::Elect(place, person) => self.state.offices.elect(&self.geography, place, person),
+                Consequence::Vacate(place) => {
+                    let country = match place {
+                        Place::Region(id) => self.geography.regions[id.index()].country,
+                        Place::Municipality(id) => self.geography.country_of(id),
+                        Place::Country(id) => id,
+                        _ => continue,
+                    };
+                    let State { people, offices, memory, .. } = &mut self.state;
+                    let cause = memory.of(Some(country), Topic::Votes);
+                    let mut today = Today {
+                        geography: &self.geography,
+                        people,
+                        log: &mut self.log,
+                        seed: self.seed,
+                        day: self.today,
+                        approval: &|_| 450_000,
+                        streets: &|_| None,
+                        chosen: &|_| None,
+                    };
+                    offices.vacate(&mut today, place, cause);
+                }
+            }
+        }
     }
 
     /// What the members of a room look at when they vote today.
@@ -314,7 +394,10 @@ impl World {
     /// Does again what the player did on this day, from a list that may have more of them. Used when the past is lived again.
     pub fn repeat(&mut self, orders: &[Order]) {
         while let Some(order) = orders.get(self.state.orders.len()).filter(|order| order.day == self.today) {
-            let done = serde_json::from_str::<Act>(&order.act).ok().map(|act| self.act(&act));
+            let done = match serde_json::from_str::<Act>(&order.act) {
+                Ok(act) => Some(self.act(&act)),
+                Err(_) => serde_json::from_str::<Step>(&order.act).ok().map(|step| self.step(&step)),
+            };
             if !matches!(done, Some(Ok(_))) {
                 break;
             }
@@ -359,6 +442,7 @@ impl World {
             memory,
             statistics,
             governments,
+            elections: Elections::default(),
             orders: Vec::new(),
         };
         let mut world =
@@ -408,7 +492,9 @@ impl World {
             dead.iter().map(|life| (life.person, self.record_death(life.person, life.age))).collect();
         let people = Instant::now();
 
+        let orders = self.with_elections(|elections, governments, scene| elections.count(scene, governments));
         self.advance_offices(&deaths);
+        self.follow(&orders);
         let offices = Instant::now();
         // The month does not fall on one day: money on the first, people on the second and towns on the third. So no day is much longer than
         // the others, and a screen that asks something never waits for all of them.
@@ -442,12 +528,17 @@ impl World {
 
     /// Governments hear what happened today and go on with their work.
     fn govern(&mut self, first: EventId, month: bool) {
+        let player = self.state.people.player().map(|player| player.person);
         let news: Vec<(EventId, Event)> = self
             .log
             .since(first)
             .iter()
             .enumerate()
-            .filter(|(_, event)| matches!(event.place, Place::Country(_) | Place::World) || self.is_about_me(event))
+            .filter(|(_, event)| {
+                matches!(event.place, Place::Country(_) | Place::World)
+                    || self.is_about_me(event)
+                    || event.people.first().is_some_and(|&person| Some(person) == player)
+            })
             .map(|(at, event)| (EventId(first.0 + at as u64), event.clone()))
             .collect();
         self.with_governments(|governments, scene| {
@@ -456,6 +547,8 @@ impl World {
                 governments.month(scene);
             }
         });
+        let orders = self.with_elections(|elections, governments, scene| elections.day(scene, governments, &news));
+        self.follow(&orders);
     }
 
     fn is_about_me(&self, event: &Event) -> bool {
@@ -464,8 +557,10 @@ impl World {
 
     /// Somebody replaces who died, countries vote and winners take office.
     fn advance_offices(&mut self, deaths: &[(PersonId, EventId)]) {
-        let State { people, offices, population, society, memory, .. } = &mut self.state;
+        let State { people, offices, population, society, memory, elections, .. } = &mut self.state;
         let geography = &*self.geography;
+        let today = self.today;
+        let chosen = |place: Place| elections.chosen(place, today);
         // Half a term, and nobody more charming than anybody else: what is left is how people live there.
         let approval = |place: Place| match place {
             Place::Country(id) => society.climates[id.index()].approval,
@@ -488,6 +583,7 @@ impl World {
             day: self.today,
             approval: &approval,
             streets: &streets,
+            chosen: &chosen,
         };
         offices.advance(&mut today, BEGAN, deaths);
         self.remember_from(before);
@@ -628,6 +724,7 @@ impl World {
                 day: self.today,
                 approval: &|_| 450_000,
                 streets: &|_| None,
+                chosen: &|_| None,
             };
             offices.fall(&mut today, country, event);
         }
@@ -864,6 +961,10 @@ impl World {
         }
         if !copy.state.governments.fits(&geography, rules(), copy.state.people.count(), copy.next_event) {
             return Err(WorldError::Inconsistent("its governments"));
+        }
+        let State { elections, governments, people, .. } = &copy.state;
+        if !elections.fits(&geography, governments, people.count(), copy.today, copy.next_event) {
+            return Err(WorldError::Inconsistent("its elections"));
         }
         copy.state.offices.link();
         Ok(Self {

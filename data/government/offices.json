@@ -6,23 +6,7 @@
    "tier": "nation",
    "least": 35,
    "chosen": "vote",
-   "powers": [
-    "propose",
-    "decree",
-    "sanction",
-    "veto",
-    "appoint",
-    "dismiss",
-    "body",
-    "offer",
-    "persuade",
-    "callVote",
-    "budget",
-    "work",
-    "crisis",
-    "negotiate",
-    "mediate"
-   ],
+   "powers": ["propose", "decree", "sanction", "veto", "appoint", "dismiss", "body", "offer", "persuade", "callVote", "budget", "work", "crisis", "negotiate", "mediate"],
    "pt": "Chefe do governo",
    "en": "Head of the government"
   },
@@ -31,47 +15,25 @@
    "tier": "region",
    "least": 30,
    "chosen": "vote",
-   "powers": [
-    "propose",
-    "decree",
-    "sanction",
-    "veto",
-    "appoint",
-    "dismiss",
-    "offer",
-    "persuade",
-    "callVote",
-    "budget",
-    "work",
-    "crisis",
-    "negotiate",
-    "mediate"
-   ],
+   "powers": ["propose", "decree", "sanction", "veto", "appoint", "dismiss", "offer", "persuade", "callVote", "budget", "work", "crisis", "negotiate", "mediate"],
    "pt": "Governo do estado",
    "en": "State government"
+  },
+  {
+   "id": "assembly",
+   "tier": "region",
+   "least": 21,
+   "chosen": "vote",
+   "powers": ["propose", "vote", "persuade", "inspect", "listen"],
+   "pt": "Assembleia do estado",
+   "en": "State assembly"
   },
   {
    "id": "mayor",
    "tier": "town",
    "least": 21,
    "chosen": "vote",
-   "powers": [
-    "propose",
-    "decree",
-    "sanction",
-    "veto",
-    "appoint",
-    "dismiss",
-    "offer",
-    "persuade",
-    "callVote",
-    "budget",
-    "work",
-    "crisis",
-    "negotiate",
-    "mediate",
-    "listen"
-   ],
+   "powers": ["propose", "decree", "sanction", "veto", "appoint", "dismiss", "offer", "persuade", "callVote", "budget", "work", "crisis", "negotiate", "mediate", "listen"],
    "pt": "Prefeitura",
    "en": "City hall"
   },
@@ -80,15 +42,7 @@
    "tier": "town",
    "least": 18,
    "chosen": "vote",
-   "powers": [
-    "propose",
-    "vote",
-    "persuade",
-    "inspect",
-    "listen",
-    "appoint",
-    "dismiss"
-   ],
+   "powers": ["propose", "vote", "persuade", "inspect", "listen", "appoint", "dismiss"],
    "pt": "Câmara da cidade",
    "en": "City council"
   },
@@ -97,26 +51,25 @@
    "tier": "nation",
    "least": 21,
    "chosen": "vote",
-   "powers": [
-    "propose",
-    "vote",
-    "persuade",
-    "inspect",
-    "obstruct"
-   ],
+   "powers": ["propose", "vote", "persuade", "inspect", "obstruct"],
    "pt": "Parlamento",
    "en": "Parliament"
+  },
+  {
+   "id": "senator",
+   "tier": "nation",
+   "least": 35,
+   "chosen": "vote",
+   "powers": ["propose", "vote", "persuade", "inspect", "obstruct"],
+   "pt": "Senado",
+   "en": "Senate"
   },
   {
    "id": "minister",
    "tier": "nation",
    "least": 25,
    "chosen": "appointment",
-   "powers": [
-    "ordinance",
-    "goal",
-    "negotiate"
-   ],
+   "powers": ["ordinance", "goal", "negotiate"],
    "pt": "Ministério",
    "en": "Ministry"
   }

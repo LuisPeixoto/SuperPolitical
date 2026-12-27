@@ -6,8 +6,11 @@
   import Board from "../shell/Board.svelte";
   import { format, game } from "../stores/game.svelte.ts";
   import { partyName, partyShort, power, said } from "../stores/power.svelte.ts";
+  import { race } from "../stores/race.svelte.ts";
+  import Button from "../ui/Button.svelte";
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
+  import Dialog from "../ui/Dialog.svelte";
   import Meter from "../ui/Meter.svelte";
   import PersonRow from "../ui/PersonRow.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
@@ -28,6 +31,12 @@
   void ask("person", { id: null })
     .then((found) => (me = { country: found.country.id, beliefs: found.traits.beliefs }))
     .catch(() => {});
+  const life = $derived(i18n.m.votes.partyLife);
+  let changing = $state<number | null>(null);
+  const join = async (party: PartyInfo) => {
+    if (await race.step({ do: "join", party: party.at }, fill(life.joined, { name: partyName(party.kind) })))
+      changing = null;
+  };
   const present = (data: GovernmentDetails) =>
     [...data.parties].filter((one) => one.seats[0] > 0).sort((a, b) => b.seats[0] - a.seats[0]);
   const current = (one: PartyInfo) => {
@@ -41,12 +50,14 @@
 <CountryView question="government">
   {#snippet children(data)}
     {const rows = $derived(present(data))}
-    {const mine = $derived(power.office?.country === game.subject ? power.office.party : null)}
+    {const home = $derived(race.career?.country === game.subject)}
+    {const mine = $derived(home ? (race.career?.party ?? null) : null)}
     {const one = $derived(data.parties.find((party) => party.at === (chosen ?? mine)) ?? rows[0])}
     {#snippet mark(row: PartyInfo)}<PartyMark party={row} />{/snippet}
     <Board>
       <ScreenTitle title={m.title} sub={fill(m.subOne, { place: game.name(data.place) })}>
         <CountryPicker />
+        {#if home && !race.career?.founded}<Button variant="primary" href="#/found">{life.found}</Button>{/if}
       </ScreenTitle>
       <div class="top">
         <Card>
@@ -138,6 +149,14 @@
               tone={one.bond > 60 ? "positive" : one.bond > 40 ? "warning" : "critical"}
             />
             <Meter label={m.liked} value={one.liked} text={f.percent(one.liked, 1)} tone="party-1" />
+            {#if home && one.at === mine}
+              <Meter
+                label={life.follows}
+                value={race.career?.hold ?? 0}
+                text={f.number(race.career?.hold ?? 0)}
+                tone="you"
+              />
+            {/if}
             {#if one.leader}
               <PersonRow
                 person={portrait(one.leader)}
@@ -145,6 +164,20 @@
                 role={m.leads}
                 note={`${m.spectrum[spectrum(one)]}, ${current(one).toLocaleLowerCase()}`}
               />
+            {/if}
+            {#if home}
+              <div class="acts">
+                {#if one.at === mine}
+                  {#if !race.career?.leads}<Button busy={race.busy} onclick={() => race.step({ do: "lead" }, life.led)}>
+                      {life.lead}
+                    </Button>{/if}
+                  <Button busy={race.busy} onclick={() => race.step({ do: "leave" }, life.left)}>{life.leave}</Button>
+                {:else}
+                  <Button busy={race.busy} onclick={() => (mine === null ? join(one) : (changing = one.at))}>
+                    {mine === null ? life.join : life.switch}
+                  </Button>
+                {/if}
+              </div>
             {/if}
           </Card>
           <Card>
@@ -183,6 +216,21 @@
         </div>
       {/if}
     </Board>
+    <Dialog open={changing !== null} title={life.switch} onclose={() => (changing = null)}>
+      <p class="t-base body">{life.switchText}</p>
+      {#snippet actions()}
+        <Button onclick={() => (changing = null)}>{life.keep}</Button>
+        <Button
+          variant="primary"
+          onclick={() => {
+            const party = data.parties.find((other) => other.at === changing);
+            if (party) void join(party);
+          }}
+        >
+          {life.switch}
+        </Button>
+      {/snippet}
+    </Dialog>
   {/snippet}
 </CountryView>
 
@@ -208,6 +256,13 @@
 
   li > :global(:last-child) {
     flex: 1;
+  }
+
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-top: auto;
   }
 
   .three {

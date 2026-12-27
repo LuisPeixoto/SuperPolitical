@@ -71,6 +71,8 @@ pub struct Today<'a> {
     pub approval: &'a dyn Fn(Place) -> i64,
     /// What happened in the streets of a country, if it is newer than its last election.
     pub streets: &'a dyn Fn(CountryId) -> Option<EventId>,
+    /// Who won an office today, when its votes were counted one by one. The others are decided by how people live there.
+    pub chosen: &'a dyn Fn(Place) -> Option<PersonId>,
 }
 
 impl Offices {
@@ -151,9 +153,15 @@ impl Offices {
         }
         let cause = self.elections[last].unwrap_or(began);
         // Who wins again depends on how people live. The luck of each office is drawn before the event, so it can say how many lost.
+        let counted: Vec<Option<PersonId>> =
+            disputed.iter().map(|&office| (today.chosen)(describe(today.geography, office).2)).collect();
         let wins: Vec<bool> = disputed
             .iter()
-            .map(|&office| {
+            .zip(&counted)
+            .map(|(&office, counted)| {
+                if counted.is_some() {
+                    return *counted == self.holders[office];
+                }
                 let mut random = Random::new(today.seed, stream::ELECTIONS, office as u32, today.day);
                 random.chance(chance_to_return((today.approval)(describe(today.geography, office).2)), 100)
             })
@@ -175,7 +183,11 @@ impl Offices {
             effects,
         });
         self.elections[last] = Some(election);
-        for (office, won) in disputed.into_iter().zip(wins) {
+        for ((office, won), counted) in disputed.into_iter().zip(wins).zip(counted) {
+            if counted.is_some() {
+                self.elected[office] = counted;
+                continue;
+            }
             let mut random = Random::new(today.seed, stream::ELECTIONS, office as u32 | 1 << 31, today.day);
             let may_run = |person: &PersonId| {
                 (rule.limit == 0 || self.terms[office] < rule.limit)
@@ -221,15 +233,28 @@ impl Offices {
         }
     }
 
+    /// Who was chosen in a second round will take the office instead of who was ahead in the first one.
+    pub fn elect(&mut self, geography: &Geography, place: Place, person: PersonId) {
+        if let Some(office) = place_of(geography, place) {
+            self.elected[office] = Some(person);
+        }
+    }
+
+    /// Who won an office and waits for its first day.
+    pub fn waiting(&self, geography: &Geography, place: Place) -> Option<PersonId> {
+        self.elected[place_of(geography, place)?]
+    }
+
+    /// Whoever has an office leaves it before the end, and somebody else finishes the term.
+    pub fn vacate(&mut self, today: &mut Today<'_>, place: Place, cause: EventId) {
+        if let Some(office) = place_of(today.geography, place).filter(|&office| self.holders[office].is_some()) {
+            self.succeed(today, office, cause);
+        }
+    }
+
     /// Puts somebody in an office from today, whoever was there before. It is how a player begins.
     pub fn install(&mut self, today: &mut Today<'_>, place: Place, person: PersonId, cause: EventId) {
-        let regions = today.geography.countries.len();
-        let office = match place {
-            Place::Country(id) => id.index(),
-            Place::Region(id) => regions + id.index(),
-            Place::Municipality(id) => regions + today.geography.regions.len() + id.index(),
-            Place::World | Place::Locality(_) => return,
-        };
+        let Some(office) = place_of(today.geography, place) else { return };
         let since = self.since[office];
         self.take(today, office, person, 1, cause);
         // The term that was running goes on.
@@ -277,13 +302,7 @@ impl Offices {
 
     /// Who governs a place, since when, and for how many terms in a row.
     pub fn holder(&self, geography: &Geography, place: Place) -> Option<(PersonId, Date, u8)> {
-        let regions = geography.countries.len();
-        let office = match place {
-            Place::Country(id) => id.index(),
-            Place::Region(id) => regions + id.index(),
-            Place::Municipality(id) => regions + geography.regions.len() + id.index(),
-            Place::World | Place::Locality(_) => return None,
-        };
+        let office = place_of(geography, place)?;
         Some((self.holders[office]?, self.since[office], self.terms[office]))
     }
 
@@ -342,6 +361,17 @@ fn range(geography: &Geography, country: CountryId, tier: Tier) -> std::ops::Ran
         Tier::Legislature => 0..0,
         Tier::Region => shift(geography.regions_of(country), regions),
         Tier::Municipality => shift(geography.municipalities_of(country), towns),
+    }
+}
+
+/// The line of the office that governs a place.
+fn place_of(geography: &Geography, place: Place) -> Option<usize> {
+    let regions = geography.countries.len();
+    match place {
+        Place::Country(id) => Some(id.index()),
+        Place::Region(id) => Some(regions + id.index()),
+        Place::Municipality(id) => Some(regions + geography.regions.len() + id.index()),
+        Place::World | Place::Locality(_) => None,
     }
 }
 

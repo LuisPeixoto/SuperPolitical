@@ -1,3 +1,4 @@
+import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
 import type { GovernmentAnswers, GovernmentQuestions } from "./government.ts";
 
 // What the interface asks the engine and what it answers. The other side is crates/sp-session.
@@ -194,6 +195,11 @@ export interface EventInfo {
   yes: number | null;
   no: number | null;
   worked: boolean | null;
+  cause: number | null;
+  /** Which office, as in `RaceLine`. */
+  seat: number | null;
+  second: number | null;
+  other: PersonCard | null;
 }
 export type Subject =
   | "elections"
@@ -209,7 +215,9 @@ export type Subject =
   | "laws"
   | "government"
   | "works"
-  | "mine";
+  | "mine"
+  | "races"
+  | "causes";
 
 /** The services and the social indicators of a place. Percentages, except where the name says another thing. */
 export interface SocialInfo {
@@ -658,10 +666,11 @@ export type LayerName =
   | "health"
   | "education"
   | "violence"
-  | "moves";
+  | "moves"
+  | "votes";
 
 type Nothing = Record<string, never>;
-export interface Questions extends GovernmentQuestions {
+export interface Questions extends GovernmentQuestions, ElectionQuestions {
   contract: Nothing;
   data: Nothing;
   names: { west: number; south: number; east: number; north: number; limit: number };
@@ -720,7 +729,7 @@ export type CountryQuestion =
   | "migration"
   | "government"
   | "works";
-export interface Answers extends GovernmentAnswers {
+export interface Answers extends GovernmentAnswers, ElectionAnswers {
   contract: number;
   data: WorldInfo;
   /** Name, longitude, latitude, people, municipality and whether it is a capital. */

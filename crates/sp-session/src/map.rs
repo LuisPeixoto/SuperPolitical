@@ -115,6 +115,8 @@ pub enum Layer {
     Violence,
     /// People who came less people who left in the last year, for each thousand.
     Moves,
+    /// How the last vote for the country went.
+    Votes,
 }
 
 #[derive(Deserialize)]
@@ -172,7 +174,7 @@ impl Session {
 }
 
 #[derive(Clone, Copy)]
-enum Tier {
+pub enum Tier {
     Country(CountryId),
     Region(RegionId),
     Town(usize),
@@ -222,6 +224,7 @@ fn value(
         Layer::Housing => service(Service::Housing),
         Layer::Health => service(Service::Health),
         Layer::Education => service(Service::Education),
+        Layer::Votes => crate::elections::votes_at(world, country, tier).map_or(NOTHING, |share| share as f32),
         Layer::Moves => {
             let passages = &world.state().society.passages;
             let sum = |regions: std::ops::Range<usize>| {

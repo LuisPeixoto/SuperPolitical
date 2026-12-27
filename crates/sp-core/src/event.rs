@@ -137,6 +137,34 @@ kinds! {
     LevelsClashed = 53,
     /// Somebody who plays took a decision of their own.
     PlayerDecided = 54,
+    /// Candidates of an office are known.
+    CampaignBegan = 55,
+    /// An office has a winner.
+    RaceDecided = 56,
+    /// Nobody had enough votes, and two go on.
+    RunoffCalled = 57,
+    /// A new party has its papers.
+    PartyFounded = 58,
+    /// Somebody changed party.
+    PartySwitched = 59,
+    /// A party has somebody new in charge.
+    PartyLed = 60,
+    /// Candidates answered in front of everybody.
+    DebateHeld = 61,
+    /// Somebody said they will run.
+    CandidacyDeclared = 62,
+    /// The money of a campaign was not right.
+    CampaignFined = 63,
+    /// People began to organize for a cause.
+    MovementBegan = 64,
+    /// A movement filled the streets.
+    MovementMarched = 65,
+    /// A movement lost its people, or got what it wanted.
+    MovementFaded = 66,
+    /// Who plays is out of an office.
+    OfficeLost = 67,
+    /// Somebody answered the press.
+    PressHeard = 68,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -155,9 +183,22 @@ pub struct Effect {
     pub amount: i64,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-#[repr(u8)]
-pub enum EffectKind {
+macro_rules! effects {
+    ($($(#[$doc:meta])* $name:ident = $code:literal),* $(,)?) => {
+        /// What changed. The numbers are saved, so they never change meaning.
+        #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+        #[repr(u8)]
+        pub enum EffectKind { $($(#[$doc])* $name = $code),* }
+
+        impl Decode for EffectKind {
+            fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+                match u8::decode(from)? { $($code => Ok(Self::$name),)* _ => Err(DecodeError::Invalid("effect")) }
+            }
+        }
+    };
+}
+
+effects! {
     /// An office got a new holder; the amount is the number of the person.
     Holder = 1,
     /// An office became empty; the amount is the number of the person who left it.
@@ -205,6 +246,12 @@ pub enum EffectKind {
     Crisis = 23,
     /// Whether it worked: one or zero.
     Worked = 24,
+    /// The number of a cause.
+    Cause = 25,
+    /// The share of who came second, in millionths.
+    Second = 26,
+    /// A position in a list of offices: 0 the head, 2 a region, 3 a town, and from 4 on the seats.
+    Seat = 27,
 }
 
 /// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.
@@ -228,10 +275,11 @@ pub enum Topic {
     Nature,
     Laws,
     Works,
+    Votes,
 }
 
 impl Topic {
-    pub const COUNT: usize = 17;
+    pub const COUNT: usize = 18;
 }
 
 /// The last event of each topic in each country, and in the world as a whole in the last line.
@@ -487,38 +535,6 @@ impl Decode for Place {
 impl Encode for EffectKind {
     fn encode(&self, out: &mut Writer) {
         (*self as u8).encode(out);
-    }
-}
-
-impl Decode for EffectKind {
-    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
-        Ok(match u8::decode(from)? {
-            1 => Self::Holder,
-            2 => Self::Vacancy,
-            3 => Self::Offices,
-            4 => Self::Tier,
-            5 => Self::Age,
-            6 => Self::Rate,
-            7 => Self::Change,
-            8 => Self::Cents,
-            9 => Self::People,
-            10 => Self::Share,
-            11 => Self::Company,
-            12 => Self::Sector,
-            13 => Self::Notch,
-            14 => Self::Topic,
-            15 => Self::Taxes,
-            16 => Self::Law,
-            17 => Self::Party,
-            18 => Self::Yes,
-            19 => Self::No,
-            20 => Self::Body,
-            21 => Self::Work,
-            22 => Self::Choice,
-            23 => Self::Crisis,
-            24 => Self::Worked,
-            _ => return Err(DecodeError::Invalid("effect")),
-        })
     }
 }
 

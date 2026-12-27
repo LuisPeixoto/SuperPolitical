@@ -1,0 +1,1005 @@
+{
+ "$comment": "Questions of debates and press conferences. `office` 0 is for anybody who runs and 1 for who governs. Points work as in the campaign, `base` is for the own party and `risk` is how likely, in a hundred, a check of the facts goes wrong. Every question and answer is fictional.",
+ "questions": [
+  {
+   "number": 1,
+   "id": "prices",
+   "topic": "prices",
+   "office": 0,
+   "pt": "“O preço da comida não para de subir. O que a senhora ou o senhor faria no primeiro mês?”",
+   "en": "“Food gets more expensive every month. What would you do in your first one?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Preço não cai por decreto. Dá para aliviar o imposto da comida e proteger quem ganha menos.”",
+     "en": "“Prices do not fall by decree. We can ease the tax on food and protect who earns less.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 6, "informal": 18, "servant": 6, "owner": 6, "farmer": 6, "retired": 18, "student": 6, "idle": 6 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Quem está no poder deixou chegar aqui.”",
+     "en": "“Who is in power let it come to this.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 38
+    },
+    {
+     "kind": "dodge",
+     "pt": "“O importante é ter fé no país.”",
+     "en": "“What matters is having faith in the country.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Estoque regulador, crédito de safra e juro no lugar.”",
+     "en": "“Buffer stocks, credit for crops and the right interest rate.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 6, "owner": 8, "farmer": 10 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 2,
+   "id": "jobs",
+   "topic": "jobs",
+   "office": 0,
+   "pt": "“Muita gente está sem trabalho. De onde vêm os empregos que o seu programa promete?”",
+   "en": "“Many people have no work. Where do the jobs in your programme come from?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Parte vem de obra pública, e leva um ano. Não vou prometer para amanhã.”",
+     "en": "“Some come from public works, and it takes a year. I will not promise it for tomorrow.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 9, "informal": 9, "servant": 9, "owner": 9, "farmer": 9, "retired": 9, "student": 9, "idle": 9 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Quem fechou fábrica foi o grupo de vocês.”",
+     "en": "“Your group is the one that closed factories.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 46
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Vamos gerar milhões de empregos.”",
+     "en": "“We will create millions of jobs.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -6, "informal": -6, "servant": -6, "owner": -6, "farmer": -6, "retired": -6, "student": -6, "idle": -2 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Cada bilhão em saneamento emprega mais do que em asfalto.”",
+     "en": "“A billion in sanitation employs more than one in asphalt.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 3,
+   "id": "health",
+   "topic": "health",
+   "office": 0,
+   "pt": "“A fila por uma cirurgia passa de meses. Isso tem prazo para acabar?”",
+   "en": "“People wait months for surgery. When does that end?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Tem prazo e tem custo. Em dois anos, com mutirão e leito novo.”",
+     "en": "“There is a date and a cost: two years, with extra shifts and new beds.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 7, "informal": 7, "servant": 7, "owner": 7, "farmer": 7, "retired": 23, "student": 7, "idle": 7 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Abandonaram os hospitais e agora perguntam?”",
+     "en": "“You abandoned the hospitals and now you ask?”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 38
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Saúde é prioridade.”",
+     "en": "“Health is a priority.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“A fila cai com gestão única e regulação por gravidade.”",
+     "en": "“The queue falls with one list, ordered by how serious each case is.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 4,
+   "id": "school",
+   "topic": "education",
+   "office": 0,
+   "pt": "“As crianças saem da escola sem ler direito. O que muda na sala de aula?”",
+   "en": "“Children leave school without reading well. What changes in the classroom?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Muda o salário e a formação de quem ensina. É lento, mas é isso.”",
+     "en": "“The pay and training of who teaches. It is slow, and it is what works.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 6, "informal": 6, "servant": 22, "owner": 6, "farmer": 6, "retired": 6, "student": 6, "idle": 6 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Cortaram a merenda e querem falar de leitura.”",
+     "en": "“You cut school meals and want to talk about reading.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 42
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Educação é o futuro.”",
+     "en": "“Education is the future.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Avaliação no segundo ano e reforço no contraturno.”",
+     "en": "“A test in the second year and extra classes after school.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 5,
+   "id": "safety",
+   "topic": "crime",
+   "office": 0,
+   "pt": "“As pessoas têm medo de sair à noite. Mais polícia resolve?”",
+   "en": "“People are afraid to go out at night. Do more police solve it?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Ajuda, mas sem investigação e sem emprego para jovem o crime volta.”",
+     "en": "“They help, but without investigation and work for the young, crime comes back.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 8, "informal": 8, "servant": 8, "owner": 8, "farmer": 8, "retired": 8, "student": 16, "idle": 8 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Meu adversário defende bandido.”",
+     "en": "“My opponent defends criminals.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 2, "servant": 2, "owner": 8, "farmer": 2, "retired": 10, "student": -12, "idle": 2 },
+     "base": 16,
+     "risk": 62
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Vou ser duro com o crime.”",
+     "en": "“I will be tough on crime.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -3, "informal": -3, "servant": -3, "owner": -3, "farmer": -3, "retired": 2, "student": -9, "idle": -3 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Mancha criminal, perícia e inteligência contra as facções.”",
+     "en": "“Crime maps, forensics and intelligence against gangs.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 6,
+   "id": "taxes",
+   "topic": "taxes",
+   "office": 0,
+   "pt": "“O senhor ou a senhora vai aumentar imposto? Sim ou não?”",
+   "en": "“Will you raise taxes? Yes or no?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Não aumento para quem ganha pouco. Para os muito ricos, sim.”",
+     "en": "“Not for who earns little. For the very rich, yes.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 4, "informal": 14, "servant": 4, "owner": -18, "farmer": 4, "retired": 10, "student": 4, "idle": 12 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Vocês criaram três impostos em um mandato.”",
+     "en": "“You created three taxes in one term.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 54
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Vamos estudar o assunto.”",
+     "en": "“We will study it.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -11, "informal": -11, "servant": -11, "owner": -11, "farmer": -11, "retired": -11, "student": -11, "idle": -11 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“A carga fica igual, muda quem paga.”",
+     "en": "“The total stays the same. Who pays changes.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "servant": 6, "owner": 4 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 7,
+   "id": "corruption",
+   "topic": "trust",
+   "office": 0,
+   "pt": "“Uma pessoa da sua equipe responde a um processo. Ela continua?”",
+   "en": "“Somebody in your team is on trial. Do they stay?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Sai hoje. Se for inocente, volta.”",
+     "en": "“They leave today. If they are innocent, they come back.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 13, "informal": 13, "servant": 13, "owner": 13, "farmer": 13, "retired": 13, "student": 13, "idle": 13 },
+     "base": -14,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Do seu lado são sete.”",
+     "en": "“On your side there are seven.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 40
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Confio na Justiça.”",
+     "en": "“I trust the courts.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -8, "informal": -8, "servant": -8, "owner": -8, "farmer": -8, "retired": -8, "student": -8, "idle": -8 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“O afastamento está no código de conduta, artigo por artigo.”",
+     "en": "“Leaving is in our code of conduct, article by article.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 8,
+   "id": "forest",
+   "topic": "nature",
+   "office": 0,
+   "pt": "“Produzir mais no campo ou preservar a floresta?”",
+   "en": "“Grow more or keep the forest?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Os dois, em terra já aberta. Derrubar mais não compensa.”",
+     "en": "“Both, on land already open. Cutting more does not pay.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 5, "informal": 5, "servant": 5, "owner": 5, "farmer": 1, "retired": 5, "student": 19, "idle": 5 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Meu adversário recebeu de quem desmata.”",
+     "en": "“My opponent took money from who cuts it down.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 58
+    },
+    {
+     "kind": "dodge",
+     "pt": "“O país é grande, cabe tudo.”",
+     "en": "“The country is large. Everything fits.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Rastrear o gado e pagar por serviço ambiental.”",
+     "en": "“Track the cattle and pay who keeps the forest.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 9,
+   "id": "house",
+   "topic": "housing",
+   "office": 0,
+   "pt": "“O aluguel come metade do salário. O que o governo pode fazer?”",
+   "en": "“Rent takes half a salary. What can a government do?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Construir perto do trabalho e usar prédio vazio.”",
+     "en": "“Build close to work and use empty buildings.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 3, "informal": 15, "servant": 3, "owner": -5, "farmer": 3, "retired": 3, "student": 11, "idle": 15 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Quem despejou famílias foi a gestão de vocês.”",
+     "en": "“Your administration is the one that evicted families.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 38
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Cada caso é um caso.”",
+     "en": "“Every case is different.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Fundo garantidor e aluguel social com contrapartida.”",
+     "en": "“A guarantee fund and social rent with conditions.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 10,
+   "id": "alliances",
+   "topic": "government",
+   "office": 0,
+   "pt": "“Para governar, vai dividir ministérios entre partidos?”",
+   "en": "“To govern, will you share ministries among parties?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Vou dividir com quem assina o programa, e com nome técnico.”",
+     "en": "“With who signs the programme, and with people who know the job.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 9, "informal": 9, "servant": 9, "owner": 9, "farmer": 9, "retired": 9, "student": 9, "idle": 9 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Vocês entregaram até a Saúde.”",
+     "en": "“You gave away even Health.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 38
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Vou governar com o povo.”",
+     "en": "“I will govern with the people.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -4, "informal": -1, "servant": -4, "owner": -4, "farmer": -4, "retired": -4, "student": -4, "idle": -4 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Coalizão com metas públicas por pasta.”",
+     "en": "“A coalition with public goals for each ministry.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "id": "experience",
+   "topic": "self",
+   "office": 0,
+   "pt": "“Que experiência a senhora ou o senhor tem para este cargo?”",
+   "en": "“What experience do you have for this office?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Menos do que eu queria e mais do que dizem. E sei formar equipe.”",
+     "en": "“Less than I wanted and more than they say. And I know how to build a team.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 9, "informal": 9, "servant": 9, "owner": 9, "farmer": 9, "retired": 9, "student": 9, "idle": 9 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Experiência de vocês o país já conhece.”",
+     "en": "“The country already knows your experience.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 38
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Experiência de vida.”",
+     "en": "“The experience of life.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -6, "informal": -2, "servant": -6, "owner": -6, "farmer": -6, "retired": -6, "student": -6, "idle": -6 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Os números de onde trabalhei estão publicados.”",
+     "en": "“The numbers of where I worked are public.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "id": "women",
+   "topic": "equality",
+   "office": 0,
+   "pt": "“Mulheres ainda ganham menos pelo mesmo trabalho. Lei resolve?”",
+   "en": "“Women still earn less for the same work. Does a law solve it?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Lei com fiscalização e creche. Sem creche não anda.”",
+     "en": "“A law with inspectors, and nurseries. Without nurseries it does not work.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 6, "informal": 6, "servant": 14, "owner": 6, "farmer": 6, "retired": 6, "student": 18, "idle": 6 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Meu adversário votou contra.”",
+     "en": "“My opponent voted against it.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 48
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Eu respeito todas as mulheres.”",
+     "en": "“I respect every woman.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Relatório salarial por empresa, com multa.”",
+     "en": "“A pay report for each company, with fines.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "id": "debt",
+   "topic": "budget",
+   "office": 0,
+   "pt": "“O governo gasta mais do que arrecada. Onde o senhor ou a senhora corta?”",
+   "en": "“The government spends more than it receives. Where do you cut?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Em benefício fiscal que não gera emprego. A lista está no programa.”",
+     "en": "“In tax breaks that create no jobs. The list is in the programme.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 13, "informal": 5, "servant": 5, "owner": -1, "farmer": 5, "retired": 5, "student": 5, "idle": 5 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Quem quebrou as contas quer dar aula.”",
+     "en": "“Who broke the accounts wants to teach.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 38
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Dá para fazer mais com menos.”",
+     "en": "“We can do more with less.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Revisão de gasto em ciclos e limite para a despesa corrente.”",
+     "en": "“Spending reviews in cycles, and a limit for current spending.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "servant": -4, "owner": 14 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "id": "world",
+   "topic": "world",
+   "office": 0,
+   "pt": "“O país deve se aproximar de vizinhos ou das grandes potências?”",
+   "en": "“Should the country move closer to its neighbours or to the great powers?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Dos dois. Vizinho é onde vendemos o que tem mais valor.”",
+     "en": "“To both. Neighbours buy what we make with more value.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 9, "informal": 9, "servant": 9, "owner": 9, "farmer": 9, "retired": 9, "student": 9, "idle": 9 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Vocês brigaram com todo mundo.”",
+     "en": "“You fought with everybody.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 38
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Vamos colocar o país no lugar que merece.”",
+     "en": "“We will put the country where it belongs.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Acordo por setor, com salvaguarda.”",
+     "en": "“Agreements by sector, with safeguards.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "id": "minister",
+   "topic": "government",
+   "office": 1,
+   "pt": "“Por que quem dirige um órgão com nota tão baixa continua no cargo?”",
+   "en": "“Why does somebody with such bad results still run their ministry?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“O resultado é ruim. Dou um prazo curto e depois troco.”",
+     "en": "“The result is bad. I give a short time, and then I change it.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 8, "informal": 8, "servant": 8, "owner": 8, "farmer": 8, "retired": 8, "student": 8, "idle": 8 },
+     "base": -6,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“O problema vem da gestão anterior.”",
+     "en": "“The problem comes from who was here before.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 44
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Próxima pergunta.”",
+     "en": "“Next question.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -14, "informal": -14, "servant": -14, "owner": -14, "farmer": -14, "retired": -14, "student": -14, "idle": -14 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“A nota mede metas de quatro anos. Estamos no trecho certo.”",
+     "en": "“The mark measures goals of four years. We are where we should be.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 16,
+   "id": "promises",
+   "topic": "trust",
+   "office": 1,
+   "pt": "“O que foi prometido na campanha ainda não saiu. Vai sair?”",
+   "en": "“What you promised in the campaign has not happened. Will it?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Uma parte sai este ano. Outra eu não consigo, e explico por quê.”",
+     "en": "“Part of it this year. Another part I cannot do, and I will say why.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 10, "informal": 10, "servant": 10, "owner": 10, "farmer": 10, "retired": 10, "student": 10, "idle": 10 },
+     "base": -3,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Não sai porque a oposição trava.”",
+     "en": "“It does not because the opposition blocks it.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 30
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Tudo a seu tempo.”",
+     "en": "“Everything in its time.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -10, "informal": -10, "servant": -10, "owner": -10, "farmer": -10, "retired": -10, "student": -10, "idle": -10 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Está em tramitação, com relatoria e prazo.”",
+     "en": "“It is going through the parliament, with a date.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 17,
+   "id": "strike",
+   "topic": "work",
+   "office": 1,
+   "pt": "“Trabalhadores ameaçam parar. O governo negocia ou espera?”",
+   "en": "“Workers threaten to stop. Will the government negotiate or wait?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Negocia hoje, com o número que cabe na conta.”",
+     "en": "“It negotiates today, with the number that fits the accounts.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 14, "informal": 4, "servant": 16, "owner": 4, "farmer": 4, "retired": 4, "student": 4, "idle": 4 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“É uma greve política.”",
+     "en": "“It is a political strike.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": -5, "informal": 1, "servant": -13, "owner": 11, "farmer": 1, "retired": 1, "student": 1, "idle": 1 },
+     "base": 16,
+     "risk": 40
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Acompanhamos com atenção.”",
+     "en": "“We are watching closely.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -9, "informal": -9, "servant": -9, "owner": -9, "farmer": -9, "retired": -9, "student": -9, "idle": -9 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Há uma proposta em três parcelas na mesa.”",
+     "en": "“There is an offer in three parts on the table.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 18,
+   "id": "works",
+   "topic": "works",
+   "office": 1,
+   "pt": "“Por que tanta obra atrasa e custa mais?”",
+   "en": "“Why are so many works late and more expensive?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Projeto ruim no começo. Mudei a regra: sem projeto pronto não licita.”",
+     "en": "“Bad designs at the start. I changed the rule: no tender without a finished design.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 9, "informal": 9, "servant": 9, "owner": 9, "farmer": 9, "retired": 9, "student": 9, "idle": 9 },
+     "base": -4,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“As construtoras enganaram os governos passados.”",
+     "en": "“The builders cheated the governments before.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 38
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Obra é assim mesmo.”",
+     "en": "“Works are like that.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -13, "informal": -13, "servant": -13, "owner": -13, "farmer": -13, "retired": -13, "student": -13, "idle": -13 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Matriz de risco no contrato e medição mensal pública.”",
+     "en": "“A table of risks in the contract, and public monthly checks.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 19,
+   "id": "streets",
+   "topic": "mood",
+   "office": 1,
+   "pt": "“Tem gente na rua contra o governo. O que diz para elas?”",
+   "en": "“There are people on the streets against the government. What do you tell them?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Que têm razão em parte, e que recebo uma comissão amanhã.”",
+     "en": "“That they are partly right, and that I will meet them tomorrow.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 6, "informal": 6, "servant": 6, "owner": 6, "farmer": 6, "retired": 6, "student": 20, "idle": 16 },
+     "base": -6,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“São poucos e são pagos.”",
+     "en": "“They are few, and paid.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": -4, "informal": -4, "servant": -4, "owner": 1, "farmer": -4, "retired": -4, "student": -20, "idle": -4 },
+     "base": 16,
+     "risk": 70
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Respeito todas as manifestações.”",
+     "en": "“I respect every demonstration.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -3, "informal": -3, "servant": -3, "owner": -3, "farmer": -3, "retired": -3, "student": -3, "idle": -3 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“Das cinco pautas, três já estão em estudo.”",
+     "en": "“Of their five demands, three are being studied.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  },
+  {
+   "number": 20,
+   "id": "health2",
+   "topic": "health",
+   "office": 1,
+   "pt": "“Falta remédio nos postos. De quem é a culpa?”",
+   "en": "“Clinics have no medicine. Whose fault is it?”",
+   "answers": [
+    {
+     "kind": "honest",
+     "pt": "“Minha, porque sou eu quem governa. A compra sai esta semana.”",
+     "en": "“Mine, because I govern. We buy it this week.”",
+     "notePt": "Honesta. Acalma quem está em dúvida e vira manchete.",
+     "noteEn": "Honest. Calms who is in doubt and makes headlines.",
+     "moods": { "formal": 9, "informal": 9, "servant": 9, "owner": 9, "farmer": 9, "retired": 23, "student": 9, "idle": 9 },
+     "base": -3,
+     "risk": 4
+    },
+    {
+     "kind": "attack",
+     "pt": "“Do outro nível de governo, que não repassou.”",
+     "en": "“Of the other level of government, which did not send the money.”",
+     "notePt": "Ataque. Anima quem já está com você.",
+     "noteEn": "Attack. Excites who is already with you.",
+     "moods": { "formal": 2, "informal": 8, "servant": -1, "owner": 2, "farmer": 2, "retired": 2, "student": 2, "idle": 10 },
+     "base": 16,
+     "risk": 34
+    },
+    {
+     "kind": "dodge",
+     "pt": "“Não tenho essa informação.”",
+     "en": "“I do not have that information.”",
+     "notePt": "Foge do tema. Quem presta atenção percebe.",
+     "noteEn": "Avoids the subject. Who pays attention notices.",
+     "moods": { "formal": -13, "informal": -13, "servant": -13, "owner": -13, "farmer": -13, "retired": -19, "student": -13, "idle": -13 },
+     "base": 0,
+     "risk": 8
+    },
+    {
+     "kind": "technical",
+     "pt": "“A ata de preços venceu e a nova já foi homologada.”",
+     "en": "“The price list expired and the new one is approved.”",
+     "notePt": "Técnica. Pouca gente entende, quem entende gosta.",
+     "noteEn": "Technical. Few understand it, and they like it.",
+     "moods": { "formal": 8, "informal": -3, "servant": 10, "owner": 8, "student": 6 },
+     "base": 2,
+     "risk": 10
+    }
+   ]
+  }
+ ]
+}
