@@ -40,6 +40,8 @@ export interface SceneInfo {
   title: Said;
   cast: CastInfo[];
   lines: LineInfo[];
+  /** What the player wrote until now, in what is written by hand. */
+  written: Said[];
   choices: { at: number; text: Said; hint: Said | null }[];
 }
 export interface LivedInfo {
@@ -79,7 +81,11 @@ export type Tale =
   | { tale: "look"; person: number }
   | { tale: "begin"; goal: string; path: string }
   | { tale: "push"; goal: string; how: number }
-  | { tale: "drop"; goal: string };
+  | { tale: "drop"; goal: string }
+  | { tale: "confront"; person: number }
+  | { tale: "plot"; target: number; through: number; with: number[] }
+  | { tale: "strike"; stop: boolean }
+  | { tale: "court"; how: number };
 
 export interface StoryQuestions {
   story: Record<string, never>;
@@ -88,6 +94,8 @@ export interface StoryQuestions {
   doors: Record<string, never>;
   matters: Record<string, never>;
   street: Record<string, never>;
+  plots: Record<string, never>;
+  account: Record<string, never>;
   tale: Tale;
 }
 export interface StoryAnswers {
@@ -97,6 +105,8 @@ export interface StoryAnswers {
   doors: { rank: number; strength: number; doors: DoorInfo[] } | null;
   matters: MattersInfo | null;
   street: StreetInfo | null;
+  plots: PlotsInfo | null;
+  account: AccountInfo | null;
   tale: { event?: number; refused?: string };
 }
 
@@ -207,4 +217,35 @@ export interface StreetInfo {
   town: PlaceName;
   content: number;
   hour: number;
+}
+
+/** What is known of what others are after, and what the player is after with them. */
+export interface PlotsInfo {
+  plans: {
+    who: BondInfo | null;
+    clue: number;
+    /** 0 goes on, 1 worked and 2 was stopped. */
+    state: number;
+    since: Day;
+    aim: number | null;
+    step: number | null;
+  }[];
+  /** Deals, threats and honesty: what the others learned about the player. */
+  habits: number[];
+  plot: {
+    target: BondInfo | null;
+    through: number;
+    ready: number;
+    since: Day;
+    odds: number;
+    heard: number;
+    partners: { who: BondInfo | null; help: number }[];
+  } | null;
+  past: { target: BondInfo | null; state: number; since: Day }[];
+  people: { bond: BondInfo; help: [number, number][] }[];
+  party: { mine: number; boss: number; rival: number; convention: Day; runs: boolean };
+}
+export interface AccountInfo {
+  chains: LivedInfo[][];
+  lines: { line: string; day: Day }[];
 }

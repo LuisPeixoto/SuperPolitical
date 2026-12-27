@@ -13,6 +13,8 @@ export interface Choices {
   music: boolean;
   /** The window over the whole screen. The shell reads it before the first drawing. */
   fullscreen: boolean;
+  /** The lines of a scene said out loud by the voice of the system. */
+  voice: boolean;
   /** Every chance as a number, and not in words. */
   exact: boolean;
   /** What the main button of the header advances. */
@@ -40,6 +42,7 @@ export const defaults: Choices = {
   reduceMotion: false,
   music: true,
   fullscreen: true,
+  voice: false,
   exact: false,
   advanceBy: "day",
   stops: { elections: false, leaders: false, deaths: false, crises: false, mine: true, scenes: true },
@@ -67,6 +70,7 @@ export function parse(text: string | null): Choices {
     reduceMotion: saved.reduceMotion === true,
     music: saved.music !== false,
     fullscreen: saved.fullscreen !== false,
+    voice: saved.voice === true,
     exact: saved.exact === true,
     advanceBy: choice(saved.advanceBy, steps, defaults.advanceBy),
     stops: Object.fromEntries(
@@ -128,6 +132,7 @@ export class Settings {
   private apply(): void {
     i18n.language = this.choices.language;
     chances.exact = this.choices.exact;
+    chances.voice = this.choices.voice;
     if (typeof document === "undefined") return;
     const root = document.documentElement;
     root.lang = this.choices.language;

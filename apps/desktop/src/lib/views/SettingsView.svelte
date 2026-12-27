@@ -3,6 +3,7 @@
   import { fill, i18n, languages } from "../i18n/index.svelte.ts";
   import Board from "../shell/Board.svelte";
   import { game } from "../stores/game.svelte.ts";
+  import { canSpeak } from "../world/voice.ts";
   import { defaults, palettes, steps, stopNames, textSizes, type Settings } from "../stores/settings.svelte.ts";
   import Button from "../ui/Button.svelte";
   import Card from "../ui/Card.svelte";
@@ -120,6 +121,14 @@
         checked={choices.reduceMotion}
         onchange={(reduceMotion) => settings.change({ reduceMotion })}
       />
+      {#if canSpeak()}
+        <Switch
+          label={i18n.m.play.voice.title}
+          hint={i18n.m.play.voice.hint}
+          checked={choices.voice}
+          onchange={(voice) => settings.change({ voice })}
+        />
+      {/if}
       <Switch
         label={i18n.m.play.exact.title}
         hint={i18n.m.play.exact.hint}

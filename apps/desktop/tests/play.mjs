@@ -182,6 +182,47 @@ await story("a vote is watched", async (page, shot) => {
   await shot("closed");
 });
 
+await story("people are met", async (page, shot) => {
+  await ask(address, "clock", { stops: NOTHING });
+  const fresh = async () => {
+    await ask(address, "clock", { advance: "day" });
+    await until(async () => !(await ask(address, "pulse")).advancing);
+    while ((await ask(address, "story")).now) await ask(address, "tale", { tale: "answer", choice: 0 });
+  };
+  /** Reads what is said and gives the answer at this position, until the scene ends. */
+  const live = async (scene, answer) => {
+    await page.locator(`main[data-scene="${scene}"]`).waitFor();
+    for (let step = 0; await page.locator("main[data-scene]").count(); step += 1) {
+      must(step < 60, `${scene} never ends`);
+      if (await page.locator("main[data-asking]").count()) {
+        await shot(`${scene}-${step}`);
+        const answers = page.locator(".answers button");
+        await answers.nth(Math.min(answer, (await answers.count()) - 1)).click();
+      } else await page.getByRole("button", { name: "Continuar" }).click();
+      await page.waitForTimeout(60);
+    }
+  };
+  await fresh();
+  await open(page, address, "/people");
+  await page.locator('[data-bond="aide"]').click();
+  await page.getByRole("button", { name: "Conversar" }).click();
+  await live("talk", 9);
+  await fresh();
+  await open(page, address, "/people");
+  await page.locator('[data-bond="chief"]').click();
+  await page.getByRole("button", { name: "Escrever uma carta" }).click();
+  await live("write-letter", 1);
+  // A plot needs somebody against and somebody with.
+  await open(page, address, "/plots");
+  await page.getByRole("button", { name: "Tramar contra alguém" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.locator("[aria-pressed]").first().click();
+  await shot("plot");
+  await dialog.getByRole("button", { name: "Começar" }).click();
+  await page.getByText("A sua trama").waitFor();
+  must((await ask(address, "plots")).plot.partners.length === 1, "the plot must have who was chosen");
+});
+
 await story("a tax changes", async (page, shot) => {
   await ask(address, "clock", { advance: "month" });
   while ((await ask(address, "pulse")).advancing) await new Promise((done) => setTimeout(done, 50));

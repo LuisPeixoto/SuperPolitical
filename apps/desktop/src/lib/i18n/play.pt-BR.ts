@@ -33,6 +33,7 @@ export const playPtBR = {
   },
   /** From what almost never happens to what almost always does. Each word begins at 0, 15, 40, 65 and 90 in 100. */
   likely: ["improvável", "arriscado", "incerto", "boa chance", "quase certo"],
+  voice: { title: "Ler as falas em voz alta", hint: "Usa a voz do seu sistema. Cada pessoa tem um tom só dela" },
   exact: {
     title: "Mostrar as chances em número",
     hint: "Sem isto, o jogo diz: improvável, arriscado, incerto, boa chance ou quase certo",

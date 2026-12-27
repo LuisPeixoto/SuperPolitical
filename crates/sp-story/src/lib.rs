@@ -7,6 +7,7 @@ pub mod access;
 pub mod book;
 pub mod circle;
 pub mod matters;
+pub mod plans;
 pub mod stage;
 
 use serde::{Deserialize, Serialize};
@@ -22,6 +23,7 @@ use sp_people::People;
 pub use access::Knock;
 pub use circle::{Bond, Tie};
 pub use matters::{Matter, Opening};
+pub use plans::{Party, Plan, Plot};
 pub use stage::{Card, Due, Lived, Running};
 
 /// The most people that are complete around somebody. The others are simple until they enter this life.
@@ -101,6 +103,13 @@ pub struct Story {
     /// What can be begun now, before somebody else does.
     pub openings: Vec<Opening>,
     pub matters: Vec<Matter>,
+    /// What the people around the player are after.
+    pub plans: Vec<Plan>,
+    /// What the player is after, with others.
+    pub plots: Vec<Plot>,
+    pub party: Party,
+    /// How the player usually answers, in the order of `plans::habit`.
+    pub habits: Vec<u16>,
 }
 
 codec!(Story {
@@ -122,7 +131,11 @@ codec!(Story {
     stances,
     knocks,
     openings,
-    matters
+    matters,
+    plans,
+    plots,
+    party,
+    habits
 });
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -235,6 +248,24 @@ pub enum Tale {
     Drop {
         goal: String,
     },
+    /// Tells somebody that the player knows what they are doing.
+    Confront {
+        person: u32,
+    },
+    /// Begins something against somebody, through an institution and with other people.
+    Plot {
+        target: u32,
+        through: u8,
+        with: Vec<u32>,
+    },
+    /// Does it, or calls it off.
+    Strike {
+        stop: bool,
+    },
+    /// Wins people inside of the party.
+    Court {
+        how: u8,
+    },
 }
 
 impl Story {
@@ -261,6 +292,10 @@ impl Story {
             knocks: Vec::new(),
             openings: Vec::new(),
             matters: Vec::new(),
+            plans: Vec::new(),
+            plots: Vec::new(),
+            party: Party::new(hands.world.day),
+            habits: vec![0; plans::habit::COUNT],
         };
         story.meet(hands, player, cause);
         story.open_doors(hands);
@@ -275,6 +310,7 @@ impl Story {
         self.hear(hands, news);
         self.open_doors(hands);
         self.work(hands);
+        self.scheme(hands);
         self.plan(hands);
     }
 
@@ -326,6 +362,10 @@ impl Story {
             Tale::Look { person } => self.look(hands, PersonId(*person)),
             Tale::Begin { goal, path } => self.begin_matter(hands, goal, path),
             Tale::Push { goal, how } => self.push(hands, goal, *how),
+            Tale::Confront { person } => self.confront(hands, PersonId(*person)),
+            Tale::Plot { target, through, with } => self.plot(hands, PersonId(*target), *through, with),
+            Tale::Strike { stop } => self.strike(hands, *stop),
+            Tale::Court { how } => self.court(hands, *how),
             Tale::Drop { goal } => self.drop_matter(hands, goal),
         }
     }
@@ -459,6 +499,12 @@ impl Story {
             && self.openings.len() <= 8
             && self.matters.len() <= matters::MOST
             && self.matters.iter().all(|one| known(one.keeper) && one.fits())
+            && self.plans.len() <= plans::MOST
+            && self.plans.iter().all(|one| one.fits(people))
+            && self.plots.len() <= plans::MOST
+            && self.plots.iter().all(|one| one.fits(people))
+            && u32::from(self.party.mine) + u32::from(self.party.boss) + u32::from(self.party.rival) == 100
+            && self.habits.len() == plans::habit::COUNT
             && self.told.len() <= 40
             && self.told.iter().all(|one| cast(&one.cast))
     }

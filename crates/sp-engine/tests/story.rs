@@ -17,6 +17,19 @@ fn story(world: &World) -> &Story {
     world.state().story.as_ref().expect("who plays has a story")
 }
 
+/// Answers a scene until it ends.
+fn finish(world: &mut World, random: &mut Random) {
+    let mut steps = 0;
+    while let Some((scene, beat, _)) = story(world).now() {
+        let (scene, choices) = (scene.id.clone(), beat.choices.len());
+        let at = random.below(choices as u32) as usize;
+        let answered = world.live_scene(&Tale::Answer { choice: at });
+        assert!(matches!(answered, Ok(_) | Err(Refusal::NotNow)), "{scene}: {answered:?}");
+        steps += 1;
+        assert!(steps < 60, "{scene} never ends");
+    }
+}
+
 /// Lives the parts of a day, choosing by a number of its own. Returns the scenes that were lived.
 fn play_day(world: &mut World, random: &mut Random) -> Vec<String> {
     let mut lived = Vec::new();
@@ -33,15 +46,7 @@ fn play_day(world: &mut World, random: &mut Random) -> Vec<String> {
         }
         lived.push(story(world).cards[card].scene.clone());
         world.live_scene(&Tale::Enter { card }).unwrap();
-        let mut steps = 0;
-        while let Some((scene, beat, _)) = story(world).now() {
-            let (scene, choices) = (scene.id.clone(), beat.choices.len());
-            let at = random.below(choices as u32) as usize;
-            let answered = world.live_scene(&Tale::Answer { choice: at });
-            assert!(matches!(answered, Ok(_) | Err(Refusal::NotNow)), "{scene}: {answered:?}");
-            steps += 1;
-            assert!(steps < 60, "{scene} never ends");
-        }
+        finish(world, random);
     }
 }
 
@@ -67,6 +72,24 @@ fn work_a_little(world: &mut World, random: &mut Random) {
     }
     if random.chance(1, 25) {
         let _ = world.live_scene(&Tale::Walk);
+    }
+    let person = random.pick(&now.circle).unwrap().person.0;
+    let scene = ["talk", "meeting", "write-letter"][random.below(3) as usize].to_owned();
+    if random.chance(1, 9) && world.live_scene(&Tale::Visit { scene, person }).is_ok() {
+        finish(world, random);
+    }
+    if random.chance(1, 30) {
+        let _ = world.live_scene(&Tale::Confront { person });
+    }
+    if random.chance(1, 20) {
+        let _ = world.live_scene(&Tale::Court { how: random.below(3) as u8 });
+    }
+    if random.chance(1, 15) {
+        let with = vec![random.pick(&now.circle).unwrap().person.0, random.pick(&now.circle).unwrap().person.0];
+        let _ = world.live_scene(&Tale::Plot { target: person, through: random.below(4) as u8, with });
+    }
+    if random.chance(1, 40) {
+        let _ = world.live_scene(&Tale::Strike { stop: random.chance(1, 4) });
     }
 }
 
@@ -162,7 +185,9 @@ fn a_life_of_scenes_never_stops_and_is_the_same_when_lived_again() {
         assert!((24..400).contains(&busy), "{office:?}: {busy} days had something to live");
         assert!(times.len() >= 16, "{office:?}: only {} different scenes: {times:?}", times.len());
         // Meetings the player asked for are not repeated by the book.
-        times.retain(|scene, _| !scene.starts_with("audience"));
+        times.retain(|scene, _| {
+            !["audience", "talk", "meeting", "write", "letter"].iter().any(|own| scene.starts_with(own))
+        });
         assert!(times.values().all(|&times| times <= 14), "{office:?}: something is repeated: {times:?}");
         // The same answers on the same days give the same life, down to the last person.
         let mut again = World::restore(DATA.0.clone(), DATA.1, &start).unwrap();
@@ -225,4 +250,49 @@ fn what_shakes_the_country_knocks_on_the_door_of_who_governs_it() {
             assert_eq!(story.cards.iter().any(|card| card.scene == "crisis-protest"), wanted, "{office:?}");
         });
     }
+}
+
+#[test]
+fn others_have_plans_and_a_plot_ends_by_who_was_in_it() {
+    let mut world = played(71, Some("councillor"), 40);
+    let mut stopped = false;
+    for _ in 0..1_500 {
+        world.advance();
+        world.forget_events();
+        let now = story(&world).clone();
+        // Whoever reads the clues can stop a plan before it strikes.
+        if let Some(plan) =
+            now.plans.iter().find(|one| one.state == 0 && one.clue >= 2 && one.against_player()).filter(|_| !stopped)
+        {
+            world.live_scene(&Tale::Confront { person: plan.who.0 }).unwrap();
+            let after = story(&world).plans.iter().find(|one| one.who == plan.who && one.since == plan.since).unwrap();
+            assert_eq!(after.state, 2);
+            stopped = true;
+        }
+    }
+    let plans = &story(&world).plans;
+    assert!(stopped, "nobody left a clue in four years: {plans:?}");
+    assert!(plans.iter().filter(|one| one.state == 1).count() >= 3, "{plans:?}");
+    assert!(world.verify().is_empty());
+
+    let ends = |trust: i16| {
+        let mut world = played(72, Some("head"), 50);
+        world.advance();
+        let of = |world: &World, key: &str| story(world).bond(key).unwrap().person.0;
+        let (rival, chief, aide) = (of(&world, "rival"), of(&world, "chief"), of(&world, "aide"));
+        world.with_story(|story, _| {
+            for bond in &mut story.as_mut().unwrap().circle {
+                if bond.key == "chief" || bond.key == "aide" {
+                    (bond.trust, bond.wants, bond.hides) = (trust, 0, 0);
+                }
+            }
+        });
+        world.live_scene(&Tale::Plot { target: rival, through: 0, with: vec![chief, aide] }).unwrap();
+        for _ in 0..45 {
+            world.advance();
+        }
+        let _ = world.live_scene(&Tale::Strike { stop: false });
+        story(&world).plots[0].state
+    };
+    assert_eq!((ends(95), ends(0)), (1, 2), "good company wins, and strangers do not");
 }

@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use sp_core::{PersonId, Random, Seed};
 use sp_engine::World;
 use sp_story::access::way;
-use sp_story::book::{GROUPS, Texts};
+use sp_story::book::{Effect, GROUPS, Texts, book};
 use sp_story::circle::{SECRETS, WANTS};
 use sp_story::matters::{Goal, goal};
 use sp_story::{Bond, Story, access};
@@ -185,6 +185,89 @@ impl Session {
                     }))
                 }).collect::<Vec<_>>(),
             })
+        })
+    }
+
+    /// What others are after, as far as it is known, and what the player is after with them.
+    pub(crate) fn plots(&self) -> Result<Value> {
+        self.play()?.look(|world| {
+            let state = world.state();
+            let Some(story) = state.story.as_ref() else { return Value::Null };
+            let alive = |bond: &&Bond| state.people.is_alive(bond.person);
+            let of = |person: PersonId| story.bond_of(person).map(|bond| bond_json(world, story, bond, false));
+            // What nobody told the player is not here, not even that there is something to know.
+            let plans = story.plans.iter().rev().filter(|one| one.clue > 0 || (one.state == 1 && one.against_player())).take(12);
+            let plot = story.plots.iter().find(|one| one.state == 0);
+            json!({
+                "plans": plans.map(|one| json!({
+                    "who": of(one.who), "clue": one.clue, "state": one.state, "since": one.since.days(),
+                    // A rumour does not say what for.
+                    "aim": (one.clue >= 2 || one.state == 1).then_some(one.aim), "step": (one.clue >= 2).then_some(one.step),
+                })).collect::<Vec<_>>(),
+                "habits": story.habits,
+                "plot": plot.map(|one| json!({
+                    "target": of(one.target), "through": one.through, "ready": one.ready, "since": one.since.days(), "odds": story.odds(one),
+                    // How much the target heard is only felt, in three steps.
+                    "heard": match one.heard { ..20 => 0, 20..55 => 1, _ => 2 },
+                    "partners": one.partners.iter().map(|&who| json!({ "who": of(who), "help": story.help(who, one.target) })).collect::<Vec<_>>(),
+                })),
+                "past": story.plots.iter().rev().filter(|one| one.state != 0).take(6).map(|one| json!({ "target": of(one.target), "state": one.state, "since": one.since.days() })).collect::<Vec<_>>(),
+                "people": story.circle.iter().filter(alive).map(|bond| json!({
+                    "bond": bond_json(world, story, bond, false),
+                    "help": story.circle.iter().filter(|other| other.person != bond.person).map(|other| json!([other.person.0, story.help(bond.person, other.person)])).collect::<Vec<_>>(),
+                })).collect::<Vec<_>>(),
+                "party": { "mine": story.party.mine, "boss": story.party.boss, "rival": story.party.rival, "convention": story.party.convention.days(), "runs": story.has("runs-party") },
+            })
+        })
+    }
+
+    /// The decisions that came back: what was done, what it called, and the lines that were crossed on the way.
+    pub(crate) fn account(&self) -> Result<Value> {
+        self.play()?.look(|world| {
+            let Some(story) = world.state().story.as_ref() else { return Value::Null };
+            let calls = |from: &sp_story::Lived, to: &str| {
+                let scene = book().scene(&from.scene);
+                scene.is_some_and(|scene| {
+                    from.path.iter().any(|(beat, at)| {
+                        let choice = scene.beats.get(beat).and_then(|beat| beat.choices.get(usize::from(*at)));
+                        choice.is_some_and(|one| {
+                            one.effects
+                                .iter()
+                                .any(|effect| matches!(effect, Effect::Later { scene, .. } if scene == to))
+                        })
+                    })
+                })
+            };
+            let mut used = vec![false; story.lived.len()];
+            let mut chains = Vec::new();
+            for last in (0..story.lived.len()).rev() {
+                if used[last] {
+                    continue;
+                }
+                let mut chain = vec![last];
+                while let Some(before) = (0..chain[chain.len() - 1])
+                    .rev()
+                    .find(|&at| calls(&story.lived[at], &story.lived[chain[chain.len() - 1]].scene))
+                {
+                    chain.push(before);
+                    used[before] = true;
+                }
+                if chain.len() > 1 {
+                    chain.reverse();
+                    chains
+                        .push(chain.iter().map(|&at| crate::story::lived(world, &story.lived[at])).collect::<Vec<_>>());
+                }
+                if chains.len() >= 12 {
+                    break;
+                }
+            }
+            let lines: Vec<Value> = story
+                .marks
+                .iter()
+                .filter(|mark| sp_story::book::lines().contains(mark.name.as_str()))
+                .map(|mark| json!({ "line": mark.name, "day": mark.day.days() }))
+                .collect();
+            json!({ "chains": chains, "lines": lines })
         })
     }
 

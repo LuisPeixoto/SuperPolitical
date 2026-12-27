@@ -4,7 +4,7 @@ import type { Mood } from "../../ui/face.ts";
 import type { Tone } from "../../ui/types.ts";
 
 /** How each step of affection looks on a face, in a colour and in words. */
-export const warmthMoods: readonly Mood[] = ["angry", "cold", "calm", "smile", "laugh"];
+export const warmthMoods: readonly Mood[] = ["angry", "cold", "calm", "smile", "smile"];
 export const warmthTones: readonly Tone[] = ["critical", "warning", "muted", "positive", "positive"];
 
 type Who = Pick<BondInfo, "key" | "title" | "person">;
