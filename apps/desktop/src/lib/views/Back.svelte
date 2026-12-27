@@ -12,16 +12,18 @@
   import PersonRow from "../ui/PersonRow.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import type { Tone } from "../ui/types.ts";
+  import NoLife from "./NoLife.svelte";
   import { inBoth } from "../world/both.ts";
   import { date, portrait } from "../world/text.ts";
 
   /** Where the player stopped, who is who, and three steps that can be taken now. */
   const m = $derived(i18n.m.ways.back);
   let data = $state.raw<BackInfo | null>(null);
+  let empty = $state(false);
   let female = $state(true);
   $effect(() => {
     void game.day;
-    void ask("back", {}).then((found) => (data = found));
+    void ask("back", {}).then((found) => ([data, empty] = [found, !found]));
     void ask("person", { id: null })
       .then((me) => (female = me.female))
       .catch(() => {});
@@ -40,55 +42,59 @@
   });
 </script>
 
-<Board>
-  <ScreenTitle title={female ? m.title : m.titleMan} sub={data ? date(data.today) : ""}>
-    <Button variant="primary" href="#/today">{m.go}</Button>
-  </ScreenTitle>
-  {#if data}
-    <Card>
-      <CardTitle title={m.stopped} />
-      {#if data.last}
-        <strong class="t-card-title">{inWords(data.last.title)}</strong>
-        <span class="t-lead">{inWords(data.last.said)}</span>
-        <span class="t-detail muted">{date(data.last.day)}</span>
-      {:else}<EmptyState title={m.nothing} icon="news" />{/if}
-    </Card>
-    <div class="pair">
+{#if empty}
+  <NoLife />
+{:else}
+  <Board>
+    <ScreenTitle title={female ? m.title : m.titleMan} sub={data ? date(data.today) : ""}>
+      <Button variant="primary" href="#/today">{m.go}</Button>
+    </ScreenTitle>
+    {#if data}
       <Card>
-        <CardTitle title={m.owed} />
-        {#each data.owed as one (`${one.to.id} ${one.due} ${one.text.en}`)}
-          <div class="line">
-            <strong class="t-lead">{inBoth(one.text)}</strong><span class="t-base muted">
-              {one.to.name}, {date(one.due)}
-            </span>
-          </div>
-        {:else}<p class="t-lead muted">{m.noOwed}</p>{/each}
+        <CardTitle title={m.stopped} />
+        {#if data.last}
+          <strong class="t-card-title">{inWords(data.last.title)}</strong>
+          <span class="t-lead">{inWords(data.last.said)}</span>
+          <span class="t-detail muted">{date(data.last.day)}</span>
+        {:else}<EmptyState title={m.nothing} icon="news" />{/if}
       </Card>
-      <Card>
-        <CardTitle title={m.who} />
-        {#each data.people as one (one.who.id)}
-          <PersonRow
-            person={portrait(one.who)}
-            name={one.who.name}
-            role={one.title ? inBoth(one.title) : ""}
-            state={m.warm[one.warm]}
-            tone={warm[one.warm]}
-          />
-        {/each}
-      </Card>
-    </div>
-    <Card>
-      <CardTitle title={m.steps} />
-      <div class="steps">
-        {#each steps as [text, href], at (text)}
-          <a {href}>
-            <span class="t-detail muted">{m.sizes[at]}</span><strong class="t-card-title-small">{text}</strong>
-          </a>
-        {/each}
+      <div class="pair">
+        <Card>
+          <CardTitle title={m.owed} />
+          {#each data.owed as one (`${one.to.id} ${one.due} ${one.text.en}`)}
+            <div class="line">
+              <strong class="t-lead">{inBoth(one.text)}</strong><span class="t-base muted">
+                {one.to.name}, {date(one.due)}
+              </span>
+            </div>
+          {:else}<p class="t-lead muted">{m.noOwed}</p>{/each}
+        </Card>
+        <Card>
+          <CardTitle title={m.who} />
+          {#each data.people as one (one.who.id)}
+            <PersonRow
+              person={portrait(one.who)}
+              name={one.who.name}
+              role={one.title ? inBoth(one.title) : ""}
+              state={m.warm[one.warm]}
+              tone={warm[one.warm]}
+            />
+          {/each}
+        </Card>
       </div>
-    </Card>
-  {/if}
-</Board>
+      <Card>
+        <CardTitle title={m.steps} />
+        <div class="steps">
+          {#each steps as [text, href], at (text)}
+            <a {href}>
+              <span class="t-detail muted">{m.sizes[at]}</span><strong class="t-card-title-small">{text}</strong>
+            </a>
+          {/each}
+        </div>
+      </Card>
+    {/if}
+  </Board>
+{/if}
 
 <style>
   .pair,
