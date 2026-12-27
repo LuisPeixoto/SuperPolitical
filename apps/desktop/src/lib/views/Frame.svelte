@@ -153,6 +153,7 @@
         { label: m.navGovernment.laws, href: "#/laws" },
         { label: m.navGovernment.vote, href: "#/vote" },
         { label: m.nav.budget, href: "#/budget" },
+        { label: m.play.taxes.nav, href: "#/taxes" },
         { label: m.navGovernment.works, href: "#/works" },
         { label: m.institutions.nav.justice, href: "#/justice" },
         { label: m.navGovernment.crisis, href: "#/crisis" },
