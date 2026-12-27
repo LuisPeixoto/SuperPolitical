@@ -9,7 +9,42 @@ export interface Face {
   /** Another number moves the strands, the background and the hour of the first grey hair. */
   seed: number;
   you?: boolean;
+  /** What the face says now. Without it, the one of a picture. */
+  mood?: Mood;
+  /** Only the person, to stand in a place. */
+  bare?: boolean;
+  /** Clothes of every day, without a jacket. */
+  plain?: boolean;
 }
+export type Mood = (typeof moods)[number];
+export const moods = [
+  "calm",
+  "smile",
+  "laugh",
+  "angry",
+  "hurt",
+  "tired",
+  "curious",
+  "afraid",
+  "cold",
+  "false",
+] as const;
+/** How each part of the face moves: the corners of the mouth, how open the eyes are, the inner end and the arch of the brows, where the eyes look and how wide the mouth is. */
+const moves: Record<
+  Mood,
+  readonly [mouth: number, open: number, inner: number, arch: number, x: number, y: number, wide: number]
+> = {
+  calm: [2.8, 1, 0, 0, 0, 0, 0],
+  smile: [8.5, 0.9, -2, 2, 0, 0, 4],
+  laugh: [9, 0.52, -2, 4, 0, 0, 6],
+  angry: [-7, 0.92, 9, -7, 0, 0, -1],
+  hurt: [-5, 0.85, -8, -2, 0, 3, 0],
+  tired: [-1, 0.58, -4, 0, 0, 2, 0],
+  curious: [0.5, 1.24, -4, 6, 3, 0, -1],
+  afraid: [-4, 1.26, -8, 5, -3, 0, -3],
+  cold: [-3, 0.72, 5, -4, 0, 0, 0],
+  false: [6.5, 0.7, 2, 0, -5, 0, 4],
+};
 
 const cuts = {
   female: ["long", "wavy", "bob", "short", "curls", "afro", "bun", "scarf"],
@@ -43,7 +78,10 @@ const behind: Partial<Record<Cut, string>> = {
 };
 
 /** The face of a person as a picture of 400 × 480, drawn from nothing but numbers. `detail` is how many of the strands are drawn. */
-export function face({ looks, female, age, seed, you = false }: Face, detail = 1): string {
+export function face(
+  { looks, female, age, seed, you = false, mood, bare = false, plain = false }: Face,
+  detail = 1,
+): string {
   const [
     skin = 0,
     hairAt = 0,
@@ -56,6 +94,7 @@ export function face({ looks, female, age, seed, you = false }: Face, detail = 1
     earrings = 0,
     dress = 0,
   ] = looks;
+  const [bend, open, inside, arch, lookX, lookY, stretch] = moves[mood ?? "calm"];
   const roll = dice(seed + 1);
   const pick = <T>(options: readonly T[]) => options[Math.floor(roll(0, options.length)) % options.length]!;
   const [back, lips, shirt, tie, grey, white] = [
@@ -73,14 +112,16 @@ export function face({ looks, female, age, seed, you = false }: Face, detail = 1
   const cloth = colors.clothes[dress] ?? colors.clothes[0];
   const narrow = skin === 6;
 
-  const w = (female ? 69 : 75) + wide / 10;
-  const jaw = (female ? 0.62 : 0.8) + wide / 1200;
-  const [chinWidth, chin] = female ? [20, 318] : [32, 326];
+  // A child has a shorter face, rounder cheeks and larger eyes.
+  const small = age < 15;
+  const w = (female || small ? 69 : 75) + wide / 10 + (small ? 5 : 0);
+  const jaw = (small ? 0.84 : female ? 0.62 : 0.8) + wide / 1200;
+  const [chinWidth, chin] = small ? [24, 308] : female ? [20, 318] : [32, 326];
   const eye = 208;
   const spread = 32.5 + apart / 20;
   const old = Math.max(0, Math.min(1, (age - 38) / 32));
   const [left, right] = [200 - w, 200 + w];
-  const neck = female ? 33 : 46;
+  const neck = small ? 27 : female ? 33 : 46;
   const parts: string[] = [];
   const add = (text: string) => parts.push(text);
   const blur = (size: number) => `filter="url(#b${size})"`;
@@ -108,7 +149,7 @@ export function face({ looks, female, age, seed, you = false }: Face, detail = 1
     )
     .join("");
   add(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="480" viewBox="0 0 400 480"><defs>${blurs}<clipPath id="c"><path d="${head}"/></clipPath><radialGradient id="b" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="${you ? colors.you : back}"/><stop offset="1" stop-color="${colors.edge}"/></radialGradient><linearGradient id="k" x1="0" x2="1" y1=".1" y2=".5"><stop offset="0" stop-color="${light}"/><stop offset=".42" stop-color="${base}"/><stop offset="1" stop-color="${shade}"/></linearGradient><linearGradient id="h" x1="0" x2="1" y1="0" y2=".6"><stop offset="0" stop-color="${shine}"/><stop offset=".55" stop-color="${hair}"/><stop offset="1" stop-color="${hair}"/></linearGradient></defs><rect width="400" height="480" fill="url(#b)"/>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="480" viewBox="0 0 400 480"><defs>${blurs}<clipPath id="c"><path d="${head}"/></clipPath><radialGradient id="b" cx=".35" cy=".25" r=".95"><stop offset="0" stop-color="${you ? colors.you : back}"/><stop offset="1" stop-color="${colors.edge}"/></radialGradient><linearGradient id="k" x1="0" x2="1" y1=".1" y2=".5"><stop offset="0" stop-color="${light}"/><stop offset=".42" stop-color="${base}"/><stop offset="1" stop-color="${shade}"/></linearGradient><linearGradient id="h" x1="0" x2="1" y1="0" y2=".6"><stop offset="0" stop-color="${shine}"/><stop offset=".55" stop-color="${hair}"/><stop offset="1" stop-color="${hair}"/></linearGradient></defs>${bare ? "" : `<rect width="400" height="480" fill="url(#b)"/>`}`,
   );
 
   // Hair behind the head.
@@ -145,12 +186,17 @@ export function face({ looks, female, age, seed, you = false }: Face, detail = 1
   add(
     `<path d="M${200 - neck} 292C${200 - neck} 340 ${194 - neck} 356 ${174 - neck} 372L${226 + neck} 372C${206 + neck} 356 ${200 + neck} 340 ${200 + neck} 292Z" fill="${base}"/><path d="M${200 - neck} 300Q200 ${chin + 40} ${200 + neck} 300L${202 + neck} 352Q200 ${chin + 46} ${204 - neck} 336Z" fill="${shade}" opacity=".85" ${blur(6)}/>`,
   );
+  const casual = plain || small;
   if (cut !== "scarf") {
-    const body = female ? 158 : 184;
+    const body = small ? 124 : female ? 158 : 184;
     add(
       `<path d="M${200 - body} 480C${200 - body} 400 ${n(200 - body * 0.66)} 384 ${186 - neck} 356L${216 + neck} 356C${n(200 + body * 0.66)} 384 ${200 + body} 400 ${200 + body} 480Z" fill="${cloth}"/>`,
     );
-    if (female)
+    if (casual)
+      add(
+        `<path d="M${190 - neck} 352Q200 414 ${210 + neck} 352L${200 + neck} 340H${200 - neck}Z" fill="${base}"/><path d="M${186 - neck} 358Q200 424 ${214 + neck} 358" stroke="${shirt}" stroke-opacity=".55" stroke-width="7" fill="none"/><path d="M262 396C330 404 350 440 352 480H250Z" fill="#000" opacity=".2" ${blur(10)}/>`,
+      );
+    else if (female)
       add(
         `<path d="M${186 - neck} 366L200 470L${214 + neck} 366C${200 + neck} 384 ${200 - neck} 384 ${186 - neck} 366Z" fill="${shirt}"/><path d="M${190 - neck} 364Q200 414 ${210 + neck} 364L${198 + neck} 346H${202 - neck}Z" fill="${base}" ${blur(3)}/><path d="M${190 - neck} 364Q200 414 ${210 + neck} 364" stroke="${shade}" stroke-width="3" fill="none" opacity=".5" ${blur(2)}/>`,
       );
@@ -161,9 +207,10 @@ export function face({ looks, female, age, seed, you = false }: Face, detail = 1
       );
     }
     const lapel = neck + 18;
-    add(
-      `<path d="M${200 - lapel} 366L136 404L150 414L134 424L198 480H${230 - body}C110 420 ${180 - lapel} 380 ${200 - lapel} 366Z" fill="#fff" opacity=".07"/><path d="M${200 - lapel} 366L134 404L148 414L132 424L198 480M${200 + lapel} 366L266 404L252 414L268 424L202 480" stroke="#000" stroke-opacity=".5" stroke-width="2" fill="none"/><path d="M260 390C330 400 350 440 352 480H250Z" fill="#000" opacity=".22" ${blur(10)}/>`,
-    );
+    if (!casual)
+      add(
+        `<path d="M${200 - lapel} 366L136 404L150 414L134 424L198 480H${230 - body}C110 420 ${180 - lapel} 380 ${200 - lapel} 366Z" fill="#fff" opacity=".07"/><path d="M${200 - lapel} 366L134 404L148 414L132 424L198 480M${200 + lapel} 366L266 404L252 414L268 424L202 480" stroke="#000" stroke-opacity=".5" stroke-width="2" fill="none"/><path d="M260 390C330 400 350 440 352 480H250Z" fill="#000" opacity=".22" ${blur(10)}/>`,
+      );
   }
 
   if (!["scarf", "long", "wavy", "bob"].includes(cut))
@@ -211,12 +258,12 @@ export function face({ looks, female, age, seed, you = false }: Face, detail = 1
   const brow = colors.hair[hairAt === 0 ? 0 : 1][0];
   for (const q of sides) {
     const cx = 200 + q * spread;
-    const height = (female ? 7.4 : 6.8) - old - (narrow ? 0.6 : 0);
+    const height = ((female ? 7.4 : 6.8) - old - (narrow ? 0.6 : 0)) * open * (small ? 1.3 : 1);
     const [inner, outer] = [cx - q * 17, cx + q * 17];
     const corner = eye - (narrow ? 2.5 : 1);
     const shape = `M${d(inner)} ${eye + 2}Q${d(cx - q * 2)} ${d(eye - height * 1.75)} ${d(outer)} ${corner}Q${d(cx + q * 3)} ${d(eye + height * 1.25)} ${d(inner)} ${eye + 2}Z`;
     add(
-      `<clipPath id="e${q + 1}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${colors.eyeWhite}"/><g clip-path="url(#e${q + 1})"><circle cx="${d(cx + 1)}" cy="${eye - 1}" r="8.2" fill="${colors.eyes[eyeAt] ?? colors.eyes[0]}"/><circle cx="${d(cx + 1)}" cy="${eye - 1}" r="8.2" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.6"/><circle cx="${d(cx + 1)}" cy="${eye - 1}" r="3.7" fill="${colors.dark[3]}"/><path d="M${d(cx - 19)} ${eye - 14}H${d(cx + 19)}V${eye - 4}Q${d(cx)} ${eye - 9} ${d(cx - 19)} ${eye - 3}Z" fill="#000" opacity=".28" ${blur(1)}/><circle cx="${d(cx - 2)}" cy="${eye - 4}" r="2.1" fill="#fff" opacity=".95"/></g>`,
+      `<clipPath id="e${q + 1}"><path d="${shape}"/></clipPath><path d="${shape}" fill="${colors.eyeWhite}"/><g clip-path="url(#e${q + 1})"><circle cx="${d(cx + 1 + lookX)}" cy="${eye - 1 + lookY}" r="8.2" fill="${colors.eyes[eyeAt] ?? colors.eyes[0]}"/><circle cx="${d(cx + 1 + lookX)}" cy="${eye - 1 + lookY}" r="8.2" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.6"/><circle cx="${d(cx + 1 + lookX)}" cy="${eye - 1 + lookY}" r="3.7" fill="${colors.dark[3]}"/><path d="M${d(cx - 19)} ${eye - 14}H${d(cx + 19)}V${eye - 4}Q${d(cx)} ${eye - 9} ${d(cx - 19)} ${eye - 3}Z" fill="#000" opacity=".28" ${blur(1)}/><circle cx="${d(cx - 2 + lookX)}" cy="${eye - 4 + lookY}" r="2.1" fill="#fff" opacity=".95"/></g>`,
     );
     add(
       `<path d="M${d(inner)} ${eye + 2}Q${d(cx - q * 2)} ${d(eye - height * 1.75)} ${d(outer + q * (female ? 4 : 1))} ${corner - (female ? 3 : 0)}" stroke="${colors.dark[1]}" stroke-width="${female ? 3.6 : 2.5}" fill="none" stroke-linecap="round"/><path d="M${d(inner + q * 4)} ${eye + 4}Q${d(cx + q * 3)} ${d(eye + height * 1.3)} ${d(outer)} ${corner + 1}" stroke="${shade}" stroke-width="1.6" fill="none"/>`,
@@ -228,24 +275,28 @@ export function face({ looks, female, age, seed, you = false }: Face, detail = 1
     add(
       `<path d="M${d(inner + q * 2)} ${eye + 11}Q${d(cx + q * 2)} ${eye + 17} ${d(outer - q)} ${eye + 9}" stroke="${shade}" stroke-width="${d(2 + 2 * old)}" fill="none" opacity="${(0.25 + 0.5 * old).toFixed(2)}" ${blur(1)}/>`,
     );
-    const thick = female ? 5 : 8;
+    const thick = female || small ? 5 : 8;
     add(
-      `<path d="M${d(inner - q * 3)} ${eye - 23}Q${d(cx)} ${eye - 31} ${d(outer + q * 7)} ${eye - 18}Q${d(cx + q * 2)} ${eye - 31 + thick} ${d(inner - q * 3)} ${d(eye - 23 + thick * 0.8)}Z" fill="${brow}" opacity=".88"/>`,
+      `<path d="M${d(inner - q * 3)} ${eye - 23 + inside}Q${d(cx)} ${d(eye - 31 - arch + inside * 0.4)} ${d(outer + q * 7)} ${eye - 18}Q${d(cx + q * 2)} ${d(eye - 31 + thick - arch + inside * 0.4)} ${d(inner - q * 3)} ${d(eye - 23 + thick * 0.8 + inside)}Z" fill="${brow}" opacity=".88"/>`,
     );
-    for (let k = 0; k < 12; k++) {
-      const t = k / 11;
+    for (let k = 0; k < 30; k++) {
+      const t = k / 29;
       add(
-        `<path d="M${d(inner - q * 2 + q * t * 40)} ${d(eye - 16 - 7 * Math.sin(Math.PI * t * 0.95) + t * 3)}l${q * 3.5} -5.5" stroke="${brow}" stroke-width="1.3" opacity=".7"/>`,
+        `<path d="M${d(inner - q * 2 + q * t * 40)} ${d(eye - 16 - 7 * Math.sin(Math.PI * t * 0.95) + t * 3 + inside * (1 - t) - arch * Math.sin(Math.PI * t) * 0.5)}l${q * 5} -4" stroke="${brow}" stroke-width="1.6" opacity=".3"/>`,
       );
     }
   }
 
   // Mouth.
-  const [y, half, smile] = [279, female ? 24 : 27, you ? 4 : 2.8];
+  const [y, half, smile] = [279, (female ? 24 : 27) + stretch, mood ? bend : you ? 4 : 2.8];
   const lower = `M${202 - half} ${d(y - smile)}Q200 ${d(y + 3 + smile)} ${198 + half} ${d(y - smile)}Q212 ${y + 13} 200 ${y + 13}Q188 ${y + 13} ${202 - half} ${d(y - smile)}Z`;
-  add(
-    `<path d="M${200 - half} ${d(y - smile)}Q188 ${y - 9} 195 ${y - 8}Q200 ${y - 5} 205 ${y - 8}Q212 ${y - 9} ${200 + half} ${d(y - smile)}Q200 ${d(y + 3 + smile)} ${200 - half} ${d(y - smile)}Z" fill="${female ? lips : shade}" opacity=".88"/><path d="${lower}" fill="${female ? lips : base}"/><path d="${lower}" fill="${colors.lipShade}" opacity="${female ? 0.15 : 0.22}"/><ellipse cx="196" cy="${y + 7}" rx="9" ry="2.2" fill="#fff" opacity="${female ? 0.35 : 0.16}" ${blur(1)}/><path d="M${198 - half} ${d(y - smile - 1)}Q188 ${y + 1} 200 ${d(y + 1 + smile * 0.5)}Q212 ${y + 1} ${202 + half} ${d(y - smile - 1)}" stroke="${colors.dark[2]}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="201" cy="${y + 20}" rx="16" ry="4" fill="${shade}" opacity=".55" ${blur(3)}/><ellipse cx="197" cy="${chin - 16}" rx="14" ry="8" fill="${light}" opacity=".35" ${blur(5)}/>`,
-  );
+  const [gap, teeth, tongue] = colors.mouth;
+  const wideOpen = `<path d="M${195 - half} ${y - 9}Q200 ${y - 3} ${205 + half} ${y - 9}C${201 + half} ${y + 12} ${n(200 + half * 0.6)} ${y + 22} 200 ${y + 22}C${n(200 - half * 0.6)} ${y + 22} ${199 - half} ${y + 12} ${195 - half} ${y - 9}Z" fill="${gap}" stroke="${female ? lips : shade}" stroke-width="4" stroke-linejoin="round"/><path d="M${200 - half} ${y - 7}Q200 ${y - 1} ${200 + half} ${y - 7}Q${197 + half} ${y + 2} ${192 + half} ${y + 3}Q200 ${y + 8} ${208 - half} ${y + 3}Q${203 - half} ${y + 2} ${200 - half} ${y - 7}Z" fill="${teeth}"/><ellipse cx="200" cy="${y + 16}" rx="${n(half * 0.5)}" ry="4" fill="${tongue}"/>`;
+  if (mood === "laugh") add(wideOpen);
+  else
+    add(
+      `<path d="M${200 - half} ${d(y - smile)}Q188 ${y - 9} 195 ${y - 8}Q200 ${y - 5} 205 ${y - 8}Q212 ${y - 9} ${200 + half} ${d(y - smile)}Q200 ${d(y + 3 + smile)} ${200 - half} ${d(y - smile)}Z" fill="${female ? lips : shade}" opacity=".88"/><path d="${lower}" fill="${female ? lips : base}"/><path d="${lower}" fill="${colors.lipShade}" opacity="${female ? 0.15 : 0.22}"/><ellipse cx="196" cy="${y + 7}" rx="9" ry="2.2" fill="#fff" opacity="${female ? 0.35 : 0.16}" ${blur(1)}/><path d="M${198 - half} ${d(y - smile - 1)}Q188 ${y + 1} 200 ${d(y + 1 + smile * 0.5)}Q212 ${y + 1} ${202 + half} ${d(y - smile - 1)}" stroke="${colors.dark[2]}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".85"/><ellipse cx="201" cy="${y + 20}" rx="16" ry="4" fill="${shade}" opacity=".55" ${blur(3)}/><ellipse cx="197" cy="${chin - 16}" rx="14" ry="8" fill="${light}" opacity=".35" ${blur(5)}/>`,
+    );
   if (beard === "goatee")
     add(
       `<path d="M174 268Q200 256 226 268L228 300Q200 ${chin + 14} 172 300ZM180 274Q200 268 220 274Q222 290 200 294Q178 290 180 274Z" fill-rule="evenodd" fill="${hair}" opacity=".85" ${blur(2)}/>`,
@@ -332,8 +383,8 @@ export function face({ looks, female, age, seed, you = false }: Face, detail = 1
 const PREFIX = "face:";
 
 /** The name of a generated portrait, to use where the kit asks for a person. */
-export const faceKey = ({ looks, female, age, seed, you }: Face): string =>
-  `${PREFIX}${looks.join(",")}:${female ? 1 : 0}:${age}:${seed}:${you ? 1 : 0}`;
+export const faceKey = ({ looks, female, age, seed, you, mood, bare, plain }: Face): string =>
+  `${PREFIX}${looks.join(",")}:${female ? 1 : 0}:${age}:${seed}:${you ? 1 : 0}:${mood ?? ""}:${bare ? 1 : 0}:${plain ? 1 : 0}`;
 
 const drawn = new Map<string, string>();
 const KEPT = 400;
@@ -345,7 +396,7 @@ export function facePicture(person: string, size: number): string | undefined {
   const key = `${detail}${person}`;
   const known = drawn.get(key);
   if (known) return known;
-  const [looks = "", female, age, seed, you] = person.slice(PREFIX.length).split(":");
+  const [looks = "", female, age, seed, you, mood, bare, plain] = person.slice(PREFIX.length).split(":");
   const svg = face(
     {
       looks: looks.split(",").map(Number),
@@ -353,6 +404,9 @@ export function facePicture(person: string, size: number): string | undefined {
       age: Number(age),
       seed: Number(seed),
       you: you === "1",
+      mood: moods.find((one) => one === mood),
+      bare: bare === "1",
+      plain: plain === "1",
     },
     detail,
   );
