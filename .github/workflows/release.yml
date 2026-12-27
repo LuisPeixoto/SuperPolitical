@@ -19,8 +19,23 @@ env:
   TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
+  # The four builds end at different times and all look for the draft. Made here, there is always one, and never two.
+  draft:
+    name: Draft
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Make the draft of the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "Superpolitical $TAG" \
+            --notes "See the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md)."
+          gh api "repos/$GITHUB_REPOSITORY/releases" --jq "map(select(.tag_name == \"$TAG\")) | length" | grep -qx 1
+
   installers:
     name: Installers (${{ matrix.name }})
+    needs: draft
     if: github.event_name == 'push'
     strategy:
       fail-fast: false
