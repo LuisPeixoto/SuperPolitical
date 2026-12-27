@@ -9,12 +9,30 @@
 
   /** Where the last map was looking. The next one begins there and flies, so that going from the planet to a city is one movement. */
   let last: { center: [number, number]; zoom: number } | undefined;
+
+  /** The map of the last screen, whole and out of the page. The next screen takes it and has nothing to load. */
+  interface Rested {
+    view: Camera;
+    holder: HTMLElement;
+    dots: PlacesLayer;
+    places: Places;
+    shapes: Shapes;
+    /** The colours it was drawn with. Another palette needs another map. */
+    palette: string | undefined;
+  }
+  let rested: Rested | undefined;
 </script>
 
 <script lang="ts">
   import type { FeatureCollection } from "geojson";
   import relief from "$design/map/relief.jpg";
-  import { Map as MapView, type GeoJSONSource, type ImageSource, type StyleSpecification } from "maplibre-gl";
+  import {
+    Map as MapView,
+    type GeoJSONSource,
+    type ImageSource,
+    type MapMouseEvent,
+    type StyleSpecification,
+  } from "maplibre-gl";
   import "maplibre-gl/dist/maplibre-gl.css";
   import { untrack } from "svelte";
   import { ask, askNumbers } from "../engine/client.ts";
@@ -324,8 +342,23 @@
   const planet = () => ({ center: [11, 24] as [number, number], zoom: Math.log2(box.clientWidth / 512) });
 
   $effect(() => {
+    const palette = document.documentElement.dataset.palette;
+    const found = !still && rested?.palette === palette ? rested : undefined;
+    if (found) rested = undefined;
+    const holder = found?.holder ?? Object.assign(document.createElement("div"), { className: "holder" });
+    box.append(holder);
+    if (found) {
+      found.view.resize();
+      const leave = hear(found.view);
+      [places, dots, shapes, map] = [found.places, found.dots, found.shapes, found.view];
+      level = found.view.getZoom() >= REGIONS_FROM ? "region" : "country";
+      void writeTowns(found.view);
+      drawn.add(found.view);
+      box.dataset.ready = "true";
+      return () => rest(found.view, leave);
+    }
     const view = new MapView({
-      container: box,
+      container: holder,
       style: style(),
       ...(still || !last ? planet() : last),
       minZoom: Math.min(1, Math.log2(box.clientWidth / 512)),
@@ -341,6 +374,7 @@
     view.touchZoomRotate.disableRotation();
     view.keyboard.disableRotation();
     let gone = false;
+    const leave = hear(view);
     view.once("load", async () => {
       const [outlines, points] = await Promise.all([game.shapes(), game.places()]);
       if (gone) return;
@@ -355,24 +389,49 @@
       drawn.add(view);
       box.dataset.ready = "true";
     });
-    view.on("zoom", () => (level = view.getZoom() >= REGIONS_FROM ? "region" : "country"));
-    view.on("render", place);
-    view.on("moveend", () => {
+    return () => {
+      gone = true;
+      rest(view, leave);
+    };
+
+    /** The map goes out of the page. When it is whole, it waits for the next screen. */
+    function rest(view: MapView, leave: () => void) {
+      leave();
+      drawn.delete(view);
+      const whole = map === view && !still && dots && places && shapes;
+      map = undefined;
+      holder.remove();
+      if (!whole) return view.remove();
+      rested?.view.remove();
+      rested = { view, holder, dots: dots!, places: places!, shapes: untrack(() => shapes!), palette };
+    }
+  });
+
+  /** What this screen wants to know about the map. The answer stops all of it. */
+  function hear(view: MapView): () => void {
+    const zoomed = () => (level = view.getZoom() >= REGIONS_FROM ? "region" : "country");
+    const moved = () => {
       if (still) return;
       const { lng, lat } = view.getCenter();
       last = { center: [lng, lat], zoom: view.getZoom() };
       void writeTowns(view);
-    });
-    view.on("click", (event) => pick(view, event.point, event.lngLat));
-    if (onpick) view.on("mousemove", "land", () => (view.getCanvas().style.cursor = "pointer"));
-    view.on("mouseleave", "land", () => (view.getCanvas().style.cursor = ""));
-    return () => {
-      gone = true;
-      drawn.delete(view);
-      map = undefined;
-      view.remove();
     };
-  });
+    const clicked = (event: MapMouseEvent) => pick(view, event.point, event.lngLat);
+    const over = () => (view.getCanvas().style.cursor = onpick ? "pointer" : "");
+    const out = () => (view.getCanvas().style.cursor = "");
+    const all = [
+      view.on("zoom", zoomed),
+      view.on("render", place),
+      view.on("moveend", moved),
+      view.on("click", clicked),
+      view.on("mousemove", "land", over),
+      view.on("mouseleave", "land", out),
+    ];
+    return () => {
+      for (const one of all) one.unsubscribe();
+      out();
+    };
+  }
 
   function place() {
     const view = map;
@@ -734,5 +793,10 @@
     position: absolute;
     inset: 0;
     font-family: var(--font);
+  }
+
+  .view :global(.holder) {
+    width: 100%;
+    height: 100%;
   }
 </style>
