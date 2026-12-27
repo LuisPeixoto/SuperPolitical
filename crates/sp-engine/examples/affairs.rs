@@ -13,7 +13,7 @@ fn main() {
     let (seed, years) = (given.next().unwrap_or(1), given.next().unwrap_or(20) as i32);
     let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
     let (geography, _, print) = package::read(&bytes).unwrap();
-    let mut world = World::new(Arc::new(geography), print, Seed(seed), "2026-01-01".parse().unwrap(), None);
+    let mut world = World::new(Arc::new(geography), print, Seed::new(seed), "2026-01-01".parse().unwrap(), None);
     let mut kinds: BTreeMap<EventKind, usize> = BTreeMap::new();
     let name = |id: sp_core::CountryId, world: &World| world.geography().country(id).code.clone();
     for year in 0..years {

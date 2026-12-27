@@ -23,3 +23,4 @@ new page that names the old one.
 | [0016](0016-conflicts-from-disputes.md) | A conflict comes from a dispute, and a region has one order |
 | [0017](0017-memory-explains-people.md) | People act on what they remember, and what is not known is said to be doubtful |
 | [0018](0018-secrets-leave-a-trail.md) | A secret act leaves a trail, and the same eyes look at everybody |
+| [0019](0019-text-behind-an-interface.md) | Generated text behind an interface, and forecasts with other luck |

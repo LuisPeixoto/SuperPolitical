@@ -18,10 +18,10 @@ pub fn played(seed: u64, office: Option<&str>, age: i32) -> World {
     let (geography, print) = &*FEW;
     let day = "2026-01-01".parse().unwrap();
     let home = geography.municipalities.names.iter().position(|name| name == "Campos dos Goytacazes").unwrap();
-    let mut other = World::new(geography.clone(), *print, Seed(9), day, None);
+    let mut other = World::new(geography.clone(), *print, Seed::new(9), day, None);
     other.advance();
     let head = other.state().offices.holders().next().unwrap();
-    let mut traits = other.state().people.traits(geography, Seed(9), head);
+    let mut traits = other.state().people.traits(geography, Seed::new(9), head);
     (traits.skills, traits.profession, traits.degree) = ([80, 78, 70, 82, 70, 70], 2, 2);
     let player = NewPlayer {
         given: "Marina".into(),
@@ -33,7 +33,7 @@ pub fn played(seed: u64, office: Option<&str>, age: i32) -> World {
         mortal: true,
         office: office.map(str::to_owned),
     };
-    World::new(geography.clone(), *print, Seed(seed), day, Some(player))
+    World::new(geography.clone(), *print, Seed::new(seed), day, Some(player))
 }
 
 pub fn live(world: &mut World, days: i32) -> Vec<EventKind> {

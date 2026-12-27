@@ -9,11 +9,31 @@ use crate::date::Date;
 
 /// What makes one world different from another.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub struct Seed(pub u64);
+pub struct Seed {
+    number: u64,
+    /// Another luck from a day on, for the copies that test an idea. Who everybody is comes from fixed days, so it stays the same.
+    luck: u64,
+    from: i32,
+}
+
+impl Seed {
+    pub const fn new(number: u64) -> Self {
+        Self { number, luck: 0, from: i32::MAX }
+    }
+
+    pub const fn number(self) -> u64 {
+        self.number
+    }
+
+    /// The same world, that lives other luck after a day. A game that is played never does this.
+    pub fn with_luck(self, luck: u64, from: Date) -> Self {
+        Self { luck, from: from.days(), ..self }
+    }
+}
 
 impl fmt::Display for Seed {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{:016X}", self.0)
+        write!(f, "{:016X}", self.number)
     }
 }
 
@@ -26,25 +46,25 @@ impl FromStr for Seed {
         if text.len() == 16
             && let Ok(number) = u64::from_str_radix(text, 16)
         {
-            return Ok(Self(number));
+            return Ok(Self::new(number));
         }
         // FNV-1a over the bytes, then mixed so that similar words give unrelated worlds.
         let hash = text
             .bytes()
             .fold(0xcbf2_9ce4_8422_2325, |hash: u64, byte| (hash ^ u64::from(byte)).wrapping_mul(0x0100_0000_01b3));
-        Ok(Self(mix(hash)))
+        Ok(Self::new(mix(hash)))
     }
 }
 
 impl Encode for Seed {
     fn encode(&self, out: &mut Writer) {
-        self.0.encode(out);
+        self.number.encode(out);
     }
 }
 
 impl Decode for Seed {
     fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
-        u64::decode(from).map(Self)
+        u64::decode(from).map(Self::new)
     }
 }
 
@@ -98,6 +118,12 @@ pub mod stream {
     pub const NETWORK: u32 = 37;
     pub const LOBBY: u32 = 38;
     pub const SPIES: u32 = 39;
+    pub const SCIENCE: u32 = 40;
+    pub const DISASTERS: u32 = 41;
+    pub const OUTBREAKS: u32 = 42;
+    pub const MARKETS: u32 = 43;
+    pub const FIRMS: u32 = 44;
+    pub const ADVICE: u32 = 45;
 }
 
 /// SplitMix64: small, fast, good enough for a game, and the same on every processor.
@@ -108,8 +134,9 @@ impl Random {
     /// `system` is a number of its own for each system. `entity` is the identifier of who is deciding.
     pub fn new(seed: Seed, system: u32, entity: u32, day: Date) -> Self {
         let who = (u64::from(system) << 32) | u64::from(entity);
+        let who = if day.days() > seed.from { who ^ mix(seed.luck) } else { who };
         let day = u64::from(day.days().cast_unsigned());
-        Self(mix(mix(mix(seed.0.wrapping_add(STEP)) ^ who).wrapping_add(STEP) ^ day))
+        Self(mix(mix(mix(seed.number.wrapping_add(STEP)) ^ who).wrapping_add(STEP) ^ day))
     }
 
     pub fn next_u64(&mut self) -> u64 {
@@ -159,7 +186,7 @@ mod tests {
     /// If these change, every saved game becomes another world.
     #[test]
     fn the_numbers_are_the_same_forever() {
-        let mut random = Random::new(Seed(42), 7, 1234, day(20_000));
+        let mut random = Random::new(Seed::new(42), 7, 1234, day(20_000));
         assert_eq!([random.next_u64(), random.next_u64(), random.next_u64()], EXPECTED);
         assert_eq!("PLENARIO-2026".parse::<Seed>().unwrap().to_string(), WORDS);
         assert_eq!(WORDS.parse::<Seed>().unwrap().to_string(), WORDS);
@@ -168,8 +195,18 @@ mod tests {
     const WORDS: &str = "BBCBD076AF09D1B7";
 
     #[test]
+    fn another_luck_begins_on_its_day() {
+        let (seed, turn) = (Seed::new(9), day(100));
+        let other = seed.with_luck(3, turn);
+        let draw = |seed, d| Random::new(seed, 5, 1, day(d)).next_u64();
+        assert_eq!((draw(seed, 0), draw(seed, 100)), (draw(other, 0), draw(other, 100)));
+        assert_ne!(draw(seed, 101), draw(other, 101));
+        assert_ne!(draw(seed.with_luck(4, turn), 101), draw(other, 101));
+    }
+
+    #[test]
     fn neighbours_have_nothing_in_common() {
-        let first = |seed, system, entity, d| Random::new(Seed(seed), system, entity, day(d)).next_u64();
+        let first = |seed, system, entity, d| Random::new(Seed::new(seed), system, entity, day(d)).next_u64();
         let mut all: Vec<u64> = Vec::new();
         for i in 0..200 {
             all.extend([
@@ -186,7 +223,7 @@ mod tests {
 
     #[test]
     fn a_limited_number_is_fair() {
-        let mut random = Random::new(Seed(1), 0, 0, day(0));
+        let mut random = Random::new(Seed::new(1), 0, 0, day(0));
         let mut seen = [0u32; 6];
         for _ in 0..60_000 {
             seen[random.below(6) as usize] += 1;
@@ -199,7 +236,7 @@ mod tests {
 
     #[test]
     fn rounding_loses_nothing_on_average() {
-        let mut random = Random::new(Seed(1), 0, 0, day(0));
+        let mut random = Random::new(Seed::new(1), 0, 0, day(0));
         let quarter = 1 << 30;
         let total: u64 = (0..40_000).map(|_| random.round((2, quarter))).sum();
         assert!((89_500..90_500).contains(&total), "{total} is far from 90000");

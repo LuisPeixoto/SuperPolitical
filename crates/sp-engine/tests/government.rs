@@ -27,7 +27,7 @@ fn world(seed: u64, office: Option<&str>) -> World {
     let geography = &DATA.0;
     let day = "2026-01-01".parse().unwrap();
     let player = office.map(|office| {
-        let mut other = World::new(geography.clone(), DATA.1, Seed(9), day, None);
+        let mut other = World::new(geography.clone(), DATA.1, Seed::new(9), day, None);
         other.advance();
         let head = other.state().offices.holder(geography, Place::Country(geography.country_of(campos()))).unwrap().0;
         NewPlayer {
@@ -36,12 +36,12 @@ fn world(seed: u64, office: Option<&str>) -> World {
             sex: Sex::Female,
             birth: "1985-05-04".parse().unwrap(),
             home: campos(),
-            traits: other.state().people.traits(geography, Seed(9), head),
+            traits: other.state().people.traits(geography, Seed::new(9), head),
             mortal: false,
             office: Some(office.into()),
         }
     });
-    World::new(geography.clone(), DATA.1, Seed(seed), day, player)
+    World::new(geography.clone(), DATA.1, Seed::new(seed), day, player)
 }
 
 fn live(world: &mut World, days: i32) -> BTreeMap<EventKind, usize> {

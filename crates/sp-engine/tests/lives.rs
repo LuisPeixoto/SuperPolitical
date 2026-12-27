@@ -150,7 +150,7 @@ fn three_generations_of_one_player() {
 fn two_worlds_have_other_politicians_in_2050() {
     let leaders = |seed: u64| {
         let (geography, print) = &*FEW;
-        let mut world = World::new(geography.clone(), *print, Seed(seed), "2026-01-01".parse().unwrap(), None);
+        let mut world = World::new(geography.clone(), *print, Seed::new(seed), "2026-01-01".parse().unwrap(), None);
         live(&mut world, 365 * 24);
         let state = world.state();
         state.governments.nations[0]
@@ -168,7 +168,7 @@ fn two_worlds_have_other_politicians_in_2050() {
 fn a_free_world_changes_and_its_accounts_close() {
     use sp_engine::sandbox::Tool;
     let (geography, print) = &*FEW;
-    let mut world = World::new(geography.clone(), *print, Seed(6), "2026-01-01".parse().unwrap(), None);
+    let mut world = World::new(geography.clone(), *print, Seed::new(6), "2026-01-01".parse().unwrap(), None);
     let brazil = geography.country_by_code("BR").unwrap();
     let states = geography.country_by_code("US").unwrap();
     let money = Tool::Money { country: brazil.0, millions: 50_000 };

@@ -313,6 +313,7 @@ impl People {
     pub fn advance(&mut self, seed: Seed, today: Date) -> Vec<Life> {
         let births = &self.births;
         let spared = self.player.as_ref().filter(|player| !player.mortal).map(|player| player.person.index());
+        let oldest = (risk(110) << 32) / 36_500_000;
         let dead: Vec<Life> = self
             .deaths
             .par_iter_mut()
@@ -320,11 +321,15 @@ impl People {
             .with_min_len(4096)
             .filter(|(at, death)| death.is_none() && Some(*at) != spared)
             .filter_map(|(at, death)| {
-                let age = births[at].years_until(today);
                 // The daily risk out of 2^32: a hundred thousand people for 365 days.
-                let threshold = (risk(age) << 32) / 36_500_000;
-                let dies = u64::from(Random::new(seed, stream::LIFE, at as u32, today).next_u32()) < threshold;
-                dies.then(|| {
+                let threshold = |age| (risk(age) << 32) / 36_500_000;
+                let drawn = u64::from(Random::new(seed, stream::LIFE, at as u32, today).next_u32());
+                // Almost everybody would live today at any age, and then it is not needed to know theirs.
+                if drawn >= oldest {
+                    return None;
+                }
+                let age = births[at].years_until(today);
+                (drawn < threshold(age)).then(|| {
                     *death = Some(today);
                     Life { person: PersonId::from_index(at), age }
                 })

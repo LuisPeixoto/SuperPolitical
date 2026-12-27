@@ -9,6 +9,7 @@
   import { power } from "../stores/power.svelte.ts";
   import { race } from "../stores/race.svelte.ts";
   import { world } from "../stores/world.svelte.ts";
+  import { horizon } from "../stores/horizon.svelte.ts";
   import { institutions } from "../stores/institutions.svelte.ts";
   import { life } from "../stores/life.svelte.ts";
   import type { Settings } from "../stores/settings.svelte.ts";
@@ -31,7 +32,9 @@
   $effect(() => {
     void game.month;
     if (!game.open) return;
-    void Promise.all([power.load(), race.load(), world.load(), life.load(), institutions.load()]).catch(() => {});
+    void Promise.all([power.load(), race.load(), world.load(), life.load(), institutions.load(), horizon.load()]).catch(
+      () => {},
+    );
     void (async () => {
       me = await ask("person", { id: null }).catch(() => null);
       game.home = me?.country.id ?? null;
@@ -158,12 +161,14 @@
         { label: m.nav.bank, href: "#/bank" },
         { label: m.nav.trade, href: "#/trade" },
         { label: m.affairs.nav.energy, href: "#/energy" },
+        { label: m.horizon.nav.science, href: "#/science" },
       ],
       society: [
         { label: m.nav.population, href: "#/society" },
         { label: m.nav.services, href: "#/services" },
         { label: m.nav.safety, href: "#/safety" },
         { label: m.nav.migration, href: "#/migration" },
+        { label: m.horizon.nav.environment, href: "#/environment" },
       ],
       diplomacy: [
         { label: m.affairs.nav.relations, href: "#/relations" },
@@ -176,10 +181,15 @@
         { label: m.affairs.nav.conflict, href: "#/conflict" },
         { label: m.institutions.nav.intelligence, href: "#/intelligence" },
       ],
-      business: [{ label: m.nav.companies, href: "#/companies" }],
+      business: [
+        { label: m.nav.companies, href: "#/companies" },
+        ...(me ? [{ label: m.horizon.nav.firm, href: "#/company" }] : []),
+        { label: m.horizon.nav.market, href: "#/market" },
+      ],
       statistics: [
         { label: m.votes.race.nav.reports, href: "#/reports" },
         { label: m.nav.indicator, href: "#/indicator" },
+        { label: m.horizon.nav.forecasts, href: "#/forecasts" },
         ...(me ? [{ label: m.navGovernment.decisions, href: "#/decisions" }] : []),
       ],
       news: [
@@ -192,6 +202,7 @@
         { label: m.profile.title, href: "#/me" },
         { label: m.votes.race.nav.career, href: "#/career" },
         { label: m.votes.race.nav.movements, href: "#/movements" },
+        ...(power.office?.level === "nation" ? [{ label: m.horizon.nav.advisers, href: "#/advisers" }] : []),
       ],
       settings: [
         { label: m.settings.title, href: "#/settings" },

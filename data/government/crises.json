@@ -538,6 +538,348 @@
      "noteEn": "The result shows in years"
     }
    ]
+  },
+  {
+   "number": 10,
+   "id": "flood",
+   "event": "FloodHit",
+   "days": 6,
+   "pt": "Enchente",
+   "en": "Flood",
+   "ignore": {
+    "mood": -22,
+    "trust": -16,
+    "confidence": -12000
+   },
+   "options": [
+    {
+     "id": "forces",
+     "power": "crisis",
+     "cost": 0.03,
+     "chance": 72,
+     "mood": 8,
+     "trust": 5,
+     "effects": {
+      "confidence": 4000
+     },
+     "pt": "Mandar as Forças Armadas",
+     "en": "Send the armed forces",
+     "notePt": "Resgate, pontes e hospitais de campanha",
+     "noteEn": "Rescue, bridges and field hospitals"
+    },
+    {
+     "id": "rebuild",
+     "power": "budget",
+     "cost": 0.12,
+     "chance": 80,
+     "mood": 12,
+     "trust": 7,
+     "effects": {
+      "confidence": 12000
+     },
+     "pt": "Dinheiro para quem perdeu a casa",
+     "en": "Money for who lost a home",
+     "notePt": "Ajuda direta e reconstrução no mesmo ano",
+     "noteEn": "Direct help and rebuilding in the same year"
+    },
+    {
+     "id": "abroad",
+     "power": "crisis",
+     "cost": 0.0,
+     "chance": 58,
+     "mood": 3,
+     "trust": 1,
+     "effects": {},
+     "pt": "Pedir ajuda externa",
+     "en": "Ask for help from abroad",
+     "notePt": "Aviões e equipes de países amigos",
+     "noteEn": "Planes and teams from friendly countries"
+    }
+   ]
+  },
+  {
+   "number": 11,
+   "id": "fire",
+   "event": "FireSpread",
+   "days": 7,
+   "pt": "Mata em chamas",
+   "en": "A forest on fire",
+   "ignore": {
+    "mood": -22,
+    "trust": -16,
+    "confidence": -12000
+   },
+   "options": [
+    {
+     "id": "forces",
+     "power": "crisis",
+     "cost": 0.03,
+     "chance": 72,
+     "mood": 8,
+     "trust": 5,
+     "effects": {
+      "confidence": 4000
+     },
+     "pt": "Mandar as Forças Armadas",
+     "en": "Send the armed forces",
+     "notePt": "Resgate, pontes e hospitais de campanha",
+     "noteEn": "Rescue, bridges and field hospitals"
+    },
+    {
+     "id": "health",
+     "power": "budget",
+     "cost": 0.05,
+     "chance": 70,
+     "mood": 9,
+     "trust": 5,
+     "effects": {},
+     "pt": "Reforçar brigadas e hospitais",
+     "en": "More brigades and hospitals",
+     "notePt": "Gente e equipamento por três meses",
+     "noteEn": "People and equipment for three months"
+    },
+    {
+     "id": "abroad",
+     "power": "crisis",
+     "cost": 0.0,
+     "chance": 58,
+     "mood": 3,
+     "trust": 1,
+     "effects": {},
+     "pt": "Pedir ajuda externa",
+     "en": "Ask for help from abroad",
+     "notePt": "Aviões e equipes de países amigos",
+     "noteEn": "Planes and teams from friendly countries"
+    }
+   ]
+  },
+  {
+   "number": 12,
+   "id": "slide",
+   "event": "LandslideHit",
+   "days": 4,
+   "pt": "Deslizamento",
+   "en": "Landslide",
+   "ignore": {
+    "mood": -22,
+    "trust": -16,
+    "confidence": -12000
+   },
+   "options": [
+    {
+     "id": "forces",
+     "power": "crisis",
+     "cost": 0.03,
+     "chance": 72,
+     "mood": 8,
+     "trust": 5,
+     "effects": {
+      "confidence": 4000
+     },
+     "pt": "Mandar as Forças Armadas",
+     "en": "Send the armed forces",
+     "notePt": "Resgate, pontes e hospitais de campanha",
+     "noteEn": "Rescue, bridges and field hospitals"
+    },
+    {
+     "id": "rebuild",
+     "power": "budget",
+     "cost": 0.12,
+     "chance": 80,
+     "mood": 12,
+     "trust": 7,
+     "effects": {
+      "confidence": 12000
+     },
+     "pt": "Dinheiro para quem perdeu a casa",
+     "en": "Money for who lost a home",
+     "notePt": "Ajuda direta e reconstrução no mesmo ano",
+     "noteEn": "Direct help and rebuilding in the same year"
+    },
+    {
+     "id": "abroad",
+     "power": "crisis",
+     "cost": 0.0,
+     "chance": 58,
+     "mood": 3,
+     "trust": 1,
+     "effects": {},
+     "pt": "Pedir ajuda externa",
+     "en": "Ask for help from abroad",
+     "notePt": "Aviões e equipes de países amigos",
+     "noteEn": "Planes and teams from friendly countries"
+    }
+   ]
+  },
+  {
+   "number": 13,
+   "id": "heat",
+   "event": "HeatWave",
+   "days": 5,
+   "pt": "Onda de calor",
+   "en": "Heat wave",
+   "ignore": {
+    "mood": -22,
+    "trust": -16,
+    "confidence": -12000
+   },
+   "options": [
+    {
+     "id": "centres",
+     "power": "crisis",
+     "cost": 0.02,
+     "chance": 74,
+     "mood": 8,
+     "trust": 5,
+     "effects": {},
+     "pt": "Abrir abrigos com água e sombra",
+     "en": "Open shelters with water and shade",
+     "notePt": "Escolas e ginásios abertos dia e noite",
+     "noteEn": "Schools and gyms open day and night"
+    },
+    {
+     "id": "health",
+     "power": "budget",
+     "cost": 0.05,
+     "chance": 70,
+     "mood": 9,
+     "trust": 5,
+     "effects": {},
+     "pt": "Reforçar brigadas e hospitais",
+     "en": "More brigades and hospitals",
+     "notePt": "Gente e equipamento por três meses",
+     "noteEn": "People and equipment for three months"
+    },
+    {
+     "id": "abroad",
+     "power": "crisis",
+     "cost": 0.0,
+     "chance": 58,
+     "mood": 3,
+     "trust": 1,
+     "effects": {},
+     "pt": "Pedir ajuda externa",
+     "en": "Ask for help from abroad",
+     "notePt": "Aviões e equipes de países amigos",
+     "noteEn": "Planes and teams from friendly countries"
+    }
+   ]
+  },
+  {
+   "number": 14,
+   "id": "storm",
+   "event": "StormHit",
+   "days": 5,
+   "pt": "Tempestade",
+   "en": "Storm",
+   "ignore": {
+    "mood": -22,
+    "trust": -16,
+    "confidence": -12000
+   },
+   "options": [
+    {
+     "id": "forces",
+     "power": "crisis",
+     "cost": 0.03,
+     "chance": 72,
+     "mood": 8,
+     "trust": 5,
+     "effects": {
+      "confidence": 4000
+     },
+     "pt": "Mandar as Forças Armadas",
+     "en": "Send the armed forces",
+     "notePt": "Resgate, pontes e hospitais de campanha",
+     "noteEn": "Rescue, bridges and field hospitals"
+    },
+    {
+     "id": "rebuild",
+     "power": "budget",
+     "cost": 0.12,
+     "chance": 80,
+     "mood": 12,
+     "trust": 7,
+     "effects": {
+      "confidence": 12000
+     },
+     "pt": "Dinheiro para quem perdeu a casa",
+     "en": "Money for who lost a home",
+     "notePt": "Ajuda direta e reconstrução no mesmo ano",
+     "noteEn": "Direct help and rebuilding in the same year"
+    },
+    {
+     "id": "abroad",
+     "power": "crisis",
+     "cost": 0.0,
+     "chance": 58,
+     "mood": 3,
+     "trust": 1,
+     "effects": {},
+     "pt": "Pedir ajuda externa",
+     "en": "Ask for help from abroad",
+     "notePt": "Aviões e equipes de países amigos",
+     "noteEn": "Planes and teams from friendly countries"
+    }
+   ]
+  },
+  {
+   "number": 15,
+   "id": "quake",
+   "event": "EarthquakeHit",
+   "days": 4,
+   "pt": "Terremoto",
+   "en": "Earthquake",
+   "ignore": {
+    "mood": -22,
+    "trust": -16,
+    "confidence": -12000
+   },
+   "options": [
+    {
+     "id": "forces",
+     "power": "crisis",
+     "cost": 0.03,
+     "chance": 72,
+     "mood": 8,
+     "trust": 5,
+     "effects": {
+      "confidence": 4000
+     },
+     "pt": "Mandar as Forças Armadas",
+     "en": "Send the armed forces",
+     "notePt": "Resgate, pontes e hospitais de campanha",
+     "noteEn": "Rescue, bridges and field hospitals"
+    },
+    {
+     "id": "rebuild",
+     "power": "budget",
+     "cost": 0.12,
+     "chance": 80,
+     "mood": 12,
+     "trust": 7,
+     "effects": {
+      "confidence": 12000
+     },
+     "pt": "Dinheiro para quem perdeu a casa",
+     "en": "Money for who lost a home",
+     "notePt": "Ajuda direta e reconstrução no mesmo ano",
+     "noteEn": "Direct help and rebuilding in the same year"
+    },
+    {
+     "id": "abroad",
+     "power": "crisis",
+     "cost": 0.0,
+     "chance": 58,
+     "mood": 3,
+     "trust": 1,
+     "effects": {},
+     "pt": "Pedir ajuda externa",
+     "en": "Ask for help from abroad",
+     "notePt": "Aviões e equipes de países amigos",
+     "noteEn": "Planes and teams from friendly countries"
+    }
+   ]
   }
  ]
 }

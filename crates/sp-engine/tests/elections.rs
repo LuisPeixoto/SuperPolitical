@@ -27,10 +27,10 @@ fn world(seed: u64, office: Option<&str>) -> World {
 fn world_of(geography: &Arc<Geography>, seed: u64, office: Option<&str>) -> World {
     let day = "2026-01-01".parse().unwrap();
     let home = geography.municipalities.names.iter().position(|name| name == "Campos dos Goytacazes").unwrap();
-    let mut other = World::new(geography.clone(), DATA.1, Seed(9), day, None);
+    let mut other = World::new(geography.clone(), DATA.1, Seed::new(9), day, None);
     other.advance();
     let head = other.state().offices.holders().next().unwrap();
-    let mut traits = other.state().people.traits(geography, Seed(9), head);
+    let mut traits = other.state().people.traits(geography, Seed::new(9), head);
     (traits.skills, traits.beliefs) = ([92, 80, 60, 60, 80, 85], [50, 50, 55, 55]);
     let player = NewPlayer {
         given: "Marina".into(),
@@ -42,7 +42,7 @@ fn world_of(geography: &Arc<Geography>, seed: u64, office: Option<&str>) -> Worl
         mortal: false,
         office: office.map(str::to_owned),
     };
-    World::new(geography.clone(), DATA.1, Seed(seed), day, Some(player))
+    World::new(geography.clone(), DATA.1, Seed::new(seed), day, Some(player))
 }
 
 fn live(world: &mut World, days: i32) -> BTreeMap<EventKind, usize> {
@@ -174,6 +174,28 @@ fn somebody_goes_from_the_council_to_the_head_of_the_country() {
     assert_eq!(world.verify(), Vec::<String>::new());
     let copy = World::restore(SMALL.clone(), DATA.1, &world.snapshot()).unwrap();
     assert_eq!(copy.state().elections, world.state().elections);
+}
+
+#[test]
+fn the_largest_parliament_fits_in_a_copy() {
+    // China elects almost three thousand members, and the ones who won wait some days for their first one.
+    let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
+    let (geography, _, print) = sp_geo::package::read(&bytes).unwrap();
+    let geography = Arc::new(geography.keep(&["CN"]));
+    let country = geography.country_by_code("CN").unwrap();
+    let mut world = World::new(geography.clone(), print, Seed::new(2), "2027-06-01".parse().unwrap(), None);
+    let mut waited = 0;
+    for _ in 0..400 {
+        world.advance();
+        world.forget_events();
+        if world.state().governments.nations[country.index()].elected.is_some() {
+            waited += 1;
+            if waited == 1 {
+                assert!(World::restore(geography.clone(), print, &world.snapshot()).is_ok());
+            }
+        }
+    }
+    assert!(waited > 0, "nobody was elected");
 }
 
 #[test]

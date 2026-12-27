@@ -446,7 +446,7 @@ mod tests {
     fn brazil() -> Parliament {
         let mut parliament = Parliament::new(
             rules(),
-            Seed(7),
+            Seed::new(7),
             CountryId(3),
             "BR",
             203_000_000,
@@ -466,8 +466,8 @@ mod tests {
     fn brazil_has_its_two_houses_and_every_seat_has_somebody() {
         let parliament = brazil();
         assert_eq!((parliament.members(0), parliament.members(1), parliament.parties.len()), (513, 81, 12));
-        assert!((0..513).all(|seat| parliament.member(rules(), Seed(7), CountryId(3), 0, seat).is_some()));
-        assert_eq!(parliament.member(rules(), Seed(7), CountryId(3), 0, 513), None);
+        assert!((0..513).all(|seat| parliament.member(rules(), Seed::new(7), CountryId(3), 0, seat).is_some()));
+        assert_eq!(parliament.member(rules(), Seed::new(7), CountryId(3), 0, 513), None);
         assert_eq!(needed(513, 600_000), 308);
         assert_eq!(needed(513, 0), 257);
     }
@@ -476,7 +476,7 @@ mod tests {
     fn who_believes_in_the_state_votes_for_a_larger_minimum_wage() {
         let parliament = brazil();
         let law = rules().laws.iter().find(|law| law.id == "minimum-wage").unwrap();
-        let vote = |push| parliament.count(rules(), Seed(7), CountryId(3), 0, &motion(law, push, Some(1), &[]));
+        let vote = |push| parliament.count(rules(), Seed::new(7), CountryId(3), 0, &motion(law, push, Some(1), &[]));
         let share = |tally: Tally| i64::from(tally.yes) * 100 / i64::from(tally.all().max(1));
         let (left, right) = {
             let by = |at: &usize| parliament.parties[*at].economy;
@@ -492,7 +492,7 @@ mod tests {
         let mut parliament = brazil();
         let law = rules().laws.iter().find(|law| law.id == "tax-reform").unwrap();
         let yes = |parliament: &Parliament, offers: &[i16]| {
-            parliament.count(rules(), Seed(7), CountryId(3), 0, &motion(law, 300, None, offers))[1].yes
+            parliament.count(rules(), Seed::new(7), CountryId(3), 0, &motion(law, 300, None, offers))[1].yes
         };
         let alone = yes(&parliament, &[]);
         assert!(yes(&parliament, &[0, 40]) > alone);
@@ -505,7 +505,7 @@ mod tests {
     fn beliefs_influence_and_do_not_decide_alone() {
         let parliament = brazil();
         let law = rules().laws.iter().find(|law| law.id == "guns").unwrap();
-        let split = parliament.count(rules(), Seed(7), CountryId(3), 0, &motion(law, 500, None, &[]));
+        let split = parliament.count(rules(), Seed::new(7), CountryId(3), 0, &motion(law, 500, None, &[]));
         assert!(split.iter().filter(|tally| tally.yes > 0 && tally.no > 0).count() >= 3, "{split:?}");
     }
 }

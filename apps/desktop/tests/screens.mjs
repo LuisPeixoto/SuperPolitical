@@ -8,6 +8,7 @@ const others = process.env.SUPERPOLITICAL_SERVE
   ? [
       { OFFICE: "free", ONLY: "/sandbox" },
       { OFFICE: "retired", ONLY: "/legacy" },
+      { OFFICE: "business", ONLY: "/company,/market" },
     ].map((env) => ["layout.mjs", env])
   : [];
 const run = ([file, env]) =>

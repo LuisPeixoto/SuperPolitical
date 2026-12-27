@@ -341,7 +341,7 @@ mod tests {
         ];
         let real = [37, 25, 24, 20, 9, 7, 5, 5, 3, 3, 3, 3, 3, 2, 1];
         assert_eq!(seats(Method::Dhondt, 150, &votes), real);
-        let mut random = Random::new(Seed(1), 1, 1, sp_core::Date::from_days(0));
+        let mut random = Random::new(Seed::new(1), 1, 1, sp_core::Date::from_days(0));
         // The small parties without a seat are together at the end, and the threshold leaves them out.
         let mut with_others = votes.to_vec();
         with_others.extend([65_000, 60_000, 40_254, 30_000]);
@@ -383,7 +383,7 @@ mod tests {
 
     #[test]
     fn a_house_that_corrects_is_fair_and_one_of_districts_is_not() {
-        let mut random = Random::new(Seed(3), 1, 1, sp_core::Date::from_days(0));
+        let mut random = Random::new(Seed::new(3), 1, 1, sp_core::Date::from_days(0));
         let votes = vec![vec![410_000, 330_000, 140_000, 120_000]; 10];
         let people = vec![1_000_000; 10];
         let mut of = |code: &str| elect_house(&system(code).house, 400, &people, &votes, &mut random);

@@ -68,6 +68,12 @@ const inGame = [
   "/media",
   "/network",
   "/intelligence",
+  "/science",
+  "/environment",
+  "/market",
+  "/company",
+  "/forecasts",
+  "/advisers",
   "/legacy",
   "/sandbox",
 ];

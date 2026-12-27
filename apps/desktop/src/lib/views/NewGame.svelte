@@ -55,7 +55,7 @@
           icon="character"
           title={modes.career}
           text={modes.careerText}
-          selected={career && draft.office !== "head"}
+          selected={career && draft.office === null}
           onclick={() => ([draft.mode, draft.office] = ["career", null])}
         />
         <ChoiceCard
@@ -68,6 +68,15 @@
             [draft.mode, draft.office, draft.age] = ["career", "head", Math.max(draft.age, 45)];
           }}
         />
+        {#each ["business", "diplomat"] as const as way (way)}
+          <ChoiceCard
+            icon={way === "business" ? "business" : "diplomacy"}
+            title={i18n.m.horizon.modes[way]}
+            text={i18n.m.horizon.modes[`${way}Text`]}
+            selected={career && draft.office === way}
+            onclick={() => ([draft.mode, draft.office, draft.age] = ["career", way, Math.max(draft.age, 32)])}
+          />
+        {/each}
         <ChoiceCard
           icon="world"
           title={modes.observer}

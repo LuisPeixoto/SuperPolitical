@@ -1,4 +1,5 @@
 import type { AffairAnswers, AffairQuestions, DealsInfo, DoorsInfo } from "./affairs.ts";
+import type { HorizonAnswers, HorizonQuestions } from "./horizon.ts";
 import type { InstitutionAnswers, InstitutionQuestions } from "./institutions.ts";
 import type { KnownInfo, LifeAnswers, LifeQuestions, Relative } from "./lives.ts";
 import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
@@ -230,6 +231,10 @@ export interface EventInfo {
   goal: number | null;
   group: number | null;
   agency: number | null;
+  technology: number | null;
+  danger: number | null;
+  illness: number | null;
+  asset: number | null;
 }
 export type Subject =
   | "elections"
@@ -252,7 +257,8 @@ export type Subject =
   | "conflicts"
   | "lives"
   | "justice"
-  | "secrets";
+  | "secrets"
+  | "science";
 
 /** The services and the social indicators of a place. Percentages, except where the name says another thing. */
 export interface SocialInfo {
@@ -731,7 +737,13 @@ export type LayerName =
 
 type Nothing = Record<string, never>;
 export interface Questions
-  extends GovernmentQuestions, ElectionQuestions, AffairQuestions, LifeQuestions, InstitutionQuestions {
+  extends
+    GovernmentQuestions,
+    ElectionQuestions,
+    AffairQuestions,
+    LifeQuestions,
+    InstitutionQuestions,
+    HorizonQuestions {
   contract: Nothing;
   data: Nothing;
   names: { west: number; south: number; east: number; north: number; limit: number };
@@ -779,6 +791,9 @@ export interface Questions
 export type Asked = keyof Questions;
 /** The questions about one country as a whole. */
 export type CountryQuestion =
+  | "science"
+  | "environment"
+  | "market"
   | "justice"
   | "media"
   | "lobby"
@@ -797,7 +812,8 @@ export type CountryQuestion =
   | "relations"
   | "forces"
   | "energy";
-export interface Answers extends GovernmentAnswers, ElectionAnswers, AffairAnswers, LifeAnswers, InstitutionAnswers {
+export interface Answers
+  extends GovernmentAnswers, ElectionAnswers, AffairAnswers, LifeAnswers, InstitutionAnswers, HorizonAnswers {
   contract: number;
   data: WorldInfo;
   /** Name, longitude, latitude, people, municipality and whether it is a capital. */

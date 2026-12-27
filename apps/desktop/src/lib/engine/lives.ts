@@ -176,7 +176,10 @@ export type Tool =
   | { tool: "peace"; conflict: number }
   | { tool: "discovery"; country: number; percent: number }
   | { tool: "law"; country: number; law: number; values: number[] }
-  | { tool: "money"; country: number; millions: number };
+  | { tool: "money"; country: number; millions: number }
+  | { tool: "rate"; country: number; value: number }
+  | { tool: "spending"; country: number; area: number; percent: number }
+  | { tool: "strike"; country: number };
 
 /** Made together: all of them, or none. */
 export interface Changes {

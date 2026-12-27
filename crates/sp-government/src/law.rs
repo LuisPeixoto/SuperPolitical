@@ -391,7 +391,7 @@ mod tests {
     fn parliament() -> Parliament {
         let mut parliament = Parliament::new(
             rules(),
-            Seed(7),
+            Seed::new(7),
             CountryId(3),
             "BR",
             203_000_000,
@@ -408,7 +408,7 @@ mod tests {
         Floor {
             rules: rules(),
             parliament,
-            seed: Seed(7),
+            seed: Seed::new(7),
             country: CountryId(3),
             day,
             approval: 600_000,

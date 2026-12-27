@@ -1,5 +1,6 @@
 /** The first language of the game. Every other catalogue has exactly these keys. */
 import { affairsPtBR } from "./affairs.pt-BR.ts";
+import { horizonPtBR } from "./horizon.pt-BR.ts";
 import { institutionsPtBR } from "./institutions.pt-BR.ts";
 import { livesPtBR } from "./lives.pt-BR.ts";
 import { economyPtBR } from "./economy.pt-BR.ts";
@@ -13,6 +14,7 @@ export const ptBR = {
   affairs: affairsPtBR,
   lives: livesPtBR,
   institutions: institutionsPtBR,
+  horizon: horizonPtBR,
   app: { name: "Superpolitical", loading: "Abrindo o jogo" },
   areas: {
     world: "Mundo",
@@ -494,6 +496,7 @@ export const ptBR = {
       ...affairsPtBR.subjects,
       ...livesPtBR.subjects,
       ...institutionsPtBR.subjects,
+      ...horizonPtBR.subjects,
     },
     why: "Por que isso aconteceu",
     chain: { one: "{count} passo", other: "cadeia de {count} passos" },

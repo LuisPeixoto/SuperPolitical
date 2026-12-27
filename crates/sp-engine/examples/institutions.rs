@@ -15,7 +15,7 @@ fn main() {
     let bytes = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/world.pack")).unwrap();
     let (geography, _, print) = package::read(&bytes).unwrap();
     let start: sp_core::Date = "2026-01-01".parse().unwrap();
-    let mut world = World::new(Arc::new(geography), print, Seed(seed), start, None);
+    let mut world = World::new(Arc::new(geography), print, Seed::new(seed), start, None);
     let kinds = [
         EventKind::ScandalBroke,
         EventKind::CaseOpened,

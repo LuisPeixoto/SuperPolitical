@@ -3,6 +3,7 @@
 mod engine;
 mod self_check;
 mod settings;
+mod writer;
 
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -30,6 +31,19 @@ fn finish_self_check(app: AppHandle, passed: bool, report: String) -> Result<(),
     self_check::finish(&app, passed, &report)
 }
 
+/// Other words for what an adviser said, from a model of this computer. None keeps the ones of the game.
+#[tauri::command]
+async fn rewrite(
+    address: String,
+    model: String,
+    words: String,
+    facts: Vec<String>,
+    language: String,
+) -> Result<Option<String>, String> {
+    let asked = move || writer::rewrite(&address, &model, &words, &facts, &language);
+    tauri::async_runtime::spawn_blocking(asked).await.map_err(|_| "The words did not arrive.".to_owned())?
+}
+
 /// Opens the game and returns when its window closes.
 pub fn run() {
     // Without a place for the games, the first save says so in words.
@@ -41,6 +55,7 @@ pub fn run() {
             save_settings,
             self_check_wanted,
             finish_self_check,
+            rewrite,
             engine::engine,
             engine::watch
         ])

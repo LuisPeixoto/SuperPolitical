@@ -12,6 +12,9 @@ pub const INCOMES: usize = 3;
 pub const GROUPS: usize = AGES * INCOMES * 2 * 2;
 /// How many years a person stays in each age, except the last.
 const WIDTHS: [u64; AGES - 1] = [15, 10, 20, 20];
+/// Each town counts its births and deaths once every this many days, and each day it is the turn of other towns. On average it is the same as
+/// counting every day, and it costs a fifth.
+const TURN: usize = 5;
 
 /// The position of a group: age, income from the lowest, finished school, has work.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -81,9 +84,11 @@ impl Population {
         Self { groups, births: none.clone(), deaths: none.clone(), arrived: none.clone(), left: none }
     }
 
-    /// One day of births and deaths, and on 1 January everybody who had a birthday that changes their group. Countries do not wait for each other.
+    /// Births and deaths in the towns whose turn it is, and on 1 January everybody who had a birthday that changes their group. Countries do not
+    /// wait for each other.
     pub fn advance(&mut self, geography: &Geography, seed: Seed, day: Date, life: &Local<'_>) {
         let new_year = matches!(day.parts(), (_, 1, 1));
+        let turn = day.days().rem_euclid(TURN as i32) as usize;
         let countries = by_country(geography, &mut self.groups);
         let changes: Vec<(u64, u64)> = countries
             .into_par_iter()
@@ -92,11 +97,17 @@ impl Population {
                 let first = geography.municipalities_of(country).start;
                 let mut total = (0, 0);
                 for (offset, town) in towns.as_chunks_mut::<GROUPS>().0.iter_mut().enumerate() {
-                    let mut random = Random::new(seed, stream::POPULATION, (first + offset) as u32, day);
                     let at = first + offset;
+                    if at % TURN != turn && !new_year {
+                        continue;
+                    }
+                    let mut random = Random::new(seed, stream::POPULATION, at as u32, day);
                     if new_year {
                         grow_older(town, vital, life.school[at], &mut random);
                         climb(town, i64::from(life.development[at]));
+                    }
+                    if at % TURN != turn {
+                        continue;
                     }
                     let (births, deaths) = live(town, vital, (life.births[at], life.deaths[at]), &mut random);
                     total = (total.0 + births, total.1 + deaths);
@@ -401,7 +412,7 @@ fn live(town: &mut [u32], vital: &Vital, (births_here, deaths_here): (u16, u16),
     }
     let mut deaths = 0;
     for (age, &rate) in town.as_chunks_mut::<{ INCOMES * 4 }>().0.iter_mut().zip(&vital.deaths) {
-        let rate = Rate(rate.0 * u64::from(deaths_here) / 1000);
+        let rate = Rate(rate.0 * TURN as u64 * u64::from(deaths_here) / 1000);
         for count in age.iter_mut().filter(|count| **count > 0) {
             let dead = random.round(rate.split(u64::from(*count))).min(u64::from(*count));
             *count -= dead as u32;
@@ -410,7 +421,7 @@ fn live(town: &mut [u32], vital: &Vital, (births_here, deaths_here): (u16, u16),
     }
     let mut born = 0;
     for (income, parents) in births.into_iter().enumerate().filter(|(_, parents)| *parents > 0) {
-        let children = random.round(Rate(vital.births.0 * u64::from(births_here) / 1000).split(parents));
+        let children = random.round(Rate(vital.births.0 * TURN as u64 * u64::from(births_here) / 1000).split(parents));
         let group = &mut town[Group { age: 0, income, schooled: false, working: false }.index()];
         *group = group.saturating_add(children as u32);
         born += children;
@@ -477,9 +488,12 @@ mod tests {
         assert_eq!(expected, 80_000);
         let start = Date::new(2026, 1, 1).unwrap();
         for day in 0..3650 {
-            let mut random = Random::new(Seed(7), stream::POPULATION, 0, start.plus_days(day));
+            let mut random = Random::new(Seed::new(7), stream::POPULATION, 0, start.plus_days(day));
             if day % 365 == 0 {
                 grow_older(&mut town, &vital(), 1000, &mut random);
+            }
+            if day % TURN as i32 != 0 {
+                continue;
             }
             let (births, deaths) = live(&mut town, &vital(), (1000, 1000), &mut random);
             expected = expected + births - deaths;

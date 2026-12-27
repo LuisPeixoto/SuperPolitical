@@ -295,6 +295,38 @@ kinds! {
     CoverUpFound = 132,
     /// Other countries stopped lending because of a scandal.
     WorldPunished = 133,
+    /// A country knows how to make something new.
+    TechMastered = 134,
+    /// Machines do what people did.
+    JobsReplaced = 135,
+    /// Water covered a part of a country.
+    FloodHit = 136,
+    /// A forest burns.
+    FireSpread = 137,
+    /// A hill fell over houses.
+    LandslideHit = 138,
+    /// Days of heat that make people ill.
+    HeatWave = 139,
+    /// Wind and rain that destroy.
+    StormHit = 140,
+    /// The ground shook.
+    EarthquakeHit = 141,
+    /// A disease arrived in more regions.
+    OutbreakSpread = 142,
+    /// A government did something about a disease.
+    OutbreakAnswered = 143,
+    /// The world is half a degree warmer than the last time this was said.
+    WorldWarmed = 144,
+    /// The player bought or sold something in a market.
+    AssetTraded = 145,
+    /// A market fell a lot in little time.
+    MarketCrashed = 146,
+    /// The company of the player opened a branch, took money or closed.
+    FirmChanged = 147,
+    /// A diplomat finished something.
+    MissionDone = 148,
+    /// Something an adviser said was right or wrong.
+    AdviceJudged = 149,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -430,6 +462,14 @@ effects! {
     Group = 50,
     /// The number of a body linked to a ministry.
     Agency = 51,
+    /// The number of a technology.
+    Technology = 52,
+    /// The number of a danger of nature.
+    Danger = 53,
+    /// The number of a disease.
+    Illness = 54,
+    /// The kind of something that is bought and sold.
+    Asset = 55,
 }
 
 /// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.

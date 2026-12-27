@@ -100,6 +100,8 @@ async function play(address, wanted) {
   for (let year = 0; year < 2; year += 1) {
     await advance(address, "year");
   }
+  // A company and a post abroad are lives of their own: `OFFICE=business` and `OFFICE=diplomat`.
+  if (wanted === "business" || wanted === "diplomat") return;
   if (wanted === RETIRED) return void (await ask(address, "liveOn", { life: "retire" }));
   await ask(address, "step", { do: "run", office });
   await ask(address, "step", { do: "press" });

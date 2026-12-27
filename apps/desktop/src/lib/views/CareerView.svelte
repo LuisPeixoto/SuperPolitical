@@ -27,6 +27,7 @@
   import { levelTone, said } from "../world/affairs.ts";
   import Figures from "../world/Figures.svelte";
   import Bars from "../world/Bars.svelte";
+  import PostingCard from "../world/PostingCard.svelte";
   import { employerOf, titleOf } from "../world/lives.ts";
   import { officeOf } from "../world/news.ts";
   import { date, portrait } from "../world/text.ts";
@@ -185,6 +186,7 @@
         </Button>
       </div>
     </Card>
+    <PostingCard />
     {#if work && life.rules}
       <div class="two">
         <Card>
@@ -336,11 +338,7 @@
           {:else}
             <p class="t-base body">{fill(w.businessText, { money: money(work.businessCost) })}</p>
             <div>
-              <Button
-                busy={life.busy}
-                disabled={work.governs || work.savings < work.businessCost}
-                onclick={() => life.do({ life: "business" }, w.opened)}
-              >
+              <Button busy={life.busy} disabled={work.governs || work.savings < work.businessCost} href="#/company">
                 {w.business}
               </Button>
             </div>

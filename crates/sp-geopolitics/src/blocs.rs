@@ -44,7 +44,7 @@ impl Affairs {
             .iter()
             .map(|one| {
                 let members = one.first_members(scene.geography);
-                let turn = i64::from(scene.seed.0 as u32 % 97) as usize;
+                let turn = i64::from(scene.seed.number() as u32 % 97) as usize;
                 let chair = if members.is_empty() { CountryId(0) } else { members[turn % members.len()] };
                 Bloc { number: one.number, members, money: 0, doubts: Vec::new(), chair }
             })

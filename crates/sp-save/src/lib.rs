@@ -153,7 +153,13 @@ impl Game {
         disk.execute_batch(TABLES)?;
         disk.execute(
             "INSERT INTO game VALUES (1, ?1, ?2, ?3, ?4, ?5, ?2, '')",
-            params![world.seed().0.cast_signed(), world.start().days(), package.0, rules.countries, rules.forward],
+            params![
+                world.seed().number().cast_signed(),
+                world.start().days(),
+                package.0,
+                rules.countries,
+                rules.forward
+            ],
         )?;
         let mut game = Self { record: Record { disk }, geography, package, path: path.into(), _lock: lock };
         game.write(&world.take_unsaved(), about)?;
@@ -167,7 +173,7 @@ impl Game {
         let question = "SELECT seed, start, day, forward, about, package, (SELECT min(day) FROM copies) FROM game";
         let glance = disk.query_row(question, [], |row| {
             Ok(Glance {
-                seed: Seed(row.get::<_, i64>(0)?.cast_unsigned()),
+                seed: Seed::new(row.get::<_, i64>(0)?.cast_unsigned()),
                 start: Date::from_days(row.get(1)?),
                 day: Date::from_days(row.get(2)?),
                 forward: row.get(3)?,

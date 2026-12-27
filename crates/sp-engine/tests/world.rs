@@ -17,7 +17,7 @@ static DATA: LazyLock<(Arc<Geography>, Fingerprint)> = LazyLock::new(|| {
 });
 
 fn world(seed: u64) -> World {
-    World::new(DATA.0.clone(), DATA.1, Seed(seed), "2026-01-01".parse().unwrap(), None)
+    World::new(DATA.0.clone(), DATA.1, Seed::new(seed), "2026-01-01".parse().unwrap(), None)
 }
 
 /// Somebody born in Portugal, 38 years old.
@@ -25,7 +25,7 @@ fn player(mortal: bool) -> NewPlayer {
     let geography = &DATA.0;
     let home = MunicipalityId::from_index(geography.municipalities_of(geography.country_by_code("PT").unwrap()).start);
     let culture = &geography.cultures[0];
-    let traits = traits::of(Seed(1), PersonId(0), Sex::Female, culture);
+    let traits = traits::of(Seed::new(1), PersonId(0), Sex::Female, culture);
     let birth = "1987-05-04".parse().unwrap();
     NewPlayer {
         given: " Marina ".into(),
@@ -167,7 +167,7 @@ fn the_player_lives_in_the_same_world_as_everyone() {
     assert_eq!(player(true).fault(&DATA.0, day), None);
     assert!(NewPlayer { given: "  ".into(), ..player(true) }.fault(&DATA.0, day).is_some());
     assert!(NewPlayer { birth: "2015-01-01".parse().unwrap(), ..player(true) }.fault(&DATA.0, day).is_some());
-    let begin = |mortal| World::new(DATA.0.clone(), DATA.1, Seed(1), day, Some(player(mortal)));
+    let begin = |mortal| World::new(DATA.0.clone(), DATA.1, Seed::new(1), day, Some(player(mortal)));
     let mut world = begin(false);
     let me = world.state().people.player().unwrap().person;
     assert_eq!(world.state().people.name(world.geography(), me), "Marina Couto");

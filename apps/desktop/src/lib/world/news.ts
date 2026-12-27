@@ -17,6 +17,7 @@ import {
 } from "./affairs.ts";
 import { companyName } from "./economy.ts";
 import { titleOf } from "./lives.ts";
+import { horizon } from "../stores/horizon.svelte.ts";
 import { institutions } from "../stores/institutions.svelte.ts";
 import { life } from "../stores/life.svelte.ts";
 
@@ -75,8 +76,43 @@ export function story(event: EventInfo, cause?: EventInfo): Story {
     ...abroad(event),
     ...living(event),
     ...watched(event),
+    ...slow(event),
   };
   return { title: fill(title ?? i18n.m.news.began[0]!, values), text: fill(text ?? "", values), icon, tone };
+}
+
+/** The words of science, nature, markets, a company and forecasts. */
+function slow(event: EventInfo): Record<string, string> {
+  if (event.kind < 134) return {};
+  const { words, advisers, market } = i18n.m.horizon;
+  const rules = horizon.rules;
+  const pt = i18n.language === "pt-BR";
+  const f = format();
+  const of = (one: { pt: string; en: string } | undefined) => (one ? (pt ? one.pt : one.en) : "");
+  const technology = rules?.progress.technologies[event.technology ?? -1];
+  const dead = event.dead ?? 0;
+  return {
+    technology: of(technology),
+    technologyNote: (pt ? technology?.notePt : technology?.noteEn) ?? "",
+    firstOne: event.worked ? words.first : words.later,
+    jobs: f.compact(event.people ?? 0),
+    people: f.compact(event.people ?? 0),
+    staff: f.number(event.people ?? 0),
+    lives: dead ? f.plural(words.lives, dead) : words.noLives,
+    homeless: f.compact(event.refugees ?? 0),
+    illness: of(rules?.progress.illnesses[event.illness ?? -1]),
+    regions: f.number(event.offices ?? 0),
+    answer: of(rules?.progress.answers[event.choice ?? -1]),
+    degrees: f.number((event.score ?? 0) / 1000, 1),
+    trade: event.worked ? words.bought : words.sold,
+    asset: (market.kinds[event.asset ?? 0] ?? "").toLocaleLowerCase(i18n.language),
+    change: f.percent(Math.abs(event.change ?? 0)),
+    firm: words.firm[event.choice ?? 0] ?? "",
+    result: event.worked ? words.worked : words.failed,
+    mission: of(rules?.markets.missions[event.choice ?? -1]),
+    topic: advisers.topics[event.choice ?? 0] ?? "",
+    verdict: event.worked ? words.right : words.wrong,
+  };
 }
 
 /** The words of courts, press, groups and secrets. */
@@ -320,6 +356,22 @@ const looks: Record<number, [string, Tone]> = {
   131: ["news", "you"],
   132: ["justice", "critical"],
   133: ["world", "critical"],
+  134: ["education", "positive"],
+  135: ["business", "warning"],
+  136: ["alert", "critical"],
+  137: ["environment", "critical"],
+  138: ["alert", "critical"],
+  139: ["health", "warning"],
+  140: ["alert", "critical"],
+  141: ["alert", "critical"],
+  142: ["health", "critical"],
+  143: ["health", "you"],
+  144: ["environment", "critical"],
+  145: ["trade", "you"],
+  146: ["statistics", "critical"],
+  147: ["business", "you"],
+  148: ["diplomacy", "you"],
+  149: ["statistics", "you"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
@@ -332,6 +384,7 @@ function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, strin
     ...i18n.m.affairs.stories,
     ...i18n.m.lives.stories,
     ...i18n.m.institutions.stories,
+    ...i18n.m.horizon.stories,
   } as Record<number, readonly string[]>;
   if (event.kind === 54) {
     const { acts } = i18n.m.affairs;
@@ -381,6 +434,11 @@ export function subjectOf(kind: number): Subject | null {
   if ([76, 77, 78, 79, 80, 81, 82, 83, 84, 90, 91, 95].includes(kind)) return "conflicts";
   if (kind === 97 || kind === 98) return "government";
   if ([99, 100, 101, 107, 108].includes(kind)) return "lives";
+  if (kind === 134 || kind === 135) return "science";
+  if ((kind >= 136 && kind <= 141) || kind === 144) return "nature";
+  if (kind === 142 || kind === 143) return "society";
+  if (kind === 146) return "economy";
+  if (kind >= 145) return "mine";
   if (kind === 122) return "races";
   if ([123, 124, 126, 127].includes(kind)) return "secrets";
   if ([125, 128, 130, 131].includes(kind)) return "mine";
