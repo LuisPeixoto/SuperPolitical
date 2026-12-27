@@ -109,7 +109,7 @@ fn card_json(world: &World, story: &Story, one: &Card) -> Value {
     let Some(scene) = book().scene(&one.scene) else { return Value::Null };
     let teller = Teller::new(world, &one.cast);
     json!({
-        "scene": scene.id, "slot": scene.slot as u8, "set": scene.set, "state": one.state, "pull": scene.pull,
+        "scene": scene.id, "slot": one.slot, "set": scene.set, "state": one.state, "pull": scene.pull,
         "title": teller.texts(&scene.title), "teaser": teller.texts(&scene.teaser), "cast": cast_json(world, story, &one.cast),
     })
 }
@@ -127,8 +127,16 @@ fn now(world: &World, story: &Story) -> Value {
             json!({ "at": at, "text": teller.both(&choice.pt, &choice.en), "hint": choice.hint.as_ref().map(|hint| teller.texts(hint)) })
         })
         .collect();
+    // What the player writes with their own hand stays on the paper, line by line.
+    let written: Vec<Value> = if scene.id.starts_with("write-") {
+        let path = story.running.as_ref().map(|run| run.path.as_slice()).unwrap_or_default();
+        path.iter().filter_map(|(beat, at)| answer(scene, beat, *at)).map(|(pt, en)| teller.both(pt, en)).collect()
+    } else {
+        Vec::new()
+    };
     json!({
-        "scene": scene.id, "set": scene.set, "slot": scene.slot as u8, "pull": scene.pull, "title": teller.texts(&scene.title),
+        "written": written,
+        "scene": scene.id, "set": scene.set, "slot": card.slot, "pull": scene.pull, "title": teller.texts(&scene.title),
         "cast": cast_json(world, story, &card.cast), "lines": lines(world, &teller, &beat.lines, &card.cast), "choices": choices,
     })
 }

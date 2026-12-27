@@ -365,6 +365,21 @@ pub fn book() -> &'static Book {
     })
 }
 
+/// Every line that can be crossed once and for good.
+pub fn lines() -> &'static BTreeSet<&'static str> {
+    static LINES: OnceLock<BTreeSet<&'static str>> = OnceLock::new();
+    LINES.get_or_init(|| {
+        let choices = book().all().iter().flat_map(|scene| scene.beats.values()).flat_map(|beat| &beat.choices);
+        let mut lines: BTreeSet<&str> = choices
+            .flat_map(|choice| &choice.effects)
+            .filter_map(|effect| if let Effect::Cross { line } = effect { Some(line.as_str()) } else { None })
+            .collect();
+        let paths = crate::matters::goals().iter().flat_map(|goal| &goal.paths);
+        lines.extend(paths.filter_map(|path| path.cross.as_deref()));
+        lines
+    })
+}
+
 impl Book {
     pub fn scene(&self, id: &str) -> Option<&Scene> {
         self.scenes.binary_search_by(|one| one.id.as_str().cmp(id)).ok().map(|at| &self.scenes[at])
