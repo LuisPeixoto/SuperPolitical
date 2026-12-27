@@ -15,6 +15,7 @@ prepare a world of their own or share one with others.
 - A crisis that goes from the economy to the streets, to the parliament and back is told with its causes again.
 - Games of 0.3.0 open again. A past day no longer shows what came after it.
 - Screens wait for the answer of the engine before saying that there is nothing to show.
+- The colours of a map by city take a tenth of the work, which a computer with few cores feels in every screen.
 
 ### Economy and society (phase 4)
 
