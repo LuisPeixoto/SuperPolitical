@@ -1,8 +1,8 @@
 //! One world for several people (MOD-07). It is the same engine of a game alone, without a window: every question and every action goes through the same
 //! rules, with the life of who asks in the place of who plays. Whoever is away for long leaves their country to the world.
 //!
-//! There are no passwords. A word lets people in, and each one gets a secret that only they keep: here is only its print. The conversation is not
-//! encrypted, so a server on the internet needs a tunnel in front of it (docs/hosting-guide.md).
+//! There are no passwords. A word lets people in, and each one gets a secret that only they keep: here is only its print. What two people write to
+//! each other is sealed in their computers and this server cannot read it. Everything else is not encrypted, so a server on the internet needs a tunnel in front of it (docs/hosting-guide.md).
 
 pub mod http;
 pub mod room;
@@ -20,7 +20,7 @@ use sp_core::Place;
 use sp_engine::seats::{MOST_SEATS, Pact};
 use sp_session::Session;
 
-use room::{Member, PACES, Presence, Room, is_name, print_of};
+use room::{Member, PACES, Presence, ROLES, Room, is_name, print_of};
 
 /// What somebody in a shared world can ask of the engine. What is not here belongs to who hosts the world, or would make everybody wait.
 const OPEN: &[&str] = &[
@@ -179,27 +179,80 @@ struct Join {
     code: String,
     name: String,
     character: Value,
+    #[serde(default)]
+    role: u8,
 }
 
 #[derive(Deserialize)]
 #[serde(tag = "do", rename_all = "camelCase", deny_unknown_fields)]
 enum Deed {
-    Say { text: String },
-    Pace { pace: usize },
-    Propose { to: usize, treaty: u8, text: String },
-    Answer { number: u64, yes: bool },
+    Say {
+        text: String,
+    },
+    Pace {
+        pace: usize,
+    },
+    Propose {
+        to: usize,
+        treaty: u8,
+        text: String,
+    },
+    Answer {
+        number: u64,
+        yes: bool,
+    },
+    Role {
+        role: u8,
+    },
+    Key {
+        key: String,
+    },
+    Whisper {
+        to: usize,
+        sealed: String,
+    },
+    /// Leaves a scenario on the shelf, with its whole text.
+    Show {
+        text: String,
+    },
+    Like {
+        number: u64,
+        on: bool,
+    },
+    Report {
+        number: u64,
+    },
 }
 
 #[derive(Deserialize)]
 #[serde(tag = "do", rename_all = "camelCase", deny_unknown_fields)]
 enum Order {
-    Mute { member: usize, on: bool },
-    Ban { member: usize, on: bool },
-    Erase { line: u64 },
-    Pause { on: bool },
-    Pace { pace: usize },
+    Mute {
+        member: usize,
+        on: bool,
+    },
+    Ban {
+        member: usize,
+        on: bool,
+    },
+    Erase {
+        line: u64,
+    },
+    Pause {
+        on: bool,
+    },
+    Pace {
+        pace: usize,
+    },
     Copy,
-    Code { code: String },
+    Code {
+        code: String,
+    },
+    /// Takes something off the shelf, or lets it stay after it was reported.
+    Shelf {
+        number: u64,
+        stays: bool,
+    },
 }
 
 type Reply = Result<Vec<u8>, (u16, String)>;
@@ -241,7 +294,15 @@ impl Host {
         };
         if room.members.is_empty() {
             // The first seat is of whoever hosts. Their secret is the one of the administrator.
-            room.members.push(Member { name: host, secret: room.admin.clone(), seat: 0, muted: false, banned: false });
+            room.members.push(Member {
+                name: host,
+                secret: room.admin.clone(),
+                seat: 0,
+                muted: false,
+                banned: false,
+                role: 0,
+                key: String::new(),
+            });
         } else {
             room.members[0].secret.clone_from(&room.admin);
         }
@@ -342,6 +403,11 @@ impl Host {
             let answer = self.session.ask_as(seat, name, arguments).map_err(|why| (400, why))?.into_bytes();
             return if name == "pulse" { self.pulse(seat, &answer) } else { Ok(answer) };
         }
+        if let Some(number) = question.path.strip_prefix("/shelf/").and_then(|number| number.parse::<u64>().ok()) {
+            let room = hold(&self.room);
+            let shown = room.shelf.iter().find(|one| one.number == number && (!one.hidden() || member == 0));
+            return shown.map_or_else(|| refuse(404, "gone"), |one| Ok(one.text.clone().into_bytes()));
+        }
         match question.path.as_str() {
             "/hello" => self.hello(),
             "/room" => self.look(member, now),
@@ -401,7 +467,15 @@ impl Host {
         let mut room = hold(&self.room);
         // Somebody could have taken the name while the world made room for this one.
         let name = if room.is_taken(&join.name) { format!("{}_{seat}", join.name) } else { join.name };
-        room.members.push(Member { name: name.clone(), secret: print_of(&secret), seat, muted: false, banned: false });
+        room.members.push(Member {
+            name: name.clone(),
+            secret: print_of(&secret),
+            seat,
+            muted: false,
+            banned: false,
+            role: join.role.min(ROLES - 1),
+            key: String::new(),
+        });
         drop(room);
         // Who arrives is not something that can be lived again from an older save.
         self.session.ask("save", json!({})).map_err(|why| (500, why))?;
@@ -449,6 +523,8 @@ impl Host {
                 line["name"] = json!(one.name);
                 line["here"] = json!(here.is_here(at, now));
                 line["muted"] = json!(one.muted);
+                line["role"] = json!(one.role);
+                line["key"] = json!(one.key);
                 line
             })
             .collect();
@@ -458,6 +534,11 @@ impl Host {
         told(&json!({
             "world": room.name, "day": day, "me": member, "host": member == 0, "people": people, "most": room.most, "paused": room.paused,
             "pace": room.pace, "paces": PACES, "votes": votes, "mine": here.votes.get(&member), "here": present,
+            "notes": room.notes.iter().filter(|one| one.from == member || one.to == member).collect::<Vec<_>>(),
+            "shelf": room.shelf.iter().filter(|one| !one.hidden() || member == 0 || one.by == member).map(|one| json!({
+                "number": one.number, "by": one.by, "name": one.name, "story": one.story, "scenes": one.scenes, "likes": one.likes.len(), "liked": one.likes.contains(&member),
+                "reported": one.reports.contains(&member), "hidden": one.hidden(), "reports": if member == 0 { one.reports.len() } else { 0 },
+            })).collect::<Vec<_>>(),
             "lines": room.lines, "offers": room.offers.iter().filter(|one| one.from == member || one.to == member).collect::<Vec<_>>(),
         }))
     }
@@ -499,6 +580,61 @@ impl Host {
                 if room.propose(member, to, treaty, &text, day).is_none() {
                     return refuse(400, "offer");
                 }
+            }
+            Deed::Role { role } => {
+                if role >= ROLES {
+                    return refuse(400, "role");
+                }
+                hold(&self.room).members[member].role = role;
+            }
+            Deed::Key { key } => {
+                if !hold(&self.room).set_key(member, &key) {
+                    return refuse(400, "text");
+                }
+            }
+            Deed::Whisper { to, sealed } => {
+                if !hold(&self.here).say(member, now) {
+                    return refuse(429, "slow");
+                }
+                let mut room = hold(&self.room);
+                if room.members[member].muted {
+                    return refuse(403, "muted");
+                }
+                if room.whisper(member, to, day, &sealed).is_none() {
+                    return refuse(400, "text");
+                }
+            }
+            Deed::Show { text } => {
+                // It is read here as any file of a stranger, so that nobody downloads what is not a scenario.
+                let one = sp_engine::scenario::Scenario::read(&text).map_err(|why| (400, why))?;
+                if let Some(fault) = one.scene_faults().first() {
+                    return refuse(400, fault);
+                }
+                let mut room = hold(&self.room);
+                if room.members[member].muted {
+                    return refuse(403, "muted");
+                }
+                if room.show(member, &one.name, &one.story, one.scenes.len(), &text).is_none() {
+                    return refuse(400, "shelf");
+                }
+            }
+            Deed::Like { number, on } => {
+                let mut room = hold(&self.room);
+                let Some(one) = room.shelf.iter_mut().find(|one| one.number == number && one.by != member) else {
+                    return refuse(404, "gone");
+                };
+                if on {
+                    one.likes.insert(member)
+                } else {
+                    one.likes.remove(&member)
+                };
+            }
+            Deed::Report { number } => {
+                let mut room = hold(&self.room);
+                let Some(one) = room.shelf.iter_mut().find(|one| one.number == number && one.by != member) else {
+                    return refuse(404, "gone");
+                };
+                one.reports.insert(member);
             }
             Deed::Answer { number, yes } => return self.settle(member, number, yes),
         }
@@ -555,6 +691,15 @@ impl Host {
                 drop(room);
                 self.copy().map_err(|why| (500, why))?;
                 return told(&json!({}));
+            }
+            Order::Shelf { number, stays } => {
+                if stays {
+                    if let Some(one) = room.shelf.iter_mut().find(|one| one.number == number) {
+                        one.cleared = true;
+                    }
+                } else {
+                    room.shelf.retain(|one| one.number != number);
+                }
             }
             Order::Code { code } if code.chars().count() >= 6 => room.code = print_of(&code),
             _ => return refuse(400, "This order is not right."),

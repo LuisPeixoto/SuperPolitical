@@ -221,3 +221,33 @@ fn a_stranger_and_a_bad_guest_are_refused() {
     }
     assert_eq!(games(), before + 7);
 }
+
+#[test]
+fn friends_have_roles_secrets_and_a_shelf() {
+    let world = open();
+    let (ana, bia) = (world.join("ana", world.country("BR")), world.join("bia", world.country("US")));
+    let deed = |token: &str, body: Value| world.send("/do", token, body);
+    assert_eq!(deed(&ana, json!({ "do": "role", "role": 3 })).0, 200);
+    assert_eq!(deed(&ana, json!({ "do": "role", "role": 9 })).0, 400);
+    assert_eq!(deed(&bia, json!({ "do": "key", "key": "AbC123+/=" })).0, 200);
+    let me = world.send("/room", &bia, json!({})).1["me"].as_u64().unwrap();
+    assert_eq!(deed(&ana, json!({ "do": "whisper", "to": me, "sealed": "c2VjcmV0" })).0, 200);
+    let seen = world.send("/room", &bia, json!({})).1;
+    assert_eq!(seen["notes"][0]["sealed"], "c2VjcmV0");
+    // Who hosts is somebody else: nothing between two people is in their answer.
+    assert_eq!(world.send("/room", ADMIN, json!({})).1["notes"], json!([]));
+
+    let text =
+        json!({ "format": 1, "name": "Rio seco", "seed": "a", "start": "2026-01-01", "base": "today" }).to_string();
+    assert_eq!(deed(&ana, json!({ "do": "show", "text": text })).0, 200);
+    assert_eq!(deed(&ana, json!({ "do": "show", "text": "{}" })).0, 400);
+    let number = world.send("/room", &bia, json!({})).1["shelf"][0]["number"].as_u64().unwrap();
+    assert_eq!(deed(&bia, json!({ "do": "like", "number": number, "on": true })).0, 200);
+    assert_eq!(deed(&ana, json!({ "do": "like", "number": number, "on": true })).0, 404, "nobody likes their own");
+    assert_eq!(world.send("/room", &ana, json!({})).1["shelf"][0]["likes"], 1);
+    assert_eq!(world.send(&format!("/shelf/{number}"), &bia, json!({})).1["name"], "Rio seco");
+    for token in [bia.as_str(), ADMIN] {
+        assert_eq!(deed(token, json!({ "do": "report", "number": number })).0, 200);
+    }
+    assert_eq!(world.send(&format!("/shelf/{number}"), &bia, json!({})).0, 200, "two are not enough");
+}
