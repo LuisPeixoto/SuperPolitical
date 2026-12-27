@@ -3,6 +3,7 @@
 //! The interface asks by name and gets JSON or, for what is long, plain numbers. It never calculates anything about the world.
 
 mod affairs;
+mod circle;
 mod culture;
 mod economy;
 mod elections;
@@ -258,6 +259,11 @@ impl Session {
             "work" => self.work().and_then(json),
             "legacy" => self.legacy().and_then(json),
             "story" => self.story().and_then(json),
+            "circle" => self.circle(read(arguments)?).and_then(json),
+            "bond" => self.bond(read(arguments)?).and_then(json),
+            "doors" => self.doors().and_then(json),
+            "matters" => self.matters().and_then(json),
+            "street" => self.street().and_then(json),
             "tale" => self.tale(&arguments).and_then(json),
             "liveOn" => self.live_on(&arguments).and_then(json),
             "free" => self.free(read(arguments)?).and_then(json),
