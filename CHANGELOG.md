@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The rules for numbers and dates of a language are loaded once, so a screen with many of them is written sooner.
+
 ## [1.0.0] - 2026-12-27
 
 Phases 4 to 12, released together. The world has an economy, governments, elections, wars, families, courts, markets and a climate, and somebody can
