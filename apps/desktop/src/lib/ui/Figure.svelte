@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Gloss from "./Gloss.svelte";
   import { i18n } from "../i18n/index.svelte.ts";
   import { tone, type Tone } from "./types.ts";
 
@@ -18,7 +19,9 @@
 </script>
 
 {#snippet inside()}
-  <span class="t-caption muted">{label}</span>
+  <span class="t-caption muted">
+    {#if onopen}{label}{:else}<Gloss text={label} />{/if}
+  </span>
   <span class="line">
     <strong
       class={["numbers", size === "small" ? "t-card-title-small" : "t-figure"]}

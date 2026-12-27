@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Gloss from "./Gloss.svelte";
   import { tone, type Tone } from "./types.ts";
 
   export interface KeyValue {
@@ -12,7 +13,7 @@
 <dl>
   {#each rows as row (row.label)}
     <div style:min-height="{height}px">
-      <dt class="t-base muted">{row.label}</dt>
+      <dt class="t-base muted"><Gloss text={row.label} /></dt>
       <dd class="t-base numbers" style:color={row.tone && tone(row.tone)}>{row.value}</dd>
     </div>
   {/each}
