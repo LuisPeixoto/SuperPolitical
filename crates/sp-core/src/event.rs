@@ -335,6 +335,8 @@ kinds! {
     FaithMet = 152,
     /// Rents grew much more than wages in a year.
     RentsSoared = 153,
+    /// The player lived a scene of their days and answered something.
+    SceneLived = 154,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
