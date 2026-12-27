@@ -1,6 +1,6 @@
 import { ask } from "../engine/client.ts";
 import type { CampaignDetails, CareerDetails, ElectionRules, Step } from "../engine/elections.ts";
-import { i18n } from "../i18n/index.svelte.ts";
+import { tellRefusal } from "./refusal.ts";
 import { toasts } from "../ui/toasts.svelte.ts";
 import { power } from "./power.svelte.ts";
 
@@ -29,11 +29,9 @@ class Race {
   async step(step: Step, done?: string): Promise<boolean> {
     this.busy = true;
     try {
-      const { refused } = await ask("step", step);
-      if (refused) {
-        toasts.show(i18n.m.power.refusals[refused as keyof typeof i18n.m.power.refusals] ?? refused, {
-          tone: "warning",
-        });
+      const answer = await ask("step", step);
+      if (answer.refused) {
+        tellRefusal(answer);
         return false;
       }
       await Promise.all([this.refresh(), power.refresh()]);

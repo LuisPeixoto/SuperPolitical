@@ -213,8 +213,15 @@
         onchange={(value) => (kind = value)}
       />
       <p class="t-detail muted">{fill(m.minMonths, { count: rule(Number(kind))?.months ?? 0 })}</p>
-      <TownSearch label={m.city} onpick={(place) => (town = place)} />
-      {#if town}<p class="t-row">{town.name}, {town.regionName}</p>{/if}
+      <TownSearch
+        label={m.city}
+        inside
+        country={game.subject}
+        region={power.office?.level === "region" ? power.office.place.id : undefined}
+        chosen={town?.id}
+        onpick={(place) => (town = place)}
+      />
+      {#if !town}<p class="t-detail muted">{i18n.m.play.works.pickCity}</p>{/if}
       {#snippet actions()}
         <Button onclick={() => (planning = false)}>{i18n.m.ministries.keep}</Button>
         <Button

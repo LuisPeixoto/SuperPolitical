@@ -4,6 +4,8 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 export interface Backend {
   loadSettings(): Promise<string | null>;
   saveSettings(text: string): Promise<void>;
+  /** Puts the window over the whole screen, or back in its frame. */
+  fullscreen(on: boolean): Promise<void>;
   /** How many years the self check lives in observer mode, or 0 when nobody asked for a check. */
   selfCheckWanted(): Promise<number>;
   finishSelfCheck(passed: boolean, report: string): Promise<void>;
@@ -26,6 +28,7 @@ export interface Rewriting {
 const shell: Backend = {
   loadSettings: () => invoke<string | null>("load_settings"),
   saveSettings: (text) => invoke("save_settings", { text }),
+  fullscreen: (on) => invoke("fullscreen", { on }),
   selfCheckWanted: () => invoke<number>("self_check_wanted"),
   finishSelfCheck: (passed, report) => invoke("finish_self_check", { passed, report }),
   rewrite: (asked) => invoke<string | null>("rewrite", { ...asked }),
@@ -40,6 +43,11 @@ const KEY = "superpolitical.settings";
 const page: Backend = {
   loadSettings: async () => localStorage.getItem(KEY),
   saveSettings: async (text) => localStorage.setItem(KEY, text),
+  // A page may only do it after a click, so when it opens the browser says no and nothing is lost.
+  fullscreen: async (on) => {
+    if (on && !document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else if (!on && document.fullscreenElement) await document.exitFullscreen();
+  },
   selfCheckWanted: async () => 0,
   finishSelfCheck: async () => {},
   rewrite: async () => null,

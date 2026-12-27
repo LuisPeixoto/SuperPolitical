@@ -357,7 +357,12 @@ export type RefusalName =
   | "gone"
   | "already"
   | "outOfLimits"
-  | "notNow";
+  | "notNow"
+  | "tooYoung"
+  | "noParty"
+  | "notWanted"
+  | "noMoreTerms"
+  | "barred";
 
 export interface GovernmentQuestions {
   rules: Record<string, never>;
@@ -381,5 +386,5 @@ export interface GovernmentAnswers {
   locals: LocalsDetails;
   decisions: DecisionsDetails;
   month: MonthDetails;
-  act: { event?: number; refused?: RefusalName };
+  act: { event?: number; refused?: RefusalName; needs?: number; has?: number };
 }

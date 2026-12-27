@@ -32,6 +32,12 @@ fn finish_self_check(app: AppHandle, passed: bool, report: String) -> Result<(),
     self_check::finish(&app, passed, &report)
 }
 
+/// Over the whole screen, or back in a window.
+#[tauri::command]
+fn fullscreen(window: tauri::WebviewWindow, on: bool) -> Result<(), String> {
+    window.set_fullscreen(on).map_err(|error| format!("The screen could not change: {error}."))
+}
+
 /// The window of the system that prints a page or keeps it in a PDF.
 #[tauri::command]
 fn print(window: tauri::WebviewWindow) -> Result<(), String> {
@@ -76,6 +82,7 @@ pub fn run() {
             self_check_wanted,
             finish_self_check,
             print,
+            fullscreen,
             rewrite,
             music,
             engine::engine,
@@ -84,6 +91,15 @@ pub fn run() {
         ])
         .setup(|app| {
             self_check::watch(app.handle());
+            // Read before the first drawing, so the game never opens in one size and jumps to another. A check needs its own window.
+            let wanted = settings::data_dir().is_none_or(|home| settings::wants_fullscreen(&home));
+            if wanted
+                && self_check::report_file().is_none()
+                && let Some(window) = app.get_webview_window("main")
+            {
+                // A system that refuses leaves the game in its window, which works just as well.
+                let _ = window.set_fullscreen(true);
+            }
             Ok(())
         })
         .build(tauri::generate_context!());

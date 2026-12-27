@@ -212,6 +212,28 @@ fn the_past_opens_and_another_game_starts_there() {
 }
 
 #[test]
+fn a_city_is_found_inside_a_country_and_a_refusal_says_how_much_is_missing() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    observer(&game);
+    let campos = town(&game, "Campos dos Goytacazes");
+    let place = ask(&game, "place", json!({ "kind": "town", "id": campos }));
+    let (country, region) = (place["country"]["id"].clone(), place["region"]["id"].clone());
+    let cities = |question: Value| ask(&game, "cities", question)["rows"].as_array().unwrap().clone();
+    let largest = cities(json!({ "text": "", "limit": 5, "country": country }));
+    assert_eq!(largest.len(), 5, "a country offers its largest cities before anything is written");
+    assert!(largest.iter().all(|one| one["country"] == country));
+    let near = cities(json!({ "text": "campos", "limit": 5, "region": region }));
+    assert_eq!(near[0]["id"], json!(campos));
+    assert!(cities(json!({ "text": "", "limit": 5 })).is_empty(), "the whole world is not a list");
+    assert!(game.ask("cities", json!({ "text": "", "limit": 5, "country": 100_000 })).is_err());
+    // Nobody in office has no strength at all, and the answer says so in numbers.
+    let no = ask(&game, "act", json!({ "do": "mediate", "body": 1 }));
+    assert_eq!((&no["refused"], &no["has"]), (&json!("noOffice"), &json!(0)));
+    assert!(no["needs"].as_i64().unwrap() > 0);
+}
+
+#[test]
 fn a_wrong_question_is_explained() {
     let folder = tempfile::tempdir().unwrap();
     let game = session(folder.path());

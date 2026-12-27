@@ -561,9 +561,15 @@ impl Session {
         let done = play.change(|world| world.act(&act))?;
         Ok(match done {
             Ok(event) => json!({ "event": event.0 }),
-            Err(why) => json!({ "refused": why }),
+            // Strength is the one thing that comes back alone, so how much is missing is worth saying.
+            Err(why) => json!({ "refused": why, "needs": act.price(), "has": play.look(strength)? }),
         })
     }
+}
+
+/// How much strength the player has left, out of 100.
+fn strength(world: &World) -> i64 {
+    world.state().governments.me.as_ref().map_or(0, |me| me.capital / 1000)
 }
 
 fn values_today(world: &World, country: CountryId, law: &Law) -> Vec<i64> {

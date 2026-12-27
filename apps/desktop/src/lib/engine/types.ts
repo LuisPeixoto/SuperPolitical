@@ -768,7 +768,7 @@ export interface Questions
   data: Nothing;
   names: { west: number; south: number; east: number; north: number; limit: number };
   town: { id: number };
-  cities: { text: string; limit: number };
+  cities: { text: string; limit: number; country?: number; region?: number };
   games: Nothing;
   create: {
     seed: string;

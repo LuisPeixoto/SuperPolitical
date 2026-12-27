@@ -44,6 +44,7 @@
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
     ...["sandbox", "legacy", "justice", "lobby", "media", "network", "intelligence"],
+    ...["taxes"],
     ...["science", "environment", "culture", "market", "company", "forecasts", "advisers"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
@@ -63,6 +64,7 @@
     bank: ["economy", () => import("$lib/views/Bank.svelte")],
     trade: ["economy", () => import("$lib/views/Trade.svelte")],
     budget: ["government", () => import("$lib/views/Budget.svelte")],
+    taxes: ["government", () => import("$lib/views/Taxes.svelte")],
     companies: ["business", () => import("$lib/views/Companies.svelte")],
     society: ["society", () => import("$lib/views/Society.svelte")],
     services: ["society", () => import("$lib/views/Services.svelte")],
@@ -195,6 +197,12 @@
       action: { label: m.votes.campaign.enter, run: () => (location.hash = "/debate") },
     });
   });
+  /** F11 is what every game and every browser uses. */
+  function fullscreenKey(event: KeyboardEvent) {
+    if (event.key !== "F11" || event.repeat) return;
+    event.preventDefault();
+    void settings.fullscreen(!settings.choices.fullscreen);
+  }
   let warned = "";
   $effect(() => {
     const problem = game.saveProblem;
@@ -202,6 +210,8 @@
     warned = problem;
   });
 </script>
+
+<svelte:window onkeydown={fullscreenKey} />
 
 {#snippet framed(name: AreaName, section: string, load: () => Promise<{ default: any }>, props: object)}
   {#await import("$lib/views/Frame.svelte") then { default: Frame }}

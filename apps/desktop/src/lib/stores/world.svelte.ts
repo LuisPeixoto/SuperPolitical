@@ -1,7 +1,7 @@
 import type { ViewName } from "../map/terrain.ts";
 import type { Move, WorldRules } from "../engine/affairs.ts";
 import { ask } from "../engine/client.ts";
-import { i18n } from "../i18n/index.svelte.ts";
+import { tellRefusal } from "./refusal.ts";
 import { toasts } from "../ui/toasts.svelte.ts";
 import { game } from "./game.svelte.ts";
 import { power } from "./power.svelte.ts";
@@ -30,11 +30,9 @@ class World {
   async deal(move: Move, done?: string): Promise<boolean> {
     this.busy = true;
     try {
-      const { refused } = await ask("deal", move);
-      if (refused) {
-        toasts.show(i18n.m.power.refusals[refused as keyof typeof i18n.m.power.refusals] ?? refused, {
-          tone: "warning",
-        });
+      const answer = await ask("deal", move);
+      if (answer.refused) {
+        tellRefusal(answer);
         return false;
       }
       await power.refresh();

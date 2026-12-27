@@ -5,24 +5,34 @@
   import SearchField from "../ui/SearchField.svelte";
 
   /** Finds a city of the real world by its name, also before there is a game. */
-  let { label, onpick }: { label: string; onpick: (place: FoundPlace) => void } = $props();
+  interface Props {
+    label: string;
+    onpick: (place: FoundPlace) => void;
+    /** Only the cities of this country, and its largest ones before anything is written. */
+    country?: number;
+    region?: number;
+    /** The list takes its own space, for where it would be cut, such as a dialog. */
+    inside?: boolean;
+    chosen?: number;
+  }
+  let { label, onpick, country, region, inside = false, chosen }: Props = $props();
   let text = $state("");
   let rows = $state.raw<FoundPlace[]>([]);
 
   $effect(() => {
     const wanted = text.trim();
-    if (wanted.length < 2) {
+    if (wanted.length < 2 && country === undefined && region === undefined) {
       rows = [];
       return;
     }
     const later = setTimeout(async () => {
-      const found = await ask("cities", { text: wanted, limit: 7 }).catch(() => null);
+      const found = await ask("cities", { text: wanted, limit: 7, country, region }).catch(() => null);
       if (found && text.trim() === wanted) rows = found.rows;
     }, 120);
     return () => clearTimeout(later);
   });
   function pick(place: FoundPlace) {
-    text = "";
+    if (!inside) text = "";
     onpick(place);
   }
 </script>
@@ -30,10 +40,10 @@
 <div class="search">
   <SearchField {label} bind:value={text} onenter={() => rows[0] && pick(rows[0])} />
   {#if rows.length}
-    <ul>
+    <ul class={{ inside }}>
       {#each rows as row (row.id)}
         <li>
-          <button type="button" onclick={() => pick(row)}>
+          <button type="button" aria-pressed={inside ? row.id === chosen : undefined} onclick={() => pick(row)}>
             <strong class="t-row">{row.name}</strong>
             <span class="t-caption muted">{row.regionName}, {game.countryName(row.country ?? 0)}</span>
           </button>
@@ -58,6 +68,15 @@
     border: 1px solid var(--line-strong);
     border-radius: var(--radius-nav);
     padding: var(--space-6);
+  }
+
+  ul.inside {
+    position: static;
+    margin-top: var(--space-8);
+  }
+
+  button[aria-pressed="true"] {
+    background: var(--raised);
   }
 
   button {

@@ -19,6 +19,11 @@ pub struct SearchFor {
     text: String,
     /// How many of each kind.
     limit: usize,
+    /// Only the cities of a country or of a region. Without a name, the largest ones come first.
+    #[serde(default)]
+    country: Option<u32>,
+    #[serde(default)]
+    region: Option<u32>,
 }
 
 /// The names of the places without capitals and accents, ready to compare.
@@ -80,15 +85,23 @@ impl Session {
         let data = self.data()?;
         let text = plain(&search.text.chars().take(80).collect::<String>());
         let people = |at: usize| data.geography.facts.get(at, sp_geo::Field::Population).value;
+        let towns = match (search.region.map(|id| id as usize), search.country.map(|id| id as usize)) {
+            (Some(region), _) if region < data.geography.regions.len() => {
+                data.geography.municipalities_of_region(RegionId::from_index(region))
+            }
+            (None, Some(country)) if country < data.geography.countries.len() => {
+                data.geography.municipalities_of(CountryId::from_index(country))
+            }
+            (None, None) => 0..data.index.towns.len(),
+            _ => return Err("This place does not exist.".into()),
+        };
+        let everywhere = search.region.is_none() && search.country.is_none();
         let mut hits: Vec<(u8, Reverse<i64>, usize)> = Vec::new();
-        if !text.is_empty() {
-            let ranked = data
-                .index
-                .towns
-                .iter()
-                .enumerate()
-                .filter_map(|(at, name)| Some((rank(name, &text)?, Reverse(people(at)), at)));
-            hits.extend(ranked);
+        if !(text.is_empty() && everywhere) {
+            hits.extend(towns.filter_map(|at| {
+                let close = if text.is_empty() { 0 } else { rank(&data.index.towns[at], &text)? };
+                Some((close, Reverse(people(at)), at))
+            }));
         }
         hits.sort_unstable();
         let rows = hits
