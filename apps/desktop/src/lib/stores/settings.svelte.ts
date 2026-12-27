@@ -17,6 +17,12 @@ export interface Choices {
   voice: boolean;
   /** Every chance as a number, and not in words. */
   exact: boolean;
+  /** How much is on the screen at once. */
+  reading: ReadingName;
+  /** The street, the plenary and the barracks are heard. */
+  places: boolean;
+  /** What was reached in any game of this computer. */
+  medals: string[];
   /** What the main button of the header advances. */
   advanceBy: Step;
   /** When time stops by itself. */
@@ -28,6 +34,8 @@ export interface Choices {
   writerAddress: string;
   writerModel: string;
 }
+export type ReadingName = "simple" | "normal" | "full";
+export const readings: readonly ReadingName[] = ["simple", "normal", "full"];
 export type WriterName = "none" | "local";
 export type StopName = "elections" | "leaders" | "deaths" | "crises" | "mine" | "scenes";
 
@@ -44,6 +52,9 @@ export const defaults: Choices = {
   fullscreen: true,
   voice: false,
   exact: false,
+  reading: "normal",
+  places: true,
+  medals: [],
   advanceBy: "day",
   stops: { elections: false, leaders: false, deaths: false, crises: false, mine: true, scenes: true },
   stopsHere: true,
@@ -72,6 +83,14 @@ export function parse(text: string | null): Choices {
     fullscreen: saved.fullscreen !== false,
     voice: saved.voice === true,
     exact: saved.exact === true,
+    reading: choice(saved.reading, readings, defaults.reading),
+    places: saved.places !== false,
+    medals: Array.isArray(saved.medals)
+      ? [...new Set(saved.medals.filter((one): one is string => typeof one === "string" && one.length < 20))].slice(
+          0,
+          60,
+        )
+      : [],
     advanceBy: choice(saved.advanceBy, steps, defaults.advanceBy),
     stops: Object.fromEntries(
       stopNames.map((name) => [name, typeof stops[name] === "boolean" ? stops[name] : defaults.stops[name]]),
@@ -131,13 +150,17 @@ export class Settings {
 
   private apply(): void {
     i18n.language = this.choices.language;
-    chances.exact = this.choices.exact;
+    chances.exact = this.choices.exact || this.choices.reading === "full";
     chances.voice = this.choices.voice;
     if (typeof document === "undefined") return;
     const root = document.documentElement;
     root.lang = this.choices.language;
+    root.dataset.reading = this.choices.reading;
     root.dataset.palette = this.choices.palette;
     root.dataset.motion = this.choices.reduceMotion ? "reduced" : "full";
-    root.style.setProperty("--text-scale", String(this.choices.textSize / 100));
+    root.style.setProperty(
+      "--text-scale",
+      String((this.choices.textSize / 100) * (this.choices.reading === "simple" ? 1.12 : 1)),
+    );
   }
 }

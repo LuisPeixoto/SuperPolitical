@@ -3,6 +3,7 @@ import { affairsPtBR } from "./affairs.pt-BR.ts";
 import { expansionPtBR } from "./expansion.pt-BR.ts";
 import { playPtBR } from "./play.pt-BR.ts";
 import { glossPtBR } from "./gloss.pt-BR.ts";
+import { waysPtBR } from "./ways.pt-BR.ts";
 import { farPtBR } from "./far.pt-BR.ts";
 import { regimesPtBR } from "./regimes.pt-BR.ts";
 import { publicPtBR } from "./public.pt-BR.ts";
@@ -31,6 +32,7 @@ export const ptBR = {
   public: publicPtBR,
   regimes: regimesPtBR,
   far: farPtBR,
+  ways: waysPtBR,
   gloss: glossPtBR,
   immersion: immersionPtBR,
   app: { name: "Superpolitical", loading: "Abrindo o jogo" },

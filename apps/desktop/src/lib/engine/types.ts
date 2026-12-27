@@ -6,6 +6,7 @@ import type { KnownInfo, LifeAnswers, LifeQuestions, Relative } from "./lives.ts
 import type { CastInfo, Said, StoryAnswers, StoryQuestions } from "./story.ts";
 import type { SupplyAnswers, SupplyQuestions } from "./supply.ts";
 import type { PublicAnswers, PublicQuestions } from "./public.ts";
+import type { WayAnswers, WayQuestions } from "./ways.ts";
 import type { FarAnswers, FarQuestions } from "./far.ts";
 import type { RegimeAnswers, RegimeQuestions } from "./regimes.ts";
 import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
@@ -778,6 +779,7 @@ export interface Questions
     PublicQuestions,
     RegimeQuestions,
     FarQuestions,
+    WayQuestions,
     InstitutionQuestions,
     HorizonQuestions,
     ExpansionQuestions {
@@ -869,6 +871,7 @@ export interface Answers
     PublicAnswers,
     RegimeAnswers,
     FarAnswers,
+    WayAnswers,
     InstitutionAnswers,
     HorizonAnswers,
     ExpansionAnswers {

@@ -156,7 +156,8 @@ export const expansionEn = {
     known: "Enter",
     asName: "as {name}",
     need: "Playing together needs a network. The game alone works without it.",
-    plain: "The talk with the server is not encrypted. Use it in your network, in a private one or through a tunnel.",
+    plain:
+      "Only notes between two people are sealed. The rest is not. Use it on your network, on a private network or through a tunnel.",
     pace: "1 day every {time}",
     hours: { one: "{count} hour", other: "{count} hours" },
     minutes: { one: "{count} minute", other: "{count} minutes" },

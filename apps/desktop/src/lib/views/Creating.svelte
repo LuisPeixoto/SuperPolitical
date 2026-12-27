@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import relief from "$design/map/base-world.jpg";
+  import { ask } from "../engine/client.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import { draft } from "../stores/draft.svelte.ts";
   import { format, game } from "../stores/game.svelte.ts";
@@ -31,6 +32,11 @@
         base: draft.base,
         scenario: draft.scenario,
       });
+      // How this life is lived is a decision of its first day, as any other one.
+      const { way, hard, opening } = draft;
+      if (player && way !== null) await ask("tale", { tale: "live", way });
+      if (player && hard !== 1) await ask("tale", { tale: "hard", level: hard });
+      if (player && opening !== null) await ask("tale", { tale: "open", start: opening });
       done = true;
       const observer = player === null;
       if (draft.country !== null) game.country = draft.country;

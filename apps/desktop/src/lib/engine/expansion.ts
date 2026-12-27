@@ -53,6 +53,8 @@ export interface Scenario {
   base: string;
   changes: Change[];
   goals: Goal[];
+  /** Scenes for the life of who plays, as data. The editor keeps them as they came. */
+  scenes?: unknown[];
 }
 export interface ScenarioRow {
   id: string;
@@ -63,6 +65,9 @@ export interface ScenarioRow {
   base?: string;
   goals?: number;
   changes?: number;
+  scenes?: number;
+  /** Its scenes enter every new life. */
+  on?: boolean;
   problem?: string;
 }
 export interface Quest {
@@ -84,6 +89,8 @@ export interface Quest {
 }
 export interface ScenarioCheck {
   problems: { what: string; change: number | null; goal: number | null }[];
+  /** What is wrong with its scenes. */
+  scenes?: string[];
   faults: string[];
   empty?: number;
   mayors?: number;
@@ -126,6 +133,8 @@ export interface Member {
   place: { name: string; namePt: string } | null;
   country: number | null;
   governs: number | null;
+  role: number;
+  key: string;
 }
 export interface Room {
   world: string;
@@ -142,19 +151,39 @@ export interface Room {
   mine: number | null;
   here: number;
   lines: { number: number; seat: number; day: Day; text: string }[];
+  notes: { number: number; from: number; to: number; day: Day; sealed: string }[];
+  shelf: {
+    number: number;
+    by: number;
+    name: string;
+    story: string;
+    scenes: number;
+    likes: number;
+    liked: boolean;
+    reported: boolean;
+    hidden: boolean;
+    reports: number;
+  }[];
   offers: { number: number; from: number; to: number; treaty: number; text: string; until: Day }[];
 }
 export type Wish =
   | { table: "worlds" | "leave" | "room" | "close" }
   | { table: "hello" | "enter" | "forget"; address: string }
-  | { table: "join"; address: string; code: string; name: string; character: Character }
+  | { table: "join"; address: string; code: string; name: string; character: Character; role: number }
+  | { table: "shelf"; number: number }
   | {
       table: "do";
       deed:
         | { do: "say"; text: string }
         | { do: "pace"; pace: number }
         | { do: "propose"; to: number; treaty: number; text: string }
-        | { do: "answer"; number: number; yes: boolean };
+        | { do: "answer"; number: number; yes: boolean }
+        | { do: "role"; role: number }
+        | { do: "key"; key: string }
+        | { do: "whisper"; to: number; sealed: string }
+        | { do: "show"; text: string }
+        | { do: "like"; number: number; on: boolean }
+        | { do: "report"; number: number };
     }
   | {
       table: "order";
@@ -162,6 +191,7 @@ export type Wish =
         | { do: "mute" | "ban"; member: number; on: boolean }
         | { do: "erase"; line: number }
         | { do: "pause"; on: boolean }
+        | { do: "shelf"; number: number; stays: boolean }
         | { do: "copy" };
     }
   | { table: "host"; name: string; code: string; most: number; me: string; near: boolean };

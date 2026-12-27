@@ -264,5 +264,23 @@ await story("a table is called and something of here is done", async (page, shot
   await shot("table");
 });
 
+await story("a life of another kind is lived", async (page, shot) => {
+  await open(page, address, "/new");
+  await page.getByRole("button", { name: /Vereadora em crise/ }).click();
+  await page.getByText("Primeiro dia, já em crise").first().waitFor({ timeout: 60_000 });
+  await shot("fire");
+  await open(page, address, "/calling");
+  await page
+    .getByRole("button", { name: "Correr com a tropa", exact: false })
+    .or(page.getByRole("button", { name: "Ouvir gente na porta" }))
+    .click();
+  await page.getByText(/de novo em 1 dia/).waitFor();
+  await open(page, address, "/back");
+  await page.getByText("Travou? Três passos").waitFor();
+  await open(page, address, "/workshop");
+  await page.getByText("Desafio da semana").waitFor();
+  await shot("workshop");
+});
+
 await stop();
 process.exit(faults ? 1 : 0);

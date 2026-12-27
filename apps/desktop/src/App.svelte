@@ -8,6 +8,8 @@
   import { race } from "$lib/stores/race.svelte.ts";
   import type { Settings } from "$lib/stores/settings.svelte.ts";
   import { music } from "$lib/music/index.svelte.ts";
+  import { untrack } from "svelte";
+  import { pad } from "$lib/ui/pad.svelte.ts";
   import Toaster from "$lib/ui/Toaster.svelte";
   import { toasts } from "$lib/ui/toasts.svelte.ts";
   import { fill } from "$lib/i18n/index.svelte.ts";
@@ -74,6 +76,8 @@
       "summit",
       "ours",
       "secret",
+      "calling",
+      "back",
     ],
     ...["science", "environment", "culture", "market", "company", "forecasts", "advisers"],
   ];
@@ -114,6 +118,8 @@
     summit: ["diplomacy", () => import("$lib/views/Summit.svelte")],
     ours: ["government", () => import("$lib/views/Ours.svelte")],
     secret: ["defense", () => import("$lib/views/Secret.svelte")],
+    calling: ["character", () => import("$lib/views/Calling.svelte")],
+    back: ["desk", () => import("$lib/views/Back.svelte")],
     economy: ["economy", () => import("$lib/views/Economy.svelte")],
     bank: ["economy", () => import("$lib/views/Bank.svelte")],
     trade: ["economy", () => import("$lib/views/Trade.svelte")],
@@ -183,6 +189,37 @@
 
   // Each part of the game has its music, and a new office has one of its own.
   $effect(() => music.follow(area ?? "", settings.choices.music));
+  $effect(() => music.stand(area ?? "", settings.choices.places));
+  $effect(() => pad.start(() => void (game.open && !game.shared && game.advance("day").catch(() => {}))));
+  // What was reached stays on this computer, whatever happens to the game.
+  $effect(() => {
+    void game.month;
+    if (!game.open || game.pulse.mode !== "career") return;
+    void ask("back", {}).then(
+      (found) => {
+        const all = untrack(() => settings.choices.medals);
+        const fresh = (found?.medals ?? []).filter((one) => !all.includes(one));
+        if (!fresh.length) return;
+        void settings.change({ medals: [...all, ...fresh] });
+        const names = m.ways.medals.all as Record<string, string[]>;
+        for (const one of fresh)
+          if (names[one]) toasts.show(`${m.ways.medals.title}: ${names[one][0]}`, { tone: "positive" });
+      },
+      () => {},
+    );
+  });
+  // When nothing moves for some minutes, three ideas are one click away. It is said once in each visit.
+  let helped = false;
+  $effect(() => {
+    void [router.path, game.day];
+    if (helped || !game.open || game.pulse.mode !== "career" || area === "back") return;
+    const later = setTimeout(() => {
+      if (document.hidden) return;
+      helped = true;
+      toasts.show(m.ways.back.stuck, { action: { label: m.ways.back.show, run: () => (location.hash = "/back") } });
+    }, 240_000);
+    return () => clearTimeout(later);
+  });
   let won: number | null | undefined;
   $effect(() => {
     const now = race.career?.transition ? race.career.transition.starts : null;
@@ -306,6 +343,10 @@
     {@render alone(() => import("$lib/views/NewPast.svelte"))}
   {:else if area === "new"}
     {@render alone(() => import("$lib/views/NewLife.svelte"))}
+  {:else if area === "workshop"}
+    {#await import("$lib/views/Workshop.svelte") then { default: Workshop }}<div class="screen" {@attach opened}>
+        <Workshop {settings} />
+      </div>{/await}
   {:else if area === "creating"}
     {@render alone(() => import("$lib/views/Creating.svelte"))}
   {:else if lost}

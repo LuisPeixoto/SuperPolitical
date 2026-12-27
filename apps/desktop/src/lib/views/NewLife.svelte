@@ -6,11 +6,13 @@
   import { draft } from "../stores/draft.svelte.ts";
   import { asDate, game } from "../stores/game.svelte.ts";
   import Button from "../ui/Button.svelte";
+  import Chips from "../ui/Chips.svelte";
   import { faceKey, facePicture } from "../ui/face.ts";
   import Brand from "../world/day/Brand.svelte";
 
-  /** Four lives to begin at once. Whoever wants to choose everything goes to the map or to the mirror. */
+  /** Eight lives to begin at once. Whoever wants to choose everything goes to the map or to the mirror. */
   const m = $derived(i18n.m.play.lives);
+  const w = $derived(i18n.m.ways);
   interface Life {
     given: string;
     family: string;
@@ -19,9 +21,10 @@
     traits: TraitsInfo;
     town: { id: number; name: string };
   }
-  // Teacher, heir, soldier and diplomat: the profession, the age and what they already know how to do.
+  // One face for each way to live: the profession, the age and what they already know how to do.
   const kinds = [
     {
+      way: 0,
       profession: 4,
       age: 29,
       office: null,
@@ -32,18 +35,9 @@
       hair: 0,
     },
     {
-      profession: 8,
-      age: 34,
-      office: null,
-      skills: [54, 66, 62, 48, 40, 56],
-      number: 24,
-      female: false,
-      skin: 0,
-      hair: 2,
-    },
-    {
+      way: 1,
       profession: 11,
-      age: 47,
+      age: 30,
       office: null,
       skills: [46, 44, 66, 48, 76, 72],
       number: 61,
@@ -52,6 +46,62 @@
       hair: 1,
     },
     {
+      way: 2,
+      profession: 2,
+      age: 38,
+      office: null,
+      skills: [60, 56, 50, 80, 66, 54],
+      number: 12,
+      female: true,
+      skin: 1,
+      hair: 2,
+    },
+    {
+      way: 3,
+      profession: 10,
+      age: 31,
+      office: null,
+      skills: [70, 54, 44, 68, 58, 62],
+      number: 24,
+      female: true,
+      skin: 5,
+      hair: 0,
+    },
+    {
+      way: 4,
+      profession: 9,
+      age: 41,
+      office: null,
+      skills: [54, 72, 66, 48, 58, 50],
+      number: 33,
+      female: true,
+      skin: 0,
+      hair: 2,
+    },
+    {
+      way: 5,
+      profession: 4,
+      age: 45,
+      office: null,
+      skills: [80, 56, 50, 54, 60, 66],
+      number: 47,
+      female: false,
+      skin: 4,
+      hair: 1,
+    },
+    {
+      way: 6,
+      profession: 8,
+      age: 36,
+      office: null,
+      skills: [72, 68, 58, 50, 70, 66],
+      number: 52,
+      female: false,
+      skin: 3,
+      hair: 0,
+    },
+    {
+      way: 7,
       profession: 13,
       age: 41,
       office: "diplomat",
@@ -59,11 +109,12 @@
       number: 90,
       female: true,
       skin: 5,
-      hair: 0,
+      hair: 2,
     },
   ] as const;
   let lives = $state.raw<Life[]>([]);
   let chosen = $state(0);
+  let hard = $state(1);
   const country = $derived(
     draft.country ??
       game.info?.countries.findIndex((one) => one.code === (i18n.language === "pt-BR" ? "BR" : "US")) ??
@@ -93,10 +144,18 @@
   function take(): void {
     const [life, kind] = [lives[chosen]!, kinds[chosen]!];
     [draft.mode, draft.office, draft.base, draft.scenario] = ["career", kind.office, null, null];
+    [draft.way, draft.hard, draft.opening] = [kind.way, hard, null];
     [draft.given, draft.family, draft.female, draft.age] = [life.given, life.family, life.female, life.age];
     [draft.country, draft.town, draft.townName] = [country, life.town.id, life.town.name];
     draft.traits = structuredClone(life.traits);
     location.hash = kind.office ? "/creating" : "/new/past";
+  }
+  /** A life that begins in the middle of something: a councillor, a governor and somebody who governs by one vote. */
+  function start(opening: number): void {
+    untrack(() => take());
+    [draft.office, draft.opening] = [["councillor", "governor", "head"][opening]!, opening];
+    draft.age = Math.max([28, 40, 46][opening]!, draft.age);
+    location.hash = "/creating";
   }
   function head(): void {
     untrack(() => take());
@@ -129,10 +188,26 @@
         </button>
       {/each}
     </div>
+    <div class="starts">
+      <strong class="t-card-title">{w.starts.title}</strong>
+      {#each w.starts.all as [name, text], opening (name)}
+        <button type="button" disabled={!lives.length} onclick={() => start(opening)}>
+          <strong class="t-card-title-small">{name}</strong><span class="t-base">{text}</span>
+        </button>
+      {/each}
+    </div>
     <footer>
       <Button variant="primary" size="hero" disabled={!lives.length} onclick={take}>{m.go}</Button>
       <Button size="hero" href="#/new/world">{m.zero}</Button>
       <button type="button" class="link t-control-large" disabled={!lives.length} onclick={head}>{m.head}</button>
+      <span class="hard">
+        <Chips
+          label={w.calling.hard}
+          options={w.calling.levels.map((label, at) => ({ value: String(at), label }))}
+          value={String(hard)}
+          onchange={(level) => (hard = Number(level))}
+        />
+      </span>
     </footer>
   </section>
 </main>
@@ -148,10 +223,9 @@
 
   section {
     flex: 1;
-    min-height: 0;
     display: flex;
     flex-direction: column;
-    gap: 4vh;
+    gap: 3vh;
     padding: 5vh 5% 5vh;
   }
 
@@ -160,7 +234,8 @@
     min-height: 320px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-20);
+    grid-auto-rows: minmax(210px, 1fr);
+    gap: var(--space-14);
   }
 
   .lives button {
@@ -185,21 +260,21 @@
 
   img {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    inset: 0 0 0 auto;
+    width: 56%;
     height: 100%;
     object-fit: cover;
-    object-position: 50% 12%;
+    object-position: 50% 20%;
+    mask-image: linear-gradient(90deg, transparent, black 34%);
   }
 
   .words {
     position: absolute;
-    inset: auto 0 0;
+    inset: auto 44% 0 0;
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    padding: var(--space-40) var(--space-20) var(--space-20);
-    background: linear-gradient(transparent, var(--bg) 46%);
+    padding: var(--space-20);
   }
 
   .words .t-lead {
@@ -208,6 +283,37 @@
 
   .words .t-detail {
     color: var(--muted);
+  }
+
+  .starts {
+    display: grid;
+    grid-template-columns: auto repeat(3, 1fr);
+    gap: var(--space-14);
+    align-items: center;
+  }
+
+  .starts button {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: var(--space-14) var(--space-16);
+    text-align: left;
+    color: var(--ink);
+    background: var(--panel);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-card);
+  }
+
+  .starts button:hover:not(:disabled) {
+    border-color: var(--you);
+  }
+
+  .starts .t-base {
+    color: var(--muted);
+  }
+
+  .hard {
+    margin-left: auto;
   }
 
   footer {
