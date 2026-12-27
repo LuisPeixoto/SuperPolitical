@@ -6,6 +6,7 @@ import { defaults, parse, Settings } from "./settings.svelte.ts";
 const fake = (changes: Partial<Backend>): Backend => ({
   loadSettings: async () => null,
   saveSettings: async () => {},
+  fullscreen: async () => {},
   selfCheckWanted: async () => 0,
   finishSelfCheck: async () => {},
   rewrite: async () => null,
@@ -25,6 +26,14 @@ describe("settings", () => {
     expect(parse('{"textSize":"big"}')).toEqual(defaults);
     expect(parse('{"textSize":103}').textSize).toBe(105);
     expect([parse('{"music":false}').music, parse('{"music":"no"}').music]).toEqual([false, true]);
+  });
+  it("keep the size of the window only when the system accepts it", async () => {
+    const saved: string[] = [];
+    const no = new Settings(fake({ fullscreen: () => Promise.reject(new Error("no")) }));
+    expect([await no.fullscreen(false), no.choices.fullscreen]).toEqual([false, true]);
+    const yes = new Settings(fake({ saveSettings: async (text) => void saved.push(text) }));
+    expect([await yes.fullscreen(false), yes.choices.fullscreen]).toEqual([true, false]);
+    expect(parse(saved.at(-1)!).fullscreen).toBe(false);
   });
   it("keep how time runs, and fill what an older file did not have", () => {
     expect(parse('{"advanceBy":"month","stops":{"deaths":true,"mine":"no","war":true},"stopsHere":false}')).toEqual({

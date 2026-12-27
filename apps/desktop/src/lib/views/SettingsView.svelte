@@ -17,12 +17,14 @@
   import { music } from "../music/index.svelte.ts";
   import Switch from "../ui/Switch.svelte";
   import TextField from "../ui/TextField.svelte";
+  import { toasts } from "../ui/toasts.svelte.ts";
   import { version } from "../version.ts";
 
   let { settings }: { settings: Settings } = $props();
   const m = $derived(i18n.m.settings);
   const w = $derived(i18n.m.horizon.writer);
   const sound = $derived(i18n.m.immersion.music);
+  const screen = $derived(i18n.m.play.screen);
   const choices = $derived(settings.choices);
 
   async function arrows(event: KeyboardEvent) {
@@ -133,6 +135,17 @@
         hint={music.missing ? sound.missing : sound.text}
         checked={choices.music}
         onchange={(on) => settings.change({ music: on })}
+      />
+    </Card>
+    <Card>
+      <CardTitle title={screen.title} />
+      <Switch
+        label={screen.full}
+        hint={screen.fullHint}
+        checked={choices.fullscreen}
+        onchange={async (on) => {
+          if (!(await settings.fullscreen(on))) toasts.show(screen.fullFailed, { tone: "warning" });
+        }}
       />
     </Card>
     <Card>

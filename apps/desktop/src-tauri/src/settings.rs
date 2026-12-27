@@ -32,6 +32,12 @@ pub fn load(dir: &Path) -> Result<Option<String>, String> {
     Ok(Some(text))
 }
 
+/// Whether the game opens over the whole screen: always, unless the player chose a window.
+pub fn wants_fullscreen(dir: &Path) -> bool {
+    let chosen = load(dir).ok().flatten().and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+    chosen.and_then(|saved| saved.get("fullscreen")?.as_bool()).unwrap_or(true)
+}
+
 /// Writes to a new file and swaps it with the old one, so a crash never leaves half a file.
 pub fn save(dir: &Path, text: &str) -> Result<(), String> {
     validate(text)?;
@@ -70,6 +76,18 @@ mod tests {
         save(&home, r#"{"language":"en"}"#).unwrap();
         assert_eq!(load(&home), Ok(Some(r#"{"language":"en"}"#.into())));
         assert_eq!(fs::read_dir(&home).unwrap().count(), 1, "no temporary file stays behind");
+    }
+
+    #[test]
+    fn the_screen_is_full_until_the_player_says_no() {
+        let dir = tempfile::tempdir().unwrap();
+        assert!(wants_fullscreen(dir.path()), "the first time");
+        for (text, full) in [("{}", true), (r#"{"fullscreen":false}"#, false), (r#"{"fullscreen":"no"}"#, true)] {
+            save(dir.path(), text).unwrap();
+            assert_eq!(wants_fullscreen(dir.path()), full, "{text}");
+        }
+        fs::write(dir.path().join(FILE), "{").unwrap();
+        assert!(wants_fullscreen(dir.path()), "a damaged file changes nothing");
     }
 
     #[test]
