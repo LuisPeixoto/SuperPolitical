@@ -53,6 +53,12 @@ pub struct FileOf {
     id: String,
 }
 
+#[derive(Deserialize)]
+pub struct TurnOf {
+    id: String,
+    on: bool,
+}
+
 fn is_id(text: &str) -> bool {
     !text.is_empty() && text.len() <= 64 && text.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-')
 }
@@ -119,6 +125,7 @@ impl Session {
             }
             Err(error) => return Err(format!("The folder of the scenarios could not be read: {error}.")),
         };
+        let on = self.scenes_on();
         let mut all: Vec<Value> = files
             .flatten()
             .filter_map(|file| {
@@ -130,7 +137,7 @@ impl Session {
                 }
                 let read = std::fs::read_to_string(&path).map_err(|why| why.to_string());
                 Some(match read.and_then(|text| Scenario::read(&text)) {
-                    Ok(one) => json!({ "id": id, "name": one.name, "story": one.story, "author": one.author, "start": one.start().map(Date::days), "base": one.base, "goals": one.goals.len(), "changes": one.changes.len() }),
+                    Ok(one) => json!({ "id": id, "name": one.name, "story": one.story, "author": one.author, "start": one.start().map(Date::days), "base": one.base, "goals": one.goals.len(), "changes": one.changes.len(), "scenes": one.scenes.len(), "on": on.contains(&id) }),
                     Err(why) => json!({ "id": id, "name": id, "problem": why }),
                 })
             })
@@ -140,6 +147,9 @@ impl Session {
     }
 
     pub(crate) fn scenario_text(&self, id: &str) -> Result<String> {
+        if id == crate::weeks::WEEK {
+            return Ok(crate::weeks::text_now());
+        }
         if !is_id(id) {
             return Err("This scenario is not here any more.".into());
         }
@@ -161,7 +171,9 @@ impl Session {
     pub(crate) fn check_scenario(&self, of: TextOf) -> Result<Value> {
         let one = Scenario::read(&of.text)?;
         let (world, problems) = self.prepare(&one)?;
-        let Some(world) = world else { return Ok(json!({ "problems": problems, "faults": [] })) };
+        let Some(world) = world else {
+            return Ok(json!({ "problems": problems, "faults": [], "scenes": one.scene_faults() }));
+        };
         let geography = world.geography();
         let empty = geography
             .country_ids()
@@ -201,7 +213,7 @@ impl Session {
             .and_then(|id| world.state().offices.holder(geography, Place::Country(id)))
             .map(|(person, ..)| crate::people::card(&world, person));
         Ok(
-            json!({ "problems": problems, "faults": world.verify(), "empty": empty, "mayors": without, "parties": parties, "blocs": blocs, "head": head, "leaderless": leaderless, "quest": quest(&world) }),
+            json!({ "problems": problems, "faults": world.verify(), "empty": empty, "mayors": without, "parties": parties, "blocs": blocs, "head": head, "leaderless": leaderless, "quest": quest(&world), "scenes": one.scene_faults() }),
         )
     }
 
@@ -219,6 +231,35 @@ impl Session {
         }
         let problems = world.begin_scenario(one);
         Ok((Some(world), problems))
+    }
+
+    /// Names of the scenarios whose scenes enter every new life.
+    fn scenes_on(&self) -> Vec<String> {
+        let text = std::fs::read_to_string(self.home().join("scenes-on.json")).unwrap_or_default();
+        let ids: Vec<String> = serde_json::from_str(&text).unwrap_or_default();
+        ids.into_iter().filter(|id| is_id(id)).take(sp_story::packs::MOST - 1).collect()
+    }
+
+    pub(crate) fn turn_scenes(&self, of: &TurnOf) -> Result<Value> {
+        let one = Scenario::read(&self.scenario_text(&of.id)?)?;
+        if let Some(fault) = one.scene_faults().first() {
+            return Err(fault.clone());
+        }
+        let mut on = self.scenes_on();
+        on.retain(|id| *id != of.id);
+        if of.on {
+            on.push(of.id.clone());
+        }
+        let failed = |why: std::io::Error| format!("The choice could not be saved: {why}.");
+        std::fs::create_dir_all(self.home()).map_err(failed)?;
+        std::fs::write(self.home().join("scenes-on.json"), json!(on).to_string()).map_err(failed)?;
+        Ok(Value::Null)
+    }
+
+    /// The scenes that enter a new life. One that cannot be read any more is left out, and the game begins without it.
+    pub(crate) fn chosen_scenes(&self) -> Vec<String> {
+        let read = |id: &String| Scenario::read(&self.scenario_text(id).ok()?).ok()?.pack();
+        self.scenes_on().iter().filter_map(read).collect()
     }
 
     pub(crate) fn save_scenario(&self, of: TextOf) -> Result<Value> {

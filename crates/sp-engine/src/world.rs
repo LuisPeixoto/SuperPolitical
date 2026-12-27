@@ -96,6 +96,8 @@ pub struct State {
     pub war: War,
     /// Signs, projects of decades, tables, secrets and what belongs to one country only.
     pub planet: Planet,
+    /// The text of the scenes that were added to this game, so that it opens anywhere.
+    pub packs: Vec<String>,
 }
 
 codec!(State {
@@ -126,7 +128,8 @@ codec!(State {
     ages,
     regimes,
     war,
-    planet
+    planet,
+    packs
 });
 
 /// Something the player did, as they asked for it.
@@ -307,6 +310,9 @@ impl World {
     /// Lends everything a scene of the player can touch. Without a player there is no story.
     pub fn with_story<T>(&mut self, work: impl FnOnce(&mut Option<Story>, &mut Stage<'_, '_>) -> T) -> T {
         let mut story = self.state.story.take();
+        if let Some(story) = story.as_mut().filter(|story| story.packs.len() != self.state.packs.len()) {
+            story.packs = self.state.packs.iter().map(|text| sp_story::packs::tag(text)).collect();
+        }
         let done = self.with_lives(|lives, elections, governments, scene| {
             work(&mut story, &mut Stage { world: scene, lives, elections, governments })
         });
@@ -1091,6 +1097,7 @@ impl World {
             regimes: Regimes::default(),
             war: War::default(),
             planet: Planet::default(),
+            packs: Vec::new(),
             population,
             people,
             offices,
@@ -1355,6 +1362,19 @@ impl World {
         if let Some(charter) = self.state.regimes.charters.get_mut(country) {
             charter.pillars.fill(with.clamp(0, 100));
         }
+    }
+
+    /// Adds scenes to a game that is beginning. The answer is what is wrong with them.
+    pub fn add_scenes(&mut self, text: &str) -> Result<(), Vec<String>> {
+        if self.state.packs.len() >= sp_story::packs::MOST {
+            return Err(vec!["this game has too many packs".into()]);
+        }
+        sp_story::packs::install(text)?;
+        if !self.state.packs.iter().any(|own| own == text) {
+            self.state.packs.push(text.to_owned());
+        }
+        self.with_story(|_, _| ());
+        Ok(())
     }
 
     /// The countries that somebody governs now.
@@ -2013,6 +2033,10 @@ impl World {
             return Err(WorldError::OtherPackage);
         }
         check_dates(copy.start, copy.today)?;
+        let packs = &copy.state.packs;
+        if packs.len() > sp_story::packs::MOST || packs.iter().any(|text| sp_story::packs::install(text).is_err()) {
+            return Err(WorldError::Inconsistent("the scenes that were added to it"));
+        }
         check_people(
             &geography,
             &copy.state.population,

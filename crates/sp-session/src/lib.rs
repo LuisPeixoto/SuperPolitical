@@ -27,6 +27,7 @@ mod search;
 mod society;
 mod story;
 mod supply;
+mod weeks;
 pub mod words;
 
 use std::path::PathBuf;
@@ -193,6 +194,8 @@ impl Session {
             "scenarios" => json(self.scenarios()?),
             "scenario" => self.scenario(read(arguments)?).and_then(json),
             "checkScenario" => self.check_scenario(read(arguments)?).and_then(json),
+            "week" => json(self.week()?),
+            "turnScenes" => self.turn_scenes(&read(arguments)?).and_then(json),
             "saveScenario" => self.save_scenario(read(arguments)?).and_then(json),
             "deleteScenario" => self.delete_scenario(read(arguments)?).and_then(json),
             "tryScenario" => self.try_scenario(read(arguments)?).and_then(json),

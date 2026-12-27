@@ -38,6 +38,9 @@ pub struct Scenario {
     pub changes: Vec<Change>,
     #[serde(default)]
     pub goals: Vec<Goal>,
+    /// Scenes for the life of who plays, as in `data/story`.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub scenes: Vec<serde_json::Value>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -245,9 +248,22 @@ impl Scenario {
         self.start.parse().ok().filter(|day: &Date| (1945..=2100).contains(&day.year()))
     }
 
+    /// The text of its scenes, as a game keeps it.
+    pub fn pack(&self) -> Option<String> {
+        (!self.scenes.is_empty()).then(|| serde_json::to_string(&self.scenes).unwrap_or_default())
+    }
+
+    /// What is wrong with its scenes, in words.
+    pub fn scene_faults(&self) -> Vec<String> {
+        self.pack().and_then(|text| sp_story::packs::install(&text).err()).unwrap_or_default()
+    }
+
     /// What can be known without making the world.
     pub fn problems(&self, geography: &Geography) -> Vec<Problem> {
         let mut found = Vec::new();
+        if !self.scene_faults().is_empty() {
+            found.push(problem("scenes"));
+        }
         if self.start().is_none() {
             found.push(problem("start"));
         }
@@ -349,6 +365,12 @@ impl World {
         let mut problems = scenario.problems(&geography);
         let free = self.state().free;
         self.set_free();
+        if let Some(text) = scenario.pack()
+            && self.add_scenes(&text).is_err()
+            && !problems.iter().any(|one| one.what == "scenes")
+        {
+            problems.push(problem("scenes"));
+        }
         let broken: Vec<usize> = problems.iter().filter_map(|problem| problem.change).collect();
         for (at, change) in scenario.changes.iter().enumerate().filter(|(at, _)| !broken.contains(at)) {
             if let Err(why) = self.put(&geography, change) {

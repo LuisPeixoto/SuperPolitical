@@ -62,7 +62,7 @@ fn a_president_has_a_project_a_table_and_a_secret() {
     assert!(rounds <= 7);
     let us = world.geography().country_by_code("US").unwrap();
     strength(&mut world);
-    world.decide_far(&Order::Secret { target: us.0 as u32, kind: 3 }).unwrap();
+    world.decide_far(&Order::Secret { target: us.0, kind: 3 }).unwrap();
     live(&mut world, 150);
     let planet = &world.state().planet;
     assert!(planet.secrets[0].state != 0, "{:?}", planet.secrets);
