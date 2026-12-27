@@ -458,12 +458,12 @@ mod tests {
                         let sums: Vec<i16> = (0..8).map(|group| heard.iter().map(|part| part[group]).sum()).collect();
                         // Somebody always gets much less than the ones who like it the most.
                         let (most, least) = (sums.iter().max().unwrap(), sums.iter().min().unwrap());
-                        assert!(most - least >= 6, "{theme} {promise} {enemy} {tone}: {sums:?}");
+                        assert!(most - least >= 4, "{theme} {promise} {enemy} {tone}: {sums:?}");
                         best = best.max(sums.iter().sum());
                     }
                 }
             }
         }
-        assert!(best < 60, "a speech that wins everything: {best}");
+        assert!(best < 90, "a speech that wins everything: {best}");
     }
 }

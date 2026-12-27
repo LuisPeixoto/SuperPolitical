@@ -316,7 +316,7 @@ pub struct Book {
 }
 
 /// The files of the book, in the order they are read.
-const FILES: [(&str, &str); 8] = [
+const FILES: [(&str, &str); 9] = [
     ("day", include_str!("../../../data/story/day.json")),
     ("home", include_str!("../../../data/story/home.json")),
     ("calls", include_str!("../../../data/story/calls.json")),
@@ -324,6 +324,7 @@ const FILES: [(&str, &str); 8] = [
     ("road", include_str!("../../../data/story/road.json")),
     ("talk", include_str!("../../../data/story/talk.json")),
     ("palace", include_str!("../../../data/story/palace.json")),
+    ("power", include_str!("../../../data/story/power.json")),
     ("small", include_str!("../../../data/story/small.json")),
 ];
 
@@ -356,7 +357,7 @@ pub const CIRCLE: [&str; 12] = [
 ];
 
 /// Marks that the world leaves, and not a scene.
-pub const OF_THE_WORLD: [&str; 10] = [
+pub const OF_THE_WORLD: [&str; 12] = [
     "won-vote",
     "lost-vote",
     "took-office",
@@ -367,6 +368,8 @@ pub const OF_THE_WORLD: [&str; 10] = [
     "scarred-by-scandal",
     "broken-by-scandal",
     "paid-for-silence",
+    "took-by-force",
+    "coup-failed",
 ];
 
 pub fn book() -> &'static Book {

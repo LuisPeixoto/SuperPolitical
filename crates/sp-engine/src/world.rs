@@ -27,6 +27,7 @@ use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
 use sp_progress::{Plan, Progress};
+use sp_regimes::{Duty as Turn, Order as RegimeOrder, Regimes};
 use sp_society::society::Purses;
 use sp_society::{Conditions, Ground, Service, Society, services};
 use sp_story::book::When;
@@ -87,6 +88,8 @@ pub struct State {
     pub supply: Supply,
     /// What each country remembers, and what it stops finding strange.
     pub ages: Ages,
+    /// The rules of each country, who holds them up and what is on its way to change them.
+    pub regimes: Regimes,
 }
 
 codec!(State {
@@ -114,7 +117,8 @@ codec!(State {
     story,
     stories,
     supply,
-    ages
+    ages,
+    regimes
 });
 
 /// Something the player did, as they asked for it.
@@ -986,9 +990,14 @@ impl World {
                                                         Err(_) => match serde_json::from_str::<SupplyOrder>(&order.act)
                                                         {
                                                             Ok(order) => Some(self.provide(&order)),
-                                                            Err(_) => serde_json::from_str::<Ask>(&order.act)
-                                                                .ok()
-                                                                .map(|ask| self.ask_adviser(&ask)),
+                                                            Err(_) => {
+                                                                match serde_json::from_str::<RegimeOrder>(&order.act) {
+                                                                    Ok(order) => Some(self.rule(&order)),
+                                                                    Err(_) => serde_json::from_str::<Ask>(&order.act)
+                                                                        .ok()
+                                                                        .map(|ask| self.ask_adviser(&ask)),
+                                                                }
+                                                            }
                                                         },
                                                     },
                                                 },
@@ -1066,6 +1075,7 @@ impl World {
             stories: Vec::new(),
             supply: Supply::default(),
             ages: Ages::default(),
+            regimes: Regimes::default(),
             population,
             people,
             offices,
@@ -1165,6 +1175,9 @@ impl World {
         if of_month == 5 {
             self.live_supply();
         }
+        if of_month == 6 {
+            self.live_regimes();
+        }
         self.govern(first, of_month == 4);
         self.live_seats(first);
         self.remember(first);
@@ -1257,6 +1270,90 @@ impl World {
                 story.families_month(stage, market);
             }
         });
+    }
+
+    /// A month of the rules of each country. What changes in them changes who governs, and whether people are asked.
+    fn live_regimes(&mut self) {
+        let mut regimes = std::mem::take(&mut self.state.regimes);
+        let now: Vec<u8> = self.state.affairs.postures.iter().map(|posture| posture.regime).collect();
+        let turns = self.with_governments(|governments, scene| {
+            regimes.month(governments, scene, &|country| now.get(country.index()).copied().unwrap_or(0))
+        });
+        self.state.regimes = regimes;
+        for turn in turns {
+            self.turn(turn);
+        }
+    }
+
+    fn turn(&mut self, turn: Turn) {
+        let me = self.state.people.player().map(|player| player.person);
+        match turn {
+            Turn::Regime(country, now, event) => {
+                self.with_affairs(|affairs, governments, scene| {
+                    affairs.change_regime(scene, governments, country, now, event)
+                });
+            }
+            Turn::Take(country, event) => {
+                let Some(me) = me else { return };
+                if let Some(place) =
+                    self.state.governments.me.as_ref().filter(|one| one.governs(rules())).map(|one| one.place)
+                {
+                    self.empty_office(place, event);
+                }
+                self.replace_head(country, Some(me), event);
+                self.with_governments(|governments, scene| {
+                    governments.take_office(scene, me, "head", Place::Country(country), event);
+                });
+                self.with_story(|story, stage| {
+                    if let Some(story) = story {
+                        story.remember("took-by-force", stage.world.day);
+                    }
+                });
+            }
+            Turn::Lose(event) => {
+                if let Some(place) =
+                    self.state.governments.me.as_ref().filter(|one| one.governs(rules())).map(|one| one.place)
+                {
+                    self.empty_office(place, event);
+                }
+                self.state.governments.me = None;
+                self.with_story(|story, stage| {
+                    if let Some(career) = &mut stage.elections.career {
+                        (career.strength, career.town) = (0, career.town / 2);
+                    }
+                    if let Some(story) = story {
+                        story.remember("coup-failed", stage.world.day);
+                    }
+                });
+            }
+        }
+    }
+
+    /// Makes every pillar of a country hold the same. For tests and for a world that is changed by hand.
+    pub fn set_pillars(&mut self, country: usize, with: i16) {
+        if let Some(charter) = self.state.regimes.charters.get_mut(country) {
+            charter.pillars.fill(with.clamp(0, 100));
+        }
+    }
+
+    /// The player touches the rules of the country, or who holds them up.
+    pub fn rule(&mut self, order: &RegimeOrder) -> Result<EventId, Refusal> {
+        let mut regimes = std::mem::take(&mut self.state.regimes);
+        let done = self.with_governments(|governments, scene| regimes.act(governments, scene, order));
+        self.state.regimes = regimes;
+        let event = done?;
+        // An election that is called again brings the votes back at once.
+        if matches!(order, RegimeOrder::Rule { how: 4 })
+            && let Some(country) = self.state.governments.me.as_ref().map(|me| me.country(&self.geography))
+        {
+            self.turn(Turn::Regime(country, 0, event));
+        }
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(order).unwrap_or_default(),
+        });
+        Ok(event)
     }
 
     /// The player does something about prices, the machine of the State or what lives outside of it.
@@ -1911,6 +2008,7 @@ fn misfit(geography: &Geography, state: &State, today: Date, next: EventId) -> O
         (state.institutions.fits(geography, people, companies, next), "its courts and its press"),
         (state.markets.fits(countries, companies, people, towns, next), "its markets"),
         (state.supply.fits(geography.countries.len(), next), "its supply"),
+        (state.regimes.fits(geography.countries.len(), geography.regions.len(), today), "its rules"),
         (state.ages.fits(geography.countries.len(), today, next), "its memory"),
         (state.counsel.iter().all(|one| one.fits(people)), "its advice"),
         (
