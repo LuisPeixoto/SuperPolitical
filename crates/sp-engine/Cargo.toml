@@ -10,9 +10,11 @@ publish.workspace = true
 
 [dependencies]
 rayon.workspace = true
+serde_json.workspace = true
 sp-core.workspace = true
 sp-geo.workspace = true
 sp-economy.workspace = true
+sp-government.workspace = true
 sp-people.workspace = true
 sp-politics.workspace = true
 sp-society.workspace = true

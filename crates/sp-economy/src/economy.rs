@@ -406,6 +406,8 @@ impl Economy {
             nation.book.erode(eaten, (regions.cash_lost, regions.debt_lost), (towns.cash_lost, towns.debt_lost));
             nation.book.pay_banks(Flow::RegionInterest, Holder::Regions, regions.interest);
             nation.book.pay_banks(Flow::TownInterest, Holder::Towns, towns.interest);
+            nation.book.pay(Flow::LocalTax, Holder::Companies, Holder::Regions, regions.extra);
+            nation.book.pay(Flow::LocalTax, Holder::Companies, Holder::Towns, towns.extra);
             nation.book.lend(Debtor::Regions, regions.borrowed);
             nation.book.lend(Debtor::Towns, towns.borrowed);
             (nation.by_regions, nation.by_towns) = (regions.spending, towns.spending);

@@ -23,7 +23,7 @@
   let { event: chosen = null }: { event?: number | null } = $props();
   const m = $derived(i18n.m.news);
   type Filter = Subject | "all";
-  const filters: readonly Filter[] = ["all", ...headlines, "rates", "years"];
+  const filters: readonly Filter[] = ["all", ...headlines, "laws", "government", "works", "mine", "rates", "years"];
   let filter = $state<Filter>("all");
   let events = $state.raw<EventInfo[]>([]);
   let more = $state(false);

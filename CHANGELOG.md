@@ -31,6 +31,27 @@ Money and people behave, and any number opens to say why.
 - Thirty years take about 360 MB on disk. A day takes about 5 ms.
 - The world after thirty years is another one.
 
+### Government and laws (phase 5)
+
+Power exists, and has limits.
+
+#### Added
+
+- 54 laws in 12 areas, 11 types, 6 offices, 16 ministries, 16 kinds of works and 9 crises, all in data files.
+- Fictional parties and parliaments with the size and the majorities of the real ones. Each vote says why.
+- Cabinets that weigh skill against votes, parties that enter and leave the government, vetoes and overrides.
+- Works through nine stages, late, more expensive or stopped, on the map.
+- Crises that wait for a decision, and levels of government that negotiate.
+- An office from the first day, if you want one: council, city hall, state, parliament or country.
+- Twelve screens: cabinet, ministries, laws, vote, works, crisis room, state, city hall, city council, parties, my decisions and the summary of
+  the month; budget and public safety now answer to who governs.
+- The [government guide](docs/government-guide.md).
+
+#### Changed
+
+- What the player decides is kept in the game and done again when the game goes back to a past day.
+- The tests of the screens use the small Chromium of Playwright on a computer, and Chrome in the pipeline.
+
 ## [0.3.0] - 2026-12-25
 
 The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.

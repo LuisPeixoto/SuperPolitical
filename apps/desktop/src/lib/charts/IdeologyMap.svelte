@@ -72,6 +72,9 @@
   }
 
   .you {
+    stroke: var(--panel);
+    stroke-width: 4;
+    paint-order: stroke;
     fill: var(--ink);
     font-weight: 600;
     text-anchor: middle;

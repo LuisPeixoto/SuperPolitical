@@ -26,4 +26,13 @@ export interface Section {
 
 /** The areas of the rail that exist today. */
 export type AreaName =
-  "world" | "government" | "economy" | "society" | "business" | "news" | "character" | "statistics" | "settings";
+  | "world"
+  | "government"
+  | "politics"
+  | "economy"
+  | "society"
+  | "business"
+  | "news"
+  | "character"
+  | "statistics"
+  | "settings";

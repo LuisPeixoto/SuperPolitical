@@ -1,8 +1,10 @@
 import { economyEn } from "./economy.en.ts";
+import { governmentEn } from "./government.en.ts";
 import type { Messages } from "./index.svelte.ts";
 
 export const en: Messages = {
   ...economyEn,
+  ...governmentEn,
   app: { name: "Superpolitical", loading: "Opening the game" },
   areas: {
     world: "World",
@@ -479,6 +481,7 @@ export const en: Messages = {
       society: "Society",
       nature: "Nature",
       rates: "Interest",
+      ...governmentEn.subjectsOfPower,
     },
     why: "Why this happened",
     chain: { one: "{count} step", other: "chain of {count} steps" },

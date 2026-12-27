@@ -123,8 +123,10 @@ pub fn social(
     let poor = scale(of(Measure::Poverty).max(1_000), low, start[0] * 1000);
     let more_work = ONE + (i64::from(whole.without_work) - 1000) * 200;
     place.poverty = part(scale(poor, ONE, richer), more_work).clamp(500, 950_000);
-    place.inequality =
-        (of(Measure::Inequality) + (spread(place.incomes) - spread(start)) * 6 / 10).clamp(180_000, 750_000);
+    place.inequality = (of(Measure::Inequality)
+        + (spread(place.incomes) - spread(start)) * 6 / 10
+        + society.climates[country.index()].rule.inequality)
+        .clamp(180_000, 750_000);
     let missing = |service: Service| ratio(1010 - offers[service.index()], 1010 - first[service.index()].min(1000));
     // A place behind its country has less of a life than the average that was published.
     let behind = (average(development) - i64::from(whole.development)) * 12;

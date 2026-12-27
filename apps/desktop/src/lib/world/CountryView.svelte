@@ -5,6 +5,7 @@
   import type { Answers, CountryQuestion } from "../engine/types.ts";
   import { i18n } from "../i18n/index.svelte.ts";
   import { game } from "../stores/game.svelte.ts";
+  import { power } from "../stores/power.svelte.ts";
   import EmptyState from "../ui/EmptyState.svelte";
   import Loading from "../ui/Loading.svelte";
   import CountryPicker from "./CountryPicker.svelte";
@@ -19,7 +20,7 @@
     () => (empty = country),
   );
   $effect(() => {
-    void game.month;
+    void [game.month, power.changed];
     const [asked, name] = [country, question];
     followCountry(`${name} ${asked}`, async () => ({
       country: asked,

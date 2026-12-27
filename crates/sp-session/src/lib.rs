@@ -4,6 +4,7 @@
 
 mod economy;
 mod figures;
+mod government;
 mod indicator;
 mod library;
 mod map;
@@ -28,7 +29,7 @@ pub use library::Creating;
 pub use play::Play;
 
 /// Goes up when the questions or the answers change, so an interface never talks to an engine it does not know.
-pub const CONTRACT: u32 = 2;
+pub const CONTRACT: u32 = 3;
 
 static WORLD: &[u8] = include_bytes!("../../../data/world.pack");
 static SHAPES: &[u8] = include_bytes!("../../../data/shapes.pack");
@@ -148,6 +149,16 @@ impl Session {
             "safety" => self.safety(read(arguments)?).and_then(json),
             "migration" => self.migration(read(arguments)?).and_then(json),
             "indicator" => self.indicator(read(arguments)?).and_then(json),
+            "rules" => json(crate::government::all_rules()),
+            "government" => self.government(read(arguments)?).and_then(json),
+            "bill" => self.bill(read(arguments)?).and_then(json),
+            "preview" => self.preview(read(arguments)?).and_then(json),
+            "works" => self.works(read(arguments)?).and_then(json),
+            "office" => self.office().and_then(json),
+            "locals" => self.locals(read(arguments)?).and_then(json),
+            "decisions" => self.decisions().and_then(json),
+            "month" => self.month_of_mine().and_then(json),
+            "act" => self.act(&arguments).and_then(json),
             "past" => self.past(read(arguments)?).and_then(json),
             "search" => self.search(read(arguments)?).and_then(json),
             _ => Err(format!("The engine does not know the question “{name}”.")),

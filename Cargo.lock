@@ -3403,9 +3403,11 @@ name = "sp-engine"
 version = "0.4.0"
 dependencies = [
  "rayon",
+ "serde_json",
  "sp-core",
  "sp-economy",
  "sp-geo",
+ "sp-government",
  "sp-people",
  "sp-politics",
  "sp-society",
@@ -3486,6 +3488,7 @@ dependencies = [
  "sp-economy",
  "sp-engine",
  "sp-geo",
+ "sp-government",
  "sp-people",
  "sp-politics",
  "sp-save",

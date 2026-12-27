@@ -7,4 +7,4 @@ pub mod world;
 
 pub use indicators::Social;
 pub use statistics::{Series, Statistics};
-pub use world::{Spent, State, Unsaved, World, WorldError};
+pub use world::{Order, Spent, State, Unsaved, World, WorldError};

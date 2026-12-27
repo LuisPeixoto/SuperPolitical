@@ -129,7 +129,9 @@ impl Trade {
     /// Who promises more than it can make does not deliver, and loses customers until it can.
     pub fn lose_customers(&mut self, country: usize, heat: i64) {
         if heat > STRETCH {
-            self.strength[country].iter_mut().for_each(|strength| *strength = scale(*strength, STRETCH, heat));
+            // Who sells never disappears: what the world buys has to come from somebody.
+            let left = |strength: i64| scale(strength, STRETCH, heat).max(strength.min(1));
+            self.strength[country].iter_mut().for_each(|strength| *strength = left(*strength));
         }
     }
 

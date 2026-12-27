@@ -7,12 +7,20 @@
     row,
     padding = 10,
     label,
-  }: { items: readonly T[]; row: Snippet<[T, number]>; padding?: 6 | 8 | 10 | 12; label?: string } = $props();
+    tall = false,
+  }: {
+    items: readonly T[];
+    row: Snippet<[T, number]>;
+    padding?: 6 | 8 | 10 | 12;
+    label?: string;
+    /** For items with several lines, which may be as high as they need. */
+    tall?: boolean;
+  } = $props();
 </script>
 
 <ul aria-label={label}>
   {#each items as item, index (index)}
-    <li style:padding="var(--space-{padding}) 0">{@render row(item, index)}</li>
+    <li class={{ tall }} style:padding="var(--space-{padding}) 0">{@render row(item, index)}</li>
   {/each}
 </ul>
 
@@ -30,5 +38,10 @@
     flex-direction: column;
     justify-content: center;
     border-top: 1px solid var(--line);
+  }
+
+  .tall {
+    flex: none;
+    max-height: none;
   }
 </style>

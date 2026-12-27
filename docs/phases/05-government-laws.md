@@ -1,5 +1,15 @@
 # Phase 5: Government and laws (v0.5.0)
 
+> **Done** on 26 December 2026. How it works is in the [government guide](../government-guide.md). What was delivered differently from the plan:
+>
+> - It is not released alone. Phases 4 to 12 come out together, in 1.0.0.
+> - Everything was built in one branch, with a commit for each part, instead of the seventeen of the list below.
+> - Parties and ministers are fictional in every country. Only the size of the houses, the calendar and the majorities are real.
+> - The other parliaments of a country (assemblies and councils) exist where the player works. Elsewhere the approval of who governs stands for them.
+> - Agencies, state companies and foundations are part of the ministry they answer to.
+> - Real names of institutions, such as a central bank or a state oil company, are not on screen, because no source for them was chosen.
+> - Switching party and founding one, in the picture of the screen of parties, arrive with phase 6.
+
 **Goal.** Power exists and has limits. The player can govern a city, a state or the country, or be a councillor: appoint, spend,
 build, propose laws and win votes, always within what the office is allowed to do. The other office holders do the same, by the
 same rules.

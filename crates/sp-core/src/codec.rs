@@ -97,7 +97,7 @@ macro_rules! number {
         }
     )*};
 }
-number!(u8, u16, u32, u64, i32);
+number!(u8, u16, u32, u64, i16, i32);
 
 /// No amount of the game gets near it: it is more than a hundred times what the largest country makes in a year. A damaged or a dishonest file
 /// can say more, and the rules, which add and multiply these numbers, would not hold it.
@@ -202,6 +202,21 @@ impl<T: Decode, const N: usize> Decode for [T; N] {
     fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
         let items = (0..N).map(|_| T::decode(from)).collect::<Result<Vec<_>, _>>()?;
         items.try_into().map_err(|_| DecodeError::Short)
+    }
+}
+
+impl<A: Encode, B: Encode> Encode for (A, B) {
+    fn encode(&self, out: &mut Writer) {
+        self.0.encode(out);
+        self.1.encode(out);
+    }
+}
+
+impl<A: Decode, B: Decode> Decode for (A, B) {
+    const LEAST: usize = A::LEAST + B::LEAST;
+
+    fn decode(from: &mut Reader<'_>) -> Result<Self, DecodeError> {
+        Ok((A::decode(from)?, B::decode(from)?))
     }
 }
 

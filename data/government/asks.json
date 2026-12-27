@@ -1,0 +1,405 @@
+{
+ "$comment": "What people ask of who governs a city or a region, and of who has a seat in a council. `cost` is in thousandths of what the place spends in a month, `mood` in thousandths of the people who live there and `points` in points of the service.",
+ "asks": [
+  {
+   "number": 1,
+   "id": "beds",
+   "level": "town",
+   "service": "health",
+   "days": 3,
+   "pt": "Hospital sem leitos",
+   "en": "A hospital without beds",
+   "notePt": "A rede privada aluga leitos até o fim da obra",
+   "noteEn": "Private hospitals rent beds until the work ends",
+   "yes": {
+    "cost": 12,
+    "mood": 9,
+    "points": 4,
+    "pt": "Alugar",
+    "en": "Rent"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -8,
+    "points": 0,
+    "pt": "Pedir ao estado",
+    "en": "Ask the state"
+   }
+  },
+  {
+   "number": 2,
+   "id": "fare",
+   "level": "town",
+   "service": "transport",
+   "days": 5,
+   "pt": "Empresa de ônibus quer aumento",
+   "en": "The bus company wants a raise",
+   "notePt": "Se a passagem não subir, cortam linhas",
+   "noteEn": "If the fare does not rise, lines will be cut",
+   "yes": {
+    "cost": 8,
+    "mood": 6,
+    "points": 2,
+    "pt": "Pagar a diferença",
+    "en": "Pay the difference"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -7,
+    "points": -2,
+    "pt": "Deixar subir",
+    "en": "Let it rise"
+   }
+  },
+  {
+   "number": 3,
+   "id": "daycare",
+   "level": "town",
+   "service": "education",
+   "days": 10,
+   "pt": "Creche pronta para licitar",
+   "en": "A nursery ready for tender",
+   "notePt": "Mais de trezentas famílias esperam vaga",
+   "noteEn": "More than three hundred families wait for a place",
+   "yes": {
+    "cost": 10,
+    "mood": 8,
+    "points": 4,
+    "pt": "Assinar",
+    "en": "Sign"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -5,
+    "points": 0,
+    "pt": "Adiar",
+    "en": "Postpone"
+   }
+  },
+  {
+   "number": 4,
+   "id": "flood",
+   "level": "town",
+   "service": "water",
+   "days": 2,
+   "pt": "Rua alagada de novo",
+   "en": "The same street flooded again",
+   "notePt": "Os moradores pedem a limpeza dos canais",
+   "noteEn": "Residents ask for the canals to be cleaned",
+   "yes": {
+    "cost": 5,
+    "mood": 7,
+    "points": 3,
+    "pt": "Mandar equipe",
+    "en": "Send a team"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -9,
+    "points": -1,
+    "pt": "Esperar a chuva passar",
+    "en": "Wait for the rain to stop"
+   }
+  },
+  {
+   "number": 5,
+   "id": "lights",
+   "level": "town",
+   "service": "safety",
+   "days": 7,
+   "pt": "Praça no escuro",
+   "en": "A square in the dark",
+   "notePt": "O comércio fecha mais cedo por medo",
+   "noteEn": "Shops close early out of fear",
+   "yes": {
+    "cost": 3,
+    "mood": 5,
+    "points": 3,
+    "pt": "Trocar as lâmpadas",
+    "en": "Change the lamps"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -3,
+    "points": 0,
+    "pt": "Pôr na fila",
+    "en": "Put it in the queue"
+   }
+  },
+  {
+   "number": 6,
+   "id": "evictions",
+   "level": "town",
+   "service": "housing",
+   "days": 5,
+   "pt": "Ordem de despejo para cem casas",
+   "en": "An order to leave a hundred homes",
+   "notePt": "As famílias pedem um lugar para ficar",
+   "noteEn": "The families ask for somewhere to stay",
+   "yes": {
+    "cost": 9,
+    "mood": 8,
+    "points": 4,
+    "pt": "Pagar aluguel social",
+    "en": "Pay for their rent"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -10,
+    "points": -2,
+    "pt": "Cumprir a ordem",
+    "en": "Follow the order"
+   }
+  },
+  {
+   "number": 7,
+   "id": "salaries",
+   "level": "town",
+   "service": "education",
+   "days": 6,
+   "pt": "Professores ameaçam parar",
+   "en": "Teachers threaten to stop",
+   "notePt": "Pedem o reajuste que a lei manda",
+   "noteEn": "They ask for the raise the law says",
+   "yes": {
+    "cost": 14,
+    "mood": 7,
+    "points": 3,
+    "pt": "Reajustar",
+    "en": "Raise their pay"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -9,
+    "points": -3,
+    "pt": "Negociar mais tarde",
+    "en": "Talk later"
+   }
+  },
+  {
+   "number": 8,
+   "id": "market",
+   "level": "town",
+   "service": "energy",
+   "days": 9,
+   "pt": "Feira sem energia",
+   "en": "A market without electricity",
+   "notePt": "Os feirantes perdem a mercadoria",
+   "noteEn": "Sellers lose what they sell",
+   "yes": {
+    "cost": 3,
+    "mood": 5,
+    "points": 3,
+    "pt": "Ligar a rede",
+    "en": "Connect it"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -4,
+    "points": 0,
+    "pt": "Mandar para a companhia",
+    "en": "Send it to the company"
+   }
+  },
+  {
+   "number": 9,
+   "id": "police",
+   "level": "region",
+   "service": "safety",
+   "days": 6,
+   "pt": "Policiais pedem reforço",
+   "en": "Officers ask for help",
+   "notePt": "Três cidades ficaram com um carro só",
+   "noteEn": "Three cities are left with a single car",
+   "yes": {
+    "cost": 12,
+    "mood": 7,
+    "points": 4,
+    "pt": "Contratar",
+    "en": "Hire"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -8,
+    "points": -2,
+    "pt": "Redistribuir",
+    "en": "Move the ones there are"
+   }
+  },
+  {
+   "number": 10,
+   "id": "trains",
+   "level": "region",
+   "service": "transport",
+   "days": 8,
+   "pt": "Trens parados",
+   "en": "Trains that do not run",
+   "notePt": "Falta peça e sobra fila",
+   "noteEn": "Parts are missing and queues are long",
+   "yes": {
+    "cost": 14,
+    "mood": 8,
+    "points": 4,
+    "pt": "Comprar peças",
+    "en": "Buy parts"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -9,
+    "points": -3,
+    "pt": "Reduzir viagens",
+    "en": "Run fewer trains"
+   }
+  },
+  {
+   "number": 11,
+   "id": "hospital",
+   "level": "region",
+   "service": "health",
+   "days": 4,
+   "pt": "Hospital regional no limite",
+   "en": "A regional hospital at its limit",
+   "notePt": "Os prefeitos dividem a conta se o estado entrar",
+   "noteEn": "Mayors share the bill if the state helps",
+   "yes": {
+    "cost": 13,
+    "mood": 8,
+    "points": 4,
+    "pt": "Dividir a conta",
+    "en": "Share the bill"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -8,
+    "points": -2,
+    "pt": "Deixar com as cidades",
+    "en": "Leave it to the cities"
+   }
+  },
+  {
+   "number": 12,
+   "id": "schools",
+   "level": "region",
+   "service": "education",
+   "days": 9,
+   "pt": "Escolas sem professor de matemática",
+   "en": "Schools without a mathematics teacher",
+   "notePt": "Contratos temporários resolvem o ano",
+   "noteEn": "Temporary contracts save the year",
+   "yes": {
+    "cost": 9,
+    "mood": 6,
+    "points": 4,
+    "pt": "Contratar",
+    "en": "Hire"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -6,
+    "points": -2,
+    "pt": "Juntar turmas",
+    "en": "Join classes"
+   }
+  },
+  {
+   "number": 13,
+   "id": "hole",
+   "level": "seat",
+   "service": "transport",
+   "days": 12,
+   "pt": "Buraco na rua do Gás",
+   "en": "A hole in Gas Street",
+   "notePt": "27 assinaturas de moradores",
+   "noteEn": "27 signatures of residents",
+   "yes": {
+    "cost": 0,
+    "mood": 6,
+    "points": 1,
+    "pt": "Cobrar a prefeitura",
+    "en": "Press the city hall"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -3,
+    "points": 0,
+    "pt": "Arquivar",
+    "en": "File it"
+   }
+  },
+  {
+   "number": 14,
+   "id": "doctor",
+   "level": "seat",
+   "service": "health",
+   "days": 8,
+   "pt": "Falta médico no posto",
+   "en": "The clinic has no doctor",
+   "notePt": "Três dias sem plantão",
+   "noteEn": "Three days without a doctor",
+   "yes": {
+    "cost": 0,
+    "mood": 7,
+    "points": 1,
+    "pt": "Levar ao plenário",
+    "en": "Take it to the floor"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -4,
+    "points": 0,
+    "pt": "Arquivar",
+    "en": "File it"
+   }
+  },
+  {
+   "number": 15,
+   "id": "bus",
+   "level": "seat",
+   "service": "transport",
+   "days": 14,
+   "pt": "O ônibus não passa à noite",
+   "en": "No bus at night",
+   "notePt": "Pedido de estudantes da universidade",
+   "noteEn": "Students of the university ask for it",
+   "yes": {
+    "cost": 0,
+    "mood": 6,
+    "points": 1,
+    "pt": "Assumir a causa",
+    "en": "Take up the cause"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -3,
+    "points": 0,
+    "pt": "Arquivar",
+    "en": "File it"
+   }
+  },
+  {
+   "number": 16,
+   "id": "lamp",
+   "level": "seat",
+   "service": "safety",
+   "days": 16,
+   "pt": "Iluminação da praça",
+   "en": "Lights in the square",
+   "notePt": "Os vizinhos já compraram as lâmpadas",
+   "noteEn": "The neighbours already bought the lamps",
+   "yes": {
+    "cost": 0,
+    "mood": 4,
+    "points": 1,
+    "pt": "Pedir a instalação",
+    "en": "Ask for them to be put up"
+   },
+   "no": {
+    "cost": 0,
+    "mood": -2,
+    "points": 0,
+    "pt": "Arquivar",
+    "en": "File it"
+   }
+  }
+ ]
+}

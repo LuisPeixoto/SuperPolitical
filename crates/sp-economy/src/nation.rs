@@ -49,6 +49,21 @@ impl Demand {
     }
 }
 
+/// What the laws and the government of a country add to its economy, in millionths. Zero is a country nobody governs.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Policy {
+    /// More to produce each year.
+    pub productivity: i64,
+    /// People at work who would not be.
+    pub hiring: i64,
+    /// Part of the production that goes to workers.
+    pub wages: i64,
+    pub confidence: i64,
+    pub exports: i64,
+}
+
+codec!(Policy { productivity, hiring, wages, confidence, exports });
+
 /// What the rest of the world gives to the economy of a country this month. Shares and indexes in millionths.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Around {
@@ -174,6 +189,7 @@ pub struct Nation {
     pub past_demand: Vec<Demand>,
     pub past_idle: Vec<i64>,
     pub people: i64,
+    pub policy: Policy,
 }
 
 codec!(Nation {
@@ -241,6 +257,7 @@ codec!(Nation {
     past_demand,
     past_idle,
     people,
+    policy,
 });
 
 /// What a country starts from, before the world closes its trade.
@@ -369,6 +386,7 @@ impl Nation {
             past_demand: vec![Demand::default(); 13],
             past_idle: vec![0; 13],
             people: 0,
+            policy: Policy::default(),
         }
     }
 
@@ -638,6 +656,11 @@ impl Nation {
         (self.book.cash(Holder::Families) + self.book.bonds_of_families() - self.book.owed(Debtor::Families)).max(0)
     }
 
+    /// The wealth of the families in years of production. A place that shrinks for decades keeps what it had, so there is a limit to count it.
+    fn years_saved(&self) -> i64 {
+        ratio(self.wealth(), self.year()).min(20 * ONE)
+    }
+
     pub fn year(&self) -> i64 {
         self.months[..12].iter().sum()
     }
@@ -691,7 +714,7 @@ impl Nation {
         // Families spend by the life they are used to. A bad month takes less than half of itself, and savings help.
         let earned =
             (ratio(self.income, part(self.capacity, self.usual_income)) - ONE).clamp(-300_000, 300_000) * 45 / 100;
-        let saved = ((ratio(self.wealth(), self.year()) - self.usual_wealth) / 8).clamp(-150_000, 150_000);
+        let saved = ((self.years_saved() - self.usual_wealth) / 8).clamp(-150_000, 150_000);
         let usual = part(self.capacity, self.consumption_share);
         let goal = part(part(part(usual, ONE + earned + saved), mood), patience);
         // Everybody counts on the growth they are used to. Only what is out of the ordinary takes them time.
@@ -709,9 +732,11 @@ impl Nation {
         self.demand.public = public;
 
         let asked = self.demand.consumption + self.demand.investment + public + self.demand.exports;
-        // A weak currency makes what comes from outside dearer, and who owes too much abroad finds nobody to sell on credit.
-        let owed = (ratio(-self.book.foreign(), self.year()) - 400_000).clamp(0, 2 * ONE) / 5;
-        let dear = (ONE - (self.worth - ONE) / 2 - owed).clamp(400_000, 1_800_000);
+        // A weak currency makes what comes from outside dearer. Who owes too much abroad finds nobody to sell on credit, and who has a lot there
+        // uses it to buy.
+        let abroad = ratio(self.book.foreign(), self.year());
+        let credit = (abroad - 400_000).clamp(0, 3 * ONE) / 5 - (-abroad - 400_000).clamp(0, 2 * ONE) / 5;
+        let dear = (ONE - (self.worth - ONE) / 2 + credit).clamp(400_000, 1_800_000);
         let wanted = part(part(asked, self.import_share), part(dear, ONE + heat / 2));
         for product in 0..Product::COUNT {
             // People buy less of what gets dearer, but not so much less that they pay the same.
@@ -760,7 +785,7 @@ impl Nation {
     fn hire(&mut self, around: &Around) {
         let heat = self.heat() - ONE;
         self.force = around.force;
-        let idle = (self.usual_idle - heat * 45 / 100).clamp(4_000, 600_000);
+        let idle = (self.usual_idle - heat * 45 / 100 - self.policy.hiring).clamp(4_000, 600_000);
         let goal = self.force - part(self.force, idle);
         // Companies take months to hire and to fire.
         self.employed = toward(self.employed.min(self.force), goal, 4).clamp(0, self.force);
@@ -768,7 +793,8 @@ impl Nation {
         self.usual_idle = toward(self.usual_idle, self.idle(), 200).clamp(5_000, 400_000);
         self.usual_idle = toward(self.usual_idle, 55_000, 600);
         let tight = self.usual_idle - self.idle();
-        self.wage_share = (toward(self.wage_share, self.usual_wage_share, 48) + tight / 120).clamp(200_000, 700_000);
+        self.wage_share = (toward(self.wage_share, self.usual_wage_share + self.policy.wages, 48) + tight / 120)
+            .clamp(200_000, 700_000);
     }
 
     /// Everybody pays what they owe. Returns what is left for the families to spend.
@@ -810,9 +836,13 @@ impl Nation {
         book.pay_banks(Flow::CompanyInterest, Companies, owed);
         let from_families = part(book.owed(Debtor::Families), lending + 10_000) / MONTHS;
         book.pay_banks(Flow::FamilyInterest, Families, from_families);
+        // Banks pay for the money they can lend. The rest of it only waits there, as in a country that sells much more than it buys.
+        let working = book.lent() + book.bonds() - book.bonds_of_families();
+        let waiting = book.cash(Families).max(0) + book.cash(Companies).max(0);
+        let used = ratio(working, waiting.max(1)).clamp(0, ONE);
         for holder in [Families, Companies] {
             // Where prices run, banks have to pay almost as much as they charge.
-            let rate = part(policy, DEPOSITS).max(policy - 40_000).max(0);
+            let rate = part(part(policy, DEPOSITS).max(policy - 40_000).max(0), used);
             let paid = part(book.cash(holder).max(0), rate) / MONTHS;
             book.pay_banks(Flow::DepositInterest, holder, -paid);
         }
@@ -856,6 +886,12 @@ impl Nation {
         let enough = output * 3;
         let dividends = (kept * 9 / 10 + (book.cash(Companies) - enough) / 18).max(0);
         book.pay(Flow::Dividends, Companies, Families, dividends);
+        // When the banks would not lend more, the owners put their own money back, if they have it. Without this, a debt that only pays its interest
+        // would grow for ever, and so would what the owners receive from it.
+        let safe = part(self.capital, self.credit[1]).max(output * 6) * 5 / 4;
+        let spare = book.cash(Families) - self.income.max(output) * 6;
+        let returned = (book.owed(Debtor::Companies) - safe).min(spare).max(0) / 18;
+        book.pay(Flow::Dividends, Families, Companies, returned);
 
         let received = self.wages + payroll + pensions + assistance + dividends + held + part(output, self.support)
             - on_income
@@ -884,7 +920,7 @@ impl Nation {
             self.book.lend(debtor, change.max(-self.book.owed(debtor) / 30).max(need));
         }
         let assets = self.book.lent() + self.debt() - self.book.bonds_of_families();
-        let extra = self.book.equity() - assets * 11 / 100;
+        let extra = self.book.equity() - part(assets, 110_000);
         if extra > 0 {
             self.book.pay_banks(Flow::BankDividends, Holder::Families, -extra / MONTHS);
         }
@@ -907,7 +943,8 @@ impl Nation {
         self.progress = toward(self.progress, goal, 180);
         // A country that had almost no school can have five times more of it, and still nobody learns everything in a year.
         let better = |now: i64| (now - ONE).clamp(-ONE / 2, ONE / 2);
-        let learned = self.progress + better(around.networks) / 25 + better(around.schooling) / 25;
+        let learned =
+            self.progress + better(around.networks) / 25 + better(around.schooling) / 25 + self.policy.productivity;
         let people = ratio(around.force - self.force_before, self.force_before.max(1)).clamp(-20_000, 20_000);
         self.force_before = around.force;
         // Monthly, in billionths, so that small countries do not lose their growth to rounding.
@@ -922,7 +959,7 @@ impl Nation {
         let share = part(self.consumption_share, (ONE - self.heat()).clamp(-50_000, 100_000));
         self.consumption_share = (self.consumption_share + share / 60).clamp(150_000, 1_500_000);
         self.usual_income = toward(self.usual_income, ratio(self.income, self.capacity), 72);
-        self.usual_wealth = toward(self.usual_wealth, ratio(self.wealth(), self.year()), 120);
+        self.usual_wealth = toward(self.usual_wealth, self.years_saved(), 120);
         self.usual_rate = toward(self.usual_rate, 45_000, 200);
         self.productivity += scale(self.productivity, learned, ONE * MONTHS);
     }
@@ -974,6 +1011,7 @@ impl Nation {
         let trust =
             ONE + self.growth() * 3 / 2 - ((lived - target).abs() / 3).min(150_000) - self.premium.min(200_000) / 2
                 + (approval - 450_000) / 6
+                + self.policy.confidence
                 + noise;
         self.confidence = toward(self.confidence, trust.clamp(600_000, 1_350_000), 5);
     }
@@ -1051,7 +1089,11 @@ impl Nation {
 
     /// How much others want to buy from here: more when the money of the country is cheap and when it makes more than before.
     pub fn appeal(&self) -> i64 {
-        if self.active { (1000 + (self.worth - ONE) * 12 / 10_000).clamp(400, 2_200) } else { 0 }
+        if self.active {
+            (1000 + (self.worth - ONE) * 12 / 10_000 + self.policy.exports / 1000).clamp(400, 2_200)
+        } else {
+            0
+        }
     }
 
     /// Why less was produced than half a year ago: the part of the demand that fell the most, and what moves it.

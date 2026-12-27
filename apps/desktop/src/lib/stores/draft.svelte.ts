@@ -15,19 +15,21 @@ class Draft {
   female = $state(true);
   age = $state(29);
   traits = $state<TraitsInfo | null>(null);
+  /** The office to begin with, or nothing. */
+  office = $state<string | null>(null);
 
   again(): void {
-    this.seed = newSeed();
+    [this.seed, this.office] = [newSeed(), null];
     [this.town, this.country, this.traits, this.given, this.family, this.townName] = [null, null, null, "", "", ""];
   }
 
   /** The character as the engine wants it, or nothing when it is the world alone. */
   character(): Character | null {
     if (this.mode === "observer" || this.town === null || !this.traits) return null;
-    const { given, family, female, town, mortal } = this;
+    const { given, family, female, town, mortal, office } = this;
     // Born about the middle of the year, so the age is right on the first day whatever it is.
     const birth = this.start - Math.round(this.age * 365.25 + 180);
-    return { given, family, female, birth, town, mortal, traits: $state.snapshot(this.traits) };
+    return { given, family, female, birth, town, mortal, office, traits: $state.snapshot(this.traits) };
   }
 }
 

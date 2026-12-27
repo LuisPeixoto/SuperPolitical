@@ -221,6 +221,21 @@ impl Offices {
         }
     }
 
+    /// Puts somebody in an office from today, whoever was there before. It is how a player begins.
+    pub fn install(&mut self, today: &mut Today<'_>, place: Place, person: PersonId, cause: EventId) {
+        let regions = today.geography.countries.len();
+        let office = match place {
+            Place::Country(id) => id.index(),
+            Place::Region(id) => regions + id.index(),
+            Place::Municipality(id) => regions + today.geography.regions.len() + id.index(),
+            Place::World | Place::Locality(_) => return,
+        };
+        let since = self.since[office];
+        self.take(today, office, person, 1, cause);
+        // The term that was running goes on.
+        self.since[office] = since;
+    }
+
     /// Somebody finishes the term of who died.
     fn succeed(&mut self, today: &mut Today<'_>, office: usize, death: EventId) {
         let (country, tier, _) = describe(today.geography, office);

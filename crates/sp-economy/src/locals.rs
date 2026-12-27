@@ -16,9 +16,11 @@ pub struct Locals {
     pub revenue: Vec<i64>,
     /// Next month.
     pub spending: Vec<i64>,
+    /// How much each place charges against what is usual, in thousandths.
+    pub effort: Vec<u16>,
 }
 
-codec!(Locals { cash, debt, revenue, spending });
+codec!(Locals { cash, debt, revenue, spending, effort });
 
 /// The places of one country, to work on several countries at the same time.
 pub struct Part<'a> {
@@ -26,6 +28,7 @@ pub struct Part<'a> {
     pub debt: &'a mut [i64],
     pub revenue: &'a mut [i64],
     pub spending: &'a mut [i64],
+    pub effort: &'a [u16],
 }
 
 /// What the places of a country did together, for the book of the country.
@@ -36,17 +39,26 @@ pub struct Together {
     pub interest: i64,
     pub borrowed: i64,
     pub spending: i64,
+    /// What companies paid beyond the usual taxes, or less when it is below zero.
+    pub extra: i64,
 }
 
 impl Locals {
     pub fn new(places: usize) -> Self {
-        Self { cash: vec![0; places], debt: vec![0; places], revenue: vec![0; places], spending: vec![0; places] }
+        Self {
+            cash: vec![0; places],
+            debt: vec![0; places],
+            revenue: vec![0; places],
+            spending: vec![0; places],
+            effort: vec![1000; places],
+        }
     }
 
     /// Splits the columns by country. The ranges are in order and together are everything.
     pub fn split<'a>(&'a mut self, ranges: impl Iterator<Item = Range<usize>>) -> Vec<Part<'a>> {
         let (mut cash, mut debt) = (&mut self.cash[..], &mut self.debt[..]);
         let (mut revenue, mut spending) = (&mut self.revenue[..], &mut self.spending[..]);
+        let mut effort = &self.effort[..];
         ranges
             .map(|range| {
                 fn cut<'b>(rest: &mut &'b mut [i64], count: usize) -> &'b mut [i64] {
@@ -55,11 +67,14 @@ impl Locals {
                     own
                 }
                 let count = range.len();
+                let (own, others) = effort.split_at(count);
+                effort = others;
                 Part {
                     cash: cut(&mut cash, count),
                     debt: cut(&mut debt, count),
                     revenue: cut(&mut revenue, count),
                     spending: cut(&mut spending, count),
+                    effort: own,
                 }
             })
             .collect()
@@ -69,6 +84,8 @@ impl Locals {
         [&self.cash, &self.debt, &self.revenue, &self.spending]
             .iter()
             .all(|column| column.len() == places && column.iter().all(|amount| amount.abs() <= RICHEST))
+            && self.effort.len() == places
+            && self.effort.iter().all(|effort| (200..=3000).contains(effort))
     }
 }
 
@@ -96,7 +113,10 @@ impl Part<'_> {
             let (cash, debt) = (&mut self.cash[place], &mut self.debt[place]);
             let lost = (part(*cash, eaten), part(*debt, eaten));
             (*cash, *debt) = (*cash - lost.0, *debt - lost.1);
-            let revenue = (given[place] + own[place]) as i64;
+            let usual = (given[place] + own[place]) as i64;
+            let extra = usual * (i64::from(self.effort[place]) - 1000) / 1000;
+            let revenue = usual + extra;
+            all.extra += extra;
             let paid = part(*debt, interest) / 12;
             let spent = self.spending[place];
             *cash += revenue - paid - spent;

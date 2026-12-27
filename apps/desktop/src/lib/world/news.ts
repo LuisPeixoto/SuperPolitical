@@ -2,6 +2,7 @@ import type { EventInfo, Subject } from "../engine/types.ts";
 import { fill, i18n } from "../i18n/index.svelte.ts";
 import { format, game } from "../stores/game.svelte.ts";
 import type { Tone } from "../ui/types.ts";
+import { bodyName, lawName, partyName, power, said, workName } from "../stores/power.svelte.ts";
 import { companyName } from "./economy.ts";
 
 /** A story written from an event, with ready templates (IA-03). It says nothing that is not in the event. */
@@ -41,8 +42,26 @@ export function story(event: EventInfo, cause?: EventInfo): Story {
     product: lists.products[event.sector ?? 0] ?? "",
     company: company ? companyName(company) : "",
     other: other ? companyName(other) : "",
+    law: lawName(event.law),
+    party: partyName(event.party),
+    body: bodyName(event.body),
+    work: workName(event.work),
+    trouble: (i18n.m.works.troubles[event.topic ?? 0] ?? "").toLocaleLowerCase(),
+    yes: f.number(event.yes ?? 0),
+    no: f.number(event.no ?? 0),
+    crisis: said(crisisOf(event)?.name),
+    choice: chosen(event),
   };
   return { title: fill(title ?? i18n.m.news.began[0]!, values), text: fill(text ?? "", values), icon, tone };
+}
+
+const crisisOf = (event: EventInfo) => power.rules?.crises.find((crisis) => crisis.number === event.crisis);
+
+/** What was decided in a crisis and whether it worked. */
+function chosen(event: EventInfo): string {
+  const words = i18n.m.crisisWords;
+  const option = crisisOf(event)?.options[event.choice ?? -1];
+  return option ? fill(event.worked ? words.worked : words.failed, { option: said(option.name) }) : words.ignored;
 }
 
 /** Recession, more people without work, a currency that falls and changes of violence say the direction in words. */
@@ -79,12 +98,31 @@ const looks: Record<number, [string, Tone]> = {
   34: ["safety", "critical"],
   35: ["safety", "positive"],
   36: ["world", "critical"],
+  37: ["laws", "party-1"],
+  38: ["laws", "positive"],
+  39: ["laws", "warning"],
+  40: ["laws", "critical"],
+  41: ["justice", "warning"],
+  42: ["character", "party-1"],
+  43: ["character", "warning"],
+  44: ["government", "party-2"],
+  45: ["politics", "positive"],
+  46: ["politics", "critical"],
+  47: ["works", "party-1"],
+  48: ["works", "warning"],
+  49: ["works", "positive"],
+  50: ["alert", "party-1"],
+  51: ["laws", "muted"],
+  52: ["government", "positive"],
+  53: ["government", "warning"],
+  54: ["government", "you"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
   const m = i18n.m.news;
   const look = looks[event.kind];
-  if (look) return [...pair(i18n.m.stories[event.kind as keyof typeof i18n.m.stories]), ...look];
+  const told = { ...i18n.m.stories, ...i18n.m.storiesOfPower } as Record<number, readonly string[]>;
+  if (look) return [...pair(told[event.kind] ?? []), ...look];
   // Two ways to say the same, so a year of news does not read like a list. The number of the event chooses.
   const other = event.id % 2 === 1;
   switch (event.kind) {
@@ -124,6 +162,10 @@ export function subjectOf(kind: number): Subject | null {
   if (first[kind]) return first[kind];
   if (kind >= 21 && kind <= 23) return "companies";
   if (kind >= 28 && kind <= 31) return "nature";
+  if ((kind >= 37 && kind <= 41) || kind === 51) return "laws";
+  if (kind >= 47 && kind <= 49) return "works";
+  if (kind === 54) return "mine";
+  if (kind >= 42 && kind <= 53) return "government";
   if ((kind >= 7 && kind <= 20) || kind === 36) return "economy";
   return kind >= 24 && kind <= 35 ? "society" : null;
 }

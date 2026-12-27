@@ -33,6 +33,13 @@ fn yearly(months: &Months<'_>, series: Series, ago: usize) -> f64 {
     count as f64 * 12.0 / span * 1000.0 / months.ago(Series::People, ago).max(1) as f64
 }
 
+/// How far the groups are from each other says how divided the country is, from 0 to 100.
+pub fn divided(world: &World, country: CountryId) -> f64 {
+    let climate = &world.state().society.climates[country.index()];
+    let satisfied = climate.mood.iter().zip(&climate.sizes).filter(|(_, size)| **size > 0).map(|(&mood, _)| mood);
+    (satisfied.clone().max().unwrap_or(0) - satisfied.min().unwrap_or(0)) as f64 / 10.0
+}
+
 impl Session {
     /// The 15 indicators of a country (SOC-13), its ages and what each group thinks (SOC-04).
     pub(crate) fn society(&self, of: OfCountry) -> Result<Value> {
@@ -44,9 +51,6 @@ impl Session {
             let whole = world.social(country, geography.municipalities_of(country));
             let share = |series| move |ago: usize| percent(world.state().statistics.ago(series, country, ago));
             let net = |ago: usize| yearly(&months, Series::Arrived, ago) - yearly(&months, Series::Left, ago);
-            // How far the groups are from each other says how divided the country is.
-            let satisfied = climate.mood.iter().zip(&climate.sizes).filter(|(_, size)| **size > 0).map(|(&mood, _)| mood);
-            let divided = satisfied.clone().max().unwrap_or(0) - satisfied.min().unwrap_or(0);
             let rows: Vec<Value> = regions(world, country)
                 .into_iter()
                 .map(|(id, _)| {
@@ -69,7 +73,7 @@ impl Session {
                 "groups": climate.mood.iter().zip(&climate.mood_before).zip(&climate.sizes).enumerate().map(|(at, ((&mood, &before), &size))| {
                     json!({ "group": at, "mood": mood as f64 / 10.0, "change": (mood - before) as f64 / 10.0, "people": size })
                 }).collect::<Vec<_>>(),
-                "approval": percent(climate.approval), "trust": climate.trust as f64 / 10.0, "divided": divided as f64 / 10.0,
+                "approval": percent(climate.approval), "trust": climate.trust as f64 / 10.0, "divided": divided(world, country),
                 "protest": climate.protest, "worst": climate.worst, "regions": rows,
             }))
         })?
