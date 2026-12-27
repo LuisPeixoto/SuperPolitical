@@ -603,6 +603,25 @@ impl Government {
         scene.write(news)
     }
 
+    /// A minister leaves because they want to, and says why.
+    pub fn resign(&mut self, scene: &mut Scene<'_>, country: CountryId, at: usize, because: EventId) -> EventId {
+        let ministry = &self.ministries[at];
+        let (minister, body, record) = (ministry.minister, ministry.body, ministry.record);
+        let event = scene.write(
+            News::of(EventKind::MinisterLeft, country)
+                .because(Because::Event(because))
+                .because(Because::Of(Topic::Laws))
+                .about(Topic::Government)
+                .person(minister)
+                .with(EffectKind::Body, i64::from(body))
+                .with(EffectKind::Share, i64::from(record) * 10_000)
+                .with(EffectKind::Worked, 0),
+        );
+        let party = self.next_party(scene, country, body);
+        self.ministries[at] = self.name_minister(scene, country, body, party, event, false);
+        event
+    }
+
     /// Who is far from the government leaves it, and a government without a majority calls somebody (GOV-06).
     fn look_for_friends(&mut self, scene: &mut Scene<'_>, country: CountryId, cause: EventId) {
         let mut random = scene.random(stream::CABINET, country.0 | 1 << 28);

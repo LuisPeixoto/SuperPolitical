@@ -221,6 +221,38 @@ kinds! {
     ForcesMobilized = 95,
     /// A new source of energy began to work.
     PlantOpened = 96,
+    /// A minister said in public what they think of a decision.
+    MinisterDisagreed = 97,
+    /// Something said behind closed doors reached the press.
+    SecretLeaked = 98,
+    /// Somebody of the record had a child.
+    ChildBorn = 99,
+    /// Two people got married.
+    Married = 100,
+    /// The child of somebody known began to lead.
+    HeirRose = 101,
+    /// The player got a job.
+    Hired = 102,
+    /// The player left a job, or lost it.
+    JobLost = 103,
+    /// The player has a better place in the same job.
+    Promoted = 104,
+    /// The player took a public exam.
+    ExamTaken = 105,
+    /// The player learned something.
+    CourseEnded = 106,
+    /// A life ended, and history says what it was.
+    LegacyWritten = 107,
+    /// The player goes on as somebody else.
+    WentOn = 108,
+    /// The player of a free world changed it with their hands.
+    WorldEdited = 109,
+    /// Somebody looked at the life of another one.
+    Investigated = 110,
+    /// The player opened a company.
+    BusinessOpened = 111,
+    /// The player asked for a better pay.
+    RaiseAsked = 112,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -328,6 +360,16 @@ effects! {
     Source = 36,
     /// A region.
     Region = 37,
+    /// The number of a profession.
+    Profession = 38,
+    /// How high in a profession.
+    Level = 39,
+    /// Another person.
+    About = 40,
+    /// From 0 to 100.
+    Score = 41,
+    /// The number of a tool of a free world.
+    Tool = 42,
 }
 
 /// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.

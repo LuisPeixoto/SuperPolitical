@@ -68,7 +68,7 @@ class Game {
     return this.act("clock", { speed });
   }
 
-  advance(advance: Step): Promise<Pulse> {
+  advance(advance: Step | "decade"): Promise<Pulse> {
     return this.act("clock", { advance });
   }
 

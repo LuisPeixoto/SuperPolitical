@@ -65,9 +65,26 @@ export async function ask(address, name, question = {}) {
   return answer.json();
 }
 
+async function advance(address, step) {
+  await ask(address, "clock", { advance: step });
+  while ((await ask(address, "pulse")).advancing) await new Promise((done) => setTimeout(done, 50));
+}
+
+/** A game where the player changes the world by hand: `OFFICE=free`. */
+const FREE = "free";
+/** A public life that ended, with somebody to choose: `OFFICE=retired`. */
+const RETIRED = "retired";
+
 /** A game with a character from Campos dos Goytacazes, two years old, the same in every test: in office, and asking for votes again. */
-async function play(address, office) {
+async function play(address, wanted) {
   const start = Date.UTC(2028, 7, 1) / 864e5;
+  if (wanted === FREE) {
+    await ask(address, "create", { seed: "tests", start, player: null, forward: false, free: true });
+    await advance(address, "month");
+    const tools = [{ tool: "money", country: 30, millions: 5000 }];
+    return void (await ask(address, "shape", { country: 30, tools }));
+  }
+  const office = wanted === RETIRED ? "head" : wanted;
   const { traits } = await ask(address, "invent", { country: 30, number: 3, female: true });
   const player = {
     given: "Marina",
@@ -81,9 +98,9 @@ async function play(address, office) {
   };
   await ask(address, "create", { seed: "tests", start, player, forward: false });
   for (let year = 0; year < 2; year += 1) {
-    await ask(address, "clock", { advance: "year" });
-    while ((await ask(address, "pulse")).advancing) await new Promise((done) => setTimeout(done, 50));
+    await advance(address, "year");
   }
+  if (wanted === RETIRED) return void (await ask(address, "liveOn", { life: "retire" }));
   await ask(address, "step", { do: "run", office });
   await ask(address, "step", { do: "press" });
   // A table with the closest of the largest countries, and something for the world to vote.

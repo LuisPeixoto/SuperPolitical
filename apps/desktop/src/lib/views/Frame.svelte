@@ -9,6 +9,7 @@
   import { power } from "../stores/power.svelte.ts";
   import { race } from "../stores/race.svelte.ts";
   import { world } from "../stores/world.svelte.ts";
+  import { life } from "../stores/life.svelte.ts";
   import type { Settings } from "../stores/settings.svelte.ts";
   import type { Tone } from "../ui/types.ts";
   import { changeOf, valueOf } from "../world/economy.ts";
@@ -29,7 +30,7 @@
   $effect(() => {
     void game.month;
     if (!game.open) return;
-    void Promise.all([power.load(), race.load(), world.load()]).catch(() => {});
+    void Promise.all([power.load(), race.load(), world.load(), life.load()]).catch(() => {});
     void (async () => {
       me = await ask("person", { id: null }).catch(() => null);
       game.home = me?.country.id ?? null;

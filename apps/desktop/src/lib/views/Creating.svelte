@@ -20,15 +20,16 @@
   onMount(async () => {
     const player = draft.character();
     if (draft.mode === "career" && !player) return void (location.hash = "/new");
+    const free = draft.mode === "sandbox";
     try {
-      await game.act("create", { seed: draft.seed, start: draft.start, player, forward: draft.forward });
+      await game.act("create", { seed: draft.seed, start: draft.start, player, forward: draft.forward, free });
       done = true;
       const observer = player === null;
       if (draft.country !== null) game.country = draft.country;
       if (draft.town !== null && !observer) [game.town, game.selected] = [draft.town, { kind: "town", id: draft.town }];
       draft.again();
       // A moment to read the last number.
-      setTimeout(() => (location.hash = observer ? "/observer" : "/world"), 700);
+      setTimeout(() => (location.hash = free ? "/sandbox" : observer ? "/observer" : "/world"), 700);
     } catch (error) {
       problem = (error as Error).message;
     }

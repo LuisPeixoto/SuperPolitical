@@ -1,0 +1,276 @@
+{
+ "$comment": "Work outside politics. Each profession has the sector of the companies that hire it, four levels with their names, a public exam and the skill that counts the most (speaking, bargaining, managing, knowledge, endurance, organizing). An answer of an interview has the skill it uses and the points it gives. A course raises a skill and takes months.",
+ "professions": [
+  {
+   "id": "medicine",
+   "sector": 8,
+   "levels": [
+    { "f": "Residente de medicina", "m": "Residente de medicina", "en": "Medical resident" },
+    { "f": "Médica", "m": "Médico", "en": "Doctor" },
+    { "f": "Médica-chefe", "m": "Médico-chefe", "en": "Head doctor" },
+    { "f": "Diretora de hospital", "m": "Diretor de hospital", "en": "Hospital director" }
+   ],
+   "exam": { "pt": "Médico da rede pública", "en": "Doctor of the public network" },
+   "skill": 3
+  },
+  {
+   "id": "engineering",
+   "sector": 4,
+   "levels": [
+    { "f": "Auxiliar de engenharia", "m": "Auxiliar de engenharia", "en": "Engineering assistant" },
+    { "f": "Engenheira", "m": "Engenheiro", "en": "Engineer" },
+    { "f": "Engenheira-chefe", "m": "Engenheiro-chefe", "en": "Chief engineer" },
+    { "f": "Diretora de obras", "m": "Diretor de obras", "en": "Works director" }
+   ],
+   "exam": { "pt": "Engenheiro do governo", "en": "Government engineer" },
+   "skill": 2
+  },
+  {
+   "id": "law",
+   "sector": 6,
+   "levels": [
+    { "f": "Auxiliar jurídica", "m": "Auxiliar jurídico", "en": "Legal assistant" },
+    { "f": "Advogada", "m": "Advogado", "en": "Lawyer" },
+    { "f": "Advogada sênior", "m": "Advogado sênior", "en": "Senior lawyer" },
+    { "f": "Diretora jurídica", "m": "Diretor jurídico", "en": "Legal director" }
+   ],
+   "exam": { "pt": "Procurador", "en": "Public attorney" },
+   "skill": 3
+  },
+  {
+   "id": "technology",
+   "sector": 7,
+   "levels": [
+    { "f": "Programadora iniciante", "m": "Programador iniciante", "en": "Junior developer" },
+    { "f": "Desenvolvedora", "m": "Desenvolvedor", "en": "Developer" },
+    { "f": "Líder técnica", "m": "Líder técnico", "en": "Technical lead" },
+    { "f": "Diretora de tecnologia", "m": "Diretor de tecnologia", "en": "Technology director" }
+   ],
+   "exam": { "pt": "Analista de sistemas do governo", "en": "Government systems analyst" },
+   "skill": 3
+  },
+  {
+   "id": "education",
+   "sector": 8,
+   "levels": [
+    { "f": "Professora auxiliar", "m": "Professor auxiliar", "en": "Assistant teacher" },
+    { "f": "Professora", "m": "Professor", "en": "Teacher" },
+    { "f": "Coordenadora de ensino", "m": "Coordenador de ensino", "en": "Head of studies" },
+    { "f": "Reitora", "m": "Reitor", "en": "Dean" }
+   ],
+   "exam": { "pt": "Professor da rede pública", "en": "Public school teacher" },
+   "skill": 0
+  },
+  {
+   "id": "management",
+   "sector": 5,
+   "levels": [
+    { "f": "Assistente administrativa", "m": "Assistente administrativo", "en": "Office assistant" },
+    { "f": "Analista", "m": "Analista", "en": "Analyst" },
+    { "f": "Gerente", "m": "Gerente", "en": "Manager" },
+    { "f": "Diretora-geral", "m": "Diretor-geral", "en": "General director" }
+   ],
+   "exam": { "pt": "Gestor público", "en": "Public manager" },
+   "skill": 2
+  },
+  {
+   "id": "economics",
+   "sector": 6,
+   "levels": [
+    { "f": "Assistente financeira", "m": "Assistente financeiro", "en": "Finance assistant" },
+    { "f": "Economista", "m": "Economista", "en": "Economist" },
+    { "f": "Economista-chefe", "m": "Economista-chefe", "en": "Chief economist" },
+    { "f": "Diretora financeira", "m": "Diretor financeiro", "en": "Finance director" }
+   ],
+   "exam": { "pt": "Auditor fiscal", "en": "Tax auditor" },
+   "skill": 3
+  },
+  {
+   "id": "farming",
+   "sector": 0,
+   "levels": [
+    { "f": "Auxiliar de campo", "m": "Auxiliar de campo", "en": "Farm hand" },
+    { "f": "Técnica agrícola", "m": "Técnico agrícola", "en": "Farm technician" },
+    { "f": "Gerente de fazenda", "m": "Gerente de fazenda", "en": "Farm manager" },
+    { "f": "Diretora de produção", "m": "Diretor de produção", "en": "Production director" }
+   ],
+   "exam": { "pt": "Fiscal agropecuário", "en": "Farm inspector" },
+   "skill": 2
+  },
+  {
+   "id": "industry",
+   "sector": 2,
+   "levels": [
+    { "f": "Operadora de máquina", "m": "Operador de máquina", "en": "Machine operator" },
+    { "f": "Técnica industrial", "m": "Técnico industrial", "en": "Industrial technician" },
+    { "f": "Supervisora de produção", "m": "Supervisor de produção", "en": "Production supervisor" },
+    { "f": "Diretora industrial", "m": "Diretor industrial", "en": "Industrial director" }
+   ],
+   "exam": { "pt": "Técnico de metrologia", "en": "Metrology technician" },
+   "skill": 4
+  },
+  {
+   "id": "commerce",
+   "sector": 5,
+   "levels": [
+    { "f": "Vendedora", "m": "Vendedor", "en": "Salesperson" },
+    { "f": "Representante comercial", "m": "Representante comercial", "en": "Sales representative" },
+    { "f": "Gerente comercial", "m": "Gerente comercial", "en": "Sales manager" },
+    { "f": "Diretora comercial", "m": "Diretor comercial", "en": "Sales director" }
+   ],
+   "exam": { "pt": "Técnico de comércio exterior", "en": "Foreign trade officer" },
+   "skill": 1
+  },
+  {
+   "id": "communication",
+   "sector": 7,
+   "levels": [
+    { "f": "Redatora", "m": "Redator", "en": "Writer" },
+    { "f": "Jornalista", "m": "Jornalista", "en": "Journalist" },
+    { "f": "Editora", "m": "Editor", "en": "Editor" },
+    { "f": "Diretora de redação", "m": "Diretor de redação", "en": "Editor in chief" }
+   ],
+   "exam": { "pt": "Jornalista de TV pública", "en": "Public television journalist" },
+   "skill": 0
+  },
+  {
+   "id": "security",
+   "sector": 8,
+   "levels": [
+    { "f": "Agente de segurança", "m": "Agente de segurança", "en": "Security guard" },
+    { "f": "Investigadora", "m": "Investigador", "en": "Detective" },
+    { "f": "Delegada", "m": "Delegado", "en": "Police chief" },
+    { "f": "Diretora de segurança", "m": "Diretor de segurança", "en": "Security director" }
+   ],
+   "exam": { "pt": "Agente da polícia federal", "en": "Federal police agent" },
+   "skill": 4
+  },
+  {
+   "id": "politics",
+   "sector": 8,
+   "levels": [
+    { "f": "Assessora", "m": "Assessor", "en": "Aide" },
+    { "f": "Consultora política", "m": "Consultor político", "en": "Political consultant" },
+    { "f": "Chefe de gabinete", "m": "Chefe de gabinete", "en": "Chief of staff" },
+    { "f": "Conselheira política", "m": "Conselheiro político", "en": "Political adviser" }
+   ],
+   "exam": { "pt": "Analista legislativo", "en": "Legislative analyst" },
+   "skill": 5
+  },
+  {
+   "id": "diplomacy",
+   "sector": 8,
+   "levels": [
+    { "f": "Assistente de chancelaria", "m": "Assistente de chancelaria", "en": "Chancery assistant" },
+    { "f": "Diplomata", "m": "Diplomata", "en": "Diplomat" },
+    { "f": "Cônsul", "m": "Cônsul", "en": "Consul" },
+    { "f": "Embaixadora", "m": "Embaixador", "en": "Ambassador" }
+   ],
+   "exam": { "pt": "Carreira diplomática", "en": "Diplomatic career" },
+   "skill": 1
+  },
+  {
+   "id": "research",
+   "sector": 7,
+   "levels": [
+    { "f": "Bolsista de pesquisa", "m": "Bolsista de pesquisa", "en": "Research fellow" },
+    { "f": "Pesquisadora", "m": "Pesquisador", "en": "Researcher" },
+    { "f": "Líder de laboratório", "m": "Líder de laboratório", "en": "Laboratory lead" },
+    { "f": "Diretora de pesquisa", "m": "Diretor de pesquisa", "en": "Research director" }
+   ],
+   "exam": { "pt": "Pesquisador de instituto público", "en": "Public institute researcher" },
+   "skill": 3
+  }
+ ],
+ "questions": [
+  {
+   "id": "strike",
+   "pt": "Como você lidaria com uma greve da equipe?",
+   "en": "How would you deal with a strike of the team?",
+   "answers": [
+    { "pt": "Ouviria todos antes de decidir", "en": "I would hear everybody before deciding", "skill": 1, "points": 12 },
+    { "pt": "Chamaria a Justiça", "en": "I would go to court", "skill": 3, "points": 2 },
+    { "pt": "Negociaria a pauta ponto a ponto", "en": "I would negotiate each point", "skill": 1, "points": 9 }
+   ]
+  },
+  {
+   "id": "fail",
+   "pt": "Conte uma vez em que você errou.",
+   "en": "Tell us about a time you were wrong.",
+   "answers": [
+    { "pt": "Conto o erro e o que mudou depois", "en": "I tell the mistake and what changed after", "skill": 0, "points": 12 },
+    { "pt": "Digo que não me lembro de nenhum", "en": "I say I remember none", "skill": 4, "points": -8 },
+    { "pt": "Culpo a falta de recursos", "en": "I blame the lack of resources", "skill": 0, "points": -4 }
+   ]
+  },
+  {
+   "id": "boss",
+   "pt": "Seu chefe pede algo que você acha errado. O que faz?",
+   "en": "Your boss asks for something you think is wrong. What do you do?",
+   "answers": [
+    { "pt": "Digo o que penso, em particular", "en": "I say what I think, in private", "skill": 0, "points": 11 },
+    { "pt": "Faço e fico quieto", "en": "I do it and say nothing", "skill": 4, "points": -1 },
+    { "pt": "Conto para a imprensa", "en": "I tell the press", "skill": 0, "points": -9 }
+   ]
+  },
+  {
+   "id": "time",
+   "pt": "Tudo é urgente hoje. Por onde começa?",
+   "en": "Everything is urgent today. Where do you start?",
+   "answers": [
+    { "pt": "Separo o que afeta mais pessoas", "en": "I sort out what affects more people", "skill": 2, "points": 12 },
+    { "pt": "Faço o mais fácil primeiro", "en": "I do the easiest first", "skill": 2, "points": 1 },
+    { "pt": "Peço mais gente", "en": "I ask for more people", "skill": 5, "points": 2 }
+   ]
+  },
+  {
+   "id": "team",
+   "pt": "Dois colegas brigam todo dia. E agora?",
+   "en": "Two colleagues fight every day. What now?",
+   "answers": [
+    { "pt": "Converso com cada um e depois com os dois", "en": "I talk to each one and then to both", "skill": 1, "points": 11 },
+    { "pt": "Mudo um deles de setor", "en": "I move one of them", "skill": 2, "points": 4 },
+    { "pt": "Espero passar", "en": "I wait for it to pass", "skill": 4, "points": -6 }
+   ]
+  },
+  {
+   "id": "pay",
+   "pt": "Quanto você quer ganhar?",
+   "en": "How much do you want to earn?",
+   "answers": [
+    { "pt": "Digo um valor e explico por quê", "en": "I say a number and explain why", "skill": 1, "points": 8 },
+    { "pt": "Aceito o que for oferecido", "en": "I take what is offered", "skill": 4, "points": 3 },
+    { "pt": "Peço o dobro", "en": "I ask for double", "skill": 1, "points": -6 }
+   ]
+  },
+  {
+   "id": "why",
+   "pt": "Por que devemos escolher você?",
+   "en": "Why should we choose you?",
+   "answers": [
+    { "pt": "Mostro o que já entreguei", "en": "I show what I delivered", "skill": 0, "points": 11 },
+    { "pt": "Falo do quanto preciso", "en": "I say how much I need it", "skill": 0, "points": -3 },
+    { "pt": "Falo mal dos outros candidatos", "en": "I speak ill of the other candidates", "skill": 0, "points": -10 }
+   ]
+  },
+  {
+   "id": "politics",
+   "pt": "Sua vida pública pode atrapalhar o trabalho?",
+   "en": "Could your public life get in the way of the work?",
+   "answers": [
+    { "pt": "Separo as duas e digo como", "en": "I keep them apart and say how", "skill": 2, "points": 10 },
+    { "pt": "Talvez, mas traz contatos", "en": "Maybe, but it brings contacts", "skill": 5, "points": 5 },
+    { "pt": "Isso não é da sua conta", "en": "That is none of your business", "skill": 0, "points": -12 }
+   ]
+  }
+ ],
+ "courses": [
+  { "id": "speech", "pt": "Oratória", "en": "Public speaking", "skill": 0, "months": 6 },
+  { "id": "deals", "pt": "Negociação", "en": "Negotiation", "skill": 1, "months": 6 },
+  { "id": "management", "pt": "Gestão", "en": "Management", "skill": 2, "months": 9 },
+  { "id": "knowledge", "pt": "Conhecimento técnico", "en": "Technical knowledge", "skill": 3, "months": 12 },
+  { "id": "endurance", "pt": "Resistência ao estresse", "en": "Handling stress", "skill": 4, "months": 4 },
+  { "id": "organizing", "pt": "Organização", "en": "Organizing", "skill": 5, "months": 6 },
+  { "id": "degree", "pt": "Próximo diploma", "en": "Next degree", "skill": -1, "months": 24 }
+ ]
+}

@@ -18,6 +18,7 @@ use sp_geo::{Field, Geography};
 use sp_geopolitics::{Affairs, Duty, Move};
 use sp_government::law::Floor;
 use sp_government::{Act, Governments, Parliament, Refusal, Scene, View, rules};
+use sp_lives::{Deed, Lives, step::After};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
 use sp_politics::Offices;
 use sp_politics::office::Today;
@@ -25,6 +26,9 @@ use sp_society::society::Purses;
 use sp_society::{Conditions, Ground, Service, Society, services};
 
 use crate::indicators;
+use crate::legacy;
+use crate::sandbox;
+use crate::sandbox::Tool;
 use crate::statistics::{Line, Series, Statistics};
 
 /// The number of the first event of every game.
@@ -47,6 +51,9 @@ pub struct State {
     pub governments: Governments,
     pub elections: Elections,
     pub affairs: Affairs,
+    pub lives: Lives,
+    /// How many times the hand of the player changed the world, when it is a free one.
+    pub free: Option<u32>,
     /// Everything the player decided, to live any day again as it was.
     pub orders: Vec<Order>,
 }
@@ -63,6 +70,8 @@ codec!(State {
     governments,
     elections,
     affairs,
+    lives,
+    free,
     orders
 });
 
@@ -289,6 +298,84 @@ impl World {
         self.with_elections(|_, governments, scene| work(governments, scene))
     }
 
+    /// Makes this world a free one, where the player changes what they want.
+    pub fn set_free(&mut self) {
+        self.state.free = Some(0);
+    }
+
+    /// The hand of the player changes the world. Only a free one lets it.
+    pub fn shape(&mut self, tool: &Tool) -> Result<EventId, Refusal> {
+        let changes = self.state.free.ok_or(Refusal::NotYourPower)?;
+        let event = sandbox::apply(self, tool)?;
+        self.state.free = Some(changes + 1);
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(tool).unwrap_or_default() });
+        Ok(event)
+    }
+
+    /// Somebody else begins to govern a country, because of a coup, a war or the hand of the player.
+    pub(crate) fn replace_head(&mut self, country: CountryId, person: Option<PersonId>, cause: EventId) {
+        let geography = self.geography.clone();
+        let before = self.log.next();
+        let State { people, offices, .. } = &mut self.state;
+        let mut today = Today {
+            geography: &geography,
+            people,
+            log: &mut self.log,
+            seed: self.seed,
+            day: self.today,
+            approval: &|_| 450_000,
+            streets: &|_| None,
+            chosen: &|_| None,
+            suspended: &|_| false,
+        };
+        match person {
+            Some(person) => offices.install(&mut today, Place::Country(country), person, cause),
+            None => offices.fall(&mut today, country, cause),
+        }
+        self.remember_from(before);
+    }
+
+    /// Somebody dies today because of something, and who comes after takes their place.
+    pub(crate) fn end_of(&mut self, person: PersonId, cause: EventId) {
+        let age = self.state.people.age(person, self.today);
+        self.state.people.end(person, self.today);
+        let place = self.state.offices.post(&self.geography, person);
+        let country = self.state.people.country(person);
+        let event = self.log.record(Event {
+            day: self.today,
+            kind: EventKind::PersonDied,
+            place: place.unwrap_or(Place::Country(country)),
+            people: vec![person],
+            causes: vec![cause],
+            effects: vec![Effect { what: EffectKind::Age, amount: i64::from(age) }],
+        });
+        if let Some(place) = place {
+            self.empty_office(place, event);
+        }
+        if self.state.people.player().is_some_and(|player| player.person == person) {
+            self.end_life(0);
+        }
+    }
+
+    pub(crate) fn empty_office(&mut self, place: Place, cause: EventId) {
+        let geography = self.geography.clone();
+        let before = self.log.next();
+        let State { people, offices, .. } = &mut self.state;
+        let mut today = Today {
+            geography: &geography,
+            people,
+            log: &mut self.log,
+            seed: self.seed,
+            day: self.today,
+            approval: &|_| 450_000,
+            streets: &|_| None,
+            chosen: &|_| None,
+            suspended: &|_| false,
+        };
+        offices.vacate(&mut today, place, cause);
+        self.remember_from(before);
+    }
+
     /// Lends everything that happens between countries, with all that a government can touch.
     pub fn with_affairs<T>(&mut self, work: impl FnOnce(&mut Affairs, &mut Governments, &mut Scene<'_>) -> T) -> T {
         let State { population, people, offices, economy, companies, society, memory, governments, affairs, .. } =
@@ -308,6 +395,149 @@ impl World {
             day: self.today,
         };
         work(affairs, governments, &mut scene)
+    }
+
+    /// Lends everything about people, with what they do in governments and in elections.
+    pub fn with_lives<T>(
+        &mut self,
+        work: impl FnOnce(&mut Lives, &mut Elections, &mut Governments, &mut Scene<'_>) -> T,
+    ) -> T {
+        let State {
+            population,
+            people,
+            offices,
+            economy,
+            companies,
+            society,
+            memory,
+            governments,
+            elections,
+            lives,
+            ..
+        } = &mut self.state;
+        let mut scene = Scene {
+            rules: rules(),
+            geography: &self.geography,
+            population,
+            people,
+            offices,
+            economy,
+            companies,
+            society,
+            log: &mut self.log,
+            memory,
+            seed: self.seed,
+            day: self.today,
+        };
+        work(lives, elections, governments, &mut scene)
+    }
+
+    /// The player does something with their own life, or with the people around them.
+    pub fn live_on(&mut self, deed: &Deed) -> Result<EventId, Refusal> {
+        let (event, after) =
+            self.with_lives(|lives, elections, governments, scene| lives.act(scene, governments, elections, deed))?;
+        let event = match after {
+            After::Nothing => event,
+            After::Judge => self.end_life(1),
+            After::GoOn(person) => self.go_on_as(person, event),
+            After::Watch => {
+                self.state.elections.career = None;
+                self.state.lives.waiting = false;
+                self.state.lives.work = None;
+                event
+            }
+        };
+        self.state.orders.push(Order { day: self.today, act: serde_json::to_string(deed).unwrap_or_default() });
+        Ok(event)
+    }
+
+    /// The life of the player ends, by death (0) or by choice (1), and history says what it was.
+    fn end_life(&mut self, how: u8) -> EventId {
+        let Some(mut past) = legacy::judge(self, how) else { return BEGAN };
+        // Who leaves by choice leaves the office too.
+        if let Some(me) = self.state.governments.me.take().filter(|me| me.governs(rules())) {
+            self.follow(&[Consequence::Vacate(me.place)]);
+        }
+        let origin = self.state.people.origin(past.person);
+        let country = self.state.people.country(past.person);
+        let cause = self.state.memory.of(Some(country), Topic::Government);
+        let State { memory, lives, .. } = &mut self.state;
+        past.event = News::of(EventKind::LegacyWritten, country)
+            .because(Because::Event(origin))
+            .because(Because::Event(cause))
+            .person(past.person)
+            .with(EffectKind::Score, past.score.into())
+            .with(EffectKind::Topic, past.title.into())
+            .write(&mut self.log, memory, self.today);
+        lives.past.push(past);
+        lives.waiting = true;
+        past.event
+    }
+
+    /// The player goes on as somebody who was already there.
+    fn go_on_as(&mut self, person: PersonId, cause: EventId) -> EventId {
+        let geography = self.geography.clone();
+        let mortal = self.state.people.player().is_none_or(|player| player.mortal);
+        let before = self.state.elections.career.take();
+        let post = self.state.offices.post(&geography, person);
+        // They live where they govern, or where the family lives.
+        let home = match (post, &before) {
+            (Some(Place::Municipality(town)), _) => town,
+            (Some(Place::Region(region)), _) => geography
+                .municipalities_of_region(region)
+                .max_by_key(|&town| {
+                    (self.state.population.of(MunicipalityId::from_index(town)), std::cmp::Reverse(town))
+                })
+                .map_or(MunicipalityId(0), MunicipalityId::from_index),
+            (_, Some(career)) => career.home,
+            _ => MunicipalityId(0),
+        };
+        self.state.people.go_on_as(&geography, self.seed, person, home, mortal);
+        let kin = before.as_ref().is_some_and(|career| {
+            self.state
+                .lives
+                .kin(career.person)
+                .is_some_and(|kin| kin.children.contains(&person) || kin.partner == Some(person))
+        });
+        let country = self.state.people.country(person);
+        self.with_lives(|lives, elections, governments, scene| {
+            governments.me = None;
+            if let Some(place) = post {
+                let office = match place {
+                    Place::Country(_) => "head",
+                    Place::Region(_) => "governor",
+                    _ => "mayor",
+                };
+                governments.take_office(scene, person, office, place, cause);
+            }
+            elections.begin(scene, governments, person, home);
+            if let (Some(career), Some(before)) = (&mut elections.career, &before) {
+                // A name opens doors, and closes some.
+                let share = if kin { 62 } else { 38 };
+                if before.regions.len() == career.regions.len() {
+                    for (own, old) in career.regions.iter_mut().zip(&before.regions) {
+                        *own = (*own).max((i32::from(*old) * share / 100) as i16);
+                    }
+                }
+                career.town = career.town.max((i32::from(before.town) * share / 100) as i16);
+                for (own, old) in career.opinion.iter_mut().zip(before.opinion) {
+                    *own = old / 2;
+                }
+                career.party = career.party.or(before.party);
+                if kin {
+                    // The state keeps a part of what is inherited.
+                    career.savings += before.savings.max(0) * 85 / 100;
+                    career.founded.clone_from(&before.founded);
+                }
+            }
+            lives.begin(scene, governments, cause);
+            scene.write(
+                News::of(EventKind::WentOn, country)
+                    .because(Because::Event(cause))
+                    .person(person)
+                    .with(EffectKind::Choice, i64::from(kin)),
+            )
+        })
     }
 
     /// The player does something with another country, with the forces or with the energy of theirs.
@@ -454,7 +684,13 @@ impl World {
                 Ok(act) => Some(self.act(&act)),
                 Err(_) => match serde_json::from_str::<Step>(&order.act) {
                     Ok(step) => Some(self.step(&step)),
-                    Err(_) => serde_json::from_str::<Move>(&order.act).ok().map(|step| self.deal(&step)),
+                    Err(_) => match serde_json::from_str::<Move>(&order.act) {
+                        Ok(step) => Some(self.deal(&step)),
+                        Err(_) => match serde_json::from_str::<Deed>(&order.act) {
+                            Ok(deed) => Some(self.live_on(&deed)),
+                            Err(_) => serde_json::from_str::<Tool>(&order.act).ok().map(|tool| self.shape(&tool)),
+                        },
+                    },
                 },
             };
             if !matches!(done, Some(Ok(_))) {
@@ -508,6 +744,8 @@ impl World {
         };
         let state = State {
             affairs,
+            lives: Lives::default(),
+            free: None,
             population,
             people,
             offices,
@@ -527,6 +765,8 @@ impl World {
         let derived = world.derived.clone();
         let affairs = world.with_affairs(|_, _, scene| Affairs::new(scene, &derived.links));
         world.state.affairs = affairs;
+        let lives = world.with_lives(|_, _, governments, scene| Lives::new(scene, governments, BEGAN));
+        world.state.lives = lives;
         world.name_bankers();
         world.write_down();
         world
@@ -631,6 +871,12 @@ impl World {
         let duties =
             self.with_affairs(|affairs, governments, scene| affairs.day(scene, governments, &derived.links, &news));
         self.obey(&duties);
+        self.with_lives(|lives, elections, governments, scene| lives.day(scene, governments, elections, &news));
+        let player = self.state.people.player().map(|player| player.person);
+        let told = self.state.lives.past.last().map(|past| past.person);
+        if self.state.lives.waiting && player.is_some() && told != player {
+            self.end_life(0);
+        }
     }
 
     fn is_about_me(&self, event: &Event) -> bool {
@@ -1019,6 +1265,22 @@ impl World {
         places.map(LocalityId::from_index).zip(apportion(self.state.population.of(town), &weights)).collect()
     }
 
+    /// Another world, the same as this one until something happens in only one of them.
+    pub fn twin(&self) -> Self {
+        Self {
+            geography: self.geography.clone(),
+            package: self.package,
+            seed: self.seed,
+            start: self.start,
+            today: self.today,
+            state: self.state.clone(),
+            derived: self.derived.clone(),
+            columns: Columns::of(&self.state.society),
+            log: self.log.clone(),
+            spent: Spent::default(),
+        }
+    }
+
     /// The bytes of a full copy.
     pub fn snapshot(&self) -> Vec<u8> {
         encode(&SnapshotRef(self))
@@ -1071,6 +1333,9 @@ impl World {
         }
         if !copy.state.affairs.fits(&geography, people.count(), copy.next_event) {
             return Err(WorldError::Inconsistent("its affairs with other countries"));
+        }
+        if !copy.state.lives.fits(&geography, people.count(), copy.next_event) {
+            return Err(WorldError::Inconsistent("its people and what they remember"));
         }
         copy.state.offices.link();
         Ok(Self {

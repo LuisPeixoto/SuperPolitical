@@ -2,7 +2,7 @@ import type { Character, Day, TraitsInfo } from "../engine/types.ts";
 
 /** What the player is choosing for a new game, kept while they go from one step to the next. */
 class Draft {
-  mode = $state<"career" | "observer">("career");
+  mode = $state<"career" | "observer" | "sandbox">("career");
   start = $state<Day>(Date.UTC(2026, 0, 1) / 864e5);
   seed = $state(newSeed());
   forward = $state(false);
@@ -25,7 +25,7 @@ class Draft {
 
   /** The character as the engine wants it, or nothing when it is the world alone. */
   character(): Character | null {
-    if (this.mode === "observer" || this.town === null || !this.traits) return null;
+    if (this.mode !== "career" || this.town === null || !this.traits) return null;
     const { given, family, female, town, mortal, office } = this;
     // Born about the middle of the year, so the age is right on the first day whatever it is.
     const birth = this.start - Math.round(this.age * 365.25 + 180);

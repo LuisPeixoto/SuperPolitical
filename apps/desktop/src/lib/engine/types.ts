@@ -1,4 +1,5 @@
 import type { AffairAnswers, AffairQuestions, DealsInfo, DoorsInfo } from "./affairs.ts";
+import type { KnownInfo, LifeAnswers, LifeQuestions, Relative } from "./lives.ts";
 import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
 import type { GovernmentAnswers, GovernmentQuestions } from "./government.ts";
 
@@ -46,6 +47,7 @@ export interface WorldInfo {
 
 export interface Pulse {
   id?: string;
+  mode?: "career" | "observer" | "sandbox";
   day?: Day;
   /** Days for each second. */
   speed?: number;
@@ -212,6 +214,11 @@ export interface EventInfo {
   dead: number | null;
   refugees: number | null;
   source: number | null;
+  /** About people: a trade, how high in it, a mark from 0 to 100 and a tool of a free world. */
+  profession: number | null;
+  level: number | null;
+  score: number | null;
+  tool: number | null;
 }
 export type Subject =
   | "elections"
@@ -231,7 +238,8 @@ export type Subject =
   | "races"
   | "causes"
   | "diplomacy"
-  | "conflicts";
+  | "conflicts"
+  | "lives";
 
 /** The services and the social indicators of a place. Percentages, except where the name says another thing. */
 export interface SocialInfo {
@@ -596,6 +604,8 @@ export interface PersonDetails extends PersonCard {
   traits: TraitsInfo;
   studied: Day;
   office: { place: PlaceName; since: Day; terms: number } | null;
+  family: Relative[];
+  known: KnownInfo;
   relations: { person: PersonCard; kind: "before" | "after" | "above" | "below"; place?: PlaceName }[];
   life: EventInfo[];
 }
@@ -707,14 +717,14 @@ export type LayerName =
   | "logistics";
 
 type Nothing = Record<string, never>;
-export interface Questions extends GovernmentQuestions, ElectionQuestions, AffairQuestions {
+export interface Questions extends GovernmentQuestions, ElectionQuestions, AffairQuestions, LifeQuestions {
   contract: Nothing;
   data: Nothing;
   names: { west: number; south: number; east: number; north: number; limit: number };
   town: { id: number };
   cities: { text: string; limit: number };
   games: Nothing;
-  create: { seed: string; start: Day; player: Character | null; forward: boolean };
+  create: { seed: string; start: Day; player: Character | null; forward: boolean; free?: boolean };
   invent: { country: number; number: number; female: boolean | null };
   open: { id: string };
   close: Nothing;
@@ -724,7 +734,7 @@ export interface Questions extends GovernmentQuestions, ElectionQuestions, Affai
   check: Nothing;
   copies: Nothing;
   pulse: Nothing;
-  clock: { speed?: number; advance?: Step; stops?: Stops };
+  clock: { speed?: number; advance?: Step | "decade"; stops?: Stops };
   place: PlaceId & { past?: boolean };
   towns: {
     kind?: PlaceKind;
@@ -769,7 +779,7 @@ export type CountryQuestion =
   | "relations"
   | "forces"
   | "energy";
-export interface Answers extends GovernmentAnswers, ElectionAnswers, AffairAnswers {
+export interface Answers extends GovernmentAnswers, ElectionAnswers, AffairAnswers, LifeAnswers {
   contract: number;
   data: WorldInfo;
   /** Name, longitude, latitude, people, municipality and whether it is a capital. */

@@ -63,6 +63,8 @@ const inGame = [
   "/conflicts",
   "/conflict",
   "/energy",
+  "/legacy",
+  "/sandbox",
 ];
 
 /** Every address of the app and the sizes in which it must fit. The self check and the tests go through this list. */

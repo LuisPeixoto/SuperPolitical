@@ -72,8 +72,15 @@
           icon="world"
           title={modes.observer}
           text={modes.observerText}
-          selected={!career}
+          selected={draft.mode === "observer"}
           onclick={() => (draft.mode = "observer")}
+        />
+        <ChoiceCard
+          icon="settings"
+          title={i18n.m.lives.free.mode}
+          text={i18n.m.lives.free.modeText}
+          selected={draft.mode === "sandbox"}
+          onclick={() => (draft.mode = "sandbox")}
         />
       </div>
       <div class="cards">
@@ -133,8 +140,9 @@
       </div>
       <div class="below">
         {#if !career}
-          <strong class="t-title-side">{m.watching}</strong>
-          <p class="t-lead body">{m.watchingText}</p>
+          {const free = $derived(draft.mode === "sandbox")}
+          <strong class="t-title-side">{free ? i18n.m.lives.free.title : m.watching}</strong>
+          <p class="t-lead body">{free ? i18n.m.lives.free.sub : m.watchingText}</p>
         {:else if place}
           <strong class="t-title-side">{place.name}</strong>
           <KeyValues

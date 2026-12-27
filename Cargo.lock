@@ -3418,6 +3418,7 @@ name = "sp-engine"
 version = "0.4.0"
 dependencies = [
  "rayon",
+ "serde",
  "serde_json",
  "sp-core",
  "sp-economy",
@@ -3425,6 +3426,7 @@ dependencies = [
  "sp-geo",
  "sp-geopolitics",
  "sp-government",
+ "sp-lives",
  "sp-people",
  "sp-politics",
  "sp-society",
@@ -3481,6 +3483,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-lives"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-elections",
+ "sp-geo",
+ "sp-government",
+ "sp-people",
+ "sp-politics",
+ "sp-society",
+]
+
+[[package]]
 name = "sp-people"
 version = "0.4.0"
 dependencies = [
@@ -3526,6 +3544,7 @@ dependencies = [
  "sp-geo",
  "sp-geopolitics",
  "sp-government",
+ "sp-lives",
  "sp-people",
  "sp-politics",
  "sp-save",

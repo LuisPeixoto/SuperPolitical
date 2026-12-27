@@ -96,6 +96,9 @@ export interface PartyInfo {
 export interface MinistryInfo {
   body: number;
   minister: PersonCard;
+  /** What the minister feels for who governs, and what they remember the most. */
+  feeling: number | null;
+  why: { why: number; event: number; weight: number } | null;
   party: number | null;
   skill: number;
   loyalty: number;
@@ -153,6 +156,8 @@ export interface GovernmentDetails {
   trust: number;
   divided: number;
   parties: PartyInfo[];
+  /** What was said behind closed doors and reached the press, in the government of the player. */
+  leak: { day: Day; event: number } | null;
   ministries: MinistryInfo[];
   bills: BillInfo[];
   laws: {

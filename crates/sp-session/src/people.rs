@@ -107,6 +107,8 @@ impl Session {
                 }
             }
             out["relations"] = json!(relations);
+            out["family"] = crate::lives::family(world, person);
+            out["known"] = crate::lives::known(world, person);
             out["life"] = json!(life.iter().map(|(id, event)| crate::record::describe(world, *id, event)).collect::<Vec<_>>());
             out
         })

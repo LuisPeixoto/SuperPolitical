@@ -1,5 +1,12 @@
 # Phase 8: People, families and careers (v0.8.0)
 
+> **Done** on 26 December 2026. How it works is in the [people guide](../people-guide.md). What was delivered differently from the plan:
+>
+> - Families exist for who is in politics and around the player, not for the whole population.
+> - The free world foresees two years, and not the ten of the picture: ten years twice would take almost a minute. The screen says it is two.
+> - A journalist who investigates a scandal, cases and removal by a court arrive with justice and the press, in phase 9.
+> - The pay is negotiated once in a year in the job, and not in the interview.
+
 **Goal.** Characters become people. They remember, disagree, betray, raise children and leave a legacy, and the player can live a
 whole life, in politics or out of it.
 

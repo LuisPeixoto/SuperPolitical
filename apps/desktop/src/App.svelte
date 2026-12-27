@@ -4,6 +4,7 @@
   import Shell from "$lib/shell/Shell.svelte";
   import { ask } from "$lib/engine/client.ts";
   import { game } from "$lib/stores/game.svelte.ts";
+  import { life } from "$lib/stores/life.svelte.ts";
   import { race } from "$lib/stores/race.svelte.ts";
   import type { Settings } from "$lib/stores/settings.svelte.ts";
   import Toaster from "$lib/ui/Toaster.svelte";
@@ -41,6 +42,7 @@
     ...["decisions", "month", "electorate", "campaign", "debate", "count", "transition", "found", "career"],
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
+    ...["sandbox", "legacy"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -103,7 +105,7 @@
     const { stops, stopsHere } = settings.choices;
     const chosen = { ...stops };
     if (!game.id) return;
-    void ask("person", { id: null })
+    void (game.pulse.mode === "career" ? ask("person", { id: null }) : Promise.reject())
       .then((me) => me.country.id)
       .catch(() => null)
       .then((mine) => game.stops({ ...chosen, country: stopsHere ? mine : null }))
@@ -148,6 +150,17 @@
         action: { label: m.news.why, run: () => (location.hash = "/fall") },
       });
     }
+  });
+  // When a life ends, somebody is chosen to go on. The time does not pass without anybody.
+  let chosen = false;
+  $effect(() => {
+    if (!life.waiting) return void (chosen = false);
+    if (chosen || area === "legacy") return;
+    chosen = true;
+    toasts.show(m.lives.legacy.waiting, {
+      tone: "warning",
+      action: { label: m.lives.me.legacy, run: () => (location.hash = "/legacy") },
+    });
   });
   // A debate does not wait.
   let debated: number | null = null;
@@ -218,6 +231,10 @@
     {@render framed(about[area][0], `#/${area}`, about[area][1], {})}
   {:else if area && oneOf[area]}
     {@render framed(oneOf[area][2] ?? "government", `#/${area}`, oneOf[area][1], { [oneOf[area][0]]: id })}
+  {:else if area === "legacy"}
+    {@render alone(() => import("$lib/views/Legacy.svelte"))}
+  {:else if area === "sandbox"}
+    {@render alone(() => import("$lib/views/Sandbox.svelte"))}
   {:else if area === "fall"}
     {@render alone(() => import("$lib/views/Fall.svelte"))}
   {:else if area === "month"}

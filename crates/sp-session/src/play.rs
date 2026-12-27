@@ -64,6 +64,7 @@ enum Step {
     Week,
     Month,
     Year,
+    Decade,
 }
 
 /// What the interface needs to know all the time. It is small and never waits for the world.
@@ -96,6 +97,8 @@ struct Shared {
     written: Condvar,
     /// The world on another day, for the history.
     past: RwLock<Option<World>>,
+    /// The free world before its last change, to take it back. It is forgotten when a day passes or the game is saved.
+    before: Mutex<Option<World>>,
 }
 
 pub struct Play {
@@ -135,6 +138,7 @@ impl Play {
             writing: Mutex::default(),
             written: Condvar::new(),
             past: RwLock::new(None),
+            before: Mutex::default(),
         });
         let play = Self { id, path, about, forward, shared: shared.clone(), threads: Mutex::default() };
         let writer = {
@@ -164,6 +168,25 @@ impl Play {
         world
             .map(|mut world| work(&mut world))
             .map_err(|_| "The world stopped by mistake. Open the game again: nothing saved was lost.".into())
+    }
+
+    pub fn keep(&self, before: World) {
+        *hold(&self.shared.before) = Some(before);
+    }
+
+    pub fn can_undo(&self) -> bool {
+        let day = self.look(World::today).ok();
+        hold(&self.shared.before).as_ref().is_some_and(|world| Some(world.today()) == day)
+    }
+
+    /// Puts the world of before the last change in the place of this one.
+    pub fn undo(&self) -> Result<bool> {
+        if !self.can_undo() {
+            return Ok(false);
+        }
+        let Some(before) = hold(&self.shared.before).take() else { return Ok(false) };
+        self.change(|world| *world = before)?;
+        Ok(true)
     }
 
     /// Looks at the day of the history that is open, or at today when there is none.
@@ -269,6 +292,7 @@ impl Play {
                     if month == 12 { Date::new(year + 1, 1, 1) } else { Date::new(year, month + 1, 1) }.unwrap_or(today)
                 }
                 Step::Year => today.plus_years(1),
+                Step::Decade => today.plus_years(10),
             });
             clock.stopped_by = None;
         }
@@ -284,7 +308,7 @@ impl Play {
         };
         let pulse = hold(&self.shared.pulse).clone();
         json!({
-            "id": self.id, "day": pulse.day.map(Date::days), "speed": speed, "advancing": busy, "stoppedBy": stopped_by.map(|id| id.0),
+            "id": self.id, "mode": self.about["mode"], "day": pulse.day.map(Date::days), "speed": speed, "advancing": busy, "stoppedBy": stopped_by.map(|id| id.0),
             "news": pulse.news.iter().map(|id| id.0).collect::<Vec<_>>(), "saved": pulse.saved.map(Date::days), "problem": pulse.problem,
             "cost": pulse.cost, "past": self.shared.past.read().ok().and_then(|past| past.as_ref().map(|world| world.today().days())),
         })
@@ -406,6 +430,8 @@ impl Shared {
 
     /// Takes what is not saved from the world and leaves it for the other thread to write.
     fn take_save(&self, always: bool) -> Result<()> {
+        // What is on the disk cannot be taken back.
+        *hold(&self.before) = None;
         let mut writing = hold(&self.writing);
         // The disk is slower than the days: wait instead of filling the memory.
         while writing.len() >= 2 {

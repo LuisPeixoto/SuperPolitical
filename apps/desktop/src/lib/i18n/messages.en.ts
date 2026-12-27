@@ -1,4 +1,5 @@
 import { affairsEn } from "./affairs.en.ts";
+import { livesEn } from "./lives.en.ts";
 import { economyEn } from "./economy.en.ts";
 import { electionsEn } from "./elections.en.ts";
 import { governmentEn } from "./government.en.ts";
@@ -9,6 +10,7 @@ export const en: Messages = {
   ...governmentEn,
   votes: electionsEn,
   affairs: affairsEn,
+  lives: livesEn,
   app: { name: "Superpolitical", loading: "Opening the game" },
   areas: {
     world: "World",
@@ -493,6 +495,7 @@ export const en: Messages = {
       races: electionsEn.racesOfNews,
       causes: electionsEn.causesOfNews,
       ...affairsEn.subjects,
+      ...livesEn.subjects,
     },
     why: "Why this happened",
     chain: { one: "{count} step", other: "chain of {count} steps" },
@@ -577,7 +580,6 @@ export const en: Messages = {
     died: "Dies at {age}",
     onMap: "See on the map",
     follow: "Follow",
-    pending: "Party, wealth and reputation arrive with the economy and the parties, in phases 6 and 8.",
     nobody: "This game has no character",
     nobodyText: "In observer mode the world lives by itself. Open the dossier of anyone from the map or the search.",
   },
@@ -592,7 +594,6 @@ export const en: Messages = {
     storyNote: "written with what you lived in this game",
     beliefs: "What you believe in",
     goals: "Goals in life",
-    pending: "Work, home and family arrive with the phase of people.",
     dead: "Your life ended on {date}, at {age}. The world goes on.",
     city: "See your city",
   },
