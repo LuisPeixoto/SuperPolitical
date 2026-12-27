@@ -3461,6 +3461,7 @@ dependencies = [
  "sp-people",
  "sp-politics",
  "sp-progress",
+ "sp-regimes",
  "sp-society",
  "sp-story",
  "sp-supply",
@@ -3610,6 +3611,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-regimes"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "sp-core",
+ "sp-geo",
+ "sp-government",
+]
+
+[[package]]
 name = "sp-save"
 version = "1.0.0"
 dependencies = [
@@ -3658,6 +3669,7 @@ dependencies = [
  "sp-people",
  "sp-politics",
  "sp-progress",
+ "sp-regimes",
  "sp-save",
  "sp-society",
  "sp-story",
