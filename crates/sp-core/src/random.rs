@@ -126,6 +126,7 @@ pub mod stream {
     pub const ADVICE: u32 = 45;
     pub const CULTURE: u32 = 46;
     pub const STORY: u32 = 47;
+    pub const SUPPLY: u32 = 48;
 }
 
 /// SplitMix64: small, fast, good enough for a game, and the same on every processor.

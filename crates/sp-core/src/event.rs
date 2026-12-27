@@ -337,6 +337,11 @@ kinds! {
     RentsSoared = 153,
     /// The player lived a scene of their days and answered something.
     SceneLived = 154,
+    /// Something of every day is not on the shelves of a country, and later it is again.
+    ShortageBegan = 155,
+    ShortageEnded = 156,
+    /// Who governs did something about prices, the machine of the State or what lives outside of it.
+    SupplyDecided = 157,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

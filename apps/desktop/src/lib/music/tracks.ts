@@ -16,6 +16,9 @@ export const tracks: Readonly<Record<string, Track>> = Object.fromEntries(
 const parts: Record<string, readonly string[]> = {
   "01": ["", "new", "creating", "scenarios", "shared"],
   "02": [
+    "table",
+    "families",
+    "machine",
     ...["world", "country", "region", "city", "history", "observer", "sandbox", "economy", "bank", "trade", "energy"],
     ...["science", "companies", "company", "market", "society", "services", "safety", "migration", "environment"],
     ...["culture", "relations", "negotiation", "organizations", "forces"],

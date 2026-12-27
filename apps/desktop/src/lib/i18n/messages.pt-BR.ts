@@ -3,6 +3,7 @@ import { affairsPtBR } from "./affairs.pt-BR.ts";
 import { expansionPtBR } from "./expansion.pt-BR.ts";
 import { playPtBR } from "./play.pt-BR.ts";
 import { glossPtBR } from "./gloss.pt-BR.ts";
+import { supplyPtBR } from "./supply.pt-BR.ts";
 import { circlePtBR } from "./circle.pt-BR.ts";
 import { horizonPtBR } from "./horizon.pt-BR.ts";
 import { immersionPtBR } from "./immersion.pt-BR.ts";
@@ -23,6 +24,7 @@ export const ptBR = {
   expansion: expansionPtBR,
   play: playPtBR,
   circle: circlePtBR,
+  supply: supplyPtBR,
   gloss: glossPtBR,
   immersion: immersionPtBR,
   app: { name: "Superpolitical", loading: "Abrindo o jogo" },

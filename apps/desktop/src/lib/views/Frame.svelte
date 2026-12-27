@@ -223,6 +223,7 @@
       { label: m.nav.budget, href: "#/budget" },
       { label: m.play.taxes.nav, href: "#/taxes" },
       { label: m.navGovernment.works, href: "#/works" },
+      { label: m.supply.nav.machine, href: "#/machine" },
       { label: m.institutions.nav.justice, href: "#/justice" },
       { label: m.navGovernment.crisis, href: "#/crisis" },
       { label: m.navGovernment.state, href: "#/state" },
@@ -243,12 +244,14 @@
     ],
     economy: [
       { label: m.nav.dashboard, href: "#/economy" },
+      { label: m.supply.nav.table, href: "#/table" },
       { label: m.nav.bank, href: "#/bank" },
       { label: m.nav.trade, href: "#/trade" },
       { label: m.affairs.nav.energy, href: "#/energy" },
       { label: m.horizon.nav.science, href: "#/science" },
     ],
     society: [
+      ...(playing ? [{ label: m.supply.nav.families, href: "#/families" }] : []),
       { label: m.nav.population, href: "#/society" },
       { label: m.nav.services, href: "#/services" },
       { label: m.nav.safety, href: "#/safety" },

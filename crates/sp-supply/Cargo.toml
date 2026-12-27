@@ -1,0 +1,19 @@
+[package]
+name = "sp-supply"
+description = "From the field to the table: chains with owners and stocks, what is missing, who profits, the machine of the State and what lives outside of it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+sp-core.workspace = true
+sp-economy.workspace = true
+sp-geo.workspace = true
+sp-government.workspace = true
+
+[lints]
+workspace = true

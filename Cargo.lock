@@ -3453,6 +3453,7 @@ dependencies = [
  "sp-progress",
  "sp-society",
  "sp-story",
+ "sp-supply",
 ]
 
 [[package]]
@@ -3649,6 +3650,7 @@ dependencies = [
  "sp-save",
  "sp-society",
  "sp-story",
+ "sp-supply",
  "tempfile",
 ]
 
@@ -3676,6 +3678,17 @@ dependencies = [
  "sp-people",
  "sp-politics",
  "sp-society",
+]
+
+[[package]]
+name = "sp-supply"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "sp-core",
+ "sp-economy",
+ "sp-geo",
+ "sp-government",
 ]
 
 [[package]]

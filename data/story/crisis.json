@@ -1833,5 +1833,219 @@
     ]
    }
   }
+ },
+ {
+  "id": "empty-shelf",
+  "slot": "morning",
+  "set": "street",
+  "title": {
+   "pt": "A prateleira",
+   "en": "The shelf"
+  },
+  "teaser": {
+   "pt": "A fila dobra a esquina. {neighbour} guardou um lugar para você.",
+   "en": "The queue turns the corner. {neighbour} kept a place for you."
+  },
+  "cast": [
+   {
+    "as": "neighbour",
+    "key": "neighbour"
+   },
+   {
+    "as": "grocer",
+    "key": "grocer",
+    "age": [
+     40,
+     60
+    ],
+    "title": {
+     "pt": "Dono do mercadinho",
+     "en": "Owns the small grocery"
+    }
+   },
+   {
+    "as": "chief",
+    "key": "chief"
+   }
+  ],
+  "weight": 0,
+  "again": 150,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "grocer",
+      "mood": "tired",
+      "pt": "Tenho onze. Tem sessenta e duas pessoas. Eu contei duas vezes, porque não acreditei.",
+      "en": "I have eleven. There are sixty-two people. I counted twice, because I did not believe it."
+     },
+     {
+      "who": "neighbour",
+      "mood": "cold",
+      "pt": "Eu cheguei às quatro. A moça ali atrás tem criança de colo. Quem decide?",
+      "en": "I came at four. The girl back there has a baby. Who decides?"
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Um para cada, até acabar",
+      "en": "One each, until they are gone",
+      "hint": {
+       "pt": "cinquenta e uma voltam sem nada",
+       "en": "fifty-one go back with nothing"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 3
+       },
+       {
+        "do": "trust",
+        "who": "grocer",
+        "by": 6
+       },
+       {
+        "do": "peace",
+        "by": -2
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": 3
+       }
+      ],
+      "reply": [
+       {
+        "who": "grocer",
+        "mood": "calm",
+        "pt": "É o mais justo. Também é o mais triste.",
+        "en": "It is the fairest. It is also the saddest."
+       }
+      ]
+     },
+     {
+      "pt": "Primeiro quem tem criança",
+      "en": "Children first",
+      "hint": {
+       "pt": "{neighbour} dá o lugar",
+       "en": "{neighbour} gives up the place"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "neighbour",
+        "by": 8
+       },
+       {
+        "do": "fame",
+        "by": 6
+       },
+       {
+        "do": "group",
+        "who": "elders",
+        "by": -3
+       },
+       {
+        "do": "group",
+        "who": "faith",
+        "by": 4
+       }
+      ],
+      "reply": [
+       {
+        "who": "neighbour",
+        "mood": "smile",
+        "pt": "Eu não ia conseguir comer olhando para ela.",
+        "en": "I could not have eaten looking at her."
+       }
+      ]
+     },
+     {
+      "pt": "Ligar para o atravessador, ali na frente de todos",
+      "en": "Call the middleman, in front of everybody",
+      "hint": {
+       "pt": "no viva-voz",
+       "en": "on speaker"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 10
+       },
+       {
+        "do": "group",
+        "who": "business",
+        "by": -8
+       },
+       {
+        "do": "strength",
+        "by": 3
+       },
+       {
+        "do": "tension",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "pt": "“Estou cheio de estoque, doutor. Esperando o preço.” A fila inteira ouve.",
+        "en": "“I am full of stock, sir. Waiting for the price.” The whole queue hears it."
+       }
+      ]
+     },
+     {
+      "pt": "Entrar na fila",
+      "en": "Join the queue",
+      "hint": {
+       "pt": "sessenta e três",
+       "en": "sixty-three"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 5
+       },
+       {
+        "do": "peace",
+        "by": 6
+       },
+       {
+        "do": "tired",
+        "by": 6
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "who": "grocer",
+        "mood": "laugh",
+        "pt": "{me:O senhor|A senhora} não vai conseguir, viu?",
+        "en": "You will not get any, you know?"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "missed": {
+   "pt": "O mercadinho fechou às oito, sem nada para vender. A fila continuou lá.",
+   "en": "The grocery closed at eight with nothing to sell. The queue stayed there.",
+   "do": [
+    {
+     "do": "fame",
+     "by": -8
+    },
+    {
+     "do": "group",
+     "who": "workers",
+     "by": -4
+    }
+   ]
+  }
  }
 ]
