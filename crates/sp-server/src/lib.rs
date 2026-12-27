@@ -325,7 +325,9 @@ impl Host {
     }
 
     fn keep(&self) -> Result<(), String> {
-        let text = serde_json::to_vec_pretty(&*hold(&self.room)).map_err(|why| why.to_string())?;
+        // The room stays held until the file is in its place: two people who do something at once would write over the same part.
+        let room = hold(&self.room);
+        let text = serde_json::to_vec_pretty(&*room).map_err(|why| why.to_string())?;
         let part = self.file.with_extension("part");
         std::fs::write(&part, text)
             .and_then(|()| std::fs::rename(&part, &self.file))
