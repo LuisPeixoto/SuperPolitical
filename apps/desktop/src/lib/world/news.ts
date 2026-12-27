@@ -381,6 +381,9 @@ const looks: Record<number, [string, Tone]> = {
   155: ["trade", "critical"],
   156: ["trade", "positive"],
   157: ["government", "party-1"],
+  158: ["laws", "warning"],
+  159: ["alert", "critical"],
+  160: ["government", "muted"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {

@@ -189,6 +189,7 @@ export const circleEn = {
       "job-for-brother": "Gave a job to a brother",
       "made-a-fake": "Made a fake video",
       "bought-a-poll": "Printed a bought poll",
+      "listened-to-generals": "Listened to the generals",
     },
   },
   desk: {

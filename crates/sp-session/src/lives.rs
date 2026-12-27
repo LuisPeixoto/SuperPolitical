@@ -218,13 +218,15 @@ impl Session {
             let last = state.lives.past.last().copied();
             let Some(last) = last else { return json!({ "waiting": false, "past": null, "next": [] }) };
             let next = if state.lives.waiting { state.lives.successors(&world.view(), &state.governments, last.person) } else { Vec::new() };
+            let mut next = next;
+            next.extend(world.others().into_iter().filter(|(one, _)| !next.iter().any(|(other, _)| other == one)).collect::<Vec<_>>());
             let career = state.elections.career.as_ref();
             let country = state.people.country(last.person);
             let months = Months::new(world, country);
             json!({
                 "waiting": state.lives.waiting, "past": past(world, &last), "coin": money_of(world, country)["code"],
                 "next": next.into_iter().map(|(person, kind)| {
-                    let mut one = relative(world, person, ["child", "partner", "ally"][usize::from(kind)]);
+                    let mut one = relative(world, person, ["child", "partner", "ally", "rival", "aide"][usize::from(kind)]);
                     let traits = state.people.traits(world.geography(), world.seed(), person);
                     one["inherits"] = json!({ "savings": (kind < 2).then(|| months.here(career.map_or(0, |career| career.savings.max(0)) * 85 / 100)), "name": if kind < 2 { 62 } else { 38 } });
                     one["feeling"] = json!(state.lives.recalls.feeling(person, last.person));

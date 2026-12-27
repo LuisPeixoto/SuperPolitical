@@ -182,6 +182,7 @@ export const circlePtBR = {
       "job-for-brother": "Deu emprego ao irmão",
       "made-a-fake": "Fez uma montagem falsa",
       "bought-a-poll": "Publicou pesquisa comprada",
+      "listened-to-generals": "Ouviu os generais",
     },
   },
   desk: {

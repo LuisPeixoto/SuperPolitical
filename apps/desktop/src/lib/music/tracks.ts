@@ -46,6 +46,7 @@ const parts: Record<string, readonly string[]> = {
     "movements",
   ],
   "04": [
+    "charter",
     ...[
       "cabinet",
       "ministries",
@@ -66,7 +67,7 @@ const parts: Record<string, readonly string[]> = {
   "07": ["plenary", "crisis", "conflict", "conflicts"],
   "08": ["scandal", "person", "lobby", "justice", "intelligence", "media", "press", "network"],
   "09": ["transition"],
-  "10": ["fall", "legacy"],
+  "10": ["book", "fall", "legacy"],
 };
 /** These are opened from anywhere, so they keep what is already playing. */
 export const keeps: readonly string[] = ["search", "settings", "games", "gallery", "indicator", "news"];

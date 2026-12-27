@@ -19,6 +19,7 @@ mod people;
 mod places;
 mod play;
 mod record;
+mod regimes;
 mod reports;
 mod scenarios;
 mod search;
@@ -272,6 +273,9 @@ impl Session {
             "public" => self.public().and_then(json),
             "rehearse" => self.rehearse(read(arguments)?).and_then(json),
             "ages" => self.ages(read(arguments)?).and_then(json),
+            "charter" => self.charter(read(arguments)?).and_then(json),
+            "rule" => self.rule(&arguments).and_then(json),
+            "biography" => self.biography().and_then(json),
             "street" => self.street().and_then(json),
             "tale" => self.tale(&arguments).and_then(json),
             "liveOn" => self.live_on(&arguments).and_then(json),

@@ -64,6 +64,8 @@ codec!(Lived { scene, day, cast, path, event });
 const FAMILY: [&str; 4] = ["partner", "child", "mother", "father"];
 /// How long a scene that was called waits for a day with room.
 const PATIENCE: i32 = 45;
+/// What can come back sooner than this only comes back when something calls it, and never by itself.
+const SOON: i32 = 30;
 /// The most that can happen in one day.
 const MOST_CARDS: usize = 4;
 
@@ -218,9 +220,9 @@ impl Story {
                 .collect();
             let mut options: Vec<(&Scene, Cast)> = Vec::new();
             for scene in book().all().iter().filter(|scene| scene.weight > 0 && scene.pull <= most) {
-                let again = self
-                    .lived_on(&scene.id)
-                    .is_none_or(|last| scene.again.is_some_and(|days| day.days() - last.days() >= days));
+                let again = self.lived_on(&scene.id).is_none_or(|last| {
+                    scene.again.is_some_and(|days| days >= SOON && day.days() - last.days() >= days)
+                });
                 let here = self.cards.iter().any(|card| card.scene == scene.id)
                     || self.due.iter().any(|due| due.scene == scene.id);
                 if !again || here || !free.contains(&scene.slot) {

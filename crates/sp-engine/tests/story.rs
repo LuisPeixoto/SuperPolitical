@@ -195,7 +195,7 @@ fn a_life_of_scenes_never_stops_and_is_the_same_when_lived_again() {
         times.retain(|scene, _| {
             !["audience", "talk", "meeting", "write", "letter"].iter().any(|own| scene.starts_with(own))
         });
-        assert!(times.values().all(|&times| times <= 14), "{office:?}: something is repeated: {times:?}");
+        assert!(times.values().all(|&times| times <= 9), "{office:?}: something is repeated: {times:?}");
         // The same answers on the same days give the same life, down to the last person.
         let mut again = World::restore(DATA.0.clone(), DATA.1, &start).unwrap();
         while again.today() < world.today() {

@@ -18,7 +18,7 @@ export interface WorkRules {
 }
 export interface Relative {
   person: PersonCard;
-  kind: "partner" | "child" | "parent" | "sibling" | "ally";
+  kind: "partner" | "child" | "parent" | "sibling" | "ally" | "rival" | "aide";
   profession: number | null;
   leads: boolean;
   office: PlaceName | null;

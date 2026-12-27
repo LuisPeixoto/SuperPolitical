@@ -697,8 +697,18 @@ impl World {
 
     /// The player does something with their own life, or with the people around them.
     pub fn live_on(&mut self, deed: &Deed) -> Result<EventId, Refusal> {
-        let (event, after) =
-            self.with_lives(|lives, elections, governments, scene| lives.act(scene, governments, elections, deed))?;
+        // A fight can go on from the other side: the rival, or whoever drove the car for twenty years.
+        let others = self.others();
+        let other = match *deed {
+            Deed::GoOn { person } if others.iter().any(|(one, _)| one.0 == person) => Some(PersonId(person)),
+            _ => None,
+        };
+        let (event, after) = match other.zip(self.state.lives.past.last().map(|past| past.event)) {
+            Some((person, event)) => (event, After::GoOn(person)),
+            None => {
+                self.with_lives(|lives, elections, governments, scene| lives.act(scene, governments, elections, deed))?
+            }
+        };
         let event = match after {
             After::Nothing => event,
             After::Judge => self.end_life(1),
@@ -721,6 +731,15 @@ impl World {
             act: serde_json::to_string(deed).unwrap_or_default(),
         });
         Ok(event)
+    }
+
+    /// Who can go on with this world without being of the family or of the government: the rival (3) and the aide (4).
+    pub fn others(&self) -> Vec<(PersonId, u8)> {
+        let Some(story) = self.state.story.as_ref().filter(|_| self.state.lives.waiting) else { return Vec::new() };
+        let of = |key: &str, kind: u8| story.bond(key).map(|bond| (bond.person, kind));
+        let able =
+            |one: &(PersonId, u8)| self.state.people.is_alive(one.0) && self.state.people.age(one.0, self.today) >= 18;
+        [of("rival", 3), of("aide", 4)].into_iter().flatten().filter(able).collect()
     }
 
     /// The life of the player ends, by death (0) or by choice (1), and history says what it was.
