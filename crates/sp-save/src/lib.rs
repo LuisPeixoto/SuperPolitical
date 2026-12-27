@@ -16,9 +16,13 @@ use sp_geo::Geography;
 
 /// “SPOL”, which tells this file from any other SQLite file.
 const APPLICATION: i32 = 0x5350_4f4c;
-const FORMAT: i32 = 3;
+const FORMAT: i32 = 4;
 /// The format of version 0.3.0. Its games open and become games of this version.
 const OLD_FORMAT: i32 = 2;
+/// Version 1.0. Its state is the one of today without what is at the end of it: the days of who plays.
+const FORMAT_1_0: i32 = 3;
+/// Nobody has a story yet, here or in another seat.
+const NO_STORY: [u8; 9] = [0; 9];
 /// The copy of the largest world after 30 years has about 70 MB. More than this is damage or an attack.
 const LARGEST_COPY: u64 = 1 << 30;
 /// A copy of one year in every so many stays for good.
@@ -169,7 +173,7 @@ impl Game {
     /// Reads the first page of a game, without its world. It is fast enough to list all of them.
     pub fn glance(path: &Path) -> Result<Glance> {
         let disk = guarded(path, OpenFlags::SQLITE_OPEN_READ_WRITE | OpenFlags::SQLITE_OPEN_NO_MUTEX)?;
-        let old = check_kind(&disk)? == OLD_FORMAT;
+        let old = check_kind(&disk)? != FORMAT;
         let question = "SELECT seed, start, day, forward, about, package, (SELECT min(day) FROM copies) FROM game";
         let glance = disk.query_row(question, [], |row| {
             Ok(Glance {
@@ -193,12 +197,12 @@ impl Game {
     ) -> Result<(Self, World)> {
         let lock = Lock::take(path)?;
         let disk = connect(path, OpenFlags::empty())?;
-        let old = check_kind(&disk)? == OLD_FORMAT;
+        let format = check_kind(&disk)?;
         let countries: Option<String> = disk.query_row("SELECT countries FROM game", [], |row| row.get(0))?;
         let (geography, package) = load(countries.as_deref());
         let mut game = Self { record: Record { disk }, geography, package, path: path.into(), _lock: lock };
-        if old {
-            let world = game.upgrade()?;
+        if format != FORMAT {
+            let world = game.upgrade(format)?;
             return Ok((game, world));
         }
         let world = game.latest()?;
@@ -206,16 +210,22 @@ impl Game {
         Ok((game, world))
     }
 
-    /// Makes a game of version 0.3.0 one of this version. The file it had stays beside it, in case somebody wants to go back.
-    fn upgrade(&mut self) -> Result<World> {
+    /// Makes a game of an older version one of this version. The file it had stays beside it, in case somebody wants to go back.
+    fn upgrade(&mut self, format: i32) -> Result<World> {
         let mut query = self.disk.prepare("SELECT day FROM copies ORDER BY day DESC")?;
         let days: Vec<i32> = query.query_map([], |row| row.get(0))?.collect::<rusqlite::Result<_>>()?;
         drop(query);
         let mut problem = SaveError::NotAGame;
         let mut world = None;
         for day in days {
-            match self.state_of(day).and_then(|snapshot| before::open(self.geography.clone(), self.package, &snapshot))
-            {
+            let open = |mut snapshot: Vec<u8>| {
+                if format == OLD_FORMAT {
+                    return before::open(self.geography.clone(), self.package, &snapshot);
+                }
+                snapshot.extend(NO_STORY);
+                World::restore(self.geography.clone(), self.package, &snapshot)
+            };
+            match self.state_of(day).and_then(open) {
                 Ok(found) => {
                     world = Some(found);
                     break;
@@ -225,7 +235,7 @@ impl Game {
         }
         let Some(mut world) = world else { return Err(problem) };
         let mut kept = self.path.clone().into_os_string();
-        kept.push("-0.3.0");
+        kept.push(if format == OLD_FORMAT { "-0.3.0" } else { "-1.0.0" });
         if !Path::new(&kept).exists() {
             self.disk.execute("VACUUM INTO ?1", [kept.to_string_lossy()])?;
         }
@@ -479,7 +489,7 @@ fn check_kind(disk: &Connection) -> Result<i32> {
         return Err(SaveError::NotAGame);
     }
     match disk.pragma_query_value(None, "user_version", |row| row.get(0))? {
-        format @ (FORMAT | OLD_FORMAT) => Ok(format),
+        format @ (FORMAT | FORMAT_1_0 | OLD_FORMAT) => Ok(format),
         format => Err(SaveError::OtherFormat(format)),
     }
 }

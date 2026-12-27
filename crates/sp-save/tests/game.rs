@@ -214,3 +214,26 @@ fn a_game_of_the_version_before_opens_and_goes_on() {
     let before = rusqlite::Connection::open(&kept).unwrap();
     assert_eq!(before.pragma_query_value(None, "user_version", |row| row.get::<_, i32>(0)).unwrap(), 2);
 }
+
+/// A mayor of version 1.0.0, three months in office. Nothing of their life is lost, and their days begin to be told.
+#[test]
+fn a_game_of_version_1_0_opens_and_gets_days_to_live() {
+    let folder = tempfile::tempdir().unwrap();
+    let path = folder.path().join("old.world");
+    fs::copy(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/game-1.0.0.world"), &path).unwrap();
+    assert!(Game::glance(&path).unwrap().old);
+    let (mut game, mut world) = open(&path).unwrap();
+    assert_eq!(world.today(), date("2026-04-01"));
+    assert_eq!(world.verify(), Vec::<String>::new());
+    let office = |world: &World| world.state().governments.me.as_ref().map(|me| me.office.clone());
+    assert_eq!(office(&world).as_deref(), Some("mayor"));
+    assert!(world.state().story.is_none());
+    world.advance();
+    assert!(world.state().story.is_some(), "the story of who was already playing begins on the next day");
+    live(&mut game, &mut world, date("2026-06-01"));
+    assert_eq!(game.verify().unwrap(), Vec::<String>::new());
+    drop(game);
+    let (_, again) = open(&path).unwrap();
+    assert_eq!(again.fingerprint(), world.fingerprint());
+    assert!(!Game::glance(&path).unwrap().old && folder.path().join("old.world-1.0.0").exists());
+}
