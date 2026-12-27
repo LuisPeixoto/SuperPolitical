@@ -8,6 +8,7 @@
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import { tone, type Tone } from "../ui/types.ts";
   import Face from "../world/circle/Face.svelte";
@@ -16,10 +17,12 @@
   /** Something that was really done, on its way to everybody: where it is, what each person says of it and what the player can say. */
   const m = $derived(i18n.m.public.scandal);
   const names = $derived(i18n.m.circle.account.names as Record<string, string>);
+  /** The engine answered. Before that, nothing is only not known yet. */
+  let loaded = $state(false);
   let data = $state.raw<PublicInfo | null>(null);
   $effect(() => {
     circle.follow();
-    void ask("public", {}).then((found) => (data = found));
+    void ask("public", {}).then((found) => ([data, loaded] = [found, true]));
   });
   const one = $derived(data?.scandals.find((scandal) => scandal.step < 4));
   const past = $derived(data?.scandals.filter((scandal) => scandal.step >= 4) ?? []);
@@ -28,7 +31,9 @@
 </script>
 
 <Board>
-  {#if one}
+  {#if !loaded}
+    <Loading lines={8} />
+  {:else if one}
     <ScreenTitle
       title={fill(m.title, { what: names[one.line] ?? one.line })}
       sub={fill(m.since, { day: date(one.since) })}

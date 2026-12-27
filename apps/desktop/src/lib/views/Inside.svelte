@@ -9,16 +9,19 @@
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import Legend from "../ui/Legend.svelte";
+  import Loading from "../ui/Loading.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import SegmentedBar from "../ui/SegmentedBar.svelte";
   import Face from "../world/circle/Face.svelte";
 
   /** The party from the inside: whose delegates they are, when they vote, and how to win some. */
   const m = $derived(i18n.m.circle.inside);
+  /** The engine answered. Before that, nothing is only not known yet. */
+  let loaded = $state(false);
   let data = $state.raw<StoryAnswers["plots"]>(null);
   $effect(() => {
     circle.follow();
-    void ask("plots", {}).then((found) => (data = found));
+    void ask("plots", {}).then((found) => ([data, loaded] = [found, true]));
   });
   const bond = (key: string) => data?.people.find((one) => one.bond.key === key)?.bond;
   const parts = $derived(
@@ -41,7 +44,9 @@
 </script>
 
 <Board>
-  {#if data}
+  {#if !loaded}
+    <Loading lines={8} />
+  {:else if data}
     <ScreenTitle
       title={format().plural(m.convention, Math.max(0, data.party.convention - (game.day ?? 0)))}
       sub={data.party.runs ? m.runs : m.needs}

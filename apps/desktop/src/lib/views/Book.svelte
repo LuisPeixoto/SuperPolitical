@@ -13,6 +13,7 @@
   import Figure from "../ui/Figure.svelte";
   import Panel from "../ui/Panel.svelte";
   import PersonRow from "../ui/PersonRow.svelte";
+  import Loading from "../ui/Loading.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import { toasts } from "../ui/toasts.svelte.ts";
   import { coverSvg, savePng } from "../world/cover.ts";
@@ -21,13 +22,15 @@
   /** The life of the player, written with what was really lived. Any day of it can be lived again another way. */
   const m = $derived(i18n.m.regimes.book);
   const names = $derived(i18n.m.circle.account.names as Record<string, string>);
+  /** The engine answered. Before that, nothing is only not known yet. */
+  let loaded = $state(false);
   let data = $state.raw<BiographyInfo | null>(null);
   let worlds = $state.raw<SavedGame[]>([]);
   let copies = $state.raw<number[]>([]);
   let busy = $state(false);
   $effect(() => {
     void game.month;
-    void ask("biography", {}).then((found) => (data = found));
+    void ask("biography", {}).then((found) => ([data, loaded] = [found, true]));
     void ask("copies", {}).then(
       (found) => (copies = found),
       () => {},
@@ -75,7 +78,9 @@
 </script>
 
 <Board>
-  {#if data}
+  {#if !loaded}
+    <Loading lines={8} />
+  {:else if data}
     <ScreenTitle title={m.title} sub={m.ends[data.ending]}>
       <Figure label={m.kept} value={format().number(data.promises[0])} />
       <Figure label={m.broke} value={format().number(data.promises[1])} />

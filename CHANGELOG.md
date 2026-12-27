@@ -4,6 +4,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+
+- *Season*, *Scandal*, *The book of your life* and *The party from inside* say that they are loading, and not that there is nothing, until the answer comes.
+
 ## [2.0.0] - 2026-12-27
 
 One life inside a living world. The [page of the version](docs/version-2.md) says what is there and what is not.
