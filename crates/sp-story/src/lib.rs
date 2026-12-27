@@ -6,6 +6,7 @@
 pub mod access;
 pub mod book;
 pub mod circle;
+pub mod families;
 pub mod matters;
 pub mod plans;
 pub mod stage;
@@ -110,6 +111,8 @@ pub struct Story {
     pub party: Party,
     /// How the player usually answers, in the order of `plans::habit`.
     pub habits: Vec<u16>,
+    /// Families of the town, followed for as long as this life lasts.
+    pub families: Vec<families::Family>,
 }
 
 codec!(Story {
@@ -135,7 +138,8 @@ codec!(Story {
     plans,
     plots,
     party,
-    habits
+    habits,
+    families
 });
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -178,6 +182,7 @@ fn crisis(kind: EventKind, office: Option<&str>) -> Option<&'static str> {
         EventKind::RecessionBegan if head => Some("crisis-money"),
         EventKind::EpidemicBegan if governs => Some("crisis-epidemic"),
         EventKind::EnergyCrisis if governs => Some("crisis-dark"),
+        EventKind::ShortageBegan if governs => Some("empty-shelf"),
         EventKind::StrikeBegan if governs => Some("crisis-strike"),
         _ => None,
     }
@@ -296,6 +301,7 @@ impl Story {
             plots: Vec::new(),
             party: Party::new(hands.world.day),
             habits: vec![0; plans::habit::COUNT],
+            families: Vec::new(),
         };
         story.meet(hands, player, cause);
         story.open_doors(hands);
@@ -505,6 +511,8 @@ impl Story {
             && self.plots.iter().all(|one| one.fits(people))
             && u32::from(self.party.mine) + u32::from(self.party.boss) + u32::from(self.party.rival) == 100
             && self.habits.len() == plans::habit::COUNT
+            && self.families.len() <= families::MOST
+            && self.families.iter().all(families::Family::fits)
             && self.told.len() <= 40
             && self.told.iter().all(|one| cast(&one.cast))
     }
