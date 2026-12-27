@@ -1,0 +1,2446 @@
+[
+ {
+  "id": "soldier-arm",
+  "slot": "morning",
+  "set": "yard",
+  "title": {
+   "pt": "A lista dos detidos",
+   "en": "The list of the detained"
+  },
+  "teaser": {
+   "pt": "A ordem chegou por telefone. Só por telefone.",
+   "en": "The order came by phone. Only by phone."
+  },
+  "cast": [
+   {
+    "as": "colonel",
+    "key": "colonel",
+    "age": [
+     46,
+     58
+    ],
+    "title": {
+     "pt": "Seu superior",
+     "en": "Your superior"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "colonel",
+      "mood": "calm",
+      "pt": "São doze estudantes. Eles dormem no ginásio hoje. Amanhã a gente vê o papel.",
+      "en": "Twelve students. They sleep in the gym tonight. Tomorrow we see about the paper."
+     },
+     {
+      "pt": "Um deles pergunta se pode avisar a avó.",
+      "en": "One of them asks if he can tell his grandmother."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Deixar ligar para a avó",
+      "en": "Let him call his grandmother",
+      "hint": {
+       "pt": "o coronel vai saber",
+       "en": "the colonel will know"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 9
+       },
+       {
+        "do": "trust",
+        "who": "colonel",
+        "by": -8
+       },
+       {
+        "do": "group",
+        "who": "youth",
+        "by": 5
+       }
+      ],
+      "reply": [
+       {
+        "who": "colonel",
+        "mood": "cold",
+        "pt": "Uma avó. Está bem. Uma.",
+        "en": "One grandmother. Fine. One."
+       }
+      ]
+     },
+     {
+      "pt": "Fechar o ginásio",
+      "en": "Lock the gym",
+      "hint": {
+       "pt": "a chave fica com você",
+       "en": "you keep the key"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "colonel",
+        "by": 12
+       },
+       {
+        "do": "peace",
+        "by": -12
+       },
+       {
+        "do": "mark",
+        "name": "locked-the-gym"
+       }
+      ],
+      "reply": [
+       {
+        "who": "colonel",
+        "mood": "smile",
+        "pt": "Você vai longe. Leve um casaco.",
+        "en": "You will go far. Take a coat."
+       }
+      ]
+     },
+     {
+      "pt": "Exigir o papel agora",
+      "en": "Demand the paper now",
+      "hint": {
+       "pt": "são onze da noite",
+       "en": "it is eleven at night"
+      },
+      "do": [
+       {
+        "do": "respect",
+        "who": "colonel",
+        "by": 10
+       },
+       {
+        "do": "trust",
+        "who": "colonel",
+        "by": -14
+       },
+       {
+        "do": "peace",
+        "by": 12
+       }
+      ],
+      "reply": [
+       {
+        "who": "colonel",
+        "mood": "tired",
+        "pt": "Você sabe quem assina esse papel? Ninguém. É por isso que eu telefonei.",
+        "en": "Do you know who signs that paper? Nobody. That is why I called."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "soldier-peril",
+  "slot": "evening",
+  "set": "car",
+  "title": {
+   "pt": "A ordem errada",
+   "en": "The wrong order"
+  },
+  "teaser": {
+   "pt": "O jornal tem uma foto sua. Você está ao fundo.",
+   "en": "The paper has a photo of you. You are in the background."
+  },
+  "cast": [
+   {
+    "as": "colonel",
+    "key": "colonel",
+    "age": [
+     46,
+     58
+    ],
+    "title": {
+     "pt": "Seu superior",
+     "en": "Your superior"
+    }
+   },
+   {
+    "as": "partner",
+    "key": "partner",
+    "optional": true
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "colonel",
+      "mood": "calm",
+      "pt": "Eu não me lembro de ter ligado. Você se lembra?",
+      "en": "I do not remember calling. Do you?"
+     },
+     {
+      "who": "partner",
+      "mood": "tired",
+      "pt": "A foto está boa. É isso que me assusta.",
+      "en": "It is a good photo. That is what scares me."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Contar o que aconteceu",
+      "en": "Tell what happened",
+      "hint": {
+       "pt": "a carreira pode parar aqui",
+       "en": "the career may stop here"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 14
+       },
+       {
+        "do": "group",
+        "who": "police",
+        "by": -10
+       },
+       {
+        "do": "group",
+        "who": "press",
+        "by": 8
+       },
+       {
+        "do": "trust",
+        "who": "colonel",
+        "by": -30
+       }
+      ],
+      "reply": [
+       {
+        "who": "colonel",
+        "mood": "cold",
+        "pt": "Você tinha futuro. Era um futuro bonito.",
+        "en": "You had a future. It was a pretty one."
+       }
+      ]
+     },
+     {
+      "pt": "“Eu também não me lembro.”",
+      "en": "“I do not remember either.”",
+      "hint": {
+       "pt": "a foto lembra",
+       "en": "the photo remembers"
+      },
+      "do": [
+       {
+        "do": "cross",
+        "line": "forgot-the-order"
+       },
+       {
+        "do": "trust",
+        "who": "colonel",
+        "by": 14
+       },
+       {
+        "do": "peace",
+        "by": -14
+       }
+      ],
+      "reply": [
+       {
+        "who": "colonel",
+        "mood": "smile",
+        "pt": "Bem-vindo ao Estado-Maior.",
+        "en": "Welcome to the General Staff."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "judge-arm",
+  "slot": "morning",
+  "set": "office",
+  "title": {
+   "pt": "Flores sem cartão",
+   "en": "Flowers with no card"
+  },
+  "teaser": {
+   "pt": "Depois da sentença, chegaram flores. Trinta e duas. A idade da sua filha não.",
+   "en": "After the ruling, flowers came. Thirty-two of them, and no card."
+  },
+  "cast": [
+   {
+    "as": "clerk",
+    "key": "court-clerk",
+    "age": [
+     34,
+     58
+    ],
+    "title": {
+     "pt": "Escreve o que você decide",
+     "en": "Writes down what you decide"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "clerk",
+      "mood": "cold",
+      "pt": "O número é o do processo. Eu contei duas vezes.",
+      "en": "The number is the one of the case. I counted twice."
+     },
+     {
+      "who": "clerk",
+      "mood": "calm",
+      "pt": "Ponho na água ou chamo alguém?",
+      "en": "Do I put them in water or call somebody?"
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Deixar as flores na mesa, à vista",
+      "en": "Leave them on the desk, in plain sight",
+      "hint": {
+       "pt": "todos vão ver que você viu",
+       "en": "everybody will see that you saw"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 4
+       },
+       {
+        "do": "peace",
+        "by": 5
+       },
+       {
+        "do": "trust",
+        "who": "clerk",
+        "by": 8
+       }
+      ],
+      "reply": [
+       {
+        "who": "clerk",
+        "mood": "smile",
+        "pt": "Eu gosto de margarida. Fica melhor que o ventilador.",
+        "en": "I like daisies. Nicer than the fan."
+       }
+      ]
+     },
+     {
+      "pt": "Mandar investigar",
+      "en": "Have it investigated",
+      "hint": {
+       "pt": "a floricultura não lembra",
+       "en": "the flower shop does not remember"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": -3
+       },
+       {
+        "do": "trust",
+        "who": "clerk",
+        "by": 4
+       },
+       {
+        "do": "tension",
+        "by": 4
+       }
+      ],
+      "reply": [
+       {
+        "who": "clerk",
+        "mood": "tired",
+        "pt": "A floricultura fechou ontem. Abriu anteontem.",
+        "en": "The flower shop closed yesterday. It opened the day before."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "judge-peril",
+  "slot": "evening",
+  "set": "home",
+  "title": {
+   "pt": "A mesma moto",
+   "en": "The same motorbike"
+  },
+  "teaser": {
+   "pt": "A moto que segue você parou em frente à escola.",
+   "en": "The motorbike that follows you stopped in front of the school."
+  },
+  "cast": [
+   {
+    "as": "partner",
+    "key": "partner",
+    "optional": true
+   },
+   {
+    "as": "child",
+    "key": "child",
+    "optional": true
+   },
+   {
+    "as": "clerk",
+    "key": "court-clerk",
+    "age": [
+     34,
+     58
+    ],
+    "title": {
+     "pt": "Escreve o que você decide",
+     "en": "Writes down what you decide"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "clerk",
+      "mood": "hurt",
+      "pt": "O outro lado pediu o seu afastamento. Por “cansaço”. Eles usaram essa palavra.",
+      "en": "The other side asked for your removal. For “tiredness”. That was the word."
+     },
+     {
+      "who": "child",
+      "mood": "curious",
+      "pt": "O homem da moto me deu tchau.",
+      "en": "The man on the motorbike waved at me."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Continuar no caso",
+      "en": "Stay on the case",
+      "hint": {
+       "pt": "a escola muda de endereço",
+       "en": "the school changes address"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 6
+       },
+       {
+        "do": "family",
+        "by": -14
+       },
+       {
+        "do": "fame",
+        "by": 10
+       },
+       {
+        "do": "group",
+        "who": "servants",
+        "by": 8
+       }
+      ],
+      "reply": [
+       {
+        "who": "clerk",
+        "mood": "calm",
+        "pt": "Então eu fico também. Eu já tinha decidido. Eu queria ouvir primeiro.",
+        "en": "Then I stay too. I had decided already. I wanted to hear it first."
+       }
+      ]
+     },
+     {
+      "pt": "Passar o caso adiante",
+      "en": "Pass the case on",
+      "hint": {
+       "pt": "o próximo é primo de alguém",
+       "en": "the next one is somebody's cousin"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": -12
+       },
+       {
+        "do": "family",
+        "by": 12
+       },
+       {
+        "do": "group",
+        "who": "servants",
+        "by": -8
+       },
+       {
+        "do": "mark",
+        "name": "passed-the-case"
+       }
+      ],
+      "reply": [
+       {
+        "who": "clerk",
+        "mood": "tired",
+        "pt": "Eu escrevo “motivo pessoal”. É o que se escreve.",
+        "en": "I will write “personal reasons”. It is what one writes."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "journalist-arm",
+  "slot": "morning",
+  "set": "phone",
+  "title": {
+   "pt": "O telefone não para",
+   "en": "The phone does not stop"
+  },
+  "teaser": {
+   "pt": "A manchete saiu às seis. Às seis e quatro ligaram.",
+   "en": "The headline came out at six. At four past, they called."
+  },
+  "cast": [
+   {
+    "as": "editor",
+    "key": "news-editor",
+    "age": [
+     44,
+     62
+    ],
+    "title": {
+     "pt": "Paga o seu salário",
+     "en": "Pays your salary"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "editor",
+      "mood": "laugh",
+      "pt": "Um ministro, dois advogados e a sua mãe. A sua mãe achou longo.",
+      "en": "A minister, two lawyers and your mother. Your mother found it long."
+     },
+     {
+      "who": "editor",
+      "mood": "calm",
+      "pt": "A fonte vai aguentar? Pense bem antes de responder.",
+      "en": "Will the source hold? Think before you answer."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "“Ela aguenta.”",
+      "en": "“She will hold.”",
+      "hint": {
+       "pt": "você prometeu protegê-la",
+       "en": "you promised to protect her"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "editor",
+        "by": 10
+       },
+       {
+        "do": "peace",
+        "by": -3
+       },
+       {
+        "do": "mark",
+        "name": "trusted-source"
+       }
+      ],
+      "reply": [
+       {
+        "who": "editor",
+        "mood": "calm",
+        "pt": "Ótimo. Não me diga o nome. Se eu souber, eu falo.",
+        "en": "Good. Do not tell me the name. If I know it, I will talk."
+       }
+      ]
+     },
+     {
+      "pt": "Revelar a fonte ao editor",
+      "en": "Tell the editor who it is",
+      "hint": {
+       "pt": "ele fala dormindo",
+       "en": "he talks in his sleep"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "editor",
+        "by": 6
+       },
+       {
+        "do": "peace",
+        "by": -12
+       },
+       {
+        "do": "mark",
+        "name": "told-the-source"
+       }
+      ],
+      "reply": [
+       {
+        "who": "editor",
+        "mood": "hurt",
+        "pt": "Eu disse para não me dizer.",
+        "en": "I told you not to tell me."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "journalist-peril",
+  "slot": "evening",
+  "set": "office",
+  "title": {
+   "pt": "Três processos",
+   "en": "Three lawsuits"
+  },
+  "teaser": {
+   "pt": "O dono do jornal quer almoçar. Ele nunca almoça.",
+   "en": "The owner of the paper wants lunch. He never has lunch."
+  },
+  "cast": [
+   {
+    "as": "editor",
+    "key": "news-editor",
+    "age": [
+     44,
+     62
+    ],
+    "title": {
+     "pt": "Paga o seu salário",
+     "en": "Pays your salary"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "editor",
+      "mood": "tired",
+      "pt": "Ele vendeu um terreno para o homem da sua matéria. Ontem.",
+      "en": "He sold some land to the man in your story. Yesterday."
+     },
+     {
+      "who": "editor",
+      "mood": "cold",
+      "pt": "Ele quer uma nota. “O jornal errou.” O jornal não errou.",
+      "en": "He wants a note. “The paper was wrong.” The paper was not wrong."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Recusar, e levar a sua caixa",
+      "en": "Refuse, and take your box",
+      "hint": {
+       "pt": "cabe uma planta e um grampeador",
+       "en": "it fits a plant and a stapler"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 14
+       },
+       {
+        "do": "money",
+        "by": -3000
+       },
+       {
+        "do": "fame",
+        "by": 12
+       },
+       {
+        "do": "group",
+        "who": "press",
+        "by": 12
+       }
+      ],
+      "reply": [
+       {
+        "who": "editor",
+        "mood": "hurt",
+        "pt": "O grampeador é meu. Leva. Leva o grampeador.",
+        "en": "The stapler is mine. Take it. Take the stapler."
+       }
+      ]
+     },
+     {
+      "pt": "Assinar a nota",
+      "en": "Sign the note",
+      "hint": {
+       "pt": "sai na página dois",
+       "en": "it runs on page two"
+      },
+      "do": [
+       {
+        "do": "cross",
+        "line": "signed-the-note"
+       },
+       {
+        "do": "money",
+        "by": 2000
+       },
+       {
+        "do": "group",
+        "who": "press",
+        "by": -14
+       },
+       {
+        "do": "peace",
+        "by": -14
+       }
+      ],
+      "reply": [
+       {
+        "who": "editor",
+        "mood": "cold",
+        "pt": "Página dois. Ninguém lê a página dois. Você vai ler.",
+        "en": "Page two. Nobody reads page two. You will."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "business-arm",
+  "slot": "morning",
+  "set": "gate",
+  "title": {
+   "pt": "O agrado",
+   "en": "The favour"
+  },
+  "teaser": {
+   "pt": "O contrato da merenda paga o ano. Mas querem um agrado.",
+   "en": "The school food contract pays for the year. But they want a favour."
+  },
+  "cast": [
+   {
+    "as": "associate",
+    "key": "business-partner",
+    "age": [
+     38,
+     60
+    ],
+    "title": {
+     "pt": "Seu sócio desde o começo",
+     "en": "Your partner since the start"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "associate",
+      "mood": "tired",
+      "pt": "São cinco por cento. São trezentas e doze pessoas nesta esteira. Eu fiz as duas contas.",
+      "en": "It is five percent. It is three hundred and twelve people on this line. I did both sums."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Recusar, e perder o contrato",
+      "en": "Refuse, and lose the contract",
+      "hint": {
+       "pt": "quarenta vão para a rua",
+       "en": "forty people lose their jobs"
+      },
+      "do": [
+       {
+        "do": "money",
+        "by": -20000
+       },
+       {
+        "do": "peace",
+        "by": 10
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": -6
+       },
+       {
+        "do": "trust",
+        "who": "associate",
+        "by": -8
+       }
+      ],
+      "reply": [
+       {
+        "who": "associate",
+        "mood": "hurt",
+        "pt": "Eu escrevo os quarenta nomes. Você lê.",
+        "en": "I will write the forty names. You read them."
+       }
+      ]
+     },
+     {
+      "pt": "Pagar",
+      "en": "Pay",
+      "hint": {
+       "pt": "alguém anota",
+       "en": "somebody writes it down"
+      },
+      "do": [
+       {
+        "do": "cross",
+        "line": "paid-for-contract"
+       },
+       {
+        "do": "money",
+        "by": 20000
+       },
+       {
+        "do": "trust",
+        "who": "associate",
+        "by": 6
+       },
+       {
+        "do": "peace",
+        "by": -14
+       }
+      ],
+      "reply": [
+       {
+        "who": "associate",
+        "mood": "cold",
+        "pt": "Pronto. Agora a gente tem um sócio que não aparece nas fotos.",
+        "en": "Done. Now we have a partner who is not in the photos."
+       }
+      ]
+     },
+     {
+      "pt": "Gravar a conversa",
+      "en": "Record the talk",
+      "hint": {
+       "pt": "seu sócio não sabe",
+       "en": "your partner does not know"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 4
+       },
+       {
+        "do": "tension",
+        "by": 8
+       },
+       {
+        "do": "fame",
+        "by": 6
+       },
+       {
+        "do": "trust",
+        "who": "associate",
+        "by": -12
+       },
+       {
+        "do": "group",
+        "who": "press",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "who": "associate",
+        "mood": "curious",
+        "pt": "Por que você está falando tão devagar?",
+        "en": "Why are you speaking so slowly?"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "business-peril",
+  "slot": "afternoon",
+  "set": "gate",
+  "title": {
+   "pt": "Fiscais na portaria",
+   "en": "Inspectors at the gate"
+  },
+  "teaser": {
+   "pt": "Quatro fiscais e um mandado. A esteira parou.",
+   "en": "Four inspectors and a warrant. The line stopped."
+  },
+  "cast": [
+   {
+    "as": "associate",
+    "key": "business-partner",
+    "age": [
+     38,
+     60
+    ],
+    "title": {
+     "pt": "Seu sócio desde o começo",
+     "en": "Your partner since the start"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "associate",
+      "mood": "cold",
+      "pt": "Eles sabem qual gaveta. Eles foram direto.",
+      "en": "They know which drawer. They went straight to it."
+     },
+     {
+      "pt": "Trezentas e doze pessoas olham para a sua janela.",
+      "en": "Three hundred and twelve people look at your window."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Abrir a gaveta você mesm{me:o|a}",
+      "en": "Open the drawer yourself",
+      "hint": {
+       "pt": "a multa é grande",
+       "en": "the fine is large"
+      },
+      "do": [
+       {
+        "do": "money",
+        "by": -30000
+       },
+       {
+        "do": "peace",
+        "by": 12
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": 4
+       },
+       {
+        "do": "group",
+        "who": "press",
+        "by": 4
+       }
+      ],
+      "reply": [
+       {
+        "who": "associate",
+        "mood": "tired",
+        "pt": "Então é assim que termina. Com uma chave.",
+        "en": "So this is how it ends. With a key."
+       }
+      ]
+     },
+     {
+      "pt": "Dizer que era o seu sócio",
+      "en": "Say it was your partner",
+      "hint": {
+       "pt": "ele está ouvindo",
+       "en": "he is listening"
+      },
+      "do": [
+       {
+        "do": "cross",
+        "line": "blamed-partner"
+       },
+       {
+        "do": "trust",
+        "who": "associate",
+        "by": -60
+       },
+       {
+        "do": "peace",
+        "by": -20
+       }
+      ],
+      "reply": [
+       {
+        "who": "associate",
+        "mood": "hurt",
+        "pt": "Trinta anos. Você nem abaixou a voz.",
+        "en": "Thirty years. You did not even lower your voice."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "faith-arm",
+  "slot": "morning",
+  "set": "party",
+  "title": {
+   "pt": "O telão do templo",
+   "en": "The screen of the temple"
+  },
+  "teaser": {
+   "pt": "Depois do sermão, um deputado quer subir ao altar.",
+   "en": "After the sermon, a congressman wants to go up to the altar."
+  },
+  "cast": [
+   {
+    "as": "deacon",
+    "key": "deacon",
+    "age": [
+     50,
+     70
+    ],
+    "title": {
+     "pt": "Abre o templo às cinco",
+     "en": "Opens the temple at five"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "deacon",
+      "mood": "calm",
+      "pt": "Ele trouxe um ônibus de gente. E um cheque. O telhado chove em três lugares.",
+      "en": "He brought a busload of people. And a cheque. The roof leaks in three places."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "“Aqui ninguém pede voto.”",
+      "en": "“Nobody asks for votes here.”",
+      "hint": {
+       "pt": "o telhado continua",
+       "en": "the roof stays as it is"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 12
+       },
+       {
+        "do": "group",
+        "who": "faith",
+        "by": 6
+       },
+       {
+        "do": "trust",
+        "who": "deacon",
+        "by": 10
+       }
+      ],
+      "reply": [
+       {
+        "who": "deacon",
+        "mood": "smile",
+        "pt": "Eu compro mais três baldes.",
+        "en": "I will buy three more buckets."
+       }
+      ]
+     },
+     {
+      "pt": "Chamar ao altar",
+      "en": "Call him up",
+      "hint": {
+       "pt": "o cheque tem fundos?",
+       "en": "is the cheque good?"
+      },
+      "do": [
+       {
+        "do": "money",
+        "by": 12000
+       },
+       {
+        "do": "group",
+        "who": "faith",
+        "by": -6
+       },
+       {
+        "do": "group",
+        "who": "youth",
+        "by": -4
+       },
+       {
+        "do": "peace",
+        "by": -8
+       },
+       {
+        "do": "fame",
+        "by": 5
+       }
+      ],
+      "reply": [
+       {
+        "who": "deacon",
+        "mood": "cold",
+        "pt": "Ele errou o nome do santo. Duas vezes.",
+        "en": "He got the saint's name wrong. Twice."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "faith-peril",
+  "slot": "evening",
+  "set": "letter",
+  "title": {
+   "pt": "A conta do irmão",
+   "en": "The brother's account"
+  },
+  "teaser": {
+   "pt": "Um fiel achou uma conta no nome do tesoureiro.",
+   "en": "A member found an account in the treasurer's name."
+  },
+  "cast": [
+   {
+    "as": "deacon",
+    "key": "deacon",
+    "age": [
+     50,
+     70
+    ],
+    "title": {
+     "pt": "Abre o templo às cinco",
+     "en": "Opens the temple at five"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "deacon",
+      "mood": "hurt",
+      "pt": "É do telhado. O dinheiro do telhado. Quarenta domingos.",
+      "en": "It is the roof. The money for the roof. Forty Sundays."
+     },
+     {
+      "who": "deacon",
+      "mood": "tired",
+      "pt": "Ele batizou a minha neta.",
+      "en": "He christened my granddaughter."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Contar no domingo, do altar",
+      "en": "Tell them on Sunday, from the altar",
+      "hint": {
+       "pt": "metade não volta",
+       "en": "half will not come back"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 14
+       },
+       {
+        "do": "group",
+        "who": "faith",
+        "by": -5
+       },
+       {
+        "do": "group",
+        "who": "press",
+        "by": 6
+       },
+       {
+        "do": "trust",
+        "who": "deacon",
+        "by": 12
+       }
+      ],
+      "reply": [
+       {
+        "who": "deacon",
+        "mood": "calm",
+        "pt": "A outra metade traz baldes.",
+        "en": "The other half will bring buckets."
+       }
+      ]
+     },
+     {
+      "pt": "Resolver em silêncio",
+      "en": "Settle it in silence",
+      "hint": {
+       "pt": "a sua assinatura vai junto",
+       "en": "your signature goes with it"
+      },
+      "do": [
+       {
+        "do": "cross",
+        "line": "hid-the-roof"
+       },
+       {
+        "do": "peace",
+        "by": -14
+       },
+       {
+        "do": "group",
+        "who": "faith",
+        "by": 3
+       }
+      ],
+      "reply": [
+       {
+        "who": "deacon",
+        "mood": "cold",
+        "pt": "Eu continuo abrindo às cinco. Eu só não vou mais chegar antes para conversar.",
+        "en": "I will still open at five. I will just not come early to talk."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "union-arm",
+  "slot": "morning",
+  "set": "gate",
+  "title": {
+   "pt": "O primeiro dia parado",
+   "en": "The first day of the strike"
+  },
+  "teaser": {
+   "pt": "Todos pararam. Menos o Osmar, que tem três filhos.",
+   "en": "Everybody stopped. Except Osmar, who has three children."
+  },
+  "cast": [
+   {
+    "as": "worker",
+    "key": "strike-breaker",
+    "age": [
+     32,
+     48
+    ],
+    "female": false,
+    "title": {
+     "pt": "Entrou para trabalhar na greve",
+     "en": "Went in to work during the strike"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "worker",
+      "mood": "hurt",
+      "pt": "Vocês têm razão. Eu tenho aluguel na sexta.",
+      "en": "You are right. I have rent on Friday."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Pagar o aluguel dele, com o fundo",
+      "en": "Pay his rent, from the fund",
+      "hint": {
+       "pt": "outros vão pedir",
+       "en": "others will ask"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "worker",
+        "by": 20
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": 8
+       },
+       {
+        "do": "peace",
+        "by": 8
+       },
+       {
+        "do": "money",
+        "by": -900
+       }
+      ],
+      "reply": [
+       {
+        "who": "worker",
+        "mood": "calm",
+        "pt": "Então me dá uma placa. Uma grande. Eu quero que vejam.",
+        "en": "Then give me a sign. A big one. I want them to see it."
+       }
+      ]
+     },
+     {
+      "pt": "Deixar passar, sem vaia",
+      "en": "Let him through, no booing",
+      "hint": {
+       "pt": "nem todos concordam",
+       "en": "not everybody agrees"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "worker",
+        "by": 8
+       },
+       {
+        "do": "peace",
+        "by": 5
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": -4
+       }
+      ],
+      "reply": [
+       {
+        "who": "worker",
+        "mood": "tired",
+        "pt": "Obrigado. Por dentro está horrível. O eco.",
+        "en": "Thank you. It is awful in there. The echo."
+       }
+      ]
+     },
+     {
+      "pt": "Fechar o portão",
+      "en": "Close the gate",
+      "hint": {
+       "pt": "ele fica do lado de fora",
+       "en": "he stays outside"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "worker",
+        "by": -20
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": 4
+       },
+       {
+        "do": "peace",
+        "by": -8
+       }
+      ],
+      "reply": [
+       {
+        "who": "worker",
+        "mood": "cold",
+        "pt": "Sexta. Eu disse sexta. Alguém anotou?",
+        "en": "Friday. I said Friday. Did somebody write it down?"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "union-peril",
+  "slot": "evening",
+  "set": "school",
+  "title": {
+   "pt": "Duas chapas",
+   "en": "Two tickets"
+  },
+  "teaser": {
+   "pt": "Metade do sindicato fez outra reunião. Na sala ao lado.",
+   "en": "Half of the union had another meeting. In the next room."
+  },
+  "cast": [
+   {
+    "as": "younger",
+    "key": "young-unionist",
+    "age": [
+     24,
+     32
+    ],
+    "title": {
+     "pt": "Quer o seu lugar, com razões",
+     "en": "Wants your place, with reasons"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "younger",
+      "mood": "cold",
+      "pt": "Você janta com eles. Eu vi a foto. Tinha camarão.",
+      "en": "You have dinner with them. I saw the photo. There was shrimp."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Entrar na sala ao lado",
+      "en": "Walk into the next room",
+      "hint": {
+       "pt": "ninguém guardou cadeira",
+       "en": "nobody kept a chair"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 6
+       },
+       {
+        "do": "trust",
+        "who": "younger",
+        "by": 10
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "who": "younger",
+        "mood": "curious",
+        "pt": "Senta aí no chão. A gente estava no item três.",
+        "en": "Sit on the floor. We were at item three."
+       }
+      ]
+     },
+     {
+      "pt": "Marcar a votação para já",
+      "en": "Call the vote right now",
+      "hint": {
+       "pt": "eles ainda são minoria",
+       "en": "they are still a minority"
+      },
+      "do": [
+       {
+        "do": "group",
+        "who": "workers",
+        "by": -8
+       },
+       {
+        "do": "trust",
+        "who": "younger",
+        "by": -16
+       },
+       {
+        "do": "strength",
+        "by": 4
+       },
+       {
+        "do": "peace",
+        "by": -6
+       }
+      ],
+      "reply": [
+       {
+        "who": "younger",
+        "mood": "calm",
+        "pt": "Tudo bem. A gente é nov{younger:o|a}. A gente espera.",
+        "en": "All right. We are young. We can wait."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "diplomat-arm",
+  "slot": "evening",
+  "set": "party",
+  "title": {
+   "pt": "O segundo secretário",
+   "en": "The second secretary"
+  },
+  "teaser": {
+   "pt": "Seu segredo já voltou, mais gordo, por outra embaixada.",
+   "en": "Your secret has already come back, fatter, through another embassy."
+  },
+  "cast": [
+   {
+    "as": "ambassador",
+    "key": "guest-ambassador",
+    "age": [
+     45,
+     62
+    ],
+    "title": {
+     "pt": "Representa outro país",
+     "en": "Represents another country"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "ambassador",
+      "mood": "smile",
+      "pt": "Que história a sua. Me contaram hoje. Com um submarino a mais.",
+      "en": "What a story. I was told it today. With one more submarine."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Corrigir o número de submarinos",
+      "en": "Correct the number of submarines",
+      "hint": {
+       "pt": "isso confirma o resto",
+       "en": "that confirms the rest"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "ambassador",
+        "by": 8
+       },
+       {
+        "do": "peace",
+        "by": -4
+       },
+       {
+        "do": "respect",
+        "who": "ambassador",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "who": "ambassador",
+        "mood": "laugh",
+        "pt": "Dois, então. Eu avisei que três era demais para um lago.",
+        "en": "Two, then. I said three was too many for a lake."
+       }
+      ]
+     },
+     {
+      "pt": "Perguntar pelos filhos dele",
+      "en": "Ask about the children",
+      "hint": {
+       "pt": "ele entende",
+       "en": "the message is clear"
+      },
+      "do": [
+       {
+        "do": "respect",
+        "who": "ambassador",
+        "by": 12
+       },
+       {
+        "do": "peace",
+        "by": 4
+       }
+      ],
+      "reply": [
+       {
+        "who": "ambassador",
+        "mood": "calm",
+        "pt": "Bem, obrigado. O mais velho também mente muito.",
+        "en": "Well, thank you. The eldest also lies a lot."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "diplomat-peril",
+  "slot": "morning",
+  "set": "letter",
+  "title": {
+   "pt": "Posto novo",
+   "en": "A new post"
+  },
+  "teaser": {
+   "pt": "A capital mandou você para um lugar sem voo direto.",
+   "en": "The capital sent you to a place with no direct flight."
+  },
+  "cast": [
+   {
+    "as": "partner",
+    "key": "partner",
+    "optional": true
+   },
+   {
+    "as": "ambassador",
+    "key": "guest-ambassador",
+    "age": [
+     45,
+     62
+    ],
+    "title": {
+     "pt": "Representa outro país",
+     "en": "Represents another country"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "partner",
+      "mood": "tired",
+      "pt": "Eu procurei no mapa. Eu precisei aproximar.",
+      "en": "I looked it up on the map. I had to zoom in."
+     },
+     {
+      "who": "ambassador",
+      "mood": "calm",
+      "pt": "Três presidentes começaram nesse posto. Dois saíram de lá.",
+      "en": "Three presidents began at that post. Two came back from it."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Ir, e aprender a língua",
+      "en": "Go, and learn the language",
+      "hint": {
+       "pt": "tem onze casos",
+       "en": "it has eleven cases"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 8
+       },
+       {
+        "do": "family",
+        "by": -6
+       },
+       {
+        "do": "fame",
+        "by": -6
+       },
+       {
+        "do": "mark",
+        "name": "took-the-far-post"
+       }
+      ],
+      "reply": [
+       {
+        "who": "ambassador",
+        "mood": "smile",
+        "pt": "Comece pelos palavrões. Tudo de importante se decide na feira.",
+        "en": "Begin with the swear words. Everything important is decided at the market."
+       }
+      ]
+     },
+     {
+      "pt": "Ligar para quem deve um favor",
+      "en": "Call who owes you a favour",
+      "hint": {
+       "pt": "é o último favor",
+       "en": "it is the last favour"
+      },
+      "do": [
+       {
+        "do": "strength",
+        "by": -6
+       },
+       {
+        "do": "peace",
+        "by": -6
+       },
+       {
+        "do": "fame",
+        "by": 3
+       }
+      ],
+      "reply": [
+       {
+        "pt": "Do outro lado, alguém suspira. “Está bem. Mas agora estamos quites.”",
+        "en": "On the other end, somebody sighs. “Fine. But now we are even.”"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "politics-arm",
+  "slot": "afternoon",
+  "set": "square",
+  "title": {
+   "pt": "O homem do caderno",
+   "en": "The man with the notebook"
+  },
+  "teaser": {
+   "pt": "Um senhor anota tudo o que você promete. Há doze anos.",
+   "en": "A man writes down everything you promise. For twelve years."
+  },
+  "cast": [
+   {
+    "as": "notebook",
+    "key": "notebook-man",
+    "age": [
+     66,
+     82
+    ],
+    "female": false,
+    "title": {
+     "pt": "Anota promessas",
+     "en": "Writes down promises"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "notebook",
+      "mood": "calm",
+      "pt": "Página quarenta. A quadra da escola. Eu deixei um espaço para a data.",
+      "en": "Page forty. The school court. I left a space for the date."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Pedir para ver o caderno",
+      "en": "Ask to see the notebook",
+      "hint": {
+       "pt": "tem coisa ali",
+       "en": "there are things in there"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "notebook",
+        "by": 12
+       },
+       {
+        "do": "peace",
+        "by": 5
+       },
+       {
+        "do": "group",
+        "who": "elders",
+        "by": 4
+       }
+      ],
+      "reply": [
+       {
+        "who": "notebook",
+        "mood": "smile",
+        "pt": "Pode ver. As verdes foram feitas. Eu quase não gasto a verde.",
+        "en": "Go ahead. The green ones were done. I hardly use the green pen."
+       }
+      ]
+     },
+     {
+      "pt": "Escrever a data",
+      "en": "Write the date",
+      "hint": {
+       "pt": "a caneta é dele",
+       "en": "it is his pen"
+      },
+      "do": [
+       {
+        "do": "promise",
+        "who": "notebook",
+        "key": "school-court",
+        "days": 240,
+        "pt": "A quadra da escola fica pronta",
+        "en": "The school court gets finished"
+       },
+       {
+        "do": "trust",
+        "who": "notebook",
+        "by": 8
+       }
+      ],
+      "reply": [
+       {
+        "who": "notebook",
+        "mood": "curious",
+        "pt": "Com a letra {me:do senhor|da senhora}. Isso é novo.",
+        "en": "In your own handwriting. That is new."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "politics-peril",
+  "slot": "evening",
+  "set": "elevator",
+  "title": {
+   "pt": "Quem você deixou",
+   "en": "Who you left behind"
+  },
+  "teaser": {
+   "pt": "Alguém que você cortou da foto entrou no mesmo elevador.",
+   "en": "Somebody you cut from the photo got into the same lift."
+  },
+  "cast": [
+   {
+    "as": "rival",
+    "key": "rival"
+   }
+  ],
+  "weight": 0,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "rival",
+      "mood": "cold",
+      "pt": "Doze andares. Dá tempo de um pedido de desculpas ou de um boato.",
+      "en": "Twelve floors. Time for an apology or for a rumour."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Pedir desculpas",
+      "en": "Say sorry",
+      "hint": {
+       "pt": "a porta ainda não abriu",
+       "en": "the door has not opened yet"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "rival",
+        "by": 16
+       },
+       {
+        "do": "peace",
+        "by": 8
+       },
+       {
+        "do": "respect",
+        "who": "rival",
+        "by": 4
+       }
+      ],
+      "reply": [
+       {
+        "who": "rival",
+        "mood": "calm",
+        "pt": "Sétimo andar. Eu apostei no décimo.",
+        "en": "Seventh floor. I had bet on the tenth."
+       }
+      ]
+     },
+     {
+      "pt": "Olhar os números",
+      "en": "Watch the numbers",
+      "hint": {
+       "pt": "oito, nove, dez",
+       "en": "eight, nine, ten"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "rival",
+        "by": -10
+       },
+       {
+        "do": "tension",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "who": "rival",
+        "mood": "smile",
+        "pt": "Então vai ser o boato.",
+        "en": "The rumour, then."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "craft-rise",
+  "slot": "evening",
+  "set": "home",
+  "title": {
+   "pt": "Outro cartão de visita",
+   "en": "Another business card"
+  },
+  "teaser": {
+   "pt": "O cartão novo chegou. Seu nome cabe em uma linha.",
+   "en": "The new card came. Your name fits on one line."
+  },
+  "cast": [
+   {
+    "as": "mother",
+    "key": "mother",
+    "optional": true
+   },
+   {
+    "as": "partner",
+    "key": "partner",
+    "optional": true
+   },
+   {
+    "as": "aide",
+    "key": "aide"
+   }
+  ],
+  "weight": 0,
+  "pull": 1,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "mother",
+      "mood": "smile",
+      "pt": "Deixa eu ver. Que papel grosso. Isso é bom?",
+      "en": "Let me see. Such thick paper. Is that good?"
+     },
+     {
+      "who": "partner",
+      "mood": "laugh",
+      "pt": "Eles escreveram certo desta vez.",
+      "en": "They spelled it right this time."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Dar o primeiro para a família",
+      "en": "Give the first one to the family",
+      "hint": {
+       "pt": "vai para a geladeira",
+       "en": "it goes on the fridge"
+      },
+      "do": [
+       {
+        "do": "family",
+        "by": 8
+       },
+       {
+        "do": "peace",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "pt": "Na geladeira, ao lado da conta de luz. A conta de luz é maior.",
+        "en": "On the fridge, next to the power bill. The power bill is larger."
+       }
+      ]
+     },
+     {
+      "pt": "Guardar um dos antigos",
+      "en": "Keep one of the old ones",
+      "hint": {
+       "pt": "para lembrar",
+       "en": "to remember"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 8
+       }
+      ],
+      "reply": [
+       {
+        "pt": "O antigo tem um telefone que já não existe. Você sabe de cor.",
+        "en": "The old one has a phone number that no longer exists. You know it by heart."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "start-council",
+  "slot": "morning",
+  "set": "office",
+  "title": {
+   "pt": "Primeiro dia, já em crise",
+   "en": "First day, already in trouble"
+  },
+  "teaser": {
+   "pt": "Você assumiu ontem. O gabinete está sem luz e com fila.",
+   "en": "You took office yesterday. The office has no power, and a queue."
+  },
+  "cast": [
+   {
+    "as": "aide",
+    "key": "aide"
+   },
+   {
+    "as": "rival",
+    "key": "rival"
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "aide",
+      "mood": "tired",
+      "pt": "Bom dia. O vereador anterior levou as lâmpadas. E o apoio de três bairros.",
+      "en": "Good morning. The last councillor took the light bulbs. And the support of three neighbourhoods."
+     },
+     {
+      "who": "rival",
+      "mood": "smile",
+      "pt": "Eu trouxe uma vela. É simbólico. Também é útil.",
+      "en": "I brought a candle. It is symbolic. Also useful."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Atender a fila no escuro",
+      "en": "See the queue in the dark",
+      "hint": {
+       "pt": "são trinta e uma pessoas",
+       "en": "thirty-one people"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 8
+       },
+       {
+        "do": "tired",
+        "by": 14
+       },
+       {
+        "do": "group",
+        "who": "elders",
+        "by": 8
+       },
+       {
+        "do": "trust",
+        "who": "aide",
+        "by": 8
+       }
+      ],
+      "reply": [
+       {
+        "who": "aide",
+        "mood": "calm",
+        "pt": "A nona pessoa era eletricista. Pode acender.",
+        "en": "The ninth person was an electrician. You can turn it on."
+       }
+      ]
+     },
+     {
+      "pt": "Aceitar a vela",
+      "en": "Take the candle",
+      "hint": {
+       "pt": "a foto já saiu",
+       "en": "the photo is already out"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "rival",
+        "by": 10
+       },
+       {
+        "do": "fame",
+        "by": -4
+       },
+       {
+        "do": "respect",
+        "who": "rival",
+        "by": -6
+       }
+      ],
+      "reply": [
+       {
+        "who": "rival",
+        "mood": "laugh",
+        "pt": "Fica bem em você. A luz de vela.",
+        "en": "It suits you. Candlelight."
+       }
+      ]
+     },
+     {
+      "pt": "Denunciar o sumiço das lâmpadas",
+      "en": "Report the missing bulbs",
+      "hint": {
+       "pt": "ele tem amigos aqui",
+       "en": "the last one has friends here"
+      },
+      "do": [
+       {
+        "do": "group",
+        "who": "press",
+        "by": 8
+       },
+       {
+        "do": "strength",
+        "by": -6
+       },
+       {
+        "do": "tension",
+        "by": 8
+       }
+      ],
+      "reply": [
+       {
+        "who": "aide",
+        "mood": "curious",
+        "pt": "Quarenta e quatro lâmpadas. O escrivão perguntou se eu estava brincando.",
+        "en": "Forty-four bulbs. The clerk asked if I was joking."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "start-governor",
+  "slot": "morning",
+  "set": "office",
+  "title": {
+   "pt": "O cofre tem uma aranha",
+   "en": "The safe has a spider"
+  },
+  "teaser": {
+   "pt": "Governo novo. O estado paga salários até o dia vinte.",
+   "en": "A new government. The state can pay wages until the twentieth."
+  },
+  "cast": [
+   {
+    "as": "aide",
+    "key": "aide"
+   },
+   {
+    "as": "treasurer",
+    "key": "state-treasurer",
+    "age": [
+     48,
+     64
+    ],
+    "title": {
+     "pt": "Guarda o que resta do dinheiro",
+     "en": "Keeps what is left of the money"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "treasurer",
+      "mood": "cold",
+      "pt": "Eu abri o cofre para o senhor não achar que era metáfora.",
+      "en": "I opened the safe so that nobody thinks it is a metaphor."
+     },
+     {
+      "who": "aide",
+      "mood": "tired",
+      "pt": "Faltam onze dias de salário. Os professores já fizeram as contas.",
+      "en": "Eleven days of wages are missing. The teachers already did the sums."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Contar a verdade na televisão",
+      "en": "Tell the truth on television",
+      "hint": {
+       "pt": "os bancos também assistem",
+       "en": "banks watch it too"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 6
+       },
+       {
+        "do": "peace",
+        "by": 8
+       },
+       {
+        "do": "group",
+        "who": "press",
+        "by": 8
+       },
+       {
+        "do": "group",
+        "who": "servants",
+        "by": -6
+       },
+       {
+        "do": "strength",
+        "by": -4
+       }
+      ],
+      "reply": [
+       {
+        "who": "treasurer",
+        "mood": "calm",
+        "pt": "O senhor disse o número certo. Eu nunca vi isso.",
+        "en": "You said the right number. I have never seen that."
+       }
+      ]
+     },
+     {
+      "pt": "Atrasar os fornecedores",
+      "en": "Pay suppliers late",
+      "hint": {
+       "pt": "a merenda é um fornecedor",
+       "en": "school food is a supplier"
+      },
+      "do": [
+       {
+        "do": "group",
+        "who": "business",
+        "by": -10
+       },
+       {
+        "do": "group",
+        "who": "servants",
+        "by": 6
+       },
+       {
+        "do": "peace",
+        "by": -5
+       }
+      ],
+      "reply": [
+       {
+        "who": "treasurer",
+        "mood": "tired",
+        "pt": "Eu faço a lista. A merenda está na letra M.",
+        "en": "I will make the list. School food is under S."
+       }
+      ]
+     },
+     {
+      "pt": "Vender o palácio de verão",
+      "en": "Sell the summer palace",
+      "hint": {
+       "pt": "o ex-governador mora perto",
+       "en": "the last governor lives nearby"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 12
+       },
+       {
+        "do": "strength",
+        "by": -6
+       },
+       {
+        "do": "group",
+        "who": "workers",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "who": "aide",
+        "mood": "laugh",
+        "pt": "Tem um piano. E um cavalo. Ninguém sabia do cavalo.",
+        "en": "There is a piano. And a horse. Nobody knew about the horse."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "start-premier",
+  "slot": "morning",
+  "set": "plenary",
+  "title": {
+   "pt": "Um voto",
+   "en": "One vote"
+  },
+  "teaser": {
+   "pt": "Você governa por um voto. O dono dele está com tosse.",
+   "en": "You govern by one vote. Its owner has a cough."
+  },
+  "cast": [
+   {
+    "as": "aide",
+    "key": "aide"
+   },
+   {
+    "as": "oldest",
+    "key": "oldest-member",
+    "age": [
+     79,
+     88
+    ],
+    "title": {
+     "pt": "É a sua maioria",
+     "en": "Is your majority"
+    }
+   }
+  ],
+  "weight": 0,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "oldest",
+      "mood": "tired",
+      "pt": "Eu votei em nove governos. Este é o mais frio. É o ar-condicionado?",
+      "en": "I have voted for nine governments. This one is the coldest. Is it the air conditioning?"
+     },
+     {
+      "who": "aide",
+      "mood": "cold",
+      "pt": "Se {oldest} espirrar na terça, a gente cai.",
+      "en": "If {oldest} sneezes on Tuesday, we fall."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Levar sopa",
+      "en": "Bring soup",
+      "hint": {
+       "pt": "receita da sua mãe",
+       "en": "your mother's recipe"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "oldest",
+        "by": 16
+       },
+       {
+        "do": "peace",
+        "by": 5
+       }
+      ],
+      "reply": [
+       {
+        "who": "oldest",
+        "mood": "smile",
+        "pt": "Falta sal. O voto é seu.",
+        "en": "It needs salt. The vote is yours."
+       }
+      ]
+     },
+     {
+      "pt": "Procurar um segundo voto",
+      "en": "Look for a second vote",
+      "hint": {
+       "pt": "ele custa um ministério",
+       "en": "it costs a ministry"
+      },
+      "do": [
+       {
+        "do": "strength",
+        "by": -10
+       },
+       {
+        "do": "tension",
+        "by": -6
+       },
+       {
+        "do": "group",
+        "who": "press",
+        "by": -3
+       }
+      ],
+      "reply": [
+       {
+        "who": "aide",
+        "mood": "calm",
+        "pt": "Achei um. Ele quer o Turismo. Ele tem medo de avião.",
+        "en": "I found one. He wants Tourism. He is afraid of planes."
+       }
+      ]
+     },
+     {
+      "pt": "Governar como se fossem cem",
+      "en": "Govern as if they were a hundred",
+      "hint": {
+       "pt": "ninguém confere na segunda",
+       "en": "nobody counts on Mondays"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 6
+       },
+       {
+        "do": "strength",
+        "by": 8
+       },
+       {
+        "do": "tension",
+        "by": 14
+       }
+      ],
+      "reply": [
+       {
+        "who": "oldest",
+        "mood": "curious",
+        "pt": "Gostei. Eu também finjo que enxergo.",
+        "en": "I like it. I pretend that I can see, too."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+]
