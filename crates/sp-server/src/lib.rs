@@ -94,6 +94,8 @@ const OPEN: &[&str] = &[
     "charter",
     "rule",
     "biography",
+    "calling",
+    "back",
     "warroom",
     "command",
     "planet",

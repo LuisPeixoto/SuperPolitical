@@ -3,6 +3,7 @@
 //! The interface asks by name and gets JSON or, for what is long, plain numbers. It never calculates anything about the world.
 
 mod affairs;
+mod callings;
 mod circle;
 mod culture;
 mod economy;
@@ -279,6 +280,8 @@ impl Session {
             "ages" => self.ages(read(arguments)?).and_then(json),
             "charter" => self.charter(read(arguments)?).and_then(json),
             "rule" => self.rule(&arguments).and_then(json),
+            "calling" => self.calling().and_then(json),
+            "back" => self.back().and_then(json),
             "warroom" => self.warroom(read(arguments)?).and_then(json),
             "command" => self.command(&arguments).and_then(json),
             "planet" => self.planet(read(arguments)?).and_then(json),
