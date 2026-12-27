@@ -246,6 +246,7 @@ Portuguese (LEI for laws, MID for media, and so on).
 | INT-03 | Date, country, GDP, inflation, unemployment and popularity are always visible | [4](phases/04-economy-society.md) | [World](../design/screens/world.webp) |
 | INT-04 | One search finds any city, person, company, party or law | [3](phases/03-living-map.md) | [Search everything](../design/screens/search.webp) |
 | INT-05 | Every number shown can open its composition and its change over time | [4](phases/04-economy-society.md) | [Indicator up close](../design/screens/indicator.webp) |
+| INT-06 | Each part of the game plays its own music from the original soundtrack, and one switch in Settings turns it off | [11](phases/11-immersion.md) | [Settings](../design/screens/settings.webp) |
 
 ## Reports and forecasts
 

@@ -137,6 +137,6 @@ pages they come from are in [`design/screens/`](../design/README.md). The names 
 
 | Screen | In the interface | Phases | Requirements |
 |---|---|---|---|
-| [Settings](../design/screens/settings.webp) | Ajustes | [1](phases/01-design-system.md), [3](phases/03-living-map.md) | MUN-03, IA-03, NF-13, NF-14, NF-16 |
+| [Settings](../design/screens/settings.webp) | Ajustes | [1](phases/01-design-system.md), [3](phases/03-living-map.md), [11](phases/11-immersion.md) | MUN-03, INT-06, IA-03, NF-13, NF-14, NF-16 |
 | [Saved games](../design/screens/saved-games.webp) | Partidas salvas | [3](phases/03-living-map.md), [4](phases/04-economy-society.md) | REL-04, NF-05, NF-07, NF-12 |
 <!-- plan:end -->

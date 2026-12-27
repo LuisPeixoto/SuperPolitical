@@ -1,6 +1,6 @@
 # Phase 4: Economy and society (v0.4.0)
 
-> **Done** on 25 December 2026. How it works is in the [economy guide](../economy-guide.md). What was delivered differently from the plan:
+> **Done** on 26 December 2026. How it works is in the [economy guide](../economy-guide.md). What was delivered differently from the plan:
 >
 > - Roads, railways, ports and power plants are not things on the map. Transport, water, electricity and internet are a quality of each town, which
 >   changes with money and affects production (INF-04). Foreign trade leaves out ports, and tariffs are one average for each country.

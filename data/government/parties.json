@@ -1,0 +1,252 @@
+{
+ "$comment": "Parties. All of them are invented, and none stands for a real one. `economy` goes from the state (0) to the market (100) and `customs` from liberal (0) to traditional (100).",
+ "currents": [
+  {
+   "id": "liberalism",
+   "pt": "Liberalismo",
+   "en": "Liberalism"
+  },
+  {
+   "id": "conservatism",
+   "pt": "Conservadorismo",
+   "en": "Conservatism"
+  },
+  {
+   "id": "socialism",
+   "pt": "Socialismo",
+   "en": "Socialism"
+  },
+  {
+   "id": "socialDemocracy",
+   "pt": "Social-democracia",
+   "en": "Social democracy"
+  },
+  {
+   "id": "libertarianism",
+   "pt": "Libertarismo",
+   "en": "Libertarianism"
+  },
+  {
+   "id": "nationalism",
+   "pt": "Nacionalismo",
+   "en": "Nationalism"
+  },
+  {
+   "id": "environmentalism",
+   "pt": "Ambientalismo",
+   "en": "Environmentalism"
+  },
+  {
+   "id": "centrism",
+   "pt": "Centrismo",
+   "en": "Centrism"
+  },
+  {
+   "id": "localism",
+   "pt": "Municipalismo",
+   "en": "Localism"
+  }
+ ],
+ "parties": [
+  {
+   "number": 1,
+   "shortPt": "FC",
+   "pt": "Frente Cívica",
+   "shortEn": "CF",
+   "en": "Civic Front",
+   "economy": 34,
+   "customs": 38,
+   "current": "socialDemocracy"
+  },
+  {
+   "number": 2,
+   "shortPt": "MR",
+   "pt": "Movimento Raiz",
+   "shortEn": "RM",
+   "en": "Roots Movement",
+   "economy": 18,
+   "customs": 18,
+   "current": "environmentalism"
+  },
+  {
+   "number": 3,
+   "shortPt": "PN",
+   "pt": "Pacto Nacional",
+   "shortEn": "NP",
+   "en": "National Pact",
+   "economy": 52,
+   "customs": 54,
+   "current": "centrism"
+  },
+  {
+   "number": 4,
+   "shortPt": "CP",
+   "pt": "Centro Popular",
+   "shortEn": "PC",
+   "en": "People's Centre",
+   "economy": 56,
+   "customs": 50,
+   "current": "localism"
+  },
+  {
+   "number": 5,
+   "shortPt": "UN",
+   "pt": "União do Norte",
+   "shortEn": "NU",
+   "en": "Northern Union",
+   "economy": 62,
+   "customs": 84,
+   "current": "conservatism"
+  },
+  {
+   "number": 6,
+   "shortPt": "AA",
+   "pt": "Aliança Azul",
+   "shortEn": "BA",
+   "en": "Blue Alliance",
+   "economy": 82,
+   "customs": 58,
+   "current": "liberalism"
+  },
+  {
+   "number": 7,
+   "shortPt": "TJ",
+   "pt": "Trabalho e Justiça",
+   "shortEn": "WJ",
+   "en": "Work and Justice",
+   "economy": 14,
+   "customs": 42,
+   "current": "socialism"
+  },
+  {
+   "number": 8,
+   "shortPt": "NC",
+   "pt": "Novo Caminho",
+   "shortEn": "NW",
+   "en": "New Way",
+   "economy": 70,
+   "customs": 30,
+   "current": "liberalism"
+  },
+  {
+   "number": 9,
+   "shortPt": "OP",
+   "pt": "Ordem e Pátria",
+   "shortEn": "OH",
+   "en": "Order and Homeland",
+   "economy": 60,
+   "customs": 92,
+   "current": "nationalism"
+  },
+  {
+   "number": 10,
+   "shortPt": "LI",
+   "pt": "Livres",
+   "shortEn": "FR",
+   "en": "The Free",
+   "economy": 94,
+   "customs": 22,
+   "current": "libertarianism"
+  },
+  {
+   "number": 11,
+   "shortPt": "VV",
+   "pt": "Vida Verde",
+   "shortEn": "GL",
+   "en": "Green Life",
+   "economy": 38,
+   "customs": 20,
+   "current": "environmentalism"
+  },
+  {
+   "number": 12,
+   "shortPt": "DS",
+   "pt": "Democracia Social",
+   "shortEn": "SD",
+   "en": "Social Democracy",
+   "economy": 30,
+   "customs": 32,
+   "current": "socialDemocracy"
+  },
+  {
+   "number": 13,
+   "shortPt": "RP",
+   "pt": "Renovação Popular",
+   "shortEn": "PR",
+   "en": "People's Renewal",
+   "economy": 44,
+   "customs": 66,
+   "current": "centrism"
+  },
+  {
+   "number": 14,
+   "shortPt": "TF",
+   "pt": "Terra e Futuro",
+   "shortEn": "LF",
+   "en": "Land and Future",
+   "economy": 58,
+   "customs": 74,
+   "current": "localism"
+  },
+  {
+   "number": 15,
+   "shortPt": "CU",
+   "pt": "Causa Única",
+   "shortEn": "OC",
+   "en": "One Cause",
+   "economy": 24,
+   "customs": 58,
+   "current": "socialism"
+  },
+  {
+   "number": 16,
+   "shortPt": "PC",
+   "pt": "Ponte Cidadã",
+   "shortEn": "CB",
+   "en": "Citizens' Bridge",
+   "economy": 50,
+   "customs": 40,
+   "current": "centrism"
+  },
+  {
+   "number": 17,
+   "shortPt": "AR",
+   "pt": "Ação Republicana",
+   "shortEn": "RA",
+   "en": "Republican Action",
+   "economy": 76,
+   "customs": 72,
+   "current": "conservatism"
+  },
+  {
+   "number": 18,
+   "shortPt": "SO",
+   "pt": "Solidários",
+   "shortEn": "SO",
+   "en": "Solidarity",
+   "economy": 26,
+   "customs": 46,
+   "current": "socialDemocracy"
+  },
+  {
+   "number": 19,
+   "shortPt": "HO",
+   "pt": "Horizonte",
+   "shortEn": "HZ",
+   "en": "Horizon",
+   "economy": 66,
+   "customs": 44,
+   "current": "liberalism"
+  },
+  {
+   "number": 20,
+   "shortPt": "FL",
+   "pt": "Farol",
+   "shortEn": "LH",
+   "en": "Lighthouse",
+   "economy": 46,
+   "customs": 78,
+   "current": "conservatism"
+  }
+ ]
+}

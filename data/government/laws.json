@@ -1,0 +1,3077 @@
+{
+ "$comment": "The laws the game knows. Each one has a number that is never used again for another law, because saved games keep it. A parameter goes from `least` to `most` and starts at `start`, where the country is on the first day. `effects` and `moods` say what changes when it goes through its whole range, and a part of the range changes a part of it. `position` says what who wants more of it believes: economy (state -100, market 100), customs (liberal, traditional), nature (use, protect), world (alone, together). `delay` is in months. `against` marks a parameter whose growth is less of the law, and not more.",
+ "areas": [
+  {
+   "id": "economy",
+   "pt": "Economia",
+   "en": "Economy"
+  },
+  {
+   "id": "education",
+   "pt": "Educação",
+   "en": "Education"
+  },
+  {
+   "id": "health",
+   "pt": "Saúde",
+   "en": "Health"
+  },
+  {
+   "id": "safety",
+   "pt": "Segurança",
+   "en": "Safety"
+  },
+  {
+   "id": "labour",
+   "pt": "Trabalho",
+   "en": "Labour"
+  },
+  {
+   "id": "environment",
+   "pt": "Meio ambiente",
+   "en": "Environment"
+  },
+  {
+   "id": "infrastructure",
+   "pt": "Infraestrutura",
+   "en": "Infrastructure"
+  },
+  {
+   "id": "technology",
+   "pt": "Tecnologia",
+   "en": "Technology"
+  },
+  {
+   "id": "justice",
+   "pt": "Justiça",
+   "en": "Justice"
+  },
+  {
+   "id": "housing",
+   "pt": "Habitação",
+   "en": "Housing"
+  },
+  {
+   "id": "agriculture",
+   "pt": "Agricultura",
+   "en": "Agriculture"
+  },
+  {
+   "id": "defence",
+   "pt": "Defesa",
+   "en": "Defence"
+  }
+ ],
+ "types": [
+  {
+   "number": 1,
+   "id": "constitution",
+   "majority": 666667,
+   "houses": 2,
+   "days": [
+    60,
+    180,
+    120,
+    30,
+    0,
+    90
+   ],
+   "by": [
+    "head",
+    "legislator"
+   ],
+   "sanction": false,
+   "pt": "Constituição",
+   "en": "Constitution",
+   "notePt": "Troca as bases do país. Precisa de dois terços",
+   "noteEn": "Changes the foundations of the country. Needs two thirds"
+  },
+  {
+   "number": 2,
+   "id": "amendment",
+   "majority": 600000,
+   "houses": 2,
+   "days": [
+    30,
+    90,
+    60,
+    21,
+    0,
+    60
+   ],
+   "by": [
+    "head",
+    "legislator"
+   ],
+   "sanction": false,
+   "pt": "Emenda",
+   "en": "Amendment",
+   "notePt": "Muda a Constituição. Precisa de três quintos e não tem veto",
+   "noteEn": "Changes the constitution. Needs three fifths and has no veto"
+  },
+  {
+   "number": 3,
+   "id": "ordinary",
+   "majority": 0,
+   "houses": 2,
+   "days": [
+    15,
+    45,
+    21,
+    7,
+    15,
+    45
+   ],
+   "by": [
+    "head",
+    "governor",
+    "mayor",
+    "legislator",
+    "councillor"
+   ],
+   "sanction": true,
+   "pt": "Lei ordinária",
+   "en": "Ordinary law",
+   "notePt": "Precisa da maioria de quem vota",
+   "noteEn": "Needs most of who votes"
+  },
+  {
+   "number": 4,
+   "id": "complementary",
+   "majority": 500001,
+   "houses": 2,
+   "days": [
+    20,
+    60,
+    30,
+    10,
+    15,
+    45
+   ],
+   "by": [
+    "head",
+    "legislator"
+   ],
+   "sanction": true,
+   "pt": "Lei complementar",
+   "en": "Complementary law",
+   "notePt": "Precisa de mais da metade de todos os membros",
+   "noteEn": "Needs more than half of all the members"
+  },
+  {
+   "number": 5,
+   "id": "decree",
+   "majority": -1,
+   "houses": 0,
+   "days": [
+    3,
+    0,
+    0,
+    0,
+    0,
+    7
+   ],
+   "by": [
+    "head",
+    "governor",
+    "mayor"
+   ],
+   "sanction": false,
+   "pt": "Decreto",
+   "en": "Decree",
+   "notePt": "Vale por ato de quem governa e pode ser contestado",
+   "noteEn": "Holds by an act of who governs and can be contested"
+  },
+  {
+   "number": 6,
+   "id": "provisional",
+   "majority": 0,
+   "houses": 2,
+   "days": [
+    2,
+    10,
+    30,
+    7,
+    0,
+    0
+   ],
+   "by": [
+    "head"
+   ],
+   "sanction": false,
+   "pt": "Medida provisória",
+   "en": "Provisional measure",
+   "notePt": "Vale na hora e cai se não for votada em 120 dias",
+   "noteEn": "Holds at once and falls if it is not voted in 120 days"
+  },
+  {
+   "number": 7,
+   "id": "ordinance",
+   "majority": -1,
+   "houses": 0,
+   "days": [
+    2,
+    0,
+    0,
+    0,
+    0,
+    3
+   ],
+   "by": [
+    "head",
+    "minister"
+   ],
+   "sanction": false,
+   "pt": "Portaria",
+   "en": "Ordinance",
+   "notePt": "Ordem de um ministério, dentro da lei",
+   "noteEn": "An order of a ministry, inside the law"
+  },
+  {
+   "number": 8,
+   "id": "resolution",
+   "majority": 0,
+   "houses": 1,
+   "days": [
+    7,
+    15,
+    7,
+    7,
+    0,
+    3
+   ],
+   "by": [
+    "legislator",
+    "councillor"
+   ],
+   "sanction": false,
+   "pt": "Resolução",
+   "en": "Resolution",
+   "notePt": "Decisão do próprio parlamento",
+   "noteEn": "A decision of the parliament itself"
+  },
+  {
+   "number": 9,
+   "id": "regulation",
+   "majority": -1,
+   "houses": 0,
+   "days": [
+    7,
+    0,
+    0,
+    0,
+    0,
+    15
+   ],
+   "by": [
+    "head",
+    "minister"
+   ],
+   "sanction": false,
+   "pt": "Regulamento",
+   "en": "Regulation",
+   "notePt": "Diz como uma lei funciona no dia a dia",
+   "noteEn": "Says how a law works from day to day"
+  },
+  {
+   "number": 10,
+   "id": "treaty",
+   "majority": 0,
+   "houses": 2,
+   "days": [
+    20,
+    60,
+    30,
+    10,
+    0,
+    30
+   ],
+   "by": [
+    "head"
+   ],
+   "sanction": false,
+   "pt": "Tratado",
+   "en": "Treaty",
+   "notePt": "Acordo com outro país, aprovado pelo parlamento",
+   "noteEn": "An agreement with another country, approved by the parliament"
+  },
+  {
+   "number": 11,
+   "id": "repeal",
+   "majority": 0,
+   "houses": 2,
+   "days": [
+    10,
+    30,
+    21,
+    7,
+    15,
+    7
+   ],
+   "by": [
+    "head",
+    "governor",
+    "mayor",
+    "legislator",
+    "councillor"
+   ],
+   "sanction": true,
+   "pt": "Revogação",
+   "en": "Repeal",
+   "notePt": "Desfaz uma lei e volta ao que era antes",
+   "noteEn": "Undoes a law and goes back to what was before"
+  }
+ ],
+ "laws": [
+  {
+   "number": 1,
+   "id": "tax-reform",
+   "area": "economy",
+   "level": "nation",
+   "types": [
+    "amendment",
+    "complementary"
+   ],
+   "position": {
+    "economy": -10,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 35,
+   "parameters": [
+    {
+     "id": "consumption",
+     "unit": "percent",
+     "least": 60,
+     "most": 140,
+     "step": 2,
+     "start": 100,
+     "effects": {
+      "consumptionTax": 0.05
+     },
+     "moods": {
+      "formal": -14,
+      "informal": -20,
+      "servant": -6,
+      "owner": -10,
+      "farmer": -6,
+      "retired": -16,
+      "student": -12,
+      "idle": -18
+     },
+     "pt": "Imposto sobre consumo, contra o de hoje",
+     "en": "Tax on consumption, against today"
+    },
+    {
+     "id": "simplify",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 0,
+     "effects": {
+      "productivity": 0.004,
+      "confidence": 0.05
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 2,
+      "servant": 0,
+      "owner": 14,
+      "farmer": 4,
+      "retired": 0,
+      "student": 2,
+      "idle": 2
+     },
+     "pt": "Quanto simplifica a cobrança",
+     "en": "How much it simplifies collection"
+    }
+   ],
+   "pt": "Reforma tributária",
+   "en": "Tax reform"
+  },
+  {
+   "number": 2,
+   "id": "income-tax",
+   "area": "economy",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional"
+   ],
+   "position": {
+    "economy": -60,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "top",
+     "unit": "percent",
+     "least": 50,
+     "most": 160,
+     "step": 2,
+     "start": 100,
+     "effects": {
+      "incomeTax": 0.05,
+      "inequality": -0.03,
+      "confidence": -0.05
+     },
+     "moods": {
+      "formal": -10,
+      "informal": 2,
+      "servant": -10,
+      "owner": -24,
+      "farmer": -8,
+      "retired": -2,
+      "student": 2,
+      "idle": 2
+     },
+     "pt": "Alíquota da renda, contra a de hoje",
+     "en": "Rate on income, against today"
+    },
+    {
+     "id": "exempt",
+     "unit": "percent",
+     "least": 0,
+     "most": 60,
+     "step": 2,
+     "start": 20,
+     "effects": {
+      "incomeTax": -0.03,
+      "inequality": -0.012
+     },
+     "moods": {
+      "formal": 16,
+      "informal": 8,
+      "servant": 10,
+      "owner": 2,
+      "farmer": 6,
+      "retired": 6,
+      "student": 4,
+      "idle": 0
+     },
+     "pt": "Trabalhadores que não pagam",
+     "en": "Workers who do not pay"
+    }
+   ],
+   "pt": "Imposto de renda",
+   "en": "Income tax"
+  },
+  {
+   "number": 3,
+   "id": "company-tax",
+   "area": "economy",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional"
+   ],
+   "position": {
+    "economy": -70,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 9,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "rate",
+     "unit": "percent",
+     "least": 40,
+     "most": 160,
+     "step": 2,
+     "start": 100,
+     "effects": {
+      "profitTax": 0.12,
+      "confidence": -0.09,
+      "hiring": -0.006
+     },
+     "moods": {
+      "formal": 0,
+      "informal": 2,
+      "servant": 4,
+      "owner": -34,
+      "farmer": -14,
+      "retired": 2,
+      "student": 4,
+      "idle": -2
+     },
+     "pt": "Imposto sobre lucro, contra o de hoje",
+     "en": "Tax on profit, against today"
+    }
+   ],
+   "pt": "Imposto sobre lucro das empresas",
+   "en": "Tax on company profit"
+  },
+  {
+   "number": 4,
+   "id": "tariffs",
+   "area": "economy",
+   "level": "nation",
+   "types": [
+    "decree",
+    "ordinary"
+   ],
+   "position": {
+    "economy": -40,
+    "customs": 20,
+    "nature": 0,
+    "world": -60
+   },
+   "delay": 9,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "rate",
+     "unit": "percent",
+     "least": 0,
+     "most": 300,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "tradeTax": 0.12,
+      "exports": -0.05,
+      "hiring": 0.004,
+      "productivity": -0.003
+     },
+     "moods": {
+      "formal": 2,
+      "informal": -8,
+      "servant": 0,
+      "owner": -6,
+      "farmer": 10,
+      "retired": -6,
+      "student": -6,
+      "idle": -2
+     },
+     "pt": "Imposto de importação, contra o de hoje",
+     "en": "Import tax, against today"
+    }
+   ],
+   "pt": "Tarifas de importação",
+   "en": "Import tariffs"
+  },
+  {
+   "number": 5,
+   "id": "spending-limit",
+   "area": "economy",
+   "level": "nation",
+   "types": [
+    "amendment",
+    "complementary"
+   ],
+   "position": {
+    "economy": 70,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 12,
+   "risk": 30,
+   "parameters": [
+    {
+     "id": "growth",
+     "unit": "percent",
+     "least": 0,
+     "most": 6,
+     "step": 0.5,
+     "start": 6,
+     "effects": {
+      "confidence": -0.08,
+      "administration": 0.006,
+      "assistance": 0.004
+     },
+     "moods": {
+      "formal": 0,
+      "informal": 4,
+      "servant": 14,
+      "owner": -14,
+      "farmer": 0,
+      "retired": 4,
+      "student": 4,
+      "idle": 8
+     },
+     "pt": "Quanto o gasto pode crescer por ano",
+     "en": "How much spending may grow in a year",
+     "against": true
+    }
+   ],
+   "pt": "Limite de gastos",
+   "en": "Spending limit"
+  },
+  {
+   "number": 6,
+   "id": "industry-incentives",
+   "area": "economy",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional",
+    "decree"
+   ],
+   "position": {
+    "economy": -30,
+    "customs": 0,
+    "nature": -20,
+    "world": -20
+   },
+   "delay": 12,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "credit",
+     "unit": "percent",
+     "least": 0,
+     "most": 3,
+     "step": 0.1,
+     "start": 0,
+     "effects": {
+      "infrastructure": 0.006,
+      "science": 0.006,
+      "confidence": 0.06,
+      "hiring": 0.006
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 4,
+      "servant": 0,
+      "owner": 20,
+      "farmer": 2,
+      "retired": -2,
+      "student": 2,
+      "idle": 8
+     },
+     "pt": "Crédito barato, em parte do PIB",
+     "en": "Cheap credit, as part of the production"
+    }
+   ],
+   "pt": "Incentivo à indústria",
+   "en": "Industry incentives"
+  },
+  {
+   "number": 7,
+   "id": "bank-independence",
+   "area": "economy",
+   "level": "nation",
+   "types": [
+    "complementary",
+    "amendment"
+   ],
+   "position": {
+    "economy": 50,
+    "customs": 0,
+    "nature": 0,
+    "world": 10
+   },
+   "delay": 12,
+   "risk": 35,
+   "parameters": [
+    {
+     "id": "autonomy",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 50,
+     "effects": {
+      "independence": 0.6,
+      "confidence": 0.05
+     },
+     "moods": {
+      "formal": 0,
+      "informal": 0,
+      "servant": -2,
+      "owner": 10,
+      "farmer": 2,
+      "retired": 4,
+      "student": 0,
+      "idle": -2
+     },
+     "pt": "Autonomia do banco central",
+     "en": "Autonomy of the central bank"
+    }
+   ],
+   "pt": "Autonomia do banco central",
+   "en": "Autonomy of the central bank"
+  },
+  {
+   "number": 10,
+   "id": "school-funding",
+   "area": "education",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "amendment"
+   ],
+   "position": {
+    "economy": -40,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "share",
+     "unit": "percent",
+     "least": 60,
+     "most": 180,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "education": 0.03,
+      "educationQuality": 0.03
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 8,
+      "servant": 8,
+      "owner": -6,
+      "farmer": 4,
+      "retired": 2,
+      "student": 18,
+      "idle": 4
+     },
+     "pt": "Dinheiro para escolas, contra o de hoje",
+     "en": "Money for schools, against today"
+    },
+    {
+     "id": "fulltime",
+     "unit": "percent",
+     "least": 0,
+     "most": 80,
+     "step": 5,
+     "start": 10,
+     "effects": {
+      "education": 0.01,
+      "educationQuality": 0.05,
+      "violence": -0.05
+     },
+     "moods": {
+      "formal": 8,
+      "informal": 14,
+      "servant": 4,
+      "owner": 0,
+      "farmer": 6,
+      "retired": 4,
+      "student": 8,
+      "idle": 8
+     },
+     "pt": "Alunos em tempo integral",
+     "en": "Pupils who stay all day"
+    }
+   ],
+   "pt": "Fundo das escolas",
+   "en": "School fund"
+  },
+  {
+   "number": 11,
+   "id": "universities",
+   "area": "education",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "decree"
+   ],
+   "position": {
+    "economy": -30,
+    "customs": -20,
+    "nature": 0,
+    "world": 10
+   },
+   "delay": 30,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "places",
+     "unit": "percent",
+     "least": 70,
+     "most": 200,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "education": 0.01,
+      "science": 0.004,
+      "productivity": 0.002
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 6,
+      "servant": 6,
+      "owner": 0,
+      "farmer": 2,
+      "retired": 2,
+      "student": 30,
+      "idle": 4
+     },
+     "pt": "Vagas nas universidades públicas, contra as de hoje",
+     "en": "Places in public universities, against today"
+    },
+    {
+     "id": "quota",
+     "unit": "percent",
+     "least": 0,
+     "most": 60,
+     "step": 5,
+     "start": 20,
+     "effects": {
+      "inequality": -0.012
+     },
+     "moods": {
+      "formal": -2,
+      "informal": 10,
+      "servant": 2,
+      "owner": -4,
+      "farmer": 4,
+      "retired": 0,
+      "student": 6,
+      "idle": 4
+     },
+     "pt": "Vagas para quem veio de escola pública",
+     "en": "Places for who came from public schools"
+    }
+   ],
+   "pt": "Universidades públicas",
+   "en": "Public universities"
+  },
+  {
+   "number": 12,
+   "id": "grants",
+   "area": "education",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional",
+    "decree"
+   ],
+   "position": {
+    "economy": -35,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "value",
+     "unit": "percent",
+     "least": 0,
+     "most": 60,
+     "step": 2,
+     "start": 10,
+     "effects": {
+      "education": 0.006,
+      "inequality": -0.01
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 8,
+      "servant": 2,
+      "owner": -4,
+      "farmer": 2,
+      "retired": 2,
+      "student": 34,
+      "idle": 6
+     },
+     "pt": "Bolsa, em parte do salário mínimo",
+     "en": "Grant, as part of the minimum wage"
+    }
+   ],
+   "pt": "Bolsas de estudo",
+   "en": "Study grants"
+  },
+  {
+   "number": 13,
+   "id": "teacher-pay",
+   "area": "education",
+   "level": "nation",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -30,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "floor",
+     "unit": "percent",
+     "least": 70,
+     "most": 180,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "education": 0.014,
+      "educationQuality": 0.04
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 2,
+      "servant": 26,
+      "owner": -4,
+      "farmer": 0,
+      "retired": 2,
+      "student": 8,
+      "idle": 0
+     },
+     "pt": "Piso dos professores, contra o de hoje",
+     "en": "Least pay of teachers, against today"
+    }
+   ],
+   "pt": "Piso dos professores",
+   "en": "Least pay of teachers"
+  },
+  {
+   "number": 20,
+   "id": "public-health",
+   "area": "health",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "complementary"
+   ],
+   "position": {
+    "economy": -50,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "share",
+     "unit": "percent",
+     "least": 60,
+     "most": 180,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "health": 0.03,
+      "healthQuality": 0.03
+     },
+     "moods": {
+      "formal": 8,
+      "informal": 16,
+      "servant": 8,
+      "owner": -8,
+      "farmer": 8,
+      "retired": 22,
+      "student": 4,
+      "idle": 12
+     },
+     "pt": "Dinheiro para a saúde pública, contra o de hoje",
+     "en": "Money for public health, against today"
+    }
+   ],
+   "pt": "Sistema público de saúde",
+   "en": "Public health system"
+  },
+  {
+   "number": 21,
+   "id": "medicines",
+   "area": "health",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "decree",
+    "regulation"
+   ],
+   "position": {
+    "economy": -40,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 9,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "free",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 30,
+     "effects": {
+      "health": 0.008,
+      "healthQuality": 0.025
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 12,
+      "servant": 4,
+      "owner": -4,
+      "farmer": 8,
+      "retired": 30,
+      "student": 2,
+      "idle": 10
+     },
+     "pt": "Remédios de graça na farmácia popular",
+     "en": "Free medicines in public pharmacies"
+    }
+   ],
+   "pt": "Remédios gratuitos",
+   "en": "Free medicines"
+  },
+  {
+   "number": 22,
+   "id": "health-plans",
+   "area": "health",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "regulation"
+   ],
+   "position": {
+    "economy": -35,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 9,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "cover",
+     "unit": "percent",
+     "least": 50,
+     "most": 100,
+     "step": 5,
+     "start": 70,
+     "effects": {
+      "healthQuality": 0.03,
+      "confidence": -0.02
+     },
+     "moods": {
+      "formal": 14,
+      "informal": 0,
+      "servant": 8,
+      "owner": -14,
+      "farmer": 0,
+      "retired": 16,
+      "student": 0,
+      "idle": 0
+     },
+     "pt": "O que o plano é obrigado a cobrir",
+     "en": "What plans must cover"
+    }
+   ],
+   "pt": "Regras dos planos de saúde",
+   "en": "Rules for health plans"
+  },
+  {
+   "number": 30,
+   "id": "police-force",
+   "area": "safety",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "complementary"
+   ],
+   "position": {
+    "economy": 10,
+    "customs": 40,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 12,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "officers",
+     "unit": "percent",
+     "least": 70,
+     "most": 180,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "safety": 0.02,
+      "safetyQuality": 0.09,
+      "violence": -0.12
+     },
+     "moods": {
+      "formal": 8,
+      "informal": 4,
+      "servant": 8,
+      "owner": 12,
+      "farmer": 10,
+      "retired": 14,
+      "student": -8,
+      "idle": -2
+     },
+     "pt": "Policiais nas ruas, contra os de hoje",
+     "en": "Officers on the streets, against today"
+    },
+    {
+     "id": "cameras",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 10,
+     "start": 20,
+     "effects": {
+      "safety": 0.002,
+      "safetyQuality": 0.03,
+      "trust": 0.03
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 10,
+      "servant": -2,
+      "owner": 2,
+      "farmer": 0,
+      "retired": 4,
+      "student": 12,
+      "idle": 6
+     },
+     "pt": "Policiais com câmera",
+     "en": "Officers with a camera"
+    }
+   ],
+   "pt": "Efetivo da polícia",
+   "en": "Police force"
+  },
+  {
+   "number": 31,
+   "id": "prisons",
+   "area": "safety",
+   "level": "nation",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": 0,
+    "customs": 50,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 24,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "places",
+     "unit": "percent",
+     "least": 70,
+     "most": 200,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "safety": 0.012,
+      "violence": -0.05
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 2,
+      "servant": 2,
+      "owner": 8,
+      "farmer": 8,
+      "retired": 10,
+      "student": -6,
+      "idle": -2
+     },
+     "pt": "Vagas nos presídios, contra as de hoje",
+     "en": "Places in prisons, against today"
+    },
+    {
+     "id": "work",
+     "unit": "percent",
+     "least": 0,
+     "most": 80,
+     "step": 5,
+     "start": 15,
+     "effects": {
+      "violence": -0.05
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 4,
+      "servant": 2,
+      "owner": 2,
+      "farmer": 2,
+      "retired": 0,
+      "student": 6,
+      "idle": 4
+     },
+     "pt": "Presos que estudam ou trabalham",
+     "en": "Prisoners who study or work"
+    }
+   ],
+   "pt": "Presídios",
+   "en": "Prisons"
+  },
+  {
+   "number": 32,
+   "id": "guns",
+   "area": "safety",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "decree"
+   ],
+   "position": {
+    "economy": 20,
+    "customs": 70,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "access",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 30,
+     "effects": {
+      "violence": 0.16
+     },
+     "moods": {
+      "formal": -6,
+      "informal": -10,
+      "servant": -6,
+      "owner": 10,
+      "farmer": 22,
+      "retired": -4,
+      "student": -18,
+      "idle": -4
+     },
+     "pt": "Facilidade para ter uma arma",
+     "en": "How easy it is to own a gun"
+    }
+   ],
+   "pt": "Controle de armas",
+   "en": "Gun control"
+  },
+  {
+   "number": 40,
+   "id": "minimum-wage",
+   "area": "labour",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional"
+   ],
+   "position": {
+    "economy": -60,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "value",
+     "unit": "percent",
+     "least": 20,
+     "most": 75,
+     "step": 1,
+     "start": 42,
+     "effects": {
+      "wages": 0.045,
+      "hiring": -0.018,
+      "confidence": -0.05,
+      "inequality": -0.03,
+      "assistance": 0.006
+     },
+     "moods": {
+      "formal": 26,
+      "informal": 16,
+      "servant": 8,
+      "owner": -34,
+      "farmer": -8,
+      "retired": 28,
+      "student": 8,
+      "idle": -6
+     },
+     "pt": "Salário mínimo, em parte do salário médio",
+     "en": "Minimum wage, as part of the average pay"
+    }
+   ],
+   "pt": "Salário mínimo",
+   "en": "Minimum wage"
+  },
+  {
+   "number": 41,
+   "id": "working-hours",
+   "area": "labour",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "amendment"
+   ],
+   "position": {
+    "economy": -55,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "hours",
+     "unit": "hours",
+     "least": 32,
+     "most": 48,
+     "step": 1,
+     "start": 44,
+     "effects": {
+      "wages": -0.02,
+      "productivity": 0.003,
+      "confidence": 0.04,
+      "hiring": -0.006
+     },
+     "moods": {
+      "formal": -30,
+      "informal": -6,
+      "servant": -14,
+      "owner": 16,
+      "farmer": 0,
+      "retired": 0,
+      "student": -6,
+      "idle": 4
+     },
+     "pt": "Horas de trabalho por semana",
+     "en": "Hours of work in a week",
+     "against": true
+    }
+   ],
+   "pt": "Jornada de trabalho",
+   "en": "Working hours"
+  },
+  {
+   "number": 42,
+   "id": "labour-rights",
+   "area": "labour",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "complementary"
+   ],
+   "position": {
+    "economy": -60,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "cost",
+     "unit": "percent",
+     "least": 40,
+     "most": 160,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "contributions": 0.05,
+      "hiring": -0.02,
+      "confidence": -0.06,
+      "trust": 0.02
+     },
+     "moods": {
+      "formal": 26,
+      "informal": -8,
+      "servant": 6,
+      "owner": -30,
+      "farmer": -10,
+      "retired": 6,
+      "student": 0,
+      "idle": -14
+     },
+     "pt": "Custo de demitir e direitos, contra os de hoje",
+     "en": "Cost of dismissing and rights, against today"
+    },
+    {
+     "id": "informal",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 30,
+     "effects": {
+      "assistance": 0.004
+     },
+     "moods": {
+      "formal": 0,
+      "informal": 30,
+      "servant": 0,
+      "owner": -6,
+      "farmer": 8,
+      "retired": 2,
+      "student": 6,
+      "idle": 8
+     },
+     "pt": "Direitos de quem trabalha por aplicativo e por conta",
+     "en": "Rights of who works through apps or alone"
+    }
+   ],
+   "pt": "Direitos do trabalho",
+   "en": "Rights at work"
+  },
+  {
+   "number": 43,
+   "id": "pensions",
+   "area": "labour",
+   "level": "nation",
+   "types": [
+    "amendment",
+    "complementary"
+   ],
+   "position": {
+    "economy": -50,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 24,
+   "risk": 35,
+   "parameters": [
+    {
+     "id": "age",
+     "unit": "years",
+     "least": 55,
+     "most": 72,
+     "step": 1,
+     "start": 64,
+     "effects": {
+      "pension": -0.18,
+      "hiring": 0.004,
+      "confidence": 0.05
+     },
+     "moods": {
+      "formal": -26,
+      "informal": -20,
+      "servant": -28,
+      "owner": 10,
+      "farmer": -26,
+      "retired": -6,
+      "student": -4,
+      "idle": -4
+     },
+     "pt": "Idade para se aposentar",
+     "en": "Age to retire",
+     "against": true
+    },
+    {
+     "id": "value",
+     "unit": "percent",
+     "least": 80,
+     "most": 130,
+     "step": 1,
+     "start": 100,
+     "effects": {
+      "pension": 0.4
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 6,
+      "servant": 6,
+      "owner": -6,
+      "farmer": 8,
+      "retired": 40,
+      "student": 0,
+      "idle": 2
+     },
+     "pt": "Valor das aposentadorias, contra o de hoje",
+     "en": "Value of pensions, against today"
+    }
+   ],
+   "pt": "Previdência",
+   "en": "Pensions"
+  },
+  {
+   "number": 50,
+   "id": "deforestation",
+   "area": "environment",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "decree"
+   ],
+   "position": {
+    "economy": -20,
+    "customs": 0,
+    "nature": 80,
+    "world": 20
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "control",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 45,
+     "effects": {
+      "nature": 0.3,
+      "exports": -0.02,
+      "administration": 0.001
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 4,
+      "servant": 4,
+      "owner": -10,
+      "farmer": -34,
+      "retired": 2,
+      "student": 18,
+      "idle": 0
+     },
+     "pt": "Controle do desmatamento",
+     "en": "Control of deforestation"
+    }
+   ],
+   "pt": "Combate ao desmatamento",
+   "en": "Fight against deforestation"
+  },
+  {
+   "number": 51,
+   "id": "emissions",
+   "area": "environment",
+   "level": "nation",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -20,
+    "customs": 0,
+    "nature": 80,
+    "world": 30
+   },
+   "delay": 36,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "price",
+     "unit": "dollars",
+     "least": 0,
+     "most": 120,
+     "step": 5,
+     "start": 0,
+     "effects": {
+      "nature": 0.25,
+      "otherTax": 0.012,
+      "productivity": -0.002,
+      "confidence": -0.03
+     },
+     "moods": {
+      "formal": -4,
+      "informal": -8,
+      "servant": 2,
+      "owner": -16,
+      "farmer": -14,
+      "retired": -2,
+      "student": 14,
+      "idle": -2
+     },
+     "pt": "Preço de uma tonelada de carbono",
+     "en": "Price of a tonne of carbon"
+    }
+   ],
+   "pt": "Preço do carbono",
+   "en": "Price of carbon"
+  },
+  {
+   "number": 52,
+   "id": "licensing",
+   "area": "environment",
+   "level": "nation",
+   "types": [
+    "complementary",
+    "ordinary"
+   ],
+   "position": {
+    "economy": -20,
+    "customs": 0,
+    "nature": 60,
+    "world": 0
+   },
+   "delay": 12,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "months",
+     "unit": "months",
+     "least": 3,
+     "most": 30,
+     "step": 1,
+     "start": 14,
+     "effects": {
+      "nature": 0.12,
+      "confidence": -0.05,
+      "works": 0.4
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 0,
+      "servant": 2,
+      "owner": -18,
+      "farmer": -14,
+      "retired": 0,
+      "student": 8,
+      "idle": -2
+     },
+     "pt": "Meses para licenciar uma obra",
+     "en": "Months to license a work"
+    }
+   ],
+   "pt": "Licenciamento ambiental",
+   "en": "Environmental licensing"
+  },
+  {
+   "number": 60,
+   "id": "transport-plan",
+   "area": "infrastructure",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional"
+   ],
+   "position": {
+    "economy": -30,
+    "customs": 0,
+    "nature": -20,
+    "world": 0
+   },
+   "delay": 30,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "share",
+     "unit": "percent",
+     "least": 60,
+     "most": 200,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "infrastructure": 0.02,
+      "transportQuality": 0.05,
+      "hiring": 0.004
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 8,
+      "servant": 2,
+      "owner": 10,
+      "farmer": 14,
+      "retired": 2,
+      "student": 4,
+      "idle": 12
+     },
+     "pt": "Dinheiro para estradas, trens e portos, contra o de hoje",
+     "en": "Money for roads, trains and ports, against today"
+    }
+   ],
+   "pt": "Plano de transportes",
+   "en": "Transport plan"
+  },
+  {
+   "number": 61,
+   "id": "energy-market",
+   "area": "infrastructure",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "complementary"
+   ],
+   "position": {
+    "economy": 40,
+    "customs": 0,
+    "nature": 10,
+    "world": 0
+   },
+   "delay": 24,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "clean",
+     "unit": "percent",
+     "least": 10,
+     "most": 100,
+     "step": 5,
+     "start": 50,
+     "effects": {
+      "nature": 0.18,
+      "energyQuality": 0.03,
+      "infrastructure": 0.004
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 2,
+      "servant": 2,
+      "owner": 2,
+      "farmer": 2,
+      "retired": 2,
+      "student": 14,
+      "idle": 2
+     },
+     "pt": "Energia limpa nos leilões",
+     "en": "Clean energy in the auctions"
+    },
+    {
+     "id": "tariff",
+     "unit": "percent",
+     "least": 60,
+     "most": 120,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "energyQuality": 0.03,
+      "infrastructure": -0.006
+     },
+     "moods": {
+      "formal": -10,
+      "informal": -18,
+      "servant": -4,
+      "owner": -6,
+      "farmer": -8,
+      "retired": -14,
+      "student": -6,
+      "idle": -14
+     },
+     "pt": "Conta de luz das famílias pobres, contra a de hoje",
+     "en": "Bill of poor families, against today",
+     "against": true
+    }
+   ],
+   "pt": "Setor elétrico",
+   "en": "Electricity"
+  },
+  {
+   "number": 62,
+   "id": "sanitation",
+   "area": "infrastructure",
+   "level": "nation",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": 30,
+    "customs": 0,
+    "nature": 30,
+    "world": 0
+   },
+   "delay": 36,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "private",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 30,
+     "effects": {
+      "waterQuality": 0.05,
+      "confidence": 0.04,
+      "trust": -0.01
+     },
+     "moods": {
+      "formal": 0,
+      "informal": 2,
+      "servant": -16,
+      "owner": 16,
+      "farmer": 0,
+      "retired": -2,
+      "student": -4,
+      "idle": 0
+     },
+     "pt": "Contratos com empresas privadas",
+     "en": "Contracts with private companies"
+    },
+    {
+     "id": "goal",
+     "unit": "percent",
+     "least": 50,
+     "most": 99,
+     "step": 1,
+     "start": 70,
+     "effects": {
+      "waterQuality": 0.07,
+      "infrastructure": 0.01
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 14,
+      "servant": 2,
+      "owner": 0,
+      "farmer": 6,
+      "retired": 6,
+      "student": 4,
+      "idle": 6
+     },
+     "pt": "Casas com esgoto até o fim do prazo",
+     "en": "Homes with sewers by the end of the term"
+    }
+   ],
+   "pt": "Marco do saneamento",
+   "en": "Sanitation framework"
+  },
+  {
+   "number": 70,
+   "id": "ai-rules",
+   "area": "technology",
+   "level": "nation",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -30,
+    "customs": 0,
+    "nature": 0,
+    "world": 30
+   },
+   "delay": 12,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "control",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 10,
+     "effects": {
+      "productivity": -0.003,
+      "trust": 0.03,
+      "confidence": -0.02
+     },
+     "moods": {
+      "formal": 10,
+      "informal": 4,
+      "servant": 8,
+      "owner": -12,
+      "farmer": 0,
+      "retired": 6,
+      "student": -2,
+      "idle": 6
+     },
+     "pt": "Controle sobre a inteligência artificial",
+     "en": "Control over artificial intelligence"
+    }
+   ],
+   "pt": "Marco da inteligência artificial",
+   "en": "Artificial intelligence framework"
+  },
+  {
+   "number": 71,
+   "id": "privacy",
+   "area": "technology",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "regulation"
+   ],
+   "position": {
+    "economy": -20,
+    "customs": -20,
+    "nature": 0,
+    "world": 20
+   },
+   "delay": 9,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "level",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 40,
+     "effects": {
+      "trust": 0.03,
+      "confidence": -0.015
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 2,
+      "servant": 4,
+      "owner": -8,
+      "farmer": 0,
+      "retired": 4,
+      "student": 12,
+      "idle": 2
+     },
+     "pt": "Proteção dos dados pessoais",
+     "en": "Protection of personal data"
+    }
+   ],
+   "pt": "Privacidade",
+   "en": "Privacy"
+  },
+  {
+   "number": 72,
+   "id": "digital-networks",
+   "area": "technology",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional",
+    "decree"
+   ],
+   "position": {
+    "economy": -20,
+    "customs": 0,
+    "nature": 0,
+    "world": 10
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "reach",
+     "unit": "percent",
+     "least": 60,
+     "most": 100,
+     "step": 2,
+     "start": 80,
+     "effects": {
+      "internetQuality": 0.07,
+      "infrastructure": 0.005,
+      "productivity": 0.0015
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 8,
+      "servant": 2,
+      "owner": 6,
+      "farmer": 14,
+      "retired": 4,
+      "student": 16,
+      "idle": 6
+     },
+     "pt": "Lugares com internet rápida",
+     "en": "Places with fast internet"
+    }
+   ],
+   "pt": "Internet para todos",
+   "en": "Internet for everyone"
+  },
+  {
+   "number": 80,
+   "id": "penal-code",
+   "area": "justice",
+   "level": "nation",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": 0,
+    "customs": 60,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 24,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "severity",
+     "unit": "percent",
+     "least": 40,
+     "most": 180,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "violence": -0.06,
+      "safety": 0.006,
+      "trust": 0.01
+     },
+     "moods": {
+      "formal": 8,
+      "informal": 4,
+      "servant": 4,
+      "owner": 10,
+      "farmer": 14,
+      "retired": 16,
+      "student": -14,
+      "idle": -4
+     },
+     "pt": "Tamanho das penas, contra o de hoje",
+     "en": "Length of sentences, against today"
+    }
+   ],
+   "pt": "Código penal",
+   "en": "Penal code"
+  },
+  {
+   "number": 81,
+   "id": "court-speed",
+   "area": "justice",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "complementary"
+   ],
+   "position": {
+    "economy": 10,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "months",
+     "unit": "months",
+     "least": 6,
+     "most": 60,
+     "step": 2,
+     "start": 36,
+     "effects": {
+      "trust": -0.06,
+      "confidence": -0.05,
+      "administration": -0.003
+     },
+     "moods": {
+      "formal": -6,
+      "informal": -6,
+      "servant": 2,
+      "owner": -12,
+      "farmer": -6,
+      "retired": -6,
+      "student": -4,
+      "idle": -4
+     },
+     "pt": "Meses até uma decisão",
+     "en": "Months until a decision",
+     "against": true
+    }
+   ],
+   "pt": "Rapidez dos processos",
+   "en": "Speed of the courts"
+  },
+  {
+   "number": 82,
+   "id": "judges-pay",
+   "area": "justice",
+   "level": "nation",
+   "types": [
+    "complementary",
+    "amendment"
+   ],
+   "position": {
+    "economy": -20,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "limit",
+     "unit": "percent",
+     "least": 60,
+     "most": 160,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "administration": 0.002,
+      "trust": -0.03
+     },
+     "moods": {
+      "formal": -6,
+      "informal": -8,
+      "servant": 16,
+      "owner": -6,
+      "farmer": -4,
+      "retired": -6,
+      "student": -6,
+      "idle": -8
+     },
+     "pt": "Teto dos salários altos, contra o de hoje",
+     "en": "Limit of the highest pay, against today",
+     "against": true
+    }
+   ],
+   "pt": "Teto dos supersalários",
+   "en": "Limit of the highest pay"
+  },
+  {
+   "number": 90,
+   "id": "social-housing",
+   "area": "housing",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional"
+   ],
+   "position": {
+    "economy": -50,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 30,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "homes",
+     "unit": "percent",
+     "least": 0,
+     "most": 300,
+     "step": 10,
+     "start": 100,
+     "effects": {
+      "housingQuality": 0.06,
+      "infrastructure": 0.01,
+      "hiring": 0.004
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 24,
+      "servant": 2,
+      "owner": 4,
+      "farmer": 2,
+      "retired": 4,
+      "student": 8,
+      "idle": 16
+     },
+     "pt": "Casas populares por ano, contra as de hoje",
+     "en": "Homes for poor families in a year, against today"
+    }
+   ],
+   "pt": "Moradia popular",
+   "en": "Social housing"
+  },
+  {
+   "number": 91,
+   "id": "rent-rules",
+   "area": "housing",
+   "level": "nation",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -55,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 12,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "rise",
+     "unit": "percent",
+     "least": 0,
+     "most": 20,
+     "step": 1,
+     "start": 12,
+     "effects": {
+      "housingQuality": -0.012,
+      "confidence": 0.02
+     },
+     "moods": {
+      "formal": -14,
+      "informal": -18,
+      "servant": -6,
+      "owner": 14,
+      "farmer": 0,
+      "retired": -8,
+      "student": -22,
+      "idle": -12
+     },
+     "pt": "Quanto o aluguel pode subir por ano",
+     "en": "How much rent may rise in a year",
+     "against": true
+    }
+   ],
+   "pt": "Regras do aluguel",
+   "en": "Rules for rents"
+  },
+  {
+   "number": 92,
+   "id": "land-titles",
+   "area": "housing",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional",
+    "decree"
+   ],
+   "position": {
+    "economy": 20,
+    "customs": 0,
+    "nature": -5,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "pace",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 20,
+     "effects": {
+      "housingQuality": 0.03,
+      "confidence": 0.02,
+      "trust": 0.01
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 18,
+      "servant": 0,
+      "owner": 2,
+      "farmer": 8,
+      "retired": 6,
+      "student": 2,
+      "idle": 10
+     },
+     "pt": "Famílias que recebem a escritura",
+     "en": "Families who receive the deed of their home"
+    }
+   ],
+   "pt": "Escritura para quem mora",
+   "en": "Deeds for who lives there"
+  },
+  {
+   "number": 100,
+   "id": "farm-credit",
+   "area": "agriculture",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "provisional",
+    "decree"
+   ],
+   "position": {
+    "economy": -10,
+    "customs": 20,
+    "nature": -20,
+    "world": 0
+   },
+   "delay": 9,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "credit",
+     "unit": "percent",
+     "least": 0,
+     "most": 250,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "infrastructure": 0.006,
+      "exports": 0.03,
+      "confidence": 0.015
+     },
+     "moods": {
+      "formal": 0,
+      "informal": 2,
+      "servant": 0,
+      "owner": 6,
+      "farmer": 36,
+      "retired": 0,
+      "student": 0,
+      "idle": 2
+     },
+     "pt": "Crédito rural, contra o de hoje",
+     "en": "Credit for farmers, against today"
+    }
+   ],
+   "pt": "Crédito rural",
+   "en": "Credit for farmers"
+  },
+  {
+   "number": 101,
+   "id": "land-reform",
+   "area": "agriculture",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "decree"
+   ],
+   "position": {
+    "economy": -70,
+    "customs": -10,
+    "nature": 20,
+    "world": 0
+   },
+   "delay": 30,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "families",
+     "unit": "percent",
+     "least": 0,
+     "most": 300,
+     "step": 10,
+     "start": 50,
+     "effects": {
+      "inequality": -0.015,
+      "confidence": -0.03,
+      "assistance": 0.003
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 12,
+      "servant": 2,
+      "owner": -12,
+      "farmer": -8,
+      "retired": 2,
+      "student": 8,
+      "idle": 14
+     },
+     "pt": "Famílias assentadas por ano, contra as de hoje",
+     "en": "Families who receive land in a year, against today"
+    }
+   ],
+   "pt": "Reforma agrária",
+   "en": "Land reform"
+  },
+  {
+   "number": 102,
+   "id": "export-tax",
+   "area": "agriculture",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "decree"
+   ],
+   "position": {
+    "economy": -50,
+    "customs": 0,
+    "nature": 0,
+    "world": -40
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "rate",
+     "unit": "percent",
+     "least": 0,
+     "most": 30,
+     "step": 1,
+     "start": 0,
+     "effects": {
+      "otherTax": 0.02,
+      "exports": -0.12,
+      "confidence": -0.03
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 8,
+      "servant": 2,
+      "owner": -8,
+      "farmer": -46,
+      "retired": 6,
+      "student": 4,
+      "idle": 2
+     },
+     "pt": "Imposto sobre a exportação de alimentos",
+     "en": "Tax on food sold abroad"
+    }
+   ],
+   "pt": "Imposto sobre exportação agrícola",
+   "en": "Tax on farm exports"
+  },
+  {
+   "number": 110,
+   "id": "military-service",
+   "area": "defence",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "amendment"
+   ],
+   "position": {
+    "economy": 0,
+    "customs": 60,
+    "nature": 0,
+    "world": -20
+   },
+   "delay": 24,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "months",
+     "unit": "months",
+     "least": 0,
+     "most": 24,
+     "step": 1,
+     "start": 10,
+     "effects": {
+      "readiness": 0.2,
+      "defence": 0.003,
+      "hiring": -0.002
+     },
+     "moods": {
+      "formal": -4,
+      "informal": -6,
+      "servant": 0,
+      "owner": -2,
+      "farmer": -2,
+      "retired": 8,
+      "student": -30,
+      "idle": 2
+     },
+     "pt": "Meses de serviço militar",
+     "en": "Months of military service"
+    }
+   ],
+   "pt": "Serviço militar",
+   "en": "Military service"
+  },
+  {
+   "number": 111,
+   "id": "defence-budget",
+   "area": "defence",
+   "level": "nation",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": 10,
+    "customs": 50,
+    "nature": 0,
+    "world": -20
+   },
+   "delay": 24,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "share",
+     "unit": "percent",
+     "least": 50,
+     "most": 250,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "defence": 0.02,
+      "readiness": 0.3,
+      "science": 0.001
+     },
+     "moods": {
+      "formal": -2,
+      "informal": -4,
+      "servant": 4,
+      "owner": 6,
+      "farmer": 2,
+      "retired": 8,
+      "student": -12,
+      "idle": -2
+     },
+     "pt": "Orçamento da defesa, contra o de hoje",
+     "en": "Defence budget, against today"
+    }
+   ],
+   "pt": "Orçamento da defesa",
+   "en": "Defence budget"
+  },
+  {
+   "number": 112,
+   "id": "arms-industry",
+   "area": "defence",
+   "level": "nation",
+   "types": [
+    "ordinary",
+    "decree"
+   ],
+   "position": {
+    "economy": -10,
+    "customs": 30,
+    "nature": -10,
+    "world": -10
+   },
+   "delay": 30,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "order",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 20,
+     "effects": {
+      "readiness": 0.1,
+      "science": 0.003,
+      "hiring": 0.002
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 2,
+      "servant": 0,
+      "owner": 12,
+      "farmer": 0,
+      "retired": 2,
+      "student": -8,
+      "idle": 4
+     },
+     "pt": "Compras feitas no próprio país",
+     "en": "What is bought inside the country"
+    }
+   ],
+   "pt": "Indústria de defesa",
+   "en": "Defence industry"
+  },
+  {
+   "number": 200,
+   "id": "region-tax",
+   "area": "economy",
+   "level": "region",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -40,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "rate",
+     "unit": "percent",
+     "least": 60,
+     "most": 150,
+     "step": 2,
+     "start": 100,
+     "effects": {
+      "localTax": 0.02
+     },
+     "moods": {
+      "formal": -10,
+      "informal": -16,
+      "servant": 2,
+      "owner": -18,
+      "farmer": -10,
+      "retired": -10,
+      "student": -6,
+      "idle": -10
+     },
+     "pt": "Imposto estadual, contra o de hoje",
+     "en": "State tax, against today"
+    }
+   ],
+   "pt": "Imposto do estado",
+   "en": "State tax"
+  },
+  {
+   "number": 201,
+   "id": "region-police",
+   "area": "safety",
+   "level": "region",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": 10,
+    "customs": 40,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 12,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "officers",
+     "unit": "percent",
+     "least": 60,
+     "most": 180,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "safetyQuality": 0.12,
+      "spending": 0.05
+     },
+     "moods": {
+      "formal": 8,
+      "informal": 6,
+      "servant": 4,
+      "owner": 12,
+      "farmer": 10,
+      "retired": 14,
+      "student": -6,
+      "idle": 0
+     },
+     "pt": "Policiais do estado, contra os de hoje",
+     "en": "State officers, against today"
+    }
+   ],
+   "pt": "Polícia do estado",
+   "en": "State police"
+  },
+  {
+   "number": 202,
+   "id": "region-schools",
+   "area": "education",
+   "level": "region",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -30,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "share",
+     "unit": "percent",
+     "least": 60,
+     "most": 180,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "educationQuality": 0.08,
+      "spending": 0.06
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 12,
+      "servant": 8,
+      "owner": -2,
+      "farmer": 6,
+      "retired": 4,
+      "student": 18,
+      "idle": 4
+     },
+     "pt": "Dinheiro para as escolas do estado, contra o de hoje",
+     "en": "Money for state schools, against today"
+    }
+   ],
+   "pt": "Escolas do estado",
+   "en": "State schools"
+  },
+  {
+   "number": 203,
+   "id": "region-trains",
+   "area": "infrastructure",
+   "level": "region",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -25,
+    "customs": 0,
+    "nature": 20,
+    "world": 0
+   },
+   "delay": 24,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "share",
+     "unit": "percent",
+     "least": 40,
+     "most": 250,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "transportQuality": 0.09,
+      "spending": 0.05
+     },
+     "moods": {
+      "formal": 10,
+      "informal": 12,
+      "servant": 4,
+      "owner": 4,
+      "farmer": 0,
+      "retired": 6,
+      "student": 14,
+      "idle": 8
+     },
+     "pt": "Dinheiro para trens e estradas do estado, contra o de hoje",
+     "en": "Money for state trains and roads, against today"
+    }
+   ],
+   "pt": "Trens e estradas do estado",
+   "en": "State trains and roads"
+  },
+  {
+   "number": 300,
+   "id": "student-pass",
+   "area": "education",
+   "level": "town",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -45,
+    "customs": 0,
+    "nature": 10,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "discount",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 10,
+     "start": 0,
+     "effects": {
+      "educationQuality": 0.02,
+      "transportQuality": 0.01,
+      "spending": 0.02
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 10,
+      "servant": 0,
+      "owner": -4,
+      "farmer": 0,
+      "retired": 2,
+      "student": 44,
+      "idle": 8
+     },
+     "pt": "Desconto na passagem dos estudantes",
+     "en": "Discount in the fare of students"
+    }
+   ],
+   "pt": "Passe livre para estudantes",
+   "en": "Free pass for students"
+  },
+  {
+   "number": 301,
+   "id": "property-tax",
+   "area": "economy",
+   "level": "town",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -45,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "rate",
+     "unit": "percent",
+     "least": 60,
+     "most": 180,
+     "step": 5,
+     "start": 100,
+     "effects": {
+      "localTax": 0.03
+     },
+     "moods": {
+      "formal": -14,
+      "informal": -12,
+      "servant": 0,
+      "owner": -24,
+      "farmer": -6,
+      "retired": -18,
+      "student": -2,
+      "idle": -6
+     },
+     "pt": "Imposto sobre imóveis, contra o de hoje",
+     "en": "Tax on property, against today"
+    }
+   ],
+   "pt": "Imposto predial",
+   "en": "Property tax"
+  },
+  {
+   "number": 302,
+   "id": "night-bus",
+   "area": "infrastructure",
+   "level": "town",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -30,
+    "customs": 0,
+    "nature": 10,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "lines",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 10,
+     "start": 20,
+     "effects": {
+      "transportQuality": 0.05,
+      "spending": 0.02
+     },
+     "moods": {
+      "formal": 8,
+      "informal": 16,
+      "servant": 2,
+      "owner": 4,
+      "farmer": 0,
+      "retired": 0,
+      "student": 20,
+      "idle": 6
+     },
+     "pt": "Linhas que rodam à noite",
+     "en": "Lines that run at night"
+    }
+   ],
+   "pt": "Ônibus à noite",
+   "en": "Night buses"
+  },
+  {
+   "number": 303,
+   "id": "school-meals",
+   "area": "health",
+   "level": "town",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -35,
+    "customs": 0,
+    "nature": 10,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "local",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 30,
+     "effects": {
+      "educationQuality": 0.025,
+      "healthQuality": 0.01,
+      "spending": 0.012
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 12,
+      "servant": 2,
+      "owner": 0,
+      "farmer": 18,
+      "retired": 2,
+      "student": 6,
+      "idle": 8
+     },
+     "pt": "Merenda comprada de produtores da cidade",
+     "en": "School meals bought from local farmers"
+    }
+   ],
+   "pt": "Merenda escolar",
+   "en": "School meals"
+  },
+  {
+   "number": 304,
+   "id": "building-rules",
+   "area": "housing",
+   "level": "town",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": 40,
+    "customs": 0,
+    "nature": -30,
+    "world": 0
+   },
+   "delay": 18,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "height",
+     "unit": "percent",
+     "least": 50,
+     "most": 200,
+     "step": 10,
+     "start": 100,
+     "effects": {
+      "housingQuality": 0.05,
+      "transportQuality": -0.02,
+      "localTax": 0.004
+     },
+     "moods": {
+      "formal": 2,
+      "informal": 6,
+      "servant": 0,
+      "owner": 24,
+      "farmer": 0,
+      "retired": -10,
+      "student": 2,
+      "idle": 4
+     },
+     "pt": "Quanto se pode construir, contra hoje",
+     "en": "How much can be built, against today"
+    }
+   ],
+   "pt": "Regras de construção",
+   "en": "Building rules"
+  },
+  {
+   "number": 305,
+   "id": "clean-streets",
+   "area": "environment",
+   "level": "town",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": -20,
+    "customs": 0,
+    "nature": 50,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "sorting",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 5,
+     "start": 15,
+     "effects": {
+      "waterQuality": 0.025,
+      "spending": 0.015,
+      "nature": 0.02
+     },
+     "moods": {
+      "formal": 4,
+      "informal": 4,
+      "servant": 4,
+      "owner": 2,
+      "farmer": 0,
+      "retired": 8,
+      "student": 10,
+      "idle": 2
+     },
+     "pt": "Lixo separado e reciclado",
+     "en": "Rubbish sorted and recycled"
+    }
+   ],
+   "pt": "Lixo e reciclagem",
+   "en": "Rubbish and recycling"
+  },
+  {
+   "number": 306,
+   "id": "open-accounts",
+   "area": "justice",
+   "level": "town",
+   "types": [
+    "ordinary"
+   ],
+   "position": {
+    "economy": 0,
+    "customs": -10,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 6,
+   "risk": 20,
+   "parameters": [
+    {
+     "id": "open",
+     "unit": "percent",
+     "least": 0,
+     "most": 100,
+     "step": 10,
+     "start": 40,
+     "effects": {
+      "trust": 0.05
+     },
+     "moods": {
+      "formal": 6,
+      "informal": 8,
+      "servant": -10,
+      "owner": 4,
+      "farmer": 4,
+      "retired": 6,
+      "student": 10,
+      "idle": 4
+     },
+     "pt": "Contratos da prefeitura abertos na internet",
+     "en": "City contracts open on the internet"
+    }
+   ],
+   "pt": "Contas abertas",
+   "en": "Open accounts"
+  },
+  {
+   "number": 120,
+   "id": "terms",
+   "area": "justice",
+   "level": "nation",
+   "types": [
+    "amendment",
+    "constitution"
+   ],
+   "position": {
+    "economy": 0,
+    "customs": 0,
+    "nature": 0,
+    "world": 0
+   },
+   "delay": 12,
+   "risk": 45,
+   "parameters": [
+    {
+     "id": "limit",
+     "unit": "terms",
+     "least": 1,
+     "most": 3,
+     "step": 1,
+     "start": 2,
+     "effects": {
+      "trust": -0.05
+     },
+     "moods": {
+      "formal": -4,
+      "informal": -4,
+      "servant": 0,
+      "owner": -2,
+      "farmer": 0,
+      "retired": -4,
+      "student": -10,
+      "idle": -4
+     },
+     "pt": "Mandatos seguidos de quem governa",
+     "en": "Terms in a row of who governs"
+    }
+   ],
+   "pt": "Limite de mandatos",
+   "en": "Limit of terms"
+  }
+ ]
+}

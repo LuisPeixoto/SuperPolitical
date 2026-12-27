@@ -1,0 +1,201 @@
+{
+ "$comment": "Ministries. `area` and `share` say which part of the budget each one runs, in percent, `goals` how it is judged and `trade` which profession knows the work. The first `starting` ones exist when a game begins.",
+ "starting": 12,
+ "bodies": [
+  {
+   "number": 1,
+   "id": "civil",
+   "pt": "Casa Civil",
+   "en": "Chief of staff",
+   "area": "administration",
+   "share": 15,
+   "goals": [
+    "trust"
+   ],
+   "trade": "politics"
+  },
+  {
+   "number": 2,
+   "id": "finance",
+   "pt": "Fazenda",
+   "en": "Finance",
+   "area": "administration",
+   "share": 25,
+   "goals": [
+    "debt"
+   ],
+   "trade": "economics"
+  },
+  {
+   "number": 3,
+   "id": "justice",
+   "pt": "Justiça e Segurança",
+   "en": "Justice and safety",
+   "area": "safety",
+   "share": 100,
+   "goals": [
+    "violence"
+   ],
+   "trade": "law"
+  },
+  {
+   "number": 4,
+   "id": "health",
+   "pt": "Saúde",
+   "en": "Health",
+   "area": "health",
+   "share": 100,
+   "goals": [
+    "healthService",
+    "babies"
+   ],
+   "trade": "medicine"
+  },
+  {
+   "number": 5,
+   "id": "education",
+   "pt": "Educação",
+   "en": "Education",
+   "area": "education",
+   "share": 100,
+   "goals": [
+    "schoolService",
+    "schooling"
+   ],
+   "trade": "education"
+  },
+  {
+   "number": 6,
+   "id": "social",
+   "pt": "Assistência Social",
+   "en": "Social assistance",
+   "area": "assistance",
+   "share": 100,
+   "goals": [
+    "poverty",
+    "hunger"
+   ],
+   "trade": "management"
+  },
+  {
+   "number": 7,
+   "id": "transport",
+   "pt": "Infraestrutura",
+   "en": "Infrastructure",
+   "area": "infrastructure",
+   "share": 70,
+   "goals": [
+    "transportService"
+   ],
+   "trade": "engineering"
+  },
+  {
+   "number": 8,
+   "id": "defence",
+   "pt": "Defesa",
+   "en": "Defence",
+   "area": "defence",
+   "share": 100,
+   "goals": [
+    "readiness"
+   ],
+   "trade": "security"
+  },
+  {
+   "number": 9,
+   "id": "foreign",
+   "pt": "Relações Exteriores",
+   "en": "Foreign affairs",
+   "area": "administration",
+   "share": 15,
+   "goals": [
+    "trade"
+   ],
+   "trade": "diplomacy"
+  },
+  {
+   "number": 10,
+   "id": "environment",
+   "pt": "Meio Ambiente",
+   "en": "Environment",
+   "area": "infrastructure",
+   "share": 10,
+   "goals": [
+    "nature"
+   ],
+   "trade": "research"
+  },
+  {
+   "number": 11,
+   "id": "farming",
+   "pt": "Agricultura",
+   "en": "Agriculture",
+   "area": "infrastructure",
+   "share": 10,
+   "goals": [
+    "farming"
+   ],
+   "trade": "farming"
+  },
+  {
+   "number": 12,
+   "id": "labour",
+   "pt": "Trabalho",
+   "en": "Labour",
+   "area": "administration",
+   "share": 15,
+   "goals": [
+    "idle"
+   ],
+   "trade": "law"
+  },
+  {
+   "number": 13,
+   "id": "science",
+   "pt": "Ciência e Tecnologia",
+   "en": "Science and technology",
+   "area": "science",
+   "share": 100,
+   "goals": [
+    "internetService"
+   ],
+   "trade": "research"
+  },
+  {
+   "number": 14,
+   "id": "housing",
+   "pt": "Cidades e Habitação",
+   "en": "Cities and housing",
+   "area": "infrastructure",
+   "share": 10,
+   "goals": [
+    "housingService"
+   ],
+   "trade": "engineering"
+  },
+  {
+   "number": 15,
+   "id": "planning",
+   "pt": "Planejamento",
+   "en": "Planning",
+   "area": "administration",
+   "share": 15,
+   "goals": [
+    "growth"
+   ],
+   "trade": "economics"
+  },
+  {
+   "number": 16,
+   "id": "relations",
+   "pt": "Relações Institucionais",
+   "en": "Relations with the parliament",
+   "area": "administration",
+   "share": 15,
+   "goals": [
+    "base"
+   ],
+   "trade": "politics"
+  }
+ ]
+}

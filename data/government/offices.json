@@ -1,0 +1,124 @@
+{
+ "$comment": "What each office can do. A new office is a new line here: the engine reads the powers and the interface offers only them. `tier` is where it works, `least` the youngest age and `chosen` how somebody gets there.",
+ "offices": [
+  {
+   "id": "head",
+   "tier": "nation",
+   "least": 35,
+   "chosen": "vote",
+   "powers": [
+    "propose",
+    "decree",
+    "sanction",
+    "veto",
+    "appoint",
+    "dismiss",
+    "body",
+    "offer",
+    "persuade",
+    "callVote",
+    "budget",
+    "work",
+    "crisis",
+    "negotiate",
+    "mediate"
+   ],
+   "pt": "Chefe do governo",
+   "en": "Head of the government"
+  },
+  {
+   "id": "governor",
+   "tier": "region",
+   "least": 30,
+   "chosen": "vote",
+   "powers": [
+    "propose",
+    "decree",
+    "sanction",
+    "veto",
+    "appoint",
+    "dismiss",
+    "offer",
+    "persuade",
+    "callVote",
+    "budget",
+    "work",
+    "crisis",
+    "negotiate",
+    "mediate"
+   ],
+   "pt": "Governo do estado",
+   "en": "State government"
+  },
+  {
+   "id": "mayor",
+   "tier": "town",
+   "least": 21,
+   "chosen": "vote",
+   "powers": [
+    "propose",
+    "decree",
+    "sanction",
+    "veto",
+    "appoint",
+    "dismiss",
+    "offer",
+    "persuade",
+    "callVote",
+    "budget",
+    "work",
+    "crisis",
+    "negotiate",
+    "mediate",
+    "listen"
+   ],
+   "pt": "Prefeitura",
+   "en": "City hall"
+  },
+  {
+   "id": "councillor",
+   "tier": "town",
+   "least": 18,
+   "chosen": "vote",
+   "powers": [
+    "propose",
+    "vote",
+    "persuade",
+    "inspect",
+    "listen",
+    "appoint",
+    "dismiss"
+   ],
+   "pt": "Câmara da cidade",
+   "en": "City council"
+  },
+  {
+   "id": "legislator",
+   "tier": "nation",
+   "least": 21,
+   "chosen": "vote",
+   "powers": [
+    "propose",
+    "vote",
+    "persuade",
+    "inspect",
+    "obstruct"
+   ],
+   "pt": "Parlamento",
+   "en": "Parliament"
+  },
+  {
+   "id": "minister",
+   "tier": "nation",
+   "least": 25,
+   "chosen": "appointment",
+   "powers": [
+    "ordinance",
+    "goal",
+    "negotiate"
+   ],
+   "pt": "Ministério",
+   "en": "Ministry"
+  }
+ ]
+}

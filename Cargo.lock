@@ -3420,6 +3420,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-government"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-geo",
+ "sp-people",
+ "sp-politics",
+ "sp-society",
+]
+
+[[package]]
 name = "sp-import"
 version = "0.4.0"
 dependencies = [

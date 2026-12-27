@@ -9,6 +9,8 @@ node_modules
 # Local games, data and tooling
 *.spgame
 *.world
+# A real game of an older version, for the tests
+!crates/sp-save/tests/fixtures/*.world
 .superpolitical/
 .DS_Store
 .idea
