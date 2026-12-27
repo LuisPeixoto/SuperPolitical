@@ -400,6 +400,7 @@ impl Session {
                 "exports": months.told_in_percent(|ago| months.year(Series::Exports, ago)), "imports": months.told_in_percent(|ago| months.year(Series::Imports, ago)),
                 "balance": dollars((nation.demand.exports - nation.demand.imports) * 12), "openness": percent(ratio(nation.demand.exports + nation.demand.imports, nation.months[0])),
                 "tariff": percent(nation.taxes[Tax::Trade.index()]), "prices": economy.trade.prices.map(percent), "scarce": economy.trade.scarce,
+                "deals": crate::affairs::deals(world, country),
                 "worth": percent(nation.worth), "abroad": dollars(nation.book.foreign()), "invested": dollars(nation.foreign_owned),
                 "partners": partners.into_iter().take(24).map(|(other, sold, bought)| {
                     let (sells, buys) = (sold.iter().sum::<f64>(), bought.iter().sum::<f64>());

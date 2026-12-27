@@ -572,8 +572,14 @@ impl Nation {
             let all = scale(public_year, known[area], sum);
             (all - scale(regions, REGION_SPENDING[area], 1000) - scale(towns, TOWN_SPENDING[area], 1000)).max(all / 10)
         });
+        // Only the nation has armies, and what each one spends on them is published: it comes first, and the rest shares what is left.
+        let own = public_year - regions - towns;
+        let defence = part(from.product, known[Area::Defence.index()]).min(own * 45 / 100).max(0);
+        let mut left = left;
+        left[Area::Defence.index()] = 0;
         let sum: i64 = left.iter().sum::<i64>().max(1);
-        self.areas = left.map(|amount| scale(public_year - regions - towns, amount, sum));
+        self.areas = left.map(|amount| scale(own - defence, amount, sum));
+        self.areas[Area::Defence.index()] = defence;
         self.areas[Area::Assistance.index()] = assistance;
         self.areas_before = self.areas;
     }

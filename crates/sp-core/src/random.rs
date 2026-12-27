@@ -82,6 +82,12 @@ pub mod stream {
     pub const POLLS: u32 = 21;
     pub const CAREER: u32 = 22;
     pub const MOVEMENTS: u32 = 23;
+    pub const DIPLOMACY: u32 = 24;
+    pub const DISPUTES: u32 = 25;
+    pub const CONFLICTS: u32 = 26;
+    pub const ORGANIZATIONS: u32 = 27;
+    pub const ENERGY: u32 = 28;
+    pub const FORCES: u32 = 29;
 }
 
 /// SplitMix64: small, fast, good enough for a game, and the same on every processor.

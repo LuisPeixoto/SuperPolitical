@@ -154,6 +154,8 @@ pub struct Government {
     pub coming: Option<u8>,
     /// The seats of the next parliament, from its election to its first day.
     pub elected: Option<[Vec<u16>; 2]>,
+    /// Nobody votes while who took the power by force is there.
+    pub suspended: bool,
 }
 
 codec!(Government {
@@ -172,7 +174,8 @@ codec!(Government {
     calm,
     next,
     coming,
-    elected
+    elected,
+    suspended
 });
 
 /// The rules of each region and of each town, in bytes: where each local law is between its least (0) and its most (200).
@@ -283,6 +286,7 @@ impl Government {
             calm: 0,
             coming: None,
             elected: None,
+            suspended: false,
             next: 1,
         }
     }

@@ -1,3 +1,5 @@
+import { affairsEn } from "./affairs.en.ts";
+
 /** The texts of votes, campaigns, parties of the player and movements. */
 export const electionsEn = {
   race: {
@@ -469,6 +471,7 @@ export const electionsEn = {
       electoral: "Electoral",
       demographic: "Demographic",
       social: "Social",
+      ...affairsEn.reports,
     },
     of: "{name} report",
     range: "{place}, {from} to {to}",
@@ -533,7 +536,7 @@ export const electionsEn = {
     title: "Begin in power",
     text: "Choose the country and take over today.",
   },
-  racesOfNews: "Elections",
+  racesOfNews: "Campaigns",
   causesOfNews: "Movements",
   storiesOfVotes: {
     55: ["Campaign begins: {seat}, {place}", "{offices} candidates ask for votes."],

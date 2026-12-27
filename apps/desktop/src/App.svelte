@@ -40,6 +40,7 @@
     ...["cabinet", "ministries", "laws", "vote", "works", "crisis", "state", "hall", "council", "parties"],
     ...["decisions", "month", "electorate", "campaign", "debate", "count", "transition", "found", "career"],
     ...["movements", "press", "reports", "fall"],
+    ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -78,10 +79,17 @@
     career: ["character", () => import("$lib/views/CareerView.svelte")],
     movements: ["character", () => import("$lib/views/Movements.svelte")],
     press: ["news", () => import("$lib/views/Press.svelte")],
+    relations: ["diplomacy", () => import("$lib/views/Relations.svelte")],
+    forces: ["defense", () => import("$lib/views/Forces.svelte")],
+    energy: ["economy", () => import("$lib/views/Energy.svelte")],
   };
   /** The screens of the government that open one thing by its number: a law, a ministry, a region, a city. */
   const oneOf: Record<string, [string, () => Promise<{ default: any }>, AreaName?]> = {
     count: ["number", () => import("$lib/views/Count.svelte"), "politics"],
+    negotiation: ["number", () => import("$lib/views/Negotiation.svelte"), "diplomacy"],
+    organizations: ["bloc", () => import("$lib/views/Organizations.svelte"), "diplomacy"],
+    conflicts: ["number", () => import("$lib/views/Conflicts.svelte"), "defense"],
+    conflict: ["number", () => import("$lib/views/Conflict.svelte"), "defense"],
     laws: ["law", () => import("$lib/views/Laws.svelte")],
     vote: ["number", () => import("$lib/views/Vote.svelte")],
     ministries: ["body", () => import("$lib/views/Ministries.svelte")],
@@ -129,25 +137,28 @@
     month = now;
   });
   // The end of an office or of a race is read once, on a page of its own.
+  let fallen: number | null = null;
   $effect(() => {
     const fall = race.career?.fall;
-    if (fall && !fall.seen && game.speedNow === 0 && !game.pulse.advancing && area !== "fall" && area !== "count")
+    if (!fall || fall.seen || fall.event === fallen) return;
+    if (game.speedNow === 0 && !game.pulse.advancing && area !== "fall" && area !== "count") {
+      fallen = fall.event;
       toasts.show(m.votes.fall.titles[fall.kind]!, {
         tone: "warning",
         action: { label: m.news.why, run: () => (location.hash = "/fall") },
       });
+    }
   });
   // A debate does not wait.
+  let debated: number | null = null;
   $effect(() => {
-    if (
-      race.campaign?.debates.some((one) => one.day === game.day && !one.done) &&
-      area !== "debate" &&
-      area !== "campaign"
-    )
-      toasts.show(m.votes.campaign.debateToday, {
-        tone: "warning",
-        action: { label: m.votes.campaign.enter, run: () => (location.hash = "/debate") },
-      });
+    const today = race.campaign?.debates.some((one) => one.day === game.day && !one.done) ? game.day! : null;
+    if (today === null || today === debated || area === "debate" || area === "campaign") return;
+    debated = today;
+    toasts.show(m.votes.campaign.debateToday, {
+      tone: "warning",
+      action: { label: m.votes.campaign.enter, run: () => (location.hash = "/debate") },
+    });
   });
   let warned = "";
   $effect(() => {

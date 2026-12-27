@@ -8,6 +8,7 @@
   import { asDate, format, game } from "../stores/game.svelte.ts";
   import { power } from "../stores/power.svelte.ts";
   import { race } from "../stores/race.svelte.ts";
+  import { world } from "../stores/world.svelte.ts";
   import type { Settings } from "../stores/settings.svelte.ts";
   import type { Tone } from "../ui/types.ts";
   import { changeOf, valueOf } from "../world/economy.ts";
@@ -28,7 +29,7 @@
   $effect(() => {
     void game.month;
     if (!game.open) return;
-    void Promise.all([power.load(), race.load()]).catch(() => {});
+    void Promise.all([power.load(), race.load(), world.load()]).catch(() => {});
     void (async () => {
       me = await ask("person", { id: null }).catch(() => null);
       game.home = me?.country.id ?? null;
@@ -104,6 +105,8 @@
     { id: "politics", label: m.navGovernment.politics, icon: "politics", href: "#/parties" },
     { id: "economy", label: m.nav.economy, icon: "economy", href: "#/economy" },
     { id: "society", label: m.nav.society, icon: "society", href: "#/society" },
+    { id: "diplomacy", label: m.affairs.nav.diplomacy, icon: "diplomacy", href: "#/relations" },
+    { id: "defense", label: m.affairs.nav.defense, icon: "defense", href: "#/forces" },
     { id: "business", label: m.nav.business, icon: "business", href: "#/companies" },
     { id: "news", label: m.areas.news, icon: "news", href: "#/news" },
     ...(me ? [{ id: "character", label: m.areas.character, icon: "character", href: "#/me" }] : []),
@@ -150,12 +153,23 @@
         { label: m.nav.dashboard, href: "#/economy" },
         { label: m.nav.bank, href: "#/bank" },
         { label: m.nav.trade, href: "#/trade" },
+        { label: m.affairs.nav.energy, href: "#/energy" },
       ],
       society: [
         { label: m.nav.population, href: "#/society" },
         { label: m.nav.services, href: "#/services" },
         { label: m.nav.safety, href: "#/safety" },
         { label: m.nav.migration, href: "#/migration" },
+      ],
+      diplomacy: [
+        { label: m.affairs.nav.relations, href: "#/relations" },
+        { label: m.affairs.nav.negotiation, href: "#/negotiation" },
+        { label: m.affairs.nav.organizations, href: "#/organizations" },
+      ],
+      defense: [
+        { label: m.affairs.nav.forces, href: "#/forces" },
+        { label: m.affairs.nav.conflicts, href: "#/conflicts" },
+        { label: m.affairs.nav.conflict, href: "#/conflict" },
       ],
       business: [{ label: m.nav.companies, href: "#/companies" }],
       statistics: [
@@ -197,5 +211,5 @@
   searchHref="#/search"
 >
   <!-- Every name of a law, a party or an office comes from the rules, so nothing is drawn before them. -->
-  {#if power.rules && race.rules}{@render children()}{/if}
+  {#if power.rules && race.rules && world.rules}{@render children()}{/if}
 </Shell>

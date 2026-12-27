@@ -120,6 +120,9 @@ impl Elections {
     fn open_races(&mut self, scene: &mut Scene<'_>, governments: &Governments) {
         let home = self.career.as_ref().map(|career| career.home);
         for country in scene.lived() {
+            if governments.nations[country.index()].suspended {
+                continue;
+            }
             let mine = home.filter(|&town| scene.geography.country_of(town) == country);
             for seat in [Seat::Head, Seat::Governor, Seat::Mayor] {
                 let place = match (seat, mine) {
@@ -144,7 +147,20 @@ impl Elections {
     pub fn count(&mut self, scene: &mut Scene<'_>, governments: &mut Governments) -> Vec<Order> {
         let mut orders = Vec::new();
         self.dress(&scene.view(), governments);
-        for country in scene.lived() {
+        // Who took the power by force called the votes off.
+        let off = |country: CountryId| governments.nations[country.index()].suspended;
+        if let Some(career) = &mut self.career
+            && off(career.country(scene.geography))
+        {
+            career.campaign = None;
+        }
+        self.races.retain(|race| race.winner.is_some() || !off(race.country));
+        for country in scene
+            .lived()
+            .into_iter()
+            .filter(|country| !governments.nations[country.index()].suspended)
+            .collect::<Vec<_>>()
+        {
             let votes = scene.geography.country(country).offices.legislature.vote;
             if votes.is_some_and(|vote| vote.is_on(scene.day)) {
                 let push = self.career.as_ref().filter(|career| career.country(scene.geography) == country).and_then(

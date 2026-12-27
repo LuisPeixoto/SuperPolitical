@@ -4,6 +4,17 @@ import { format, game } from "../stores/game.svelte.ts";
 import type { Tone } from "../ui/types.ts";
 import { bodyName, lawName, partyName, power, said, workName } from "../stores/power.svelte.ts";
 import { race } from "../stores/race.svelte.ts";
+import {
+  blocName,
+  conflictOf,
+  disputeOf,
+  goalOf,
+  motionOf,
+  noteOf,
+  said as told,
+  sourceOf,
+  treatyOf,
+} from "./affairs.ts";
 import { companyName } from "./economy.ts";
 
 /** A story written from an event, with ready templates (IA-03). It says nothing that is not in the event. */
@@ -58,8 +69,40 @@ export function story(event: EventInfo, cause?: EventInfo): Story {
     movement: causeOf(event)?.name ?? "",
     note: causeOf(event)?.note ?? "",
     heard: i18n.m.votes.heard[event.worked ? 0 : 1]!,
+    ...abroad(event),
   };
   return { title: fill(title ?? i18n.m.news.began[0]!, values), text: fill(text ?? "", values), icon, tone };
+}
+
+/** The words of what happens between countries. */
+function abroad(event: EventInfo): Record<string, string> {
+  const { words, regimes, and } = i18n.m.affairs;
+  const f = format();
+  const [place, country] = [event.place ? game.name(event.place) : "", event.country ? game.name(event.country) : ""];
+  return {
+    country: country || (event.region ? "" : i18n.m.world.title),
+    region: event.region?.name ?? "",
+    parties: !country || country === place ? place : `${place} ${and} ${country}`,
+    treaty: told(treatyOf(event.treaty)).toLocaleLowerCase(i18n.language),
+    conflict: told(conflictOf(event.conflict)),
+    dispute: told(disputeOf(event.dispute)).toLocaleLowerCase(i18n.language),
+    disputeNote: noteOf(disputeOf(event.dispute)),
+    bloc: blocName(event.bloc),
+    motion: told(motionOf(event.motion)),
+    dead: f.number(event.dead ?? 0),
+    refugees: f.compact(event.refugees ?? 0),
+    source: told(sourceOf(event.source ?? 0)).toLocaleLowerCase(i18n.language),
+    goal: goalOf(event.topic ?? 0).toLocaleLowerCase(i18n.language),
+    regime: (regimes[event.choice ?? 0] ?? "").toLocaleLowerCase(i18n.language),
+    punish: event.choice === 1 ? words.embargo : words.sanctions,
+    settled: event.worked ? words.talked : words.faded,
+    ending: words.endings[event.choice ?? 0] ?? "",
+    coup: event.worked ? words.coup : words.failedCoup,
+    missionEnd: event.worked ? words.missionWorked : words.missionFailed,
+    visit: event.worked ? words.visitGood : words.visitPoor,
+    helped: country || place,
+    helper: event.bloc === null ? place : blocName(event.bloc),
+  };
 }
 
 /** The cause of a movement, in the language of the player. */
@@ -152,15 +195,50 @@ const looks: Record<number, [string, Tone]> = {
   66: ["society", "muted"],
   67: ["government", "you"],
   68: ["news", "you"],
+  69: ["diplomacy", "positive"],
+  70: ["diplomacy", "critical"],
+  71: ["trade", "critical"],
+  72: ["trade", "positive"],
+  73: ["diplomacy", "warning"],
+  74: ["diplomacy", "critical"],
+  75: ["diplomacy", "positive"],
+  76: ["alert", "warning"],
+  77: ["diplomacy", "positive"],
+  78: ["defense", "critical"],
+  79: ["defense", "warning"],
+  80: ["defense", "positive"],
+  81: ["government", "critical"],
+  82: ["government", "warning"],
+  83: ["world", "warning"],
+  84: ["world", "critical"],
+  85: ["world", "party-1"],
+  86: ["laws", "party-1"],
+  87: ["laws", "muted"],
+  88: ["diplomacy", "party-1"],
+  89: ["diplomacy", "warning"],
+  90: ["defense", "party-1"],
+  91: ["defense", "muted"],
+  92: ["energy", "critical"],
+  93: ["diplomacy", "positive"],
+  94: ["diplomacy", "party-1"],
+  95: ["defense", "warning"],
+  96: ["energy", "positive"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
   const m = i18n.m.news;
   const look = looks[event.kind];
-  const told = { ...i18n.m.stories, ...i18n.m.storiesOfPower, ...i18n.m.votes.storiesOfVotes } as Record<
-    number,
-    readonly string[]
-  >;
+  const told = {
+    ...i18n.m.stories,
+    ...i18n.m.storiesOfPower,
+    ...i18n.m.votes.storiesOfVotes,
+    ...i18n.m.affairs.stories,
+  } as Record<number, readonly string[]>;
+  if (event.kind === 54) {
+    const { acts } = i18n.m.affairs;
+    const about = (Object.keys(acts) as (keyof typeof acts)[]).find((name) => event[name] !== null);
+    if (about) return [acts[about], told[54]?.[1], ...looks[54]!];
+  }
   if (look) return [...pair(told[event.kind] ?? []), ...look];
   // Two ways to say the same, so a year of news does not read like a list. The number of the event chooses.
   const other = event.id % 2 === 1;
@@ -200,7 +278,9 @@ export function subjectOf(kind: number): Subject | null {
   };
   if (first[kind]) return first[kind];
   if (kind >= 21 && kind <= 23) return "companies";
-  if (kind >= 28 && kind <= 31) return "nature";
+  if ((kind >= 28 && kind <= 31) || kind === 92 || kind === 96) return "nature";
+  if ([76, 77, 78, 79, 80, 81, 82, 83, 84, 90, 91, 95].includes(kind)) return "conflicts";
+  if (kind >= 69) return "diplomacy";
   if ((kind >= 37 && kind <= 41) || kind === 51) return "laws";
   if (kind >= 47 && kind <= 49) return "works";
   if ([54, 63, 67, 68].includes(kind)) return "mine";
@@ -222,6 +302,8 @@ export const headlines: Subject[] = [
   "society",
   "nature",
   "races",
+  "diplomacy",
+  "conflicts",
 ];
 
 /** Where to put the event on the map: the point of the name of its place. */

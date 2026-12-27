@@ -1,0 +1,198 @@
+{
+ "$comment": "The ten organizations of the original idea with their members and how they decide, as of 2026 and from general knowledge. `*` is every sovereign country except the ones in `except`. `veto` can stop a resolution of force. `fee` is what a member pays, in millionths of its production, and `bond` is how much being together brings two countries closer.",
+ "organizations": [
+  {
+   "number": 1,
+   "id": "un",
+   "shortPt": "ONU",
+   "shortEn": "UN",
+   "pt": "Nações Unidas",
+   "en": "United Nations",
+   "members": "*",
+   "except": [],
+   "rule": "twoThirds",
+   "veto": ["US", "GB", "FR", "RU", "CN"],
+   "motions": [
+    "statement",
+    "mission",
+    "sanctions",
+    "aid",
+    "climate"
+   ],
+   "fee": 10,
+   "bond": 1
+  },
+  {
+   "number": 2,
+   "id": "nato",
+   "shortPt": "OTAN",
+   "shortEn": "NATO",
+   "pt": "Tratado do Atlântico Norte",
+   "en": "North Atlantic Treaty",
+   "members": ["AL", "BE", "BG", "CA", "HR", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IS", "IT", "LV", "LT", "LU", "ME", "NL", "MK", "NO", "PL", "PT", "RO", "SK", "SI", "ES", "SE", "TR", "GB", "US"],
+   "except": [],
+   "rule": "consensus",
+   "veto": [],
+   "motions": [
+    "defence",
+    "mission",
+    "exercise"
+   ],
+   "fee": 30,
+   "bond": 3
+  },
+  {
+   "number": 3,
+   "id": "eu",
+   "shortPt": "UE",
+   "shortEn": "EU",
+   "pt": "União Europeia",
+   "en": "European Union",
+   "members": ["AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"],
+   "except": [],
+   "rule": "qualified",
+   "veto": [],
+   "motions": [
+    "tariff",
+    "sanctions",
+    "climate",
+    "aid",
+    "rules"
+   ],
+   "fee": 100,
+   "bond": 4
+  },
+  {
+   "number": 4,
+   "id": "mercosur",
+   "shortPt": "Mercosul",
+   "shortEn": "Mercosur",
+   "pt": "Mercado comum do sul da América",
+   "en": "Common market of South America",
+   "members": ["AR", "BR", "PY", "UY", "BO"],
+   "except": [],
+   "rule": "consensus",
+   "veto": [],
+   "motions": [
+    "tariff",
+    "trade",
+    "climate"
+   ],
+   "fee": 15,
+   "bond": 4
+  },
+  {
+   "number": 5,
+   "id": "brics",
+   "shortPt": "BRICS",
+   "shortEn": "BRICS",
+   "pt": "Grupo de grandes economias emergentes",
+   "en": "Group of large emerging economies",
+   "members": ["BR", "RU", "IN", "CN", "ZA", "EG", "ET", "IR", "AE", "ID"],
+   "except": [],
+   "rule": "consensus",
+   "veto": [],
+   "motions": [
+    "statement",
+    "bank",
+    "trade"
+   ],
+   "fee": 8,
+   "bond": 2
+  },
+  {
+   "number": 6,
+   "id": "wto",
+   "shortPt": "OMC",
+   "shortEn": "WTO",
+   "pt": "Organização Mundial do Comércio",
+   "en": "World Trade Organization",
+   "members": "*",
+   "except": ["BY", "IQ", "IR", "LY", "DZ", "SD", "SS", "SO", "SY", "LB", "ER", "KP", "TM", "UZ", "AZ", "BT", "RS", "BA", "ET", "AD", "BS", "MC", "NR", "PW", "MH", "FM", "KI", "TV", "VA", "SM", "EH", "PS", "GQ", "ST"],
+   "rule": "consensus",
+   "veto": [],
+   "motions": [
+    "tariff",
+    "trade",
+    "case"
+   ],
+   "fee": 3,
+   "bond": 2
+  },
+  {
+   "number": 7,
+   "id": "imf",
+   "shortPt": "FMI",
+   "shortEn": "IMF",
+   "pt": "Fundo Monetário Internacional",
+   "en": "International Monetary Fund",
+   "members": "*",
+   "except": ["CU", "KP", "LI", "MC", "VA", "EH", "PS", "TW"],
+   "rule": "weighted",
+   "veto": [],
+   "motions": [
+    "loan",
+    "rules"
+   ],
+   "fee": 6,
+   "bond": 1
+  },
+  {
+   "number": 8,
+   "id": "worldBank",
+   "shortPt": "Banco Mundial",
+   "shortEn": "World Bank",
+   "pt": "Crédito para o desenvolvimento",
+   "en": "Credit for development",
+   "members": "*",
+   "except": ["CU", "KP", "LI", "MC", "VA", "EH", "PS", "TW", "AD"],
+   "rule": "weighted",
+   "veto": [],
+   "motions": [
+    "project",
+    "climate"
+   ],
+   "fee": 6,
+   "bond": 1
+  },
+  {
+   "number": 9,
+   "id": "oas",
+   "shortPt": "OEA",
+   "shortEn": "OAS",
+   "pt": "Organização dos Estados Americanos",
+   "en": "Organization of American States",
+   "members": ["AG", "AR", "BS", "BB", "BZ", "BO", "BR", "CA", "CL", "CO", "CR", "DM", "DO", "EC", "SV", "GD", "GT", "GY", "HT", "HN", "JM", "MX", "PA", "PY", "PE", "KN", "LC", "VC", "SR", "TT", "US", "UY", "VE"],
+   "except": [],
+   "rule": "twoThirds",
+   "veto": [],
+   "motions": [
+    "statement",
+    "mission",
+    "aid"
+   ],
+   "fee": 5,
+   "bond": 2
+  },
+  {
+   "number": 10,
+   "id": "africanUnion",
+   "shortPt": "União Africana",
+   "shortEn": "African Union",
+   "pt": "União dos países da África",
+   "en": "Union of the countries of Africa",
+   "members": ["DZ", "AO", "BJ", "BW", "BF", "BI", "CM", "CV", "CF", "TD", "KM", "CG", "CD", "CI", "DJ", "EG", "GQ", "ER", "SZ", "ET", "GA", "GM", "GH", "GN", "GW", "KE", "LS", "LR", "LY", "MG", "MW", "ML", "MR", "MU", "MA", "MZ", "NA", "NE", "NG", "RW", "ST", "SN", "SC", "SL", "SO", "ZA", "SS", "SD", "TZ", "TG", "TN", "UG", "ZM", "ZW", "EH"],
+   "except": [],
+   "rule": "twoThirds",
+   "veto": [],
+   "motions": [
+    "statement",
+    "mission",
+    "trade",
+    "aid"
+   ],
+   "fee": 8,
+   "bond": 3
+  }
+ ]
+}

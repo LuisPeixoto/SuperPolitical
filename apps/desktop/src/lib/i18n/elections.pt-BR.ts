@@ -1,3 +1,5 @@
+import { affairsPtBR } from "./affairs.pt-BR.ts";
+
 /** The texts of votes, campaigns, parties of the player and movements. */
 export const electionsPtBR = {
   race: {
@@ -469,6 +471,7 @@ export const electionsPtBR = {
       electoral: "Eleitoral",
       demographic: "Demográfico",
       social: "Social",
+      ...affairsPtBR.reports,
     },
     of: "Relatório {name}",
     range: "{place}, {from} a {to}",
@@ -533,7 +536,7 @@ export const electionsPtBR = {
     title: "Comece governando",
     text: "Escolha o país e assuma hoje a presidência.",
   },
-  racesOfNews: "Eleições",
+  racesOfNews: "Campanhas",
   causesOfNews: "Movimentos",
   storiesOfVotes: {
     55: ["Campanha começa: {seat}, {place}", "{offices} candidatos pedem votos."],

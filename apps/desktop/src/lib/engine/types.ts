@@ -1,3 +1,4 @@
+import type { AffairAnswers, AffairQuestions, DealsInfo, DoorsInfo } from "./affairs.ts";
 import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
 import type { GovernmentAnswers, GovernmentQuestions } from "./government.ts";
 
@@ -200,6 +201,17 @@ export interface EventInfo {
   seat: number | null;
   second: number | null;
   other: PersonCard | null;
+  /** Between countries: another one, a region and numbers of the rules of the world. */
+  country: PlaceName | null;
+  region: PlaceName | null;
+  treaty: number | null;
+  conflict: number | null;
+  bloc: number | null;
+  motion: number | null;
+  dispute: number | null;
+  dead: number | null;
+  refugees: number | null;
+  source: number | null;
 }
 export type Subject =
   | "elections"
@@ -217,7 +229,9 @@ export type Subject =
   | "works"
   | "mine"
   | "races"
-  | "causes";
+  | "causes"
+  | "diplomacy"
+  | "conflicts";
 
 /** The services and the social indicators of a place. Percentages, except where the name says another thing. */
 export interface SocialInfo {
@@ -388,6 +402,7 @@ export interface BankDetails {
   day: Day;
 }
 export interface TradeDetails {
+  deals: DealsInfo;
   place: PlaceName;
   sells: number[];
   buys: number[];
@@ -488,6 +503,7 @@ export interface SafetyDetails {
   spent: number;
 }
 export interface MigrationDetails {
+  policy: DoorsInfo;
   place: PlaceName;
   arrived: number;
   left: number;
@@ -526,6 +542,20 @@ export const indicatorNames = [
   "health",
   "development",
   "homicides",
+  "defence",
+  "readiness",
+  "strength",
+  "worldTrust",
+  "tension",
+  "clean",
+  "carbon",
+  "margin",
+  "companies",
+  "profits",
+  "roads",
+  "water",
+  "grid",
+  "internet",
 ] as const;
 export type IndicatorName = (typeof indicatorNames)[number];
 export interface IndicatorDetails {
@@ -667,10 +697,17 @@ export type LayerName =
   | "education"
   | "violence"
   | "moves"
-  | "votes";
+  | "votes"
+  | "military"
+  | "diplomatic"
+  | "trade"
+  | "energy"
+  | "environment"
+  | "safety"
+  | "logistics";
 
 type Nothing = Record<string, never>;
-export interface Questions extends GovernmentQuestions, ElectionQuestions {
+export interface Questions extends GovernmentQuestions, ElectionQuestions, AffairQuestions {
   contract: Nothing;
   data: Nothing;
   names: { west: number; south: number; east: number; north: number; limit: number };
@@ -728,8 +765,11 @@ export type CountryQuestion =
   | "safety"
   | "migration"
   | "government"
-  | "works";
-export interface Answers extends GovernmentAnswers, ElectionAnswers {
+  | "works"
+  | "relations"
+  | "forces"
+  | "energy";
+export interface Answers extends GovernmentAnswers, ElectionAnswers, AffairAnswers {
   contract: number;
   data: WorldInfo;
   /** Name, longitude, latitude, people, municipality and whether it is a capital. */

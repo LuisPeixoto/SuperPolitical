@@ -216,6 +216,7 @@ impl Session {
             };
             let months = Months::new(world, country);
             Ok(json!({
+                "policy": crate::affairs::doors(world, country),
                 "place": name(geography, Place::Country(country)), "arrived": arrived, "left": left, "wholeYear": old,
                 "from": top(&|other| table[other * count + at]), "to": top(&|other| table[at * count + other]),
                 "reasons": climate.reasons.map(percent), "regions": rows, "growing": towns.iter().take(8).map(row).collect::<Vec<_>>(),

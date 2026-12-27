@@ -85,6 +85,23 @@ from *My decisions*. The [government guide](government-guide.md) explains how vo
 
 An office ends when its term ends and you do not win another one. Losing is not the end: a page shows what you still have, and the ways to go on.
 
+## The rest of the world
+
+Only who governs a country decides these. Everybody can look.
+
+| Screen | What you can do |
+|---|---|
+| **Diplomacy**, *Relations* | Click a country to see trust, treaties and what happened between you. Call, visit, name ambassadors, give or ask for money, punish, break |
+| *Negotiation* | Open a table, choose what each side gives, read the chance and make the offer. After three rounds, or without patience, it ends |
+| *International organizations* | Vote, campaign, propose, join missions, enter and leave |
+| **Defence**, *Armed forces* | Divide the budget, begin programmes, change military service, call the reserve |
+| *World conflicts* | See how each tension was built, and take it to the UN, share, ask for a mediator or press |
+| *Conflict* | One order for each region, truces and peace |
+| **Economy**, *Energy and resources* | Approve plants, and choose the price of fuel, the help for the sun and the price of carbon |
+| **Society**, *Migration* | How open the border is, refuge, citizenship and attracting professionals |
+
+A war costs people of both sides, money every day and support at home. The [geopolitics guide](geopolitics-guide.md) explains the rest.
+
 ## Movements and reports
 
 *Movements* shows what people organize for, with a reason from 0 to 100. *Reports*, in **Statistics**, compares up to four countries, says where yours

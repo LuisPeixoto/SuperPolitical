@@ -9,4 +9,4 @@ pub mod society;
 pub use ground::Ground;
 pub use mood::Crowd;
 pub use services::Service;
-pub use society::{Climate, Conditions, Rule, Society};
+pub use society::{Climate, Conditions, Door, Rule, Society};

@@ -173,6 +173,23 @@ impl Population {
     }
 
     /// People leave some municipalities and arrive in others. Nobody is lost on the way: who leaves takes their age, school and income along.
+    /// People who die at once in some towns, by a war or a disaster. Returns how many there were to lose.
+    pub fn lose(&mut self, country: CountryId, towns: std::ops::Range<usize>, count: u64) -> u64 {
+        let people = self.of_towns(towns.clone());
+        if people == 0 {
+            return 0;
+        }
+        let mut lost = 0;
+        for town in self.groups[towns.start * GROUPS..towns.end * GROUPS].iter_mut() {
+            // Nobody is spared by age, and no group is emptied.
+            let gone = (u128::from(*town) * u128::from(count.min(people / 4)) / u128::from(people)) as u32;
+            *town -= gone;
+            lost += u64::from(gone);
+        }
+        self.deaths[country.index()] += lost;
+        lost
+    }
+
     pub fn migrate(&mut self, geography: &Geography, plan: &Moves) {
         // Everybody who leaves a country meets in one crowd, and the ones who arrive come out of it.
         let mut parts = by_country(geography, &mut self.groups);

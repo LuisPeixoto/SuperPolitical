@@ -73,6 +73,29 @@ You can win an office, and lose it. This is the first version somebody can play 
 - An office ends with its term when nobody runs again.
 - Owners pay back what banks would not lend, and banks pay only for the money they lend, so no debt grows for ever.
 
+### Geopolitics and defence (phase 7)
+
+Other countries have interests, and use them with you, against you or without you.
+
+#### Added
+
+- Trust and tension between every two countries, with embassies, visits, ambassadors, aid, loans, sanctions, embargoes, expulsions and breaks.
+- Treaties of five kinds with 18 clauses, and a table where each side has what it will not give.
+- Ten organizations with their real voting rules: UN, NATO, EU, Mercosur, BRICS, WTO, IMF, World Bank, OAS and African Union. Countries enter and leave.
+- Army, navy and air force with people, reserve, readiness, bases, programmes, service and a budget.
+- Disputes that build up with their causes, conflicts of twelve types, orders by region, truces, peace, reconstruction and peace missions.
+- Coups that stop the votes, regions that change hands or say they are countries, and who recognizes them.
+- Energy from eight sources with the risk of a shortage, thirteen resources that end, and choices about fuel, the sun and carbon.
+- Migration policy, and refugees that move the numbers of who they leave and of who receives them.
+- Seven layers on the map, five reports, fourteen indicators and seven screens.
+- The [geopolitics guide](docs/geopolitics-guide.md).
+
+#### Changed
+
+- Defence spends what was published for each country, and follows the tension around it.
+- Trade between two countries follows treaties, sanctions and wars.
+- The votes of cities and regions are not told any more as the cause of what a country does.
+
 ## [0.3.0] - 2026-12-25
 
 The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.

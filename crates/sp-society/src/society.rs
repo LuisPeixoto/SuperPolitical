@@ -42,6 +42,21 @@ pub struct Town {
 codec!(Town { offer, choice, violence, content, without_work, development, births, deaths, school, extra });
 
 /// `Town::extra` where nothing was done.
+/// How open a country is to who comes, and how many more than usual have to leave it, in thousandths.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Door {
+    pub open: u16,
+    pub flight: u16,
+}
+
+codec!(Door { open, flight });
+
+impl Default for Door {
+    fn default() -> Self {
+        Self { open: 1000, flight: 1000 }
+    }
+}
+
 pub const NO_EXTRA: [u8; Service::COUNT] = [100; Service::COUNT];
 
 /// What the laws and the government of a country change in how its people live.
@@ -144,9 +159,10 @@ pub struct Society {
     /// People who went from each country to each other, this year and the last one.
     pub corridors: Vec<u32>,
     pub last_corridors: Vec<u32>,
+    pub doors: Vec<Door>,
 }
 
-codec!(Society { towns, climates, gangs, passages, corridors, last_corridors });
+codec!(Society { towns, climates, gangs, passages, corridors, last_corridors, doors });
 
 /// What the economy and the government of a country do to its people this month. Rates in millionths.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -248,6 +264,7 @@ impl Society {
             passages: vec![[0; 4]; geography.regions.len()],
             corridors: vec![0; countries * countries],
             last_corridors: vec![0; countries * countries],
+            doors: vec![Door::default(); countries],
         };
         for id in geography.country_ids() {
             let here = &conditions[id.index()];
@@ -441,8 +458,10 @@ impl Society {
             item.because =
                 vec![origin.map_or(Because::World(Topic::Nature), |source| Because::Abroad(source, Topic::Health))];
         }
-        let scene = Scene { geography, ground, population, conditions, near, vigor, seed, day };
+        let doors = std::mem::take(&mut self.doors);
+        let scene = Scene { geography, ground, population, conditions, near, vigor, doors: &doors, seed, day };
         let moves = migration::plan(&scene, &self.towns, &mut self.climates, &mut self.passages, &mut self.corridors);
+        self.doors = doors;
         (news, moves)
     }
 
@@ -502,6 +521,7 @@ impl Society {
             && self.passages.len() == geography.regions.len()
             && self.corridors.len() == countries * countries
             && self.last_corridors.len() == countries * countries
+            && self.doors.len() == countries
             && self.climates.iter().all(|climate| climate.past_violence.len() == 25 && climate.first_networks > 0)
     }
 }

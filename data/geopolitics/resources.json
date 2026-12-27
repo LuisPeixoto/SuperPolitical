@@ -1,0 +1,527 @@
+{
+ "$comment": "What is under and over the land of each country: what is left and what is taken in a year. Approximate values of about 2024, compiled from general knowledge and not checked one by one. A country that is not in a list has little of it, and no number is shown.",
+ "units": {
+  "oil": "million barrels",
+  "gas": "billion m3",
+  "coal": "million t",
+  "uranium": "t",
+  "iron": "million t",
+  "gold": "t",
+  "copper": "thousand t",
+  "lithium": "thousand t",
+  "rareEarths": "thousand t",
+  "water": "km3 renewed in a year",
+  "farmland": "hundred thousand ha",
+  "forests": "hundred thousand ha",
+  "fish": "thousand t a year"
+ },
+ "countries": {
+  "AE": {
+   "oil": [113000, 1400],
+   "gas": [5900, 57]
+  },
+  "AO": {
+   "oil": [7800, 410],
+   "forests": [670, 0],
+   "fish": [0, 390]
+  },
+  "AR": {
+   "oil": [2800, 250],
+   "gas": [480, 42],
+   "gold": [1000, 40],
+   "copper": [8000, 0],
+   "lithium": [3600, 10],
+   "water": [876, 38],
+   "farmland": [330, 0],
+   "forests": [285, 0],
+   "fish": [0, 830]
+  },
+  "AU": {
+   "oil": [2400, 130],
+   "gas": [2400, 150],
+   "coal": [150000, 460],
+   "uranium": [1700000, 4600],
+   "iron": [58000, 960],
+   "gold": [12000, 310],
+   "copper": [100000, 810],
+   "lithium": [6200, 86],
+   "rareEarths": [5700, 18],
+   "farmland": [310, 0],
+   "forests": [1340, 0]
+  },
+  "AZ": {
+   "oil": [7000, 220],
+   "gas": [2500, 36]
+  },
+  "BD": {
+   "water": [1227, 36],
+   "farmland": [80, 0],
+   "fish": [0, 2000]
+  },
+  "BF": {
+   "gold": [300, 60]
+  },
+  "BO": {
+   "gas": [210, 12],
+   "lithium": [500, 1],
+   "water": [574, 2],
+   "farmland": [45, 0],
+   "forests": [510, 0]
+  },
+  "BR": {
+   "oil": [16000, 1250],
+   "gas": [517, 25],
+   "coal": [6600, 7],
+   "uranium": [277000, 50],
+   "iron": [34000, 440],
+   "gold": [2400, 60],
+   "copper": [12000, 380],
+   "lithium": [390, 5],
+   "rareEarths": [21000, 1],
+   "water": [8647, 65],
+   "farmland": [560, 0],
+   "forests": [4970, 0],
+   "fish": [0, 750]
+  },
+  "CA": {
+   "oil": [163000, 2000],
+   "gas": [2000, 190],
+   "coal": [6600, 45],
+   "uranium": [590000, 11000],
+   "iron": [6000, 70],
+   "gold": [2300, 200],
+   "copper": [7600, 480],
+   "lithium": [930, 3],
+   "rareEarths": [830, 0],
+   "water": [2902, 36],
+   "farmland": [380, 0],
+   "forests": [3470, 0],
+   "fish": [0, 740]
+  },
+  "CD": {
+   "copper": [80000, 2800],
+   "lithium": [300, 0],
+   "water": [1283, 1],
+   "forests": [1260, 0]
+  },
+  "CF": {
+   "forests": [220, 0]
+  },
+  "CG": {
+   "oil": [1800, 95],
+   "water": [832, 1],
+   "forests": [220, 0]
+  },
+  "CL": {
+   "copper": [190000, 5000],
+   "lithium": [9300, 44],
+   "water": [923, 35],
+   "forests": [180, 0],
+   "fish": [0, 2200]
+  },
+  "CM": {
+   "forests": [200, 0]
+  },
+  "CN": {
+   "oil": [26000, 1530],
+   "gas": [8400, 230],
+   "coal": [143000, 4700],
+   "uranium": [224000, 1600],
+   "iron": [20000, 280],
+   "gold": [3000, 370],
+   "copper": [41000, 1700],
+   "lithium": [3000, 33],
+   "rareEarths": [44000, 240],
+   "water": [2840, 580],
+   "farmland": [1190, 0],
+   "forests": [2200, 0],
+   "fish": [0, 13000]
+  },
+  "CO": {
+   "oil": [2000, 280],
+   "coal": [4600, 57],
+   "gold": [300, 60],
+   "water": [2360, 30],
+   "forests": [590, 0]
+  },
+  "CZ": {
+   "coal": [3600, 30]
+  },
+  "DE": {
+   "coal": [36000, 100],
+   "lithium": [200, 0],
+   "water": [154, 25],
+   "farmland": [120, 0],
+   "forests": [114, 0]
+  },
+  "DK": {
+   "fish": [0, 500]
+  },
+  "DZ": {
+   "oil": [12200, 500],
+   "gas": [4500, 100]
+  },
+  "EC": {
+   "oil": [8300, 170],
+   "copper": [9000, 120],
+   "forests": [125, 0],
+   "fish": [0, 680]
+  },
+  "EG": {
+   "oil": [3300, 220],
+   "gas": [2100, 58],
+   "water": [58, 78],
+   "farmland": [34, 0],
+   "fish": [0, 420]
+  },
+  "ES": {
+   "water": [112, 29],
+   "farmland": [120, 0],
+   "forests": [186, 0],
+   "fish": [0, 800]
+  },
+  "ET": {
+   "water": [122, 11],
+   "farmland": [160, 0]
+  },
+  "FI": {
+   "forests": [224, 0]
+  },
+  "FR": {
+   "water": [211, 26],
+   "farmland": [180, 0],
+   "forests": [170, 0],
+   "fish": [0, 480]
+  },
+  "GA": {
+   "oil": [2000, 75],
+   "forests": [235, 0]
+  },
+  "GB": {
+   "oil": [2500, 250],
+   "gas": [180, 35],
+   "water": [147, 8],
+   "fish": [0, 650]
+  },
+  "GH": {
+   "gold": [1000, 130],
+   "fish": [0, 390]
+  },
+  "GL": {
+   "rareEarths": [1500, 0]
+  },
+  "GY": {
+   "oil": [11000, 240],
+   "forests": [184, 0]
+  },
+  "ID": {
+   "oil": [2400, 220],
+   "gas": [1250, 59],
+   "coal": [35000, 770],
+   "gold": [2600, 110],
+   "copper": [24000, 840],
+   "water": [2019, 220],
+   "farmland": [260, 0],
+   "forests": [920, 0],
+   "fish": [0, 7400]
+  },
+  "IL": {
+   "gas": [590, 24]
+  },
+  "IN": {
+   "oil": [4700, 220],
+   "gas": [1330, 34],
+   "coal": [111000, 1010],
+   "uranium": [218000, 600],
+   "iron": [5500, 270],
+   "rareEarths": [6900, 3],
+   "water": [1911, 650],
+   "farmland": [1550, 0],
+   "forests": [720, 0],
+   "fish": [0, 5500]
+  },
+  "IQ": {
+   "oil": [145000, 1550],
+   "gas": [3700, 10]
+  },
+  "IR": {
+   "oil": [208000, 1400],
+   "gas": [32000, 260],
+   "iron": [3300, 77],
+   "water": [137, 93],
+   "farmland": [160, 0]
+  },
+  "IS": {
+   "fish": [0, 1100]
+  },
+  "JP": {
+   "forests": [250, 0],
+   "fish": [0, 2900]
+  },
+  "KR": {
+   "fish": [0, 1300]
+  },
+  "KW": {
+   "oil": [101000, 980]
+  },
+  "KZ": {
+   "oil": [30000, 660],
+   "gas": [2300, 28],
+   "coal": [26000, 115],
+   "uranium": [815000, 21000],
+   "iron": [2500, 53],
+   "gold": [1000, 130],
+   "copper": [20000, 600],
+   "farmland": [300, 0]
+  },
+  "LY": {
+   "oil": [48000, 430]
+  },
+  "MA": {
+   "farmland": [75, 0],
+   "fish": [0, 1400]
+  },
+  "ML": {
+   "gold": [800, 100],
+   "lithium": [300, 1]
+  },
+  "MM": {
+   "gas": [430, 16],
+   "rareEarths": [900, 38],
+   "water": [1168, 33],
+   "farmland": [110, 0],
+   "forests": [285, 0],
+   "fish": [0, 1900]
+  },
+  "MN": {
+   "coal": [2500, 70],
+   "uranium": [145000, 0],
+   "copper": [12000, 300]
+  },
+  "MR": {
+   "iron": [1500, 13],
+   "fish": [0, 700]
+  },
+  "MX": {
+   "oil": [6000, 680],
+   "gold": [1400, 120],
+   "copper": [53000, 750],
+   "lithium": [100, 0],
+   "farmland": [200, 0],
+   "forests": [660, 0],
+   "fish": [0, 1700]
+  },
+  "MY": {
+   "oil": [2700, 190],
+   "gas": [900, 80],
+   "forests": [190, 0],
+   "fish": [0, 1300]
+  },
+  "MZ": {
+   "gas": [2800, 6],
+   "coal": [1800, 18],
+   "forests": [370, 0]
+  },
+  "NA": {
+   "uranium": [470000, 7000],
+   "fish": [0, 450]
+  },
+  "NE": {
+   "uranium": [310000, 2000],
+   "farmland": [170, 0]
+  },
+  "NG": {
+   "oil": [37000, 540],
+   "gas": [5700, 43],
+   "water": [286, 12],
+   "farmland": [370, 0],
+   "fish": [0, 780]
+  },
+  "NL": {
+   "gas": [130, 12]
+  },
+  "NO": {
+   "oil": [8000, 670],
+   "gas": [1430, 116],
+   "forests": [122, 0],
+   "fish": [0, 2400]
+  },
+  "OM": {
+   "oil": [5400, 380],
+   "gas": [660, 41],
+   "fish": [0, 800]
+  },
+  "PE": {
+   "gas": [270, 15],
+   "iron": [2600, 20],
+   "gold": [2300, 90],
+   "copper": [120000, 2600],
+   "water": [1880, 38],
+   "forests": [720, 0],
+   "fish": [0, 5300]
+  },
+  "PG": {
+   "gold": [1100, 50],
+   "water": [801, 1],
+   "forests": [360, 0]
+  },
+  "PH": {
+   "farmland": [56, 0],
+   "fish": [0, 1800]
+  },
+  "PK": {
+   "gas": [385, 30],
+   "water": [247, 190],
+   "farmland": [310, 0],
+   "fish": [0, 490]
+  },
+  "PL": {
+   "coal": [28000, 90],
+   "copper": [34000, 400],
+   "farmland": [110, 0]
+  },
+  "PT": {
+   "lithium": [60, 1]
+  },
+  "PY": {
+   "farmland": [47, 0],
+   "forests": [160, 0]
+  },
+  "QA": {
+   "oil": [25000, 630],
+   "gas": [24700, 178]
+  },
+  "RS": {
+   "coal": [7500, 35]
+  },
+  "RU": {
+   "oil": [80000, 3800],
+   "gas": [37400, 590],
+   "coal": [162000, 430],
+   "uranium": [480000, 2700],
+   "iron": [29000, 90],
+   "gold": [11100, 310],
+   "copper": [62000, 910],
+   "rareEarths": [10000, 3],
+   "water": [4525, 65],
+   "farmland": [1220, 0],
+   "forests": [8150, 0],
+   "fish": [0, 5000]
+  },
+  "SA": {
+   "oil": [267000, 3500],
+   "gas": [6000, 115],
+   "water": [2, 26]
+  },
+  "SD": {
+   "gold": [300, 70],
+   "farmland": [210, 0]
+  },
+  "SE": {
+   "iron": [1300, 36],
+   "forests": [280, 0]
+  },
+  "SN": {
+   "fish": [0, 450]
+  },
+  "SR": {
+   "forests": [150, 0]
+  },
+  "SS": {
+   "oil": [3500, 55]
+  },
+  "SY": {
+   "oil": [2500, 30]
+  },
+  "TD": {
+   "oil": [1500, 45]
+  },
+  "TH": {
+   "farmland": [170, 0],
+   "forests": [200, 0],
+   "fish": [0, 1500]
+  },
+  "TM": {
+   "gas": [13600, 80]
+  },
+  "TR": {
+   "coal": [11500, 70],
+   "iron": [150, 18],
+   "water": [212, 60],
+   "farmland": [200, 0],
+   "forests": [220, 0],
+   "fish": [0, 360]
+  },
+  "TT": {
+   "gas": [290, 25]
+  },
+  "TZ": {
+   "gas": [1300, 3],
+   "gold": [400, 60],
+   "rareEarths": [890, 0],
+   "farmland": [140, 0],
+   "forests": [450, 0]
+  },
+  "UA": {
+   "coal": [34000, 20],
+   "uranium": [107000, 300],
+   "iron": [6500, 40],
+   "farmland": [330, 0]
+  },
+  "US": {
+   "oil": [48000, 4700],
+   "gas": [13000, 1030],
+   "coal": [249000, 520],
+   "uranium": [59000, 100],
+   "iron": [3000, 48],
+   "gold": [3000, 170],
+   "copper": [50000, 1100],
+   "lithium": [1100, 1],
+   "rareEarths": [1800, 43],
+   "water": [3069, 440],
+   "farmland": [1580, 0],
+   "forests": [3100, 0],
+   "fish": [0, 4200]
+  },
+  "UY": {
+   "farmland": [24, 0]
+  },
+  "UZ": {
+   "gas": [850, 46],
+   "uranium": [131000, 4000],
+   "gold": [1800, 110]
+  },
+  "VE": {
+   "oil": [303000, 290],
+   "gas": [5670, 30],
+   "water": [1325, 23],
+   "forests": [460, 0]
+  },
+  "VN": {
+   "oil": [4400, 65],
+   "coal": [3400, 48],
+   "rareEarths": [3500, 1],
+   "water": [884, 82],
+   "farmland": [70, 0],
+   "forests": [146, 0],
+   "fish": [0, 3600]
+  },
+  "ZA": {
+   "coal": [9900, 230],
+   "uranium": [320000, 200],
+   "iron": [1000, 61],
+   "gold": [5000, 100],
+   "rareEarths": [790, 0],
+   "water": [51, 19],
+   "farmland": [120, 0],
+   "fish": [0, 480]
+  },
+  "ZM": {
+   "copper": [21000, 760],
+   "forests": [450, 0]
+  },
+  "ZW": {
+   "lithium": [310, 3]
+  }
+ }
+}

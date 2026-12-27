@@ -41,6 +41,20 @@ pub enum Name {
     Development,
     Homicides,
     People,
+    Defence,
+    Readiness,
+    Strength,
+    WorldTrust,
+    Tension,
+    Clean,
+    Carbon,
+    Margin,
+    Companies,
+    Profits,
+    Roads,
+    Water,
+    Grid,
+    Internet,
 }
 
 #[derive(Deserialize)]
@@ -85,6 +99,24 @@ impl Name {
             Self::Development => months.ago(Series::Development, ago) as f64,
             Self::Homicides => months.ago(Series::Violence, ago) as f64 / 100.0,
             Self::People => months.ago(Series::People, ago) as f64,
+            Self::Defence => {
+                percent(ratio(months.ago(Series::Defence, ago), (months.ago(Series::Product, ago) * 12).max(1)))
+            }
+            Self::Profits => {
+                percent(ratio(months.ago(Series::Profits, ago), (months.ago(Series::Product, ago) * 12).max(1)))
+            }
+            Self::Companies => months.ago(Series::Companies, ago) as f64,
+            Self::Carbon => months.ago(Series::Carbon, ago) as f64,
+            Self::Readiness => months.ago(Series::Readiness, ago) as f64 / 10.0,
+            Self::Strength => months.ago(Series::Power, ago) as f64 / 10.0,
+            Self::WorldTrust => months.ago(Series::WorldTrust, ago) as f64 / 10.0,
+            Self::Tension => months.ago(Series::Tension, ago) as f64 / 10.0,
+            Self::Clean => months.ago(Series::Clean, ago) as f64 / 10.0,
+            Self::Margin => months.ago(Series::Margin, ago) as f64 / 10.0,
+            Self::Roads => months.ago(Series::Roads, ago) as f64 / 10.0,
+            Self::Water => months.ago(Series::Water, ago) as f64 / 10.0,
+            Self::Grid => months.ago(Series::Grid, ago) as f64 / 10.0,
+            Self::Internet => months.ago(Series::Internet, ago) as f64 / 10.0,
         }
     }
 
@@ -107,6 +139,7 @@ impl Name {
             Self::Hunger => Measure::Hunger,
             Self::Sanitation => Measure::Sanitation,
             Self::Health => Measure::Doctors,
+            Self::Defence => Measure::Defence,
             _ => return None,
         })
     }
@@ -142,6 +175,11 @@ impl Name {
             Self::Poverty | Self::Inequality | Self::Hunger => &[Topic::Jobs, Topic::Prices, Topic::Production],
             Self::Literacy | Self::Schooling | Self::Sanitation | Self::Development => &[Topic::Budget],
             Self::People => &[Topic::Health],
+            Self::Defence | Self::Readiness | Self::Strength => &[Topic::War, Topic::Budget],
+            Self::WorldTrust | Self::Tension => &[Topic::Diplomacy, Topic::War],
+            Self::Clean | Self::Carbon | Self::Margin | Self::Grid => &[Topic::Energy, Topic::Nature],
+            Self::Companies | Self::Profits => &[Topic::Companies, Topic::Production],
+            Self::Roads | Self::Water | Self::Internet => &[Topic::Works, Topic::Budget],
         }
     }
 
@@ -158,6 +196,8 @@ impl Name {
                 | Self::Babies
                 | Self::Hunger
                 | Self::Homicides
+                | Self::Tension
+                | Self::Carbon
         )
     }
 }
@@ -251,7 +291,16 @@ fn parts(world: &World, country: CountryId, of: Name) -> Value {
             let social = world.social(country, world.geography().municipalities_of(country));
             json!(social.ages.iter().enumerate().map(|(at, &count)| json!({ "key": format!("age{at}"), "value": percent(ratio(count, social.people.max(1))) })).collect::<Vec<_>>())
         }
-        Name::Policy | Name::Dollar | Name::Confidence => json!([]),
+        Name::Clean | Name::Carbon | Name::Margin => {
+            let mix = world.state().affairs.postures[country.index()].energy.mix();
+            json!(
+                mix.iter()
+                    .enumerate()
+                    .map(|(at, &share)| json!({ "key": format!("source{at}"), "value": share as f64 / 10.0 }))
+                    .collect::<Vec<_>>()
+            )
+        }
+        _ => json!([]),
     }
 }
 

@@ -340,7 +340,19 @@ export interface MovementsDetails {
   mine: boolean;
 }
 
-export const reportNames = ["economic", "fiscal", "political", "electoral", "demographic", "social"] as const;
+export const reportNames = [
+  "economic",
+  "fiscal",
+  "political",
+  "electoral",
+  "demographic",
+  "social",
+  "military",
+  "diplomatic",
+  "business",
+  "environmental",
+  "infrastructure",
+] as const;
 export type ReportName = (typeof reportNames)[number];
 export interface ReportDetails {
   place: PlaceName;
