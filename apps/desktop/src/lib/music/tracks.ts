@@ -16,6 +16,7 @@ export const tracks: Readonly<Record<string, Track>> = Object.fromEntries(
 const parts: Record<string, readonly string[]> = {
   "01": ["", "new", "creating", "scenarios", "shared"],
   "02": [
+    "planet",
     "table",
     "families",
     "machine",
@@ -46,6 +47,8 @@ const parts: Record<string, readonly string[]> = {
     "movements",
   ],
   "04": [
+    "ours",
+    "summit",
     "charter",
     ...[
       "cabinet",
@@ -64,8 +67,8 @@ const parts: Record<string, readonly string[]> = {
   ],
   "05": ["campaign", "debate", "electorate", "parties", "found"],
   "06": ["count"],
-  "07": ["plenary", "crisis", "conflict", "conflicts"],
-  "08": ["scandal", "person", "lobby", "justice", "intelligence", "media", "press", "network"],
+  "07": ["war", "plenary", "crisis", "conflict", "conflicts"],
+  "08": ["secret", "scandal", "person", "lobby", "justice", "intelligence", "media", "press", "network"],
   "09": ["transition"],
   "10": ["book", "fall", "legacy"],
 };

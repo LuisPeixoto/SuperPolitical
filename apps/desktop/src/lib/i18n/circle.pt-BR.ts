@@ -183,6 +183,8 @@ export const circlePtBR = {
       "made-a-fake": "Fez uma montagem falsa",
       "bought-a-poll": "Publicou pesquisa comprada",
       "listened-to-generals": "Ouviu os generais",
+      "hid-the-dead": "Escondeu os mortos",
+      "burned-the-box": "Queimou a caixa",
     },
   },
   desk: {

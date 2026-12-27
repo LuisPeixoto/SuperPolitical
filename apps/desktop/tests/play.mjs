@@ -243,5 +243,26 @@ await story("a tax changes", async (page, shot) => {
   );
 });
 
+await story("a table is called and something of here is done", async (page, shot) => {
+  for (let month = 0; month < 2; month++) {
+    await ask(address, "clock", { advance: "month" });
+    while ((await ask(address, "pulse")).advancing) await new Promise((done) => setTimeout(done, 50));
+  }
+  await open(page, address, "/ours");
+  const act = page.locator("section section", { hasText: "Decretar ponto facultativo" });
+  await act.getByRole("button").click();
+  await act.getByText("Feito há pouco").waitFor();
+  await shot("ours");
+  await open(page, address, "/summit");
+  await page
+    .getByRole("button", { name: /^Chamar/ })
+    .first()
+    .click();
+  await page.getByText("As cláusulas").first().waitFor();
+  await page.getByRole("button", { name: "Pedir o fim desta" }).first().click();
+  await page.getByText("2/7").waitFor();
+  await shot("table");
+});
+
 await stop();
 process.exit(faults ? 1 : 0);
