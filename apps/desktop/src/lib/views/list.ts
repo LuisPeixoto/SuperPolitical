@@ -11,6 +11,7 @@ const [smallest, laptop, reference, wide, large] = [
 
 /** The screens of an open game. The numbers are Brazil, Rio de Janeiro, Campos dos Goytacazes and somebody who governs a city. */
 const inGame = [
+  "/today",
   "/world",
   "/country/30",
   "/region/380",

@@ -97,6 +97,7 @@ export const immersionEn = {
     151: ["The team at the palace", "{person} received the players."],
     152: ["Government receives leaders: {faith}", "{person} heard what they ask for."],
     153: ["Rents soar: {place}", "They grew {change} more than wages in a year."],
+    154: ["A choice of yours", "Whoever was there will remember."],
   } as Record<number, string[]>,
   music: {
     title: "Sound",

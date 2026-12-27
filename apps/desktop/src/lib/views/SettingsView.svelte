@@ -120,6 +120,12 @@
         checked={choices.reduceMotion}
         onchange={(reduceMotion) => settings.change({ reduceMotion })}
       />
+      <Switch
+        label={i18n.m.play.exact.title}
+        hint={i18n.m.play.exact.hint}
+        checked={choices.exact}
+        onchange={(exact) => settings.change({ exact })}
+      />
     </Card>
     <Card>
       <CardTitle title={m.general} />

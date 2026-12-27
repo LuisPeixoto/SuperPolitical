@@ -44,7 +44,7 @@
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
     ...["sandbox", "legacy", "justice", "lobby", "media", "network", "intelligence"],
-    ...["taxes"],
+    ...["taxes", "today"],
     ...["science", "environment", "culture", "market", "company", "forecasts", "advisers"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
@@ -151,6 +151,14 @@
       });
     });
   });
+  // A day with something to live opens by itself, once.
+  let lived: number | undefined;
+  $effect(() => {
+    const { scene, day, speed, advancing } = game.pulse;
+    if (!scene || speed || advancing || day === lived) return;
+    lived = day;
+    if (area !== "today") location.hash = "/today";
+  });
   // After a whole month was asked for, the summary of it is one click away.
   let month: string | undefined;
   $effect(() => {
@@ -243,6 +251,8 @@
     {@render alone(() => import("$lib/views/Creating.svelte"))}
   {:else if lost}
     <div class="screen"><Home /></div>
+  {:else if area === "today"}
+    {@render alone(() => import("$lib/views/Today.svelte"))}
   {:else if area === "observer"}
     {@render alone(() => import("$lib/views/Observer.svelte"))}
   {:else if area === "search"}

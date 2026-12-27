@@ -102,6 +102,7 @@ export const en: Messages = {
       deaths: "Whoever governs a country dies",
       crises: "A crisis begins",
       mine: "Something happens to you",
+      scenes: "Your day brings something to live",
     },
     onlyMine: "Only in my country",
     onlyMineHint: "Turn it off to stop with any country",

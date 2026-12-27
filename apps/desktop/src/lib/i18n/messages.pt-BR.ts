@@ -102,6 +102,7 @@ export const ptBR = {
       deaths: "Quem governa um país morrer",
       crises: "Começar uma crise",
       mine: "Algo acontecer com você",
+      scenes: "Seu dia trouxer algo para viver",
     },
     onlyMine: "Só no meu país",
     onlyMineHint: "Desligue para parar com qualquer país",

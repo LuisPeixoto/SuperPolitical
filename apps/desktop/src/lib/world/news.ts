@@ -377,6 +377,7 @@ const looks: Record<number, [string, Tone]> = {
   151: ["population", "you"],
   152: ["population", "you"],
   153: ["alert", "warning"],
+  154: ["character", "you"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {

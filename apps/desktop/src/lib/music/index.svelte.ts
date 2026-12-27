@@ -6,6 +6,8 @@ import { trackOf } from "./tracks.ts";
 class Music {
   /** This copy of the game came without the files, or the system cannot play them. */
   missing = $state(false);
+  #on = false;
+  #hushed = false;
   readonly #player = new Player((file) => backend.music(file));
 
   constructor() {
@@ -16,8 +18,15 @@ class Music {
   }
 
   follow(area: string, on: boolean): void {
+    this.#on = on;
     this.#player.want(trackOf(area) ?? null);
-    this.#player.turn(on);
+    this.#player.turn(on && !this.#hushed);
+  }
+
+  /** Silence, while something is said that has to be heard. */
+  hush(hushed: boolean): void {
+    this.#hushed = hushed;
+    this.#player.turn(this.#on && !hushed);
   }
 
   /** Something that is worth a track of its own, wherever the player is. */
