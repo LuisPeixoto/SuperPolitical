@@ -29,6 +29,7 @@ sp-society.workspace = true
 sp-story.workspace = true
 sp-supply.workspace = true
 sp-ages.workspace = true
+sp-regimes.workspace = true
 
 [lints]
 workspace = true

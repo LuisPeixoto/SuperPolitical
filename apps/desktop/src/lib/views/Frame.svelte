@@ -224,6 +224,7 @@
       { label: m.play.taxes.nav, href: "#/taxes" },
       { label: m.navGovernment.works, href: "#/works" },
       { label: m.supply.nav.machine, href: "#/machine" },
+      { label: m.regimes.nav.charter, href: "#/charter" },
       { label: m.institutions.nav.justice, href: "#/justice" },
       { label: m.navGovernment.crisis, href: "#/crisis" },
       { label: m.navGovernment.state, href: "#/state" },
@@ -300,6 +301,7 @@
         ? [
             { label: m.public.nav.inner, href: "#/inner" },
             { label: m.public.nav.season, href: "#/season" },
+            { label: m.regimes.nav.book, href: "#/book" },
           ]
         : []),
       { label: m.votes.race.nav.career, href: "#/career" },

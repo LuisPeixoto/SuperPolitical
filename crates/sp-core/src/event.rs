@@ -342,6 +342,12 @@ kinds! {
     ShortageEnded = 156,
     /// Who governs did something about prices, the machine of the State or what lives outside of it.
     SupplyDecided = 157,
+    /// Somebody tried to change the rules of a country, and it worked or it did not.
+    CharterDecided = 158,
+    /// A region is held by who wants to leave the country.
+    RegionRose = 159,
+    /// Who has an office moved somebody who holds up a government, or used what the rules give them.
+    RegimeOrder = 160,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

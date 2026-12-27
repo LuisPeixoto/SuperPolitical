@@ -27,6 +27,8 @@ const inGame = [
   "/inner",
   "/season",
   "/memory",
+  "/charter",
+  "/book",
   "/promises",
   "/street",
   "/menu",

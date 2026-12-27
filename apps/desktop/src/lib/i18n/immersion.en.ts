@@ -101,6 +101,9 @@ export const immersionEn = {
     155: ["Empty shelves: {place}", "Something of every day ran out in many cities."],
     156: ["Back on the shelf: {place}", "What was missing arrived in the shops."],
     157: ["The government acted on prices or on its machine: {place}", "The order was signed. It still has to happen."],
+    158: ["The rules of the country: {place}", "The text was decided."],
+    159: ["A state wants to leave: {place}", "Whoever wants to go took the government buildings."],
+    160: ["A move behind the curtain: {place}", "Somebody who holds the government up was called."],
   } as Record<number, string[]>,
   music: {
     title: "Sound",

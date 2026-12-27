@@ -67,6 +67,8 @@
       "inner",
       "season",
       "memory",
+      "charter",
+      "book",
     ],
     ...["science", "environment", "culture", "market", "company", "forecasts", "advisers"],
   ];
@@ -100,6 +102,8 @@
     inner: ["character", () => import("$lib/views/Inner.svelte")],
     season: ["character", () => import("$lib/views/Season.svelte")],
     memory: ["society", () => import("$lib/views/Memory.svelte")],
+    charter: ["government", () => import("$lib/views/Charter.svelte")],
+    book: ["character", () => import("$lib/views/Book.svelte")],
     economy: ["economy", () => import("$lib/views/Economy.svelte")],
     bank: ["economy", () => import("$lib/views/Bank.svelte")],
     trade: ["economy", () => import("$lib/views/Trade.svelte")],

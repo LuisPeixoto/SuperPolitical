@@ -497,6 +497,12 @@ impl Story {
         }
     }
 
+    /// Something that the world did to the player, and that scenes remember.
+    pub fn remember(&mut self, name: &str, day: Date) {
+        self.mark(name, day);
+        self.call(name, day.plus_days(1));
+    }
+
     pub(crate) fn unmark(&mut self, name: &str) {
         self.marks.retain(|one| one.name != name);
     }

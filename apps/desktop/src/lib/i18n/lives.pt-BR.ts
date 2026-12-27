@@ -8,6 +8,8 @@ export const livesPtBR = {
       child: ["Filha", "Filho"],
       parent: ["Mãe", "Pai"],
       sibling: ["Irmã", "Irmão"],
+      rival: ["Sua rival", "Seu rival"],
+      aide: ["Sua assessora", "Seu assessor"],
       ally: ["Aliada", "Aliado"],
     } as Record<string, string[]>,
     line: "{kind}, {age} anos",

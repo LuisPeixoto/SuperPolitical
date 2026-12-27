@@ -8,6 +8,8 @@ export const livesEn = {
       child: ["Daughter", "Son"],
       parent: ["Mother", "Father"],
       sibling: ["Sister", "Brother"],
+      rival: ["Your rival", "Your rival"],
+      aide: ["Your aide", "Your aide"],
       ally: ["Ally", "Ally"],
     } as Record<string, string[]>,
     line: "{kind}, {age} years old",
