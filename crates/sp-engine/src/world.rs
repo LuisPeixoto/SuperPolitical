@@ -1544,8 +1544,17 @@ impl World {
 
     /// The social indicators of a place today.
     pub fn social(&self, country: CountryId, towns: std::ops::Range<usize>) -> indicators::Social {
+        self.social_with(country, towns, self.richer(country))
+    }
+
+    /// How much richer a country is than on the first day. It looks at all of its towns, so who asks about each of them finds it once.
+    pub fn richer(&self, country: CountryId) -> i64 {
+        indicators::richer(&self.geography, &self.state.economy, &self.state.population, country)
+    }
+
+    /// The same as `social`, for who already knows how much richer the country is.
+    pub fn social_with(&self, country: CountryId, towns: std::ops::Range<usize>, richer: i64) -> indicators::Social {
         let State { population, society, .. } = &self.state;
-        let richer = indicators::richer(&self.geography, &self.state.economy, population, country);
         indicators::social(&self.geography, &self.derived.ground, population, society, country, towns, richer)
     }
 

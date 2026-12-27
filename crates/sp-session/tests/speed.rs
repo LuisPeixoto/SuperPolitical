@@ -57,3 +57,21 @@ fn waits(game: &Arc<Session>, campos: u64) -> (Duration, Duration) {
     }
     (slowest, slowest_events)
 }
+
+/// A colour for each of a hundred thousand towns. What is of a whole country is worked out once, and not once for each of its towns.
+#[test]
+fn a_layer_of_every_town_is_drawn_soon() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = Arc::new(Session::new(folder.path().to_path_buf()));
+    let start = "2026-01-01".parse::<sp_core::Date>().unwrap().days();
+    ask(&game, "create", json!({ "seed": "test", "start": start, "player": null }));
+    for layer in ["poverty", "safety", "areas"] {
+        let begin = Instant::now();
+        let answer =
+            game.ask("layer", json!({ "layer": layer, "level": "town", "about": null, "past": false })).unwrap();
+        let took = begin.elapsed();
+        assert!(matches!(answer, Answer::Numbers(_)));
+        println!("{layer}: {took:?}");
+        assert!(took < Duration::from_secs(2), "{layer} took {took:?}");
+    }
+}
