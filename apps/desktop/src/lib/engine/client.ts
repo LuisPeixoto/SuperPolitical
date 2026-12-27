@@ -3,7 +3,7 @@ import type { Wish } from "./expansion.ts";
 import type { Answers, Asked, Pulse, Questions } from "./types.ts";
 
 /** The version of the questions this interface knows. The engine says its own, and both must be the same. */
-export const CONTRACT = 9;
+export const CONTRACT = 10;
 
 // Unit tests have no window at all.
 const framed = typeof window !== "undefined" && window.top !== window;

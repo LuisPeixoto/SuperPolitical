@@ -120,6 +120,8 @@ fn subject(kind: EventKind) -> Option<Subject> {
         | EventKind::LevelsAgreed
         | EventKind::LevelsClashed => Some(Subject::Government),
         EventKind::WorkBegan | EventKind::WorkStopped | EventKind::WorkOpened => Some(Subject::Works),
+        // What was said face to face is of who was there, and the world does not read it.
+        EventKind::SceneLived => Some(Subject::Mine),
         EventKind::PlayerDecided | EventKind::OfficeLost | EventKind::PressHeard | EventKind::CampaignFined => {
             Some(Subject::Mine)
         }

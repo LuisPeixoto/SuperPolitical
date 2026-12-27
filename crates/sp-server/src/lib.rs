@@ -85,6 +85,8 @@ const OPEN: &[&str] = &[
     "work",
     "legacy",
     "liveOn",
+    "story",
+    "tale",
     "institutionRules",
     "justice",
     "media",

@@ -22,6 +22,7 @@ mod reports;
 mod scenarios;
 mod search;
 mod society;
+mod story;
 pub mod words;
 
 use std::path::PathBuf;
@@ -38,7 +39,7 @@ pub use library::Creating;
 pub use play::Play;
 
 /// Goes up when the questions or the answers change, so an interface never talks to an engine it does not know.
-pub const CONTRACT: u32 = 9;
+pub const CONTRACT: u32 = 10;
 
 static WORLD: &[u8] = include_bytes!("../../../data/world.pack");
 static SHAPES: &[u8] = include_bytes!("../../../data/shapes.pack");
@@ -256,6 +257,8 @@ impl Session {
             "life" => self.life().and_then(json),
             "work" => self.work().and_then(json),
             "legacy" => self.legacy().and_then(json),
+            "story" => self.story().and_then(json),
+            "tale" => self.tale(&arguments).and_then(json),
             "liveOn" => self.live_on(&arguments).and_then(json),
             "free" => self.free(read(arguments)?).and_then(json),
             "shape" => self.shape(&read(arguments)?).and_then(json),
