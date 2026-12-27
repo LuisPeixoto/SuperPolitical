@@ -6,6 +6,7 @@ import { here } from "./browser.mjs";
 /** A free world and a life that ended are other games, with one screen each. */
 const others = process.env.SUPERPOLITICAL_SERVE
   ? [
+      { OFFICE: "observer", ONLY: "/observer,/relations,/forces,/conflicts,/organizations/1,/fall" },
       { OFFICE: "free", ONLY: "/sandbox" },
       { OFFICE: "retired", ONLY: "/legacy" },
       { OFFICE: "business", ONLY: "/company,/market" },
