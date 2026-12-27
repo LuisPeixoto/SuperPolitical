@@ -1,4 +1,5 @@
 import { affairsEn } from "./affairs.en.ts";
+import { institutionsEn } from "./institutions.en.ts";
 import { livesEn } from "./lives.en.ts";
 import { economyEn } from "./economy.en.ts";
 import { electionsEn } from "./elections.en.ts";
@@ -11,6 +12,7 @@ export const en: Messages = {
   votes: electionsEn,
   affairs: affairsEn,
   lives: livesEn,
+  institutions: institutionsEn,
   app: { name: "Superpolitical", loading: "Opening the game" },
   areas: {
     world: "World",
@@ -496,6 +498,7 @@ export const en: Messages = {
       causes: electionsEn.causesOfNews,
       ...affairsEn.subjects,
       ...livesEn.subjects,
+      ...institutionsEn.subjects,
     },
     why: "Why this happened",
     chain: { one: "{count} step", other: "chain of {count} steps" },

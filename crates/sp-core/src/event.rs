@@ -253,6 +253,48 @@ kinds! {
     BusinessOpened = 111,
     /// The player asked for a better pay.
     RaiseAsked = 112,
+    /// The press told something that somebody wanted to hide.
+    ScandalBroke = 113,
+    /// Somebody with the duty to look began to look.
+    CaseOpened = 114,
+    /// A case has something new to show.
+    EvidenceFound = 115,
+    /// Somebody is accused in a court.
+    Charged = 116,
+    /// A court decided about somebody.
+    CaseDecided = 117,
+    /// A parliament looks into a government.
+    InquiryOpened = 118,
+    /// Members of a parliament asked for the end of a government.
+    ImpeachmentAsked = 119,
+    /// A parliament voted whether a government goes on.
+    ImpeachmentVoted = 120,
+    /// The highest court decided whether a rule holds.
+    CourtDecided = 121,
+    /// Somebody did not accept the count of a vote.
+    VoteContested = 122,
+    /// Somebody who was spying for another country was found.
+    SpyCaught = 123,
+    /// Systems of a country were attacked.
+    CyberAttack = 124,
+    /// Something a service did abroad ended.
+    OperationEnded = 125,
+    /// Something that is not true goes round.
+    RumourSpread = 126,
+    /// A rumour was answered.
+    RumourAnswered = 127,
+    /// A group asked for something and got an answer.
+    GroupAnswered = 128,
+    /// A judge of the highest court was named.
+    JudgeNamed = 129,
+    /// Somebody new leads a body linked to a ministry.
+    AgencyNamed = 130,
+    /// The player said something in a social network.
+    PlayerPosted = 131,
+    /// Somebody tried to stop a case, and it was found.
+    CoverUpFound = 132,
+    /// Other countries stopped lending because of a scandal.
+    WorldPunished = 133,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -370,6 +412,24 @@ effects! {
     Score = 41,
     /// The number of a tool of a free world.
     Tool = 42,
+    /// The number of a form of corruption.
+    Practice = 43,
+    /// The number of a kind of evidence.
+    Evidence = 44,
+    /// The number of who looks for illegal acts.
+    Watcher = 45,
+    /// How long, in years.
+    Years = 46,
+    /// The number of a name of an outlet.
+    Outlet = 47,
+    /// The number of a kind of rumour.
+    Rumour = 48,
+    /// The number of what a service looks for abroad.
+    Goal = 49,
+    /// The number of a kind of group.
+    Group = 50,
+    /// The number of a body linked to a ministry.
+    Agency = 51,
 }
 
 /// What an event is about. Each country remembers the last one of each topic, so whatever comes next can say what it came from.
@@ -397,10 +457,12 @@ pub enum Topic {
     Diplomacy,
     War,
     Energy,
+    Justice,
+    Press,
 }
 
 impl Topic {
-    pub const COUNT: usize = 21;
+    pub const COUNT: usize = 23;
 }
 
 /// The last event of each topic in each country, and in the world as a whole in the last line.

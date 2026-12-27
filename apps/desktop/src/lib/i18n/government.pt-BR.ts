@@ -18,6 +18,7 @@ export const governmentPtBR = {
       already: "Isso já foi feito.",
       outOfLimits: "O valor passa do limite permitido.",
       notNow: "Ainda não é a hora disso.",
+      barred: "A Justiça ou o parlamento não deixa você concorrer agora.",
     },
     onlyLook: "Você está olhando outro governo. Aqui quem decide é {name}.",
     noOne: "ninguém",

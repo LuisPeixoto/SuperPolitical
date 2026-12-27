@@ -36,7 +36,10 @@
 {:else if data?.country === country}
   {@render children(data.answer)}
 {:else}
-  <div class="alone"><Loading lines={8} /></div>
+  <div class="alone">
+    <h1 class="hidden-text">{i18n.m.ui.loading}, {game.countryName(country)}</h1>
+    <Loading lines={8} />
+  </div>
 {/if}
 
 <style>

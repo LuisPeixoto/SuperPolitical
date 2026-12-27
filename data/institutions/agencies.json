@@ -1,0 +1,40 @@
+{
+  "$comment": "Bodies linked to ministries: regulators, autarchies, foundations, state companies and security forces, with how free each kind is from the government (0 to 100) and the years of a term, zero when who governs names and removes at will.",
+  "kinds": [
+    {"pt": "Agência reguladora", "en": "Regulator", "id": "regulator", "free": 80, "term": 5},
+    {"pt": "Autarquia", "en": "Autarchy", "id": "autarchy", "free": 45, "term": 0},
+    {"pt": "Fundação", "en": "Foundation", "id": "foundation", "free": 55, "term": 4},
+    {"pt": "Empresa estatal", "en": "State company", "id": "company", "free": 35, "term": 0},
+    {"pt": "Força de segurança", "en": "Security force", "id": "force", "free": 40, "term": 0}
+  ],
+  "agencies": [
+    {"pt": "Arquivo Nacional", "en": "National Archive", "number": 1, "body": 1, "kind": "foundation"},
+    {"pt": "Imprensa Oficial", "en": "Official Press", "number": 2, "body": 1, "kind": "autarchy"},
+    {"pt": "Receita Nacional", "en": "National Revenue", "number": 3, "body": 2, "kind": "autarchy"},
+    {"pt": "Comissão de Mercados", "en": "Markets Commission", "number": 4, "body": 2, "kind": "regulator"},
+    {"pt": "Banco de Desenvolvimento", "en": "Development Bank", "number": 5, "body": 2, "kind": "company"},
+    {"pt": "Polícia Nacional", "en": "National Police", "number": 6, "body": 3, "kind": "force"},
+    {"pt": "Departamento de Presídios", "en": "Prisons Department", "number": 7, "body": 3, "kind": "autarchy"},
+    {"pt": "Agência Sanitária", "en": "Health Agency", "number": 8, "body": 4, "kind": "regulator"},
+    {"pt": "Agência de Planos de Saúde", "en": "Health Insurance Agency", "number": 9, "body": 4, "kind": "regulator"},
+    {"pt": "Instituto de Vacinas", "en": "Vaccine Institute", "number": 10, "body": 4, "kind": "foundation"},
+    {"pt": "Fundo da Educação", "en": "Education Fund", "number": 11, "body": 5, "kind": "autarchy"},
+    {"pt": "Instituto de Avaliação", "en": "Assessment Institute", "number": 12, "body": 5, "kind": "autarchy"},
+    {"pt": "Instituto de Previdência", "en": "Pensions Institute", "number": 13, "body": 6, "kind": "autarchy"},
+    {"pt": "Agência de Transportes", "en": "Transport Agency", "number": 14, "body": 7, "kind": "regulator"},
+    {"pt": "Companhia de Portos", "en": "Ports Company", "number": 15, "body": 7, "kind": "company"},
+    {"pt": "Indústria de Defesa", "en": "Defence Industry", "number": 16, "body": 8, "kind": "company"},
+    {"pt": "Agência de Cooperação", "en": "Cooperation Agency", "number": 17, "body": 9, "kind": "foundation"},
+    {"pt": "Agência de Águas", "en": "Water Agency", "number": 18, "body": 10, "kind": "regulator"},
+    {"pt": "Instituto do Meio Ambiente", "en": "Environment Institute", "number": 19, "body": 10, "kind": "autarchy"},
+    {"pt": "Pesquisa Agropecuária", "en": "Farm Research", "number": 20, "body": 11, "kind": "company"},
+    {"pt": "Inspeção do Trabalho", "en": "Labour Inspection", "number": 21, "body": 12, "kind": "autarchy"},
+    {"pt": "Agência de Telecomunicações", "en": "Telecom Agency", "number": 22, "body": 13, "kind": "regulator"},
+    {"pt": "Fundação de Pesquisa", "en": "Research Foundation", "number": 23, "body": 13, "kind": "foundation"},
+    {"pt": "Banco da Habitação", "en": "Housing Bank", "number": 24, "body": 14, "kind": "company"},
+    {"pt": "Instituto de Estatística", "en": "Statistics Institute", "number": 25, "body": 15, "kind": "foundation"},
+    {"pt": "Agência de Energia", "en": "Energy Agency", "number": 26, "body": 15, "kind": "regulator"},
+    {"pt": "Companhia de Energia", "en": "Energy Company", "number": 27, "body": 15, "kind": "company"},
+    {"pt": "Empresa de Comunicação Pública", "en": "Public Broadcasting Company", "number": 28, "body": 16, "kind": "company"}
+  ]
+}

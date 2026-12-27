@@ -8,6 +8,7 @@ mod elections;
 mod figures;
 mod government;
 mod indicator;
+mod institutions;
 mod library;
 mod lives;
 mod map;
@@ -33,7 +34,7 @@ pub use library::Creating;
 pub use play::Play;
 
 /// Goes up when the questions or the answers change, so an interface never talks to an engine it does not know.
-pub const CONTRACT: u32 = 6;
+pub const CONTRACT: u32 = 7;
 
 static WORLD: &[u8] = include_bytes!("../../../data/world.pack");
 static SHAPES: &[u8] = include_bytes!("../../../data/shapes.pack");
@@ -190,6 +191,16 @@ impl Session {
             "shape" => self.shape(&read(arguments)?).and_then(json),
             "undo" => self.undo().and_then(json),
             "foresee" => self.foresee(&read(arguments)?).and_then(json),
+            "institutionRules" => json(crate::institutions::rules()),
+            "justice" => self.justice(read(arguments)?).and_then(json),
+            "media" => self.media(read(arguments)?).and_then(json),
+            "network" => self.network().and_then(json),
+            "postPreview" => self.post_preview(&read(arguments)?).and_then(json),
+            "lobby" => self.lobby(read(arguments)?).and_then(json),
+            "agencies" => self.agencies(read(arguments)?).and_then(json),
+            "intelligence" => self.intelligence(read(arguments)?).and_then(json),
+            "plan" => self.plan(&read(arguments)?).and_then(json),
+            "measure" => self.measure(&arguments).and_then(json),
             "deal" => self.deal(&arguments).and_then(json),
             "past" => self.past(read(arguments)?).and_then(json),
             "search" => self.search(read(arguments)?).and_then(json),

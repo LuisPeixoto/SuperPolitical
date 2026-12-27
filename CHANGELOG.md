@@ -117,6 +117,31 @@ People remember, and lives end and go on.
 - A player who retires or dies stays in the world as anybody else.
 - *Your résumé* shows jobs and offices together.
 
+### Justice, media and intelligence (phase 9)
+
+Secrets exist, and come out.
+
+#### Added
+
+- Twelve forms of corruption, as abstract acts with a trail, and six watchers that look at everybody in the same way.
+- Cases with evidence, charge, trial and appeal; fines, prison, years without running, and doors that close abroad.
+- Inquiries of parliaments and votes that end a government.
+- A highest court with judges, precedents and vacancies, and laws that can be challenged.
+- Outlets with an owner, ideas and credibility, the same fact told by three of them, and journalists who dig.
+- A social network with strangers who react alone, your posts and live videos, trends, rumours and checks.
+- Ten kinds of group that push bills, ask for meetings and offer something.
+- 28 bodies linked to ministries, with a head, a term and autonomy.
+- Intelligence reports that can be wrong, operations abroad, spies that are found and attacks on systems.
+- Recounts between other candidates, and an investigation of fraud when you lose.
+- Five screens, and new parts in Fall from office, Ministries and Count.
+- The [institutions guide](docs/institutions-guide.md).
+
+#### Changed
+
+- Courts strike down rules by who the judges are and what they said before.
+- A recount that changes the winner gives the office.
+- People also remember what a government did on the same day.
+
 ## [0.3.0] - 2026-12-25
 
 The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.

@@ -1,0 +1,34 @@
+{
+  "$comment": "What a service can report, what it can look for abroad and what it protects. Everything is abstract: a target, a price, a chance and what happens when it is found.",
+  "reports": [
+    {"pt": "{country} reforça tropas perto daqui", "en": "{country} moves troops near here", "id": "troops", "icon": "military"},
+    {"pt": "{country} aumenta a pressão sobre nós", "en": "{country} is about to press us harder", "id": "pressure", "icon": "diplomacy"},
+    {"pt": "{person} pensa em deixar o governo", "en": "{person} thinks of leaving the government", "id": "minister", "icon": "government"},
+    {"pt": "Há dinheiro escondido em um ministério: {body}", "en": "There is hidden money in a ministry: {body}", "id": "money", "icon": "economy"},
+    {"pt": "Risco de ataque digital: {target}", "en": "Risk of a cyber attack: {target}", "id": "cyber", "icon": "alert"},
+    {"pt": "A economia de {country} está pior do que dizem", "en": "The economy of {country} is worse than they say", "id": "economy", "icon": "statistics"},
+    {"pt": "Um grupo armado se organiza", "en": "An armed group is getting organized", "id": "armed", "icon": "safety"},
+    {"pt": "Militares falam em tomar o poder", "en": "Officers talk of taking the power", "id": "coup", "icon": "defense"}
+  ],
+  "goals": [
+    {"pt": "Planos militares", "en": "Military plans", "id": "plans", "cost": 24, "hard": 30},
+    {"pt": "Números reais da economia", "en": "The real numbers of the economy", "id": "numbers", "cost": 9, "hard": 12},
+    {"pt": "O que querem em uma negociação", "en": "What they want from a negotiation", "id": "table", "cost": 14, "hard": 18},
+    {"pt": "Quem espiona aqui", "en": "Who spies here", "id": "agents", "cost": 11, "hard": 22},
+    {"pt": "Tecnologia", "en": "Technology", "id": "technology", "cost": 31, "hard": 36}
+  ],
+  "guards": [
+    {"pt": "Sigilo dos ministérios", "en": "Secrecy of the ministries", "id": "ministries"},
+    {"pt": "Urnas e sistemas eleitorais", "en": "Ballots and voting systems", "id": "votes"},
+    {"pt": "Rede elétrica e bancos", "en": "Power grid and banks", "id": "grid"},
+    {"pt": "Seu telefone", "en": "Your phone", "id": "phone"}
+  ],
+  "threats": [
+    {"pt": "Estrangeira", "en": "Foreign", "id": "foreign"},
+    {"pt": "Crime organizado", "en": "Organized crime", "id": "crime"},
+    {"pt": "Digital", "en": "Digital", "id": "digital"},
+    {"pt": "Terrorismo", "en": "Terrorism", "id": "terror"},
+    {"pt": "Golpe interno", "en": "A coup at home", "id": "coup"}
+  ],
+  "names": ["Garça", "Cobalto", "Ipê", "Farol", "Âmbar", "Maré", "Granito", "Aurora", "Bússola", "Cedro", "Quartzo", "Vento"]
+}

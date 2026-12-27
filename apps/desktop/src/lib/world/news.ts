@@ -17,6 +17,7 @@ import {
 } from "./affairs.ts";
 import { companyName } from "./economy.ts";
 import { titleOf } from "./lives.ts";
+import { institutions } from "../stores/institutions.svelte.ts";
 import { life } from "../stores/life.svelte.ts";
 
 /** A story written from an event, with ready templates (IA-03). It says nothing that is not in the event. */
@@ -73,8 +74,42 @@ export function story(event: EventInfo, cause?: EventInfo): Story {
     heard: i18n.m.votes.heard[event.worked ? 0 : 1]!,
     ...abroad(event),
     ...living(event),
+    ...watched(event),
   };
   return { title: fill(title ?? i18n.m.news.began[0]!, values), text: fill(text ?? "", values), icon, tone };
+}
+
+/** The words of courts, press, groups and secrets. */
+function watched(event: EventInfo): Record<string, string> {
+  const { words, network } = i18n.m.institutions;
+  const rules = institutions.rules;
+  const pt = i18n.language === "pt-BR";
+  const of = (one: { pt: string; en: string } | undefined) => (one ? (pt ? one.pt : one.en) : "");
+  const guilty = event.kind === 117 && event.worked;
+  const money = event.money === null ? "" : format().money(event.money, "USD");
+  return {
+    practice: of(rules?.practices[event.practice ?? -1]),
+    evidence: of(rules?.evidence[event.evidence ?? -1]),
+    watcher: of(rules?.watchers[event.watcher ?? -1]),
+    outlet: of(rules?.outlets[event.outlet ?? -1]) || i18n.m.areas.news,
+    verdict: guilty ? words.convicted : words.acquitted,
+    sentence: guilty ? fill(words.sentence, { years: event.years ?? 0, money }) : words.free,
+    removed: event.worked ? words.removed : words.stays,
+    ruling: event.worked ? words.kept : words.struck,
+    recount: event.worked ? words.recountYes : words.recountNo,
+    secret: of(rules?.goals[event.goal ?? -1]),
+    guard: of(rules?.guards[event.goal ?? -1]),
+    held: event.worked ? words.held : words.broke,
+    found: event.worked ? words.found : words.nothing,
+    rumour: fill(of(rules?.rumours[event.rumour ?? -1]), { person: event.person?.name ?? "" }),
+    believed: event.worked ? words.believed : words.doubted,
+    answer: words.answers[event.choice ?? 0] ?? "",
+    group: of(rules?.groups[event.group ?? -1]),
+    agency: of(rules?.agencies.find((one) => one.number === event.agency)),
+    why: event.worked ? words.technical : words.close,
+    about: network.abouts[event.topic ?? 0] ?? "",
+    heard: event.worked ? words.heard : words.twisted,
+  };
 }
 
 /** The words of what happens in a life. */
@@ -264,6 +299,27 @@ const looks: Record<number, [string, Tone]> = {
   110: ["search", "you"],
   111: ["business", "you"],
   112: ["business", "you"],
+  113: ["news", "critical"],
+  114: ["justice", "warning"],
+  115: ["search", "warning"],
+  116: ["justice", "critical"],
+  117: ["justice", "critical"],
+  118: ["laws", "critical"],
+  119: ["government", "critical"],
+  120: ["government", "critical"],
+  121: ["justice", "party-1"],
+  122: ["elections", "warning"],
+  123: ["defense", "critical"],
+  124: ["alert", "critical"],
+  125: ["defense", "you"],
+  126: ["news", "warning"],
+  127: ["news", "party-1"],
+  128: ["politics", "you"],
+  129: ["justice", "party-1"],
+  130: ["government", "party-1"],
+  131: ["news", "you"],
+  132: ["justice", "critical"],
+  133: ["world", "critical"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
@@ -275,6 +331,7 @@ function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, strin
     ...i18n.m.votes.storiesOfVotes,
     ...i18n.m.affairs.stories,
     ...i18n.m.lives.stories,
+    ...i18n.m.institutions.stories,
   } as Record<number, readonly string[]>;
   if (event.kind === 54) {
     const { acts } = i18n.m.affairs;
@@ -324,6 +381,10 @@ export function subjectOf(kind: number): Subject | null {
   if ([76, 77, 78, 79, 80, 81, 82, 83, 84, 90, 91, 95].includes(kind)) return "conflicts";
   if (kind === 97 || kind === 98) return "government";
   if ([99, 100, 101, 107, 108].includes(kind)) return "lives";
+  if (kind === 122) return "races";
+  if ([123, 124, 126, 127].includes(kind)) return "secrets";
+  if ([125, 128, 130, 131].includes(kind)) return "mine";
+  if (kind >= 113) return "justice";
   if (kind >= 102) return "mine";
   if (kind >= 69) return "diplomacy";
   if ((kind >= 37 && kind <= 41) || kind === 51) return "laws";
@@ -349,6 +410,7 @@ export const headlines: Subject[] = [
   "races",
   "diplomacy",
   "conflicts",
+  "justice",
 ];
 
 /** Where to put the event on the map: the point of the name of its place. */

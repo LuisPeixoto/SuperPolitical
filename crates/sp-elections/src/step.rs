@@ -8,7 +8,7 @@ use sp_government::parliament::FOUNDED;
 use sp_government::{Governments, Party, Refusal, Scene, View};
 use sp_politics::system::system;
 
-use crate::career::{Campaign, FallKind, Founding, Offer, Press, Said, Stop};
+use crate::career::{Campaign, FallKind, Founding, Offer, Press, Said, Stop, Transition};
 use crate::movement;
 use crate::race::{Candidate, Seat};
 use crate::rules::{CROWDS, Moods, Reply, election_rules};
@@ -242,7 +242,11 @@ impl Elections {
             Step::Seen => career.falls.iter_mut().for_each(|fall| fall.seen = true),
             Step::Debate { choice } => return self.answer_debate(scene, usize::from(*choice)),
             Step::Ally { candidate } => return self.ally(scene, *candidate),
-            Step::Contest => return self.contest(scene),
+            Step::Contest => {
+                let (event, elected) = self.contest(scene, governments)?;
+                orders.extend(elected.map(|(place, person)| Order::Elect(place, person)));
+                return Ok(event);
+            }
             _ => {
                 let campaign = career.campaign.as_mut().ok_or(Refusal::Gone)?;
                 match step {
@@ -344,6 +348,7 @@ impl Elections {
                             campaign.raised[[1, 3, 2, 3][usize::from(offer.kind.min(3))]] += offer.amount;
                             if !offer.legal {
                                 campaign.hidden += offer.amount;
+                                career.hidden += 1;
                             }
                         } else if !offer.legal {
                             // Saying no in public is worth something.
@@ -391,6 +396,9 @@ impl Elections {
         }
         if view.people.age(career.person, rule.starts_after(day)) < office.least {
             return Err(Refusal::TooYoung);
+        }
+        if career.barred.is_some_and(|until| until > view.day) {
+            return Err(Refusal::Barred);
         }
         career.party.ok_or(Refusal::NoParty)?;
         let known = career.known(geography, place, &self.weights(view, country));
@@ -964,19 +972,16 @@ impl Elections {
         Ok(scene.memory.of(Some(race.country), Topic::Votes))
     }
 
-    fn contest(&mut self, scene: &mut Scene<'_>) -> Done {
-        let career = self.career.as_mut().ok_or(Refusal::NoOffice)?;
-        let fall =
-            career.falls.last().copied().filter(|fall| fall.kind == FallKind::Lost as u8).ok_or(Refusal::Gone)?;
-        let race = fall
-            .race
-            .and_then(|number| self.races.iter_mut().find(|race| race.number == number))
-            .ok_or(Refusal::Gone)?;
+    /// Asks to count again. Whoever wins with it takes the office on the day it begins.
+    fn contest(
+        &mut self,
+        scene: &mut Scene<'_>,
+        governments: &mut Governments,
+    ) -> Result<(EventId, Option<(Place, PersonId)>), Refusal> {
+        let (number, _) = self.lost(scene.day).ok_or(Refusal::NotNow)?;
+        let race = self.races.iter_mut().find(|race| race.number == number).ok_or(Refusal::Gone)?;
         if race.recount.is_some() {
             return Err(Refusal::Already);
-        }
-        if scene.day.days() - fall.day.days() > 15 {
-            return Err(Refusal::NotNow);
         }
         let (Some(you), Some(winner)) = (race.you, race.winner) else { return Err(Refusal::NotNow) };
         let gap = race.share(winner) - race.share(you);
@@ -984,10 +989,62 @@ impl Elections {
         let mut random = scene.random(stream::RACES, race.number | 1 << 28);
         let moved = i64::from(random.below(2_400)) - 1_100;
         race.recount = Some(moved > gap);
-        if moved > gap {
-            race.winner = Some(you);
+        let (country, cause) = (race.country, race.event);
+        let mut news = News::of(EventKind::VoteContested, country)
+            .because(Because::Event(cause))
+            .about(Topic::Votes)
+            .with(EffectKind::Worked, i64::from(moved > gap));
+        if let Some(career) = &self.career {
+            news = news.person(career.person);
         }
-        Ok(scene.memory.of(Some(race.country), Topic::Votes))
+        let event = scene.write(news);
+        let elected = if moved > gap { self.overturn(scene, governments, number) } else { None };
+        Ok((event, elected))
+    }
+
+    /// The last race the player lost, while there is still time to say something about it.
+    pub fn lost(&self, today: Date) -> Option<(u32, EventId)> {
+        let fall = self.career.as_ref()?.falls.last().filter(|fall| fall.kind == FallKind::Lost as u8)?;
+        (today.days() - fall.day.days() <= 15).then_some(())?;
+        fall.race.map(|race| (race, fall.event))
+    }
+
+    /// A race that was lost is won after all.
+    pub fn overturn(
+        &mut self,
+        scene: &Scene<'_>,
+        governments: &mut Governments,
+        number: u32,
+    ) -> Option<(Place, PersonId)> {
+        let race = self.races.iter_mut().find(|race| race.number == number)?;
+        let you = race.you?;
+        if race.starts <= scene.day {
+            return None;
+        }
+        race.winner = Some(you);
+        let person = race.candidates[usize::from(you)].person;
+        if race.seat() == Seat::Head {
+            governments.nations[race.country.index()].coming = race.candidates[usize::from(you)].party;
+        }
+        let (seat, place, starts) = (race.seat, race.place, race.starts);
+        let career = self.career.as_mut()?;
+        career.falls.retain(|fall| fall.race != Some(number));
+        if career.held.last().is_some_and(|held| !held.won && held.place == place && held.seat == seat) {
+            career.held.pop();
+        }
+        let leaves = scene.offices.holder(scene.geography, place).map(|(person, ..)| person);
+        career.transition = Some(Transition {
+            race: number,
+            seat,
+            starts,
+            leaves: leaves.filter(|&other| other != person),
+            names: Vec::new(),
+            picks: Vec::new(),
+            first: Vec::new(),
+            helps: 250,
+            asked: 0,
+        });
+        Some((place, person))
     }
 }
 

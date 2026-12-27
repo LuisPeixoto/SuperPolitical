@@ -1,0 +1,28 @@
+{
+  "$comment": "Ten kinds of group that try to change decisions: whom they speak for, the sector they come from, what they believe, on the same four scales as people, and what they offer.",
+  "groups": [
+    {"pt": "Mineração e indústria pesada", "en": "Mining and heavy industry", "id": "mining", "sector": 1, "crowd": 3, "ideas": [82, 60, 15, 60], "weight": 88, "offers": [0, 3]},
+    {"pt": "Bancos", "en": "Banks", "id": "banks", "sector": 6, "crowd": 3, "ideas": [92, 50, 50, 75], "weight": 86, "offers": [1, 3]},
+    {"pt": "Agronegócio", "en": "Farming", "id": "farming", "sector": 0, "crowd": 4, "ideas": [70, 75, 22, 55], "weight": 78, "offers": [2, 0]},
+    {"pt": "Sindicatos", "en": "Unions", "id": "unions", "sector": 8, "crowd": 0, "ideas": [15, 45, 55, 40], "weight": 66, "offers": [4, 2]},
+    {"pt": "Organizações ambientais", "en": "Environmental organizations", "id": "green", "sector": 8, "crowd": 6, "ideas": [35, 20, 97, 70], "weight": 44, "offers": [5, 4]},
+    {"pt": "Tecnologia", "en": "Technology", "id": "technology", "sector": 7, "crowd": 3, "ideas": [75, 20, 55, 85], "weight": 58, "offers": [0, 5]},
+    {"pt": "Associações comerciais", "en": "Trade associations", "id": "trade", "sector": 5, "crowd": 3, "ideas": [84, 62, 45, 55], "weight": 62, "offers": [2, 3]},
+    {"pt": "Indústria", "en": "Industry", "id": "industry", "sector": 2, "crowd": 0, "ideas": [55, 55, 35, 35], "weight": 70, "offers": [0, 2]},
+    {"pt": "Organizações internacionais", "en": "International organizations", "id": "world", "sector": 8, "crowd": 2, "ideas": [60, 35, 70, 97], "weight": 40, "offers": [5, 1]},
+    {"pt": "Grupos de pressão religiosos", "en": "Religious pressure groups", "id": "faith", "sector": 8, "crowd": 5, "ideas": [50, 95, 50, 40], "weight": 52, "offers": [2, 4]}
+  ],
+  "offers": [
+    {"pt": "Fábricas e empregos", "en": "Factories and jobs", "id": "jobs"},
+    {"pt": "Comprar títulos da dívida", "en": "Buying public debt", "id": "debt"},
+    {"pt": "Votos no parlamento", "en": "Votes in the parliament", "id": "votes"},
+    {"pt": "Dinheiro para o partido", "en": "Money for the party", "id": "money"},
+    {"pt": "Calma nas ruas", "en": "Calm in the streets", "id": "calm"},
+    {"pt": "Imagem no exterior", "en": "Image abroad", "id": "image"}
+  ],
+  "limits": [
+    {"pt": "Jantar pago por um grupo", "en": "A dinner paid by a group", "id": "dinner"},
+    {"pt": "Doação a um instituto da família", "en": "A donation to a family institute", "id": "donation"},
+    {"pt": "Agenda pública de reuniões", "en": "A public list of meetings", "id": "agenda"}
+  ]
+}

@@ -552,7 +552,7 @@ impl Session {
                 "person": card(world, career.person), "country": country.0, "home": name(geography, Place::Municipality(career.home)), "town": f64::from(career.town) / 10.0,
                 "regions": regions, "opinion": career.opinion, "party": career.party, "leads": career.leads, "hold": f64::from(career.hold) / 10.0, "joined": career.joined.days(),
                 "strength": career.strength as f64 / 1000.0, "savings": months.here(career.savings), "savingsCents": career.savings, "ladder": ladder(&view, elections, world),
-                "held": career.held.iter().rev().map(held).collect::<Vec<_>>(), "fall": fall, "transition": transition, "promised": career.promised, "judged": career.judged.map(Date::days),
+                "held": career.held.iter().rev().map(held).collect::<Vec<_>>(), "fall": fall, "court": crate::institutions::condemned(world, career.person), "transition": transition, "promised": career.promised, "judged": career.judged.map(Date::days),
                 "founding": career.founding.as_ref().map(|one| founding(one, &months)), "founded": career.founded.as_ref().map(|one| founding(one, &months)),
                 "press": career.press.as_ref().map(|one| press(world, career, one)), "wage": months.here(nation.average_wage() / 12),
                 "partyNeeds": { "signatures": (adults * rule.signatures / 1000).max(300), "cost": months.here(adults / 40 + 100_000), "each": months.here(40) },

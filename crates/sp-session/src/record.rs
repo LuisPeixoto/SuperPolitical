@@ -57,6 +57,10 @@ enum Subject {
     Conflicts,
     /// Families, jobs, exams and lives that end.
     Lives,
+    /// Scandals, cases, courts and parliaments that look into governments.
+    Justice,
+    /// What goes round in the network, and secrets that come out.
+    Secrets,
 }
 
 #[derive(Deserialize)]
@@ -154,6 +158,25 @@ fn subject(kind: EventKind) -> Option<Subject> {
         | EventKind::ForcesMobilized => Some(Subject::Conflicts),
         EventKind::EnergyShort | EventKind::PlantOpened => Some(Subject::Nature),
         EventKind::MinisterDisagreed | EventKind::SecretLeaked => Some(Subject::Government),
+        EventKind::ScandalBroke
+        | EventKind::CaseOpened
+        | EventKind::EvidenceFound
+        | EventKind::Charged
+        | EventKind::CaseDecided
+        | EventKind::InquiryOpened
+        | EventKind::ImpeachmentAsked
+        | EventKind::ImpeachmentVoted
+        | EventKind::CourtDecided
+        | EventKind::JudgeNamed
+        | EventKind::CoverUpFound
+        | EventKind::WorldPunished => Some(Subject::Justice),
+        EventKind::VoteContested => Some(Subject::Races),
+        EventKind::SpyCaught | EventKind::CyberAttack | EventKind::RumourSpread | EventKind::RumourAnswered => {
+            Some(Subject::Secrets)
+        }
+        EventKind::OperationEnded | EventKind::GroupAnswered | EventKind::AgencyNamed | EventKind::PlayerPosted => {
+            Some(Subject::Mine)
+        }
         EventKind::ChildBorn
         | EventKind::Married
         | EventKind::HeirRose
@@ -202,6 +225,8 @@ pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
     let abroad = json!({
         "treaty": amount(EffectKind::Treaty), "conflict": amount(EffectKind::Conflict), "bloc": amount(EffectKind::Organization), "motion": amount(EffectKind::Motion),
         "profession": amount(EffectKind::Profession), "level": amount(EffectKind::Level), "score": amount(EffectKind::Score), "tool": amount(EffectKind::Tool),
+        "practice": amount(EffectKind::Practice), "evidence": amount(EffectKind::Evidence), "watcher": amount(EffectKind::Watcher), "years": amount(EffectKind::Years),
+        "outlet": amount(EffectKind::Outlet), "rumour": amount(EffectKind::Rumour), "goal": amount(EffectKind::Goal), "group": amount(EffectKind::Group), "agency": amount(EffectKind::Agency),
         "dispute": amount(EffectKind::Dispute), "dead": amount(EffectKind::Dead), "refugees": amount(EffectKind::Refugees), "source": amount(EffectKind::Source),
         "country": amount(EffectKind::Country).and_then(|id| u32::try_from(id).ok()).filter(|&id| (id as usize) < world.geography().countries.len())
             .map(|id| name(world.geography(), Place::Country(sp_core::CountryId(id)))),

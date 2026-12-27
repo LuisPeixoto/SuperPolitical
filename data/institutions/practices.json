@@ -1,0 +1,33 @@
+{
+  "$comment": "The twelve forms of corruption, as abstract acts: what they are called, how much of a trail they leave (0 to 100), how good each watcher is at finding them (audit court, comptroller, press, police, prosecutors, inquiry of the parliament), the ministries where they happen, their size in hundred-thousandths of the budget of the area, and whether a company takes part. It says nothing about how any of them is done.",
+  "watchers": [
+    {"pt": "Tribunal de Contas", "en": "Audit court"},
+    {"pt": "Controladoria", "en": "Comptroller"},
+    {"pt": "Imprensa", "en": "Press"},
+    {"pt": "Polícia de investigação", "en": "Investigative police"},
+    {"pt": "Ministério Público", "en": "Prosecutors"},
+    {"pt": "Comissão de inquérito", "en": "Parliamentary inquiry"}
+  ],
+  "evidence": [
+    {"pt": "Documentos oficiais", "en": "Official papers", "icon": "laws"},
+    {"pt": "Movimentação bancária", "en": "Bank records", "icon": "statistics"},
+    {"pt": "Mensagens", "en": "Messages", "icon": "news"},
+    {"pt": "Testemunha", "en": "A witness", "icon": "character"},
+    {"pt": "Nota fiscal estranha", "en": "A strange invoice", "icon": "economy"},
+    {"pt": "Fonte anônima", "en": "An anonymous source", "icon": "alert"}
+  ],
+  "practices": [
+    {"id": "embezzlement", "pt": "Desvio de dinheiro", "en": "Embezzlement", "trail": 62, "found": [9, 7, 6, 8, 6, 5], "bodies": [2, 9], "size": 14, "company": true},
+    {"id": "overbilling", "pt": "Obra superfaturada", "en": "An overpriced contract", "trail": 58, "found": [12, 8, 7, 5, 5, 6], "bodies": [7, 14, 4, 5], "size": 16, "company": true},
+    {"id": "tender", "pt": "Licitação dirigida", "en": "A rigged tender", "trail": 55, "found": [12, 9, 7, 5, 6, 6], "bodies": [7, 4, 5, 14, 13], "size": 12, "company": true},
+    {"id": "nepotism", "pt": "Parentes em cargos", "en": "Relatives in offices", "trail": 70, "found": [3, 9, 11, 1, 4, 3], "bodies": [], "size": 1, "company": false},
+    {"id": "influence", "pt": "Tráfico de influência", "en": "Influence peddling", "trail": 44, "found": [2, 3, 9, 7, 8, 6], "bodies": [16, 2], "size": 5, "company": true},
+    {"id": "campaign", "pt": "Caixa dois de campanha", "en": "Hidden campaign money", "trail": 50, "found": [3, 2, 8, 7, 9, 5], "bodies": [], "size": 6, "company": false},
+    {"id": "laundering", "pt": "Lavagem de dinheiro", "en": "Money laundering", "trail": 40, "found": [3, 2, 5, 12, 9, 4], "bodies": [], "size": 10, "company": true},
+    {"id": "slush", "pt": "Fundo secreto", "en": "A slush fund", "trail": 48, "found": [7, 5, 7, 7, 7, 6], "bodies": [1, 16], "size": 7, "company": false},
+    {"id": "votes", "pt": "Compra de apoio político", "en": "Buying political support", "trail": 52, "found": [4, 3, 9, 7, 8, 9], "bodies": [16, 1], "size": 8, "company": false},
+    {"id": "favour", "pt": "Favorecimento de empresa", "en": "Favouring a company", "trail": 46, "found": [6, 6, 8, 4, 6, 6], "bodies": [2, 10, 11, 7], "size": 9, "company": true},
+    {"id": "interest", "pt": "Conflito de interesses", "en": "A conflict of interest", "trail": 60, "found": [3, 7, 10, 2, 5, 5], "bodies": [2, 10, 4], "size": 2, "company": true},
+    {"id": "state", "pt": "Desvio em estatal", "en": "Money taken from a state company", "trail": 54, "found": [9, 5, 7, 8, 7, 8], "bodies": [10, 7, 2], "size": 18, "company": true}
+  ]
+}

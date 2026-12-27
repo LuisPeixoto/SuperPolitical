@@ -42,7 +42,7 @@
     ...["decisions", "month", "electorate", "campaign", "debate", "count", "transition", "found", "career"],
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
-    ...["sandbox", "legacy"],
+    ...["sandbox", "legacy", "justice", "lobby", "media", "network", "intelligence"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -78,6 +78,11 @@
     debate: ["politics", () => import("$lib/views/Debate.svelte")],
     transition: ["politics", () => import("$lib/views/Transition.svelte")],
     found: ["politics", () => import("$lib/views/FoundParty.svelte")],
+    justice: ["government", () => import("$lib/views/Justice.svelte")],
+    lobby: ["politics", () => import("$lib/views/Lobby.svelte")],
+    media: ["news", () => import("$lib/views/Media.svelte")],
+    network: ["news", () => import("$lib/views/Network.svelte")],
+    intelligence: ["defense", () => import("$lib/views/Intelligence.svelte")],
     career: ["character", () => import("$lib/views/CareerView.svelte")],
     movements: ["character", () => import("$lib/views/Movements.svelte")],
     press: ["news", () => import("$lib/views/Press.svelte")],

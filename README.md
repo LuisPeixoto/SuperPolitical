@@ -7,7 +7,7 @@ a company, lead a party, represent a country. Every country, city, company and p
 
 ![The world screen, from the design reference](design/screens/world.webp)
 
-> **Status: phases 1 to 8 of 12 are done.** You can create a world and a character, go from the planet to any city, watch money and people move for
+> **Status: phases 1 to 9 of 12 are done.** You can create a world and a character, go from the planet to any city, watch money and people move for
 > decades with the reason for each number, run for an office, win or lose, govern a city, a state or a country, and deal with all the others. Images marked as reference are
 > drawings of what comes next.
 
@@ -73,7 +73,7 @@ Twelve phases, each one a release that works on the three systems.
 | ✅ [6. Parties and elections](docs/phases/06-parties-elections.md) | **First playable version:** from councillor to president |
 | ✅ [7. Geopolitics and defence](docs/phases/07-geopolitics-defense.md) | Treaties, organizations, conflicts and peace |
 | ✅ [8. People, families and careers](docs/phases/08-people-careers.md) | Memory, betrayal, heirs and a life outside politics |
-| [9. Justice, media and intelligence](docs/phases/09-justice-media-intelligence.md) | Scandals that are born, found and judged |
+| ✅ [9. Justice, media and intelligence](docs/phases/09-justice-media-intelligence.md) | Scandals that are born, found and judged |
 | [10. Markets, science, climate and advisors](docs/phases/10-markets-science-climate.md) | Markets, technology, disasters and forecasts |
 | [11. Immersion](docs/phases/11-immersion.md) | Map views, culture, motion and sound |
 | [12. Expansion](docs/phases/12-expansion.md) | Scenarios, historical starts and a shared world |
@@ -96,6 +96,7 @@ Twelve phases, each one a release that works on the three systems.
 | [Elections guide](docs/elections-guide.md) | Why somebody votes, how votes become seats and how a career goes |
 | [Geopolitics guide](docs/geopolitics-guide.md) | How countries trust, argue, sign, fight and make peace |
 | [People guide](docs/people-guide.md) | What people remember, families, work, the end of a life and the free world |
+| [Institutions guide](docs/institutions-guide.md) | Courts, cases, press, the social network, groups and intelligence |
 | [Real data](docs/data.md) | Where the world comes from, with licences, estimates and known gaps |
 | [Windows, macOS and Linux](docs/platforms.md) | What is supported and how it is checked |
 | [Engineering guidelines](docs/engineering-guidelines.md) | The rules every change follows |

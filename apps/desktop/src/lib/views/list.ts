@@ -63,6 +63,11 @@ const inGame = [
   "/conflicts",
   "/conflict",
   "/energy",
+  "/justice",
+  "/lobby",
+  "/media",
+  "/network",
+  "/intelligence",
   "/legacy",
   "/sandbox",
 ];

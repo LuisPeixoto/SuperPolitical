@@ -113,6 +113,19 @@ A war costs people of both sides, money every day and support at home. The [geop
 
 The [people guide](people-guide.md) explains the rest.
 
+## Who looks at you
+
+| Screen | What you can do |
+|---|---|
+| **Government**, *Justice and investigations* | See the cases, answer them, name judges, challenge a law and count who would vote for the end of a government |
+| **Politics**, *Lobby* | Receive, refuse or promise. Gifts and money leave a trail |
+| **News**, *Press and networks* | The same fact in three outlets, who is digging, and rumours |
+| *Your social network* | Write, go live, answer people, and stop a lie |
+| **Defence**, *Intelligence* | Read reports, look abroad, protect systems |
+| **Government**, *Ministries* | Name who leads the bodies linked to each ministry |
+
+Any country has courts and press: choose it at the top. The [institutions guide](institutions-guide.md) explains the rest.
+
 ## Free world
 
 Choose it in *New game*. Click a country, choose a tool, move what you want and *Apply to the world*. *Work it out* shows what would change in two years.

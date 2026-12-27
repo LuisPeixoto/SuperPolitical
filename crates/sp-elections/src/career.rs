@@ -37,6 +37,10 @@ pub enum FallKind {
     Fell,
     /// They left because they wanted.
     Resigned,
+    /// The parliament ended the government.
+    Removed,
+    /// A court condemned them.
+    Convicted,
 }
 
 /// The day the player was left without what they had or wanted (PER-09).
@@ -253,6 +257,10 @@ pub struct Career {
     pub founded: Option<Founding>,
     pub press: Option<Press>,
     pub journalists: Vec<PersonId>,
+    /// Until when a court or a parliament does not let them run.
+    pub barred: Option<Date>,
+    /// How many times they took money for a campaign that nobody may give.
+    pub hidden: u32,
 }
 
 codec!(Career {
@@ -279,7 +287,9 @@ codec!(Career {
     founding,
     founded,
     press,
-    journalists
+    journalists,
+    barred,
+    hidden
 });
 
 impl Career {
@@ -325,6 +335,8 @@ impl Career {
             founded: None,
             press: None,
             journalists: Vec::new(),
+            barred: None,
+            hidden: 0,
         }
     }
 
@@ -419,7 +431,7 @@ impl Career {
             && self.party.is_none_or(|at| usize::from(at) < parties)
             && (0..=100_000).contains(&self.strength)
             && self.held.iter().all(|one| Seat::from_code(one.seat).is_some() || one.seat >= LEADS_PARTY)
-            && self.falls.iter().all(|fall| fall.event < next && fall.kind <= 3)
+            && self.falls.iter().all(|fall| fall.event < next && fall.kind <= FallKind::Convicted as u8)
             && self.founding.iter().chain(&self.founded).all(party)
             && self.journalists.iter().all(person)
             && self.press.as_ref().is_none_or(|press| {

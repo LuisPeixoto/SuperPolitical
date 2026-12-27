@@ -2,10 +2,12 @@
   import { ask } from "../engine/client.ts";
   import { follow } from "../engine/follow.ts";
   import type { GovernmentDetails, MinistryInfo } from "../engine/government.ts";
+  import type { AgencyInfo } from "../engine/institutions.ts";
   import type { SocietyDetails } from "../engine/types.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import Board from "../shell/Board.svelte";
-  import { format, game } from "../stores/game.svelte.ts";
+  import { asDate, format, game } from "../stores/game.svelte.ts";
+  import { institutions } from "../stores/institutions.svelte.ts";
   import { bodyName, partyName, power, said } from "../stores/power.svelte.ts";
   import Button from "../ui/Button.svelte";
   import Card from "../ui/Card.svelte";
@@ -19,10 +21,12 @@
   import Portrait from "../ui/Portrait.svelte";
   import Rows from "../ui/Rows.svelte";
   import Slider from "../ui/Slider.svelte";
+  import Table from "../ui/Table.svelte";
   import Tag from "../ui/Tag.svelte";
   import { tone } from "../ui/types.ts";
   import CountryPicker from "../world/CountryPicker.svelte";
   import CountryView from "../world/CountryView.svelte";
+  import { agencyName } from "../world/institutions.ts";
   import { markTone } from "../world/power.ts";
   import { ago, people, portrait, profession } from "../world/text.ts";
 
@@ -37,6 +41,24 @@
     const country = game.subject;
     followSociety(String(country), () => ask("society", { country }));
   });
+  /** The bodies linked to the ministries, which only the country of the player has one by one. */
+  let agencies = $state.raw<AgencyInfo[]>([]);
+  const followAgencies = follow<AgencyInfo[]>((found) => (agencies = found));
+  $effect(() => {
+    void [game.month, power.changed];
+    const country = game.subject;
+    followAgencies(String(country), async () => (await ask("agencies", { country })).agencies);
+  });
+  const w = $derived(i18n.m.institutions.agencies);
+  const ruleOf = (one: AgencyInfo) => institutions.rules?.agencies.find((rule) => rule.number === one.number);
+  /** Who governs may choose when the chair is empty, or when there is no term to respect. */
+  const free = (one: AgencyInfo) =>
+    !one.director || !institutions.rules?.agencyKinds.find((kind) => kind.id === ruleOf(one)?.kind)?.term;
+  const autonomy = (value: number): 0 | 1 | 2 => (value > 62 ? 2 : value > 36 ? 1 : 0);
+  let naming = $state<number | null>(null);
+  async function put(agency: number, close: boolean) {
+    if (await institutions.do({ watch: "director", agency, close }, w.named)) naming = null;
+  }
   /** What the player is choosing: a new minister, a ministry to create, to join or to close. */
   let asking = $state<"search" | "create" | "merge" | "close" | null>(null);
   const rule = (number: number) => power.rules?.bodies.find((one) => one.number === number);
@@ -153,6 +175,50 @@
             <Meter label={m.purchases} value={55} text={f.compact(post.money * 0.55)} />
           </Card>
         </div>
+        <Card>
+          {const linked = $derived(agencies.filter((one) => ruleOf(one)?.body === post.body))}
+          <CardTitle title={w.title} />
+          {#if linked.length}
+            <Table
+              label={w.title}
+              rows={linked}
+              id={(row) => String(row.number)}
+              rowHeight={42}
+              onopen={data.mine ? (row) => (naming = free(row) ? row.number : null) : undefined}
+              columns={[
+                { key: "body", label: w.body, width: 38, text: (row) => agencyName(row.number) },
+                {
+                  key: "director",
+                  label: w.director,
+                  width: 34,
+                  text: (row) =>
+                    !row.director
+                      ? w.vacant
+                      : row.until
+                        ? fill(w.term, { name: row.director.name, year: asDate(row.until).getUTCFullYear() })
+                        : row.director.name,
+                  tone: (row) => (row.director ? undefined : "critical"),
+                },
+                {
+                  key: "record",
+                  label: m.record,
+                  width: 14,
+                  align: "right",
+                  text: (row) => f.number(row.record),
+                  tone: (row) => markTone(row.record),
+                },
+                {
+                  key: "free",
+                  label: w.free,
+                  width: 14,
+                  align: "right",
+                  text: (row) => w.frees[autonomy(row.free)]!,
+                  tone: (row) => (["critical", "warning", "positive"] as const)[autonomy(row.free)],
+                },
+              ]}
+            />
+          {:else}<p class="t-base muted">{agencies.length ? w.none : w.elsewhere}</p>{/if}
+        </Card>
         <div class="pair">
           <Card>
             <CardTitle title={m.power} />
@@ -184,6 +250,18 @@
         </div>
       </Board>
     </div>
+    <Dialog
+      open={naming !== null}
+      title={fill(w.choose, { agency: agencyName(naming) })}
+      onclose={() => (naming = null)}
+    >
+      <ItemRow title={w.technical} text={w.technicalText}>
+        <Button variant="primary" busy={institutions.busy} onclick={() => put(naming!, false)}>{w.name}</Button>
+      </ItemRow>
+      <ItemRow title={w.close} text={w.closeText}>
+        <Button busy={institutions.busy} onclick={() => put(naming!, true)}>{w.name}</Button>
+      </ItemRow>
+    </Dialog>
     <Dialog
       open={asking === "search"}
       kind="sheet"
