@@ -1,0 +1,926 @@
+[
+ {
+  "id": "politics",
+  "pt": "Política",
+  "en": "Politics",
+  "arm": {
+   "pt": "promessas",
+   "en": "promises"
+  },
+  "peril": {
+   "pt": "quem você traiu",
+   "en": "who you betrayed"
+  },
+  "ranks": [
+   {
+    "pt": "Conhecida no bairro",
+    "en": "Known around the corner"
+   },
+   {
+    "pt": "Nome para uma lista",
+    "en": "A name for a list"
+   },
+   {
+    "pt": "Nome para uma chapa",
+    "en": "A name for a ticket"
+   },
+   {
+    "pt": "Quem decide os nomes",
+    "en": "Who decides the names"
+   }
+  ],
+  "own": "elders",
+  "acts": [
+   {
+    "pt": "Ouvir gente na porta",
+    "en": "Hear people at the door",
+    "hint": {
+     "pt": "três cafés depois",
+     "en": "three coffees later"
+    },
+    "name": 3,
+    "danger": 0,
+    "every": 1,
+    "do": [
+     {
+      "do": "group",
+      "who": "elders",
+      "by": 2
+     },
+     {
+      "do": "tired",
+      "by": 4
+     },
+     {
+      "do": "fame",
+      "by": 1
+     }
+    ]
+   },
+   {
+    "pt": "Prometer em praça pública",
+    "en": "Promise in the square",
+    "hint": {
+     "pt": "alguém grava",
+     "en": "somebody records it"
+    },
+    "name": 9,
+    "danger": 16,
+    "every": 20,
+    "do": [
+     {
+      "do": "fame",
+      "by": 5
+     },
+     {
+      "do": "group",
+      "who": "workers",
+      "by": 5
+     },
+     {
+      "do": "group",
+      "who": "press",
+      "by": -2
+     },
+     {
+      "do": "tension",
+      "by": 3
+     }
+    ]
+   },
+   {
+    "pt": "Pagar uma promessa antiga",
+    "en": "Pay an old promise",
+    "hint": {
+     "pt": "ninguém filma isso",
+     "en": "nobody films this"
+    },
+    "name": 2,
+    "danger": -18,
+    "every": 10,
+    "do": [
+     {
+      "do": "group",
+      "who": "elders",
+      "by": 4
+     },
+     {
+      "do": "peace",
+      "by": 4
+     },
+     {
+      "do": "tired",
+      "by": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "soldier",
+  "pt": "Militar",
+  "en": "Soldier",
+  "arm": {
+   "pt": "obediência",
+   "en": "obedience"
+  },
+  "peril": {
+   "pt": "a ordem errada",
+   "en": "the wrong order"
+  },
+  "ranks": [
+   {
+    "pt": "Tenente",
+    "en": "Lieutenant"
+   },
+   {
+    "pt": "Capitã de quartel",
+    "en": "Barracks captain"
+   },
+   {
+    "pt": "Coronel",
+    "en": "Colonel"
+   },
+   {
+    "pt": "General",
+    "en": "General"
+   }
+  ],
+  "own": "police",
+  "acts": [
+   {
+    "pt": "Correr com a tropa às cinco",
+    "en": "Run with the troops at five",
+    "hint": {
+     "pt": "a tropa repara",
+     "en": "the troops notice"
+    },
+    "name": 4,
+    "danger": 0,
+    "every": 1,
+    "do": [
+     {
+      "do": "group",
+      "who": "police",
+      "by": 3
+     },
+     {
+      "do": "tired",
+      "by": 7
+     },
+     {
+      "do": "peace",
+      "by": 2
+     }
+    ]
+   },
+   {
+    "pt": "Cumprir a ordem sem perguntar",
+    "en": "Carry out the order, no questions",
+    "hint": {
+     "pt": "a ordem tem assinatura?",
+     "en": "is the order signed?"
+    },
+    "name": 10,
+    "danger": 18,
+    "every": 20,
+    "do": [
+     {
+      "do": "group",
+      "who": "police",
+      "by": 8
+     },
+     {
+      "do": "group",
+      "who": "youth",
+      "by": -6
+     },
+     {
+      "do": "tension",
+      "by": 6
+     },
+     {
+      "do": "peace",
+      "by": -5
+     }
+    ]
+   },
+   {
+    "pt": "Pedir a ordem por escrito",
+    "en": "Ask for the order in writing",
+    "hint": {
+     "pt": "o coronel odeia papel",
+     "en": "the colonel hates paper"
+    },
+    "name": -2,
+    "danger": -22,
+    "every": 10,
+    "do": [
+     {
+      "do": "peace",
+      "by": 6
+     },
+     {
+      "do": "group",
+      "who": "police",
+      "by": -2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "judge",
+  "pt": "Juíza",
+  "en": "Judge",
+  "arm": {
+   "pt": "a sentença",
+   "en": "the ruling"
+  },
+  "peril": {
+   "pt": "pressão e ameaça",
+   "en": "pressure and threats"
+  },
+  "ranks": [
+   {
+    "pt": "Advogada de bairro",
+    "en": "Neighbourhood lawyer"
+   },
+   {
+    "pt": "Juíza de primeira vara",
+    "en": "Judge of a first court"
+   },
+   {
+    "pt": "Desembargadora",
+    "en": "Judge of appeal"
+   },
+   {
+    "pt": "Nome para a corte",
+    "en": "A name for the high court"
+   }
+  ],
+  "own": "servants",
+  "acts": [
+   {
+    "pt": "Ler o processo inteiro",
+    "en": "Read the whole case",
+    "hint": {
+     "pt": "são nove volumes",
+     "en": "nine volumes"
+    },
+    "name": 4,
+    "danger": 0,
+    "every": 1,
+    "do": [
+     {
+      "do": "group",
+      "who": "servants",
+      "by": 2
+     },
+     {
+      "do": "tired",
+      "by": 6
+     }
+    ]
+   },
+   {
+    "pt": "Condenar alguém grande",
+    "en": "Convict somebody large",
+    "hint": {
+     "pt": "ele tem amigos",
+     "en": "he has friends"
+    },
+    "name": 10,
+    "danger": 20,
+    "every": 20,
+    "do": [
+     {
+      "do": "fame",
+      "by": 8
+     },
+     {
+      "do": "group",
+      "who": "press",
+      "by": 6
+     },
+     {
+      "do": "group",
+      "who": "business",
+      "by": -8
+     },
+     {
+      "do": "head",
+      "by": -6
+     },
+     {
+      "do": "tension",
+      "by": 6
+     }
+    ]
+   },
+   {
+    "pt": "Aceitar escolta",
+    "en": "Accept an escort",
+    "hint": {
+     "pt": "sua filha vai estranhar",
+     "en": "your daughter will find it odd"
+    },
+    "name": 0,
+    "danger": -24,
+    "every": 10,
+    "do": [
+     {
+      "do": "family",
+      "by": -4
+     },
+     {
+      "do": "peace",
+      "by": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "journalist",
+  "pt": "Jornalista",
+  "en": "Journalist",
+  "arm": {
+   "pt": "a manchete",
+   "en": "the headline"
+  },
+  "peril": {
+   "pt": "processo e silêncio",
+   "en": "lawsuits and silence"
+  },
+  "ranks": [
+   {
+    "pt": "Repórter de rua",
+    "en": "Street reporter"
+   },
+   {
+    "pt": "Repórter de política",
+    "en": "Politics reporter"
+   },
+   {
+    "pt": "Editora",
+    "en": "Editor"
+   },
+   {
+    "pt": "Dona da própria coluna",
+    "en": "With a column of your own"
+   }
+  ],
+  "own": "press",
+  "acts": [
+   {
+    "pt": "Ligar para uma fonte",
+    "en": "Call a source",
+    "hint": {
+     "pt": "ela atende no quinto toque",
+     "en": "she picks up at the fifth ring"
+    },
+    "name": 4,
+    "danger": 1,
+    "every": 1,
+    "do": [
+     {
+      "do": "group",
+      "who": "press",
+      "by": 3
+     },
+     {
+      "do": "tired",
+      "by": 4
+     }
+    ]
+   },
+   {
+    "pt": "Publicar o que ninguém quer ler",
+    "en": "Publish what nobody wants to read",
+    "hint": {
+     "pt": "o jurídico já ligou",
+     "en": "the lawyers already called"
+    },
+    "name": 11,
+    "danger": 18,
+    "every": 20,
+    "do": [
+     {
+      "do": "fame",
+      "by": 9
+     },
+     {
+      "do": "group",
+      "who": "press",
+      "by": 8
+     },
+     {
+      "do": "group",
+      "who": "business",
+      "by": -5
+     },
+     {
+      "do": "head",
+      "by": -14
+     },
+     {
+      "do": "tension",
+      "by": 6
+     }
+    ]
+   },
+   {
+    "pt": "Checar mais uma vez",
+    "en": "Check it once more",
+    "hint": {
+     "pt": "a manchete espera",
+     "en": "the headline waits"
+    },
+    "name": 2,
+    "danger": -20,
+    "every": 10,
+    "do": [
+     {
+      "do": "peace",
+      "by": 4
+     },
+     {
+      "do": "tired",
+      "by": 4
+     },
+     {
+      "do": "group",
+      "who": "press",
+      "by": 2
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "business",
+  "pt": "Empresária",
+  "en": "Business owner",
+  "arm": {
+   "pt": "dinheiro",
+   "en": "money"
+  },
+  "peril": {
+   "pt": "a crise e a polícia",
+   "en": "the crisis and the police"
+  },
+  "ranks": [
+   {
+    "pt": "Um balcão e uma dívida",
+    "en": "A counter and a debt"
+   },
+   {
+    "pt": "Trinta empregados",
+    "en": "Thirty employees"
+   },
+   {
+    "pt": "Fábrica com chaminé",
+    "en": "A factory with a chimney"
+   },
+   {
+    "pt": "Nome no jornal de economia",
+    "en": "A name in the financial pages"
+   }
+  ],
+  "own": "business",
+  "acts": [
+   {
+    "pt": "Conferir a conta da semana",
+    "en": "Go through the week's sums",
+    "hint": {
+     "pt": "falta um zero",
+     "en": "a zero is missing"
+    },
+    "name": 3,
+    "danger": -1,
+    "every": 1,
+    "do": [
+     {
+      "do": "money",
+      "by": 800
+     },
+     {
+      "do": "tired",
+      "by": 4
+     },
+     {
+      "do": "group",
+      "who": "business",
+      "by": 2
+     }
+    ]
+   },
+   {
+    "pt": "Ganhar um contrato do governo",
+    "en": "Win a contract of the State",
+    "hint": {
+     "pt": "alguém quer um agrado",
+     "en": "somebody wants a favour"
+    },
+    "name": 9,
+    "danger": 20,
+    "every": 20,
+    "do": [
+     {
+      "do": "money",
+      "by": 30000
+     },
+     {
+      "do": "group",
+      "who": "business",
+      "by": 6
+     },
+     {
+      "do": "group",
+      "who": "workers",
+      "by": 3
+     },
+     {
+      "do": "group",
+      "who": "press",
+      "by": -4
+     }
+    ]
+   },
+   {
+    "pt": "Abrir os livros",
+    "en": "Open the books",
+    "hint": {
+     "pt": "o contador suspira",
+     "en": "the accountant sighs"
+    },
+    "name": 1,
+    "danger": -24,
+    "every": 10,
+    "do": [
+     {
+      "do": "money",
+      "by": -4000
+     },
+     {
+      "do": "peace",
+      "by": 5
+     },
+     {
+      "do": "group",
+      "who": "press",
+      "by": 3
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "faith",
+  "pt": "Líder religiosa",
+  "en": "Religious leader",
+  "arm": {
+   "pt": "a fé",
+   "en": "faith"
+  },
+  "peril": {
+   "pt": "o escândalo",
+   "en": "the scandal"
+  },
+  "ranks": [
+   {
+    "pt": "Prega para doze pessoas",
+    "en": "Preaches to twelve people"
+   },
+   {
+    "pt": "A casa ficou pequena",
+    "en": "The house got small"
+   },
+   {
+    "pt": "Três bairros no domingo",
+    "en": "Three neighbourhoods on Sunday"
+   },
+   {
+    "pt": "Voz que o país escuta",
+    "en": "A voice the country hears"
+   }
+  ],
+  "own": "faith",
+  "acts": [
+   {
+    "pt": "Visitar quem não sai de casa",
+    "en": "Visit who does not leave home",
+    "hint": {
+     "pt": "dona Alzira faz bolo",
+     "en": "Mrs. Alzira bakes a cake"
+    },
+    "name": 4,
+    "danger": 0,
+    "every": 1,
+    "do": [
+     {
+      "do": "group",
+      "who": "faith",
+      "by": 3
+     },
+     {
+      "do": "group",
+      "who": "elders",
+      "by": 2
+     },
+     {
+      "do": "tired",
+      "by": 5
+     },
+     {
+      "do": "peace",
+      "by": 3
+     }
+    ]
+   },
+   {
+    "pt": "Dizer em quem acreditar",
+    "en": "Say whom to believe",
+    "hint": {
+     "pt": "o templo vira palanque",
+     "en": "the temple becomes a stage"
+    },
+    "name": 10,
+    "danger": 18,
+    "every": 20,
+    "do": [
+     {
+      "do": "fame",
+      "by": 6
+     },
+     {
+      "do": "group",
+      "who": "faith",
+      "by": 9
+     },
+     {
+      "do": "group",
+      "who": "youth",
+      "by": -6
+     },
+     {
+      "do": "tension",
+      "by": 5
+     }
+    ]
+   },
+   {
+    "pt": "Mostrar para onde vai o dízimo",
+    "en": "Show where the money goes",
+    "hint": {
+     "pt": "todo centavo, na parede",
+     "en": "every cent, on the wall"
+    },
+    "name": 2,
+    "danger": -22,
+    "every": 10,
+    "do": [
+     {
+      "do": "group",
+      "who": "faith",
+      "by": 4
+     },
+     {
+      "do": "peace",
+      "by": 6
+     },
+     {
+      "do": "money",
+      "by": -500
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "union",
+  "pt": "Sindicalista",
+  "en": "Union leader",
+  "arm": {
+   "pt": "a greve",
+   "en": "the strike"
+  },
+  "peril": {
+   "pt": "a divisão",
+   "en": "the split"
+  },
+  "ranks": [
+   {
+    "pt": "Delegada do turno",
+    "en": "Shift delegate"
+   },
+   {
+    "pt": "Fala no carro de som",
+    "en": "Speaks from the sound car"
+   },
+   {
+    "pt": "Presidente do sindicato",
+    "en": "President of the union"
+   },
+   {
+    "pt": "Senta com ministros",
+    "en": "Sits with ministers"
+   }
+  ],
+  "own": "workers",
+  "acts": [
+   {
+    "pt": "Café na troca de turno",
+    "en": "Coffee at the change of shift",
+    "hint": {
+     "pt": "às quatro e meia",
+     "en": "at half past four"
+    },
+    "name": 4,
+    "danger": 0,
+    "every": 1,
+    "do": [
+     {
+      "do": "group",
+      "who": "workers",
+      "by": 4
+     },
+     {
+      "do": "tired",
+      "by": 6
+     }
+    ]
+   },
+   {
+    "pt": "Parar tudo",
+    "en": "Stop everything",
+    "hint": {
+     "pt": "o aluguel não para",
+     "en": "rent does not stop"
+    },
+    "name": 11,
+    "danger": 18,
+    "every": 20,
+    "do": [
+     {
+      "do": "group",
+      "who": "workers",
+      "by": 9
+     },
+     {
+      "do": "group",
+      "who": "business",
+      "by": -10
+     },
+     {
+      "do": "head",
+      "by": -10
+     },
+     {
+      "do": "fame",
+      "by": 6
+     },
+     {
+      "do": "tension",
+      "by": 9
+     }
+    ]
+   },
+   {
+    "pt": "Votar de novo, com todos",
+    "en": "Vote again, with everybody",
+    "hint": {
+     "pt": "alguns vão gritar",
+     "en": "some will shout"
+    },
+    "name": 2,
+    "danger": -20,
+    "every": 10,
+    "do": [
+     {
+      "do": "group",
+      "who": "workers",
+      "by": 3
+     },
+     {
+      "do": "peace",
+      "by": 4
+     },
+     {
+      "do": "tired",
+      "by": 4
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "diplomat",
+  "pt": "Diplomata",
+  "en": "Diplomat",
+  "arm": {
+   "pt": "o segredo",
+   "en": "the secret"
+  },
+  "peril": {
+   "pt": "ser esquecida",
+   "en": "being forgotten"
+  },
+  "ranks": [
+   {
+    "pt": "Terceira secretária",
+    "en": "Third secretary"
+   },
+   {
+    "pt": "Conselheira",
+    "en": "Counsellor"
+   },
+   {
+    "pt": "Embaixadora",
+    "en": "Ambassador"
+   },
+   {
+    "pt": "Quem liga antes de todos",
+    "en": "Who calls before the others do"
+   }
+  ],
+  "own": "servants",
+  "acts": [
+   {
+    "pt": "Jantar com quem importa",
+    "en": "Dine with who matters",
+    "hint": {
+     "pt": "o peixe de novo",
+     "en": "fish again"
+    },
+    "name": 4,
+    "danger": 2,
+    "every": 1,
+    "do": [
+     {
+      "do": "group",
+      "who": "business",
+      "by": 2
+     },
+     {
+      "do": "tired",
+      "by": 5
+     }
+    ]
+   },
+   {
+    "pt": "Contar um segredo na hora certa",
+    "en": "Tell a secret at the right time",
+    "hint": {
+     "pt": "ele não era seu",
+     "en": "it was not yours"
+    },
+    "name": 11,
+    "danger": 18,
+    "every": 20,
+    "do": [
+     {
+      "do": "fame",
+      "by": 4
+     },
+     {
+      "do": "strength",
+      "by": 6
+     },
+     {
+      "do": "group",
+      "who": "press",
+      "by": 4
+     },
+     {
+      "do": "tension",
+      "by": 5
+     }
+    ]
+   },
+   {
+    "pt": "Escrever um telegrama honesto",
+    "en": "Write an honest cable",
+    "hint": {
+     "pt": "alguém lê na capital",
+     "en": "somebody in the capital reads it"
+    },
+    "name": 2,
+    "danger": -20,
+    "every": 10,
+    "do": [
+     {
+      "do": "peace",
+      "by": 5
+     },
+     {
+      "do": "group",
+      "who": "servants",
+      "by": 3
+     }
+    ]
+   }
+  ]
+ }
+]

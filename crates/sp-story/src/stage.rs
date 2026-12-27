@@ -12,7 +12,7 @@ use crate::circle::{Bond, SECRETS, TEMPERS, Tie, WANTS, weighted};
 use crate::plans::habit;
 use crate::{Hands, MOST_LIVED, Promise, Sight, Story, Told};
 
-type Cast = Vec<(String, PersonId)>;
+pub(crate) type Cast = Vec<(String, PersonId)>;
 
 /// A scene that can be lived today.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -219,7 +219,10 @@ impl Story {
                 .filter(|&one| self.cards.iter().filter(|card| slot(card) == Some(one)).count() < 1)
                 .collect();
             let mut options: Vec<(&Scene, Cast)> = Vec::new();
-            for scene in book().all().iter().filter(|scene| scene.weight > 0 && scene.pull <= most) {
+            let added: Vec<&'static crate::book::Book> =
+                self.packs.iter().filter_map(|tag| crate::packs::pack(tag)).collect();
+            let written = book().all().iter().chain(added.iter().flat_map(|book| book.all()));
+            for scene in written.filter(|scene| scene.weight > 0 && scene.pull <= most) {
                 let again = self.lived_on(&scene.id).is_none_or(|last| {
                     scene.again.is_some_and(|days| days >= SOON && day.days() - last.days() >= days)
                 });
@@ -405,9 +408,27 @@ impl Story {
         Ok(self.lived.last().map_or(self.event, |one| one.event))
     }
 
+    /// What goes wrong hurts less in a life that forgives, and more in one that does not. What goes right is the same for everybody.
+    fn weigh(&self, effect: &Effect) -> Effect {
+        let part = [60, 100, 145][usize::from(self.hard.min(2))];
+        let mut effect = effect.clone();
+        match &mut effect {
+            Effect::Trust { by, .. } | Effect::Group { by, .. } if *by < 0 => {
+                *by = (i32::from(*by) * part / 100) as i16
+            }
+            Effect::Peace { by } | Effect::Family { by } | Effect::Fame { by } | Effect::Strength { by } if *by < 0 => {
+                *by = *by * i64::from(part) / 100;
+            }
+            Effect::Tension { by } if *by > 0 => *by = *by * i64::from(part) / 100,
+            _ => {}
+        }
+        effect
+    }
+
     pub(crate) fn apply(&mut self, hands: &mut Hands<'_, '_>, effect: &Effect, cast: &Cast, event: EventId) {
         let day = hands.world.day;
         let who = |name: &str| person(cast, name);
+        let effect = &self.weigh(effect);
         match effect {
             Effect::Trust { who: name, by } => {
                 if let Some(one) = who(name) {
@@ -487,6 +508,14 @@ impl Story {
                     let due = day.plus_days(*days);
                     let (key, pt, en) = (key.clone(), pt.clone(), en.clone());
                     self.promises.push(Promise { to, key, pt, en, made: day, due, state: 0 });
+                }
+            }
+            Effect::Head { by } => {
+                if let Some(player) = hands.world.people.player() {
+                    let country = hands.world.people.country(player.person);
+                    for said in &mut hands.governments.nations[country.index()].said {
+                        *said = (*said + by).clamp(-1_000, 1_000);
+                    }
                 }
             }
             Effect::Unstick {} => {

@@ -260,6 +260,12 @@ impl Session {
         if let Some(problem) = scenario.as_ref().and_then(|one| world.begin_scenario(one).into_iter().next()) {
             return Err(format!("The scenario has something that cannot be: {}.", problem.what));
         }
+        if world.state().story.is_some() {
+            for text in self.chosen_scenes() {
+                // A scenario that brings the same scenes is not a reason to stop.
+                let _ = world.add_scenes(&text);
+            }
+        }
         if new.free {
             world.set_free();
         }

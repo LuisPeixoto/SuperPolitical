@@ -19,6 +19,7 @@ export function aimText(aim: Quest["aims"][number]): string {
 export function paceText(seconds: number): string {
   const m = i18n.m.expansion.shared;
   const f = format();
+  if (seconds === 12_342) return i18n.m.ways.room.week;
   const time =
     seconds >= 3600
       ? f.plural(m.hours, Math.round(seconds / 3600))

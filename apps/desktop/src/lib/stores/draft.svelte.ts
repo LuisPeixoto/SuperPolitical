@@ -18,11 +18,16 @@ class Draft {
   /** A day of the past to begin on, or the file of a scenario, which says when it begins. */
   base = $state<string | null>(null);
   scenario = $state<string | null>(null);
+  /** What to do with this life, how hard it is and a start that was written before. */
+  way = $state<number | null>(null);
+  hard = $state(1);
+  opening = $state<number | null>(null);
   /** The office to begin with, or nothing. */
   office = $state<string | null>(null);
 
   again(): void {
     [this.seed, this.office, this.base, this.scenario] = [newSeed(), null, null, null];
+    [this.way, this.hard, this.opening] = [null, 1, null];
     [this.town, this.country, this.traits, this.given, this.family, this.townName] = [null, null, null, "", "", ""];
   }
 

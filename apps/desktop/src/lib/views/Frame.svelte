@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import { paceText } from "../world/expansion.ts";
   import type { Snippet } from "svelte";
   import { ask } from "../engine/client.ts";
@@ -44,16 +45,24 @@
   let numbers = $state.raw<Answers["summary"] | null>(null);
 
   $effect(() => {
-    void game.month;
+    void [game.day, game.id];
     if (!game.open) return;
-    void Promise.all([power.load(), race.load(), world.load(), life.load(), institutions.load(), horizon.load()]).catch(
-      () => {},
-    );
-    void (async () => {
-      me = await ask("person", { id: null }).catch(() => null);
-      game.home = me?.country.id ?? null;
-      numbers = await ask("summary", { country: me?.country.id ?? null }).catch(() => null);
-    })();
+    // Only a new day or another game asks again. What the stores read on the way would ask at every beat of the clock.
+    untrack(() => {
+      void Promise.all([
+        power.load(),
+        race.load(),
+        world.load(),
+        life.load(),
+        institutions.load(),
+        horizon.load(),
+      ]).catch(() => {});
+      void (async () => {
+        me = await ask("person", { id: null }).catch(() => null);
+        game.home = me?.country.id ?? null;
+        numbers = await ask("summary", { country: me?.country.id ?? null }).catch(() => null);
+      })();
+    });
   });
 
   // Of a country, its economy (INT-03). Of the world alone, its people.
@@ -192,6 +201,7 @@
       { label: m.circle.nav.desk, href: "#/desk" },
       { label: m.play.day.nav, href: "#/today" },
       { label: m.circle.nav.matters, href: "#/matters" },
+      { label: m.ways.nav.back, href: "#/back" },
       { label: m.circle.nav.street, href: "#/street" },
     ],
     people: [
@@ -306,6 +316,7 @@
         ? [
             { label: m.public.nav.inner, href: "#/inner" },
             { label: m.public.nav.season, href: "#/season" },
+            { label: m.ways.nav.calling, href: "#/calling" },
             { label: m.regimes.nav.book, href: "#/book" },
           ]
         : []),
@@ -330,7 +341,7 @@
 <Shell
   homeHref={playing ? "#/desk" : me ? "#/world" : "#/observer"}
   {player}
-  {figures}
+  figures={settings.choices.reading === "simple" ? figures.slice(0, 2) : figures}
   {date}
   {...game.shared
     ? {}

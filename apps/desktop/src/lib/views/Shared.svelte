@@ -24,9 +24,11 @@
   import Heading from "../world/Heading.svelte";
   import { told } from "../world/horizon.ts";
   import { portrait } from "../world/text.ts";
+  import Whisper from "../world/Whisper.svelte";
 
   /** One world for several people: who is in it, what they say and what they agree on (MOD-07). */
   const m = $derived(i18n.m.expansion.shared);
+  const ways = $derived(i18n.m.ways.room);
   const f = $derived(format());
   const room = $derived(shared.room);
   const { worlds } = $derived(shared);
@@ -35,7 +37,14 @@
   let text = $state("");
   let end = $state<HTMLElement>();
   let offering = $state<{ to: number; treaty: number; text: string } | null>(null);
-  let joining = $state<{ address: string; code: string; name: string; country: number; number: number } | null>(null);
+  let joining = $state<{
+    address: string;
+    code: string;
+    name: string;
+    country: number;
+    number: number;
+    role: number;
+  } | null>(null);
   let hello = $state.raw<Hello | null>(null);
   let person = $state.raw<Answers["invent"] | null>(null);
   let hosting = $state<{ name: string; code: string; most: number; me: string; near: boolean } | null>(null);
@@ -103,13 +112,17 @@
   }
   async function join() {
     if (!joining || !person || !hello) return;
-    const { address, code, name, country } = joining;
+    const { address, code, name, country, role } = joining;
+    // Who governs, who is against, and who writes or commands without a vote.
+    const office = [null, "head", "legislator", null, null][role] ?? null;
     const character = {
       ...{ given: person.given, family: person.family, female: person.female, traits: person.traits },
-      ...{ birth: hello.day - Math.round(Math.max(38, person.age + 14) * 365.25), mortal: true, office: "head" },
+      ...{ birth: hello.day - Math.round(Math.max(38, person.age + 14) * 365.25), mortal: true, office },
       town: await homeOf(country),
     };
-    if (await shared.move({ table: "join", address, code, name, character })) joining = null;
+    if (!(await shared.move({ table: "join", address, code, name, character, role }))) return;
+    joining = null;
+    if (role > 2) await ask("tale", { tale: "live", way: role === 3 ? 3 : 1 }).catch(() => {});
   }
   async function host() {
     if (hosting && (await shared.move({ table: "host", ...$state.snapshot(hosting) }))) hosting = null;
@@ -130,6 +143,7 @@
             name: "",
             country: Math.max(0, game.info?.countries.findIndex((one) => one.code === "BR") ?? 0),
             number: 0,
+            role: 1,
           };
         }}
       >
@@ -227,7 +241,9 @@
                 <PersonRow
                   person={portrait(one.person)}
                   name={one.name}
-                  role={one.governs !== null ? fill(m.head, { place: placeOf(one) }) : placeOf(one) || m.noOffice}
+                  role={one.governs !== null
+                    ? fill(m.head, { place: placeOf(one) })
+                    : [ways.roles[one.role], placeOf(one)].filter(Boolean).join(", ") || m.noOffice}
                   state={one.here ? now : undefined}
                   note={one.here ? undefined : now}
                   {tone}
@@ -269,6 +285,7 @@
           {:else}<p class="t-base muted">{m.noTalk}</p>{/each}
           <span bind:this={end}></span>
         </div>
+        <Whisper {room} address={worlds.now ?? ""} />
         <CardTitle title={m.offers} />
         {#each room.offers as one (one.number)}
           {const mine = $derived(one.from === room.me)}
@@ -342,6 +359,12 @@
           joining!.country = Number(value);
           void another();
         }}
+      />
+      <Select
+        label={ways.role}
+        options={ways.roles.map((label, role) => ({ value: String(role), label }))}
+        value={String(joining.role)}
+        onchange={(role) => (joining!.role = Number(role))}
       />
       {#if person}
         <ItemRow

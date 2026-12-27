@@ -33,7 +33,8 @@
     busy = true;
     try {
       if (game.id !== last.id) await game.act("open", { id: last.id });
-      location.hash = last.about?.mode === "career" ? "/today" : "/observer";
+      location.hash =
+        last.about?.mode === "career" ? (Date.now() / 1000 - last.when > 8 * 3600 ? "/back" : "/today") : "/observer";
     } catch (error) {
       toasts.show(String((error as Error).message), { tone: "critical" });
     }
@@ -80,6 +81,7 @@
             {m.open}<span class="t-base">{f.plural(m.saved, games.length)}</span>
           </a>
         {/if}
+        <a href="#/workshop" class="t-card-title-small">{i18n.m.ways.nav.workshop}</a>
         <a href="#/shared" class="t-card-title-small">{w.shared}</a>
       {/if}
       <a href="#/settings" class="t-card-title-small">{m.settings}</a>

@@ -1,0 +1,223 @@
+[
+ {
+  "id": "one-vote",
+  "pt": "Um voto",
+  "en": "One vote",
+  "storyPt": "Você governa por um voto, e o dono dele quer se aposentar.",
+  "storyEn": "You govern by one vote, and its owner wants to retire.",
+  "country": "GB",
+  "office": "head",
+  "opening": 2,
+  "changes": [
+   {
+    "change": "approval",
+    "country": "GB",
+    "value": 310
+   }
+  ],
+  "goals": [
+   {
+    "kind": "approval",
+    "country": "GB",
+    "years": 2,
+    "main": true,
+    "value": 500,
+    "below": false
+   }
+  ]
+ },
+ {
+  "id": "empty-safe",
+  "pt": "O cofre vazio",
+  "en": "The empty safe",
+  "storyPt": "Os preços sobem e o país não tem dinheiro. Baixe a inflação em três anos.",
+  "storyEn": "Prices go up and the country has no money. Bring inflation down in three years.",
+  "country": "AR",
+  "office": "head",
+  "opening": null,
+  "changes": [
+   {
+    "change": "inflation",
+    "country": "AR",
+    "value": 900
+   }
+  ],
+  "goals": [
+   {
+    "kind": "inflation",
+    "country": "AR",
+    "years": 3,
+    "main": true,
+    "value": 300,
+    "below": true
+   }
+  ]
+ },
+ {
+  "id": "no-jobs",
+  "pt": "Metade da rua parada",
+  "en": "Half of the street idle",
+  "storyPt": "O desemprego dobrou. As pessoas olham para você.",
+  "storyEn": "Unemployment doubled. People are looking at you.",
+  "country": "ZA",
+  "office": "head",
+  "opening": null,
+  "changes": [
+   {
+    "change": "idle",
+    "country": "ZA",
+    "value": 420
+   },
+   {
+    "change": "approval",
+    "country": "ZA",
+    "value": 350
+   }
+  ],
+  "goals": [
+   {
+    "kind": "idle",
+    "country": "ZA",
+    "years": 4,
+    "main": true,
+    "value": 280,
+    "below": true
+   }
+  ]
+ },
+ {
+  "id": "small-island",
+  "pt": "Um país que vira mar",
+  "en": "A country that turns into sea",
+  "storyPt": "Você tem onze mil habitantes, um voto e uma boa história.",
+  "storyEn": "You have eleven thousand people, one vote and a good story.",
+  "country": "TV",
+  "office": "head",
+  "opening": null,
+  "changes": [
+   {
+    "change": "approval",
+    "country": "TV",
+    "value": 400
+   }
+  ],
+  "goals": [
+   {
+    "kind": "approval",
+    "country": "TV",
+    "years": 2,
+    "main": true,
+    "value": 620,
+    "below": false
+   }
+  ]
+ },
+ {
+  "id": "lights-out",
+  "pt": "Lagos apagou",
+  "en": "Lagos went dark",
+  "storyPt": "Reis, petróleo e geradores. Termine dois anos com o país do seu lado.",
+  "storyEn": "Kings, oil and generators. End two years with the country on your side.",
+  "country": "NG",
+  "office": "head",
+  "opening": null,
+  "changes": [
+   {
+    "change": "approval",
+    "country": "NG",
+    "value": 330
+   }
+  ],
+  "goals": [
+   {
+    "kind": "approval",
+    "country": "NG",
+    "years": 2,
+    "main": true,
+    "value": 520,
+    "below": false
+   }
+  ]
+ },
+ {
+  "id": "the-window",
+  "pt": "A rua embaixo da janela",
+  "en": "The street below the window",
+  "storyPt": "Nono dia de greve. O primeiro-ministro é da oposição.",
+  "storyEn": "Ninth day of the strike. The prime minister is from the opposition.",
+  "country": "FR",
+  "office": "head",
+  "opening": null,
+  "changes": [
+   {
+    "change": "approval",
+    "country": "FR",
+    "value": 280
+   }
+  ],
+  "goals": [
+   {
+    "kind": "approval",
+    "country": "FR",
+    "years": 2,
+    "main": true,
+    "value": 450,
+    "below": false
+   }
+  ]
+ },
+ {
+  "id": "cold-winter",
+  "pt": "Um inverno caro",
+  "en": "An expensive winter",
+  "storyPt": "O combustível triplicou. Chegue ao fim sem deixar os preços fugirem.",
+  "storyEn": "Fuel tripled. Get to the end without letting prices run away.",
+  "country": "DE",
+  "office": "head",
+  "opening": null,
+  "changes": [
+   {
+    "change": "price",
+    "product": 1,
+    "percent": 300
+   }
+  ],
+  "goals": [
+   {
+    "kind": "inflation",
+    "country": "DE",
+    "years": 2,
+    "main": true,
+    "value": 40,
+    "below": true
+   }
+  ]
+ },
+ {
+  "id": "grow-again",
+  "pt": "Voltar a crescer",
+  "en": "Growing again",
+  "storyPt": "O país parou há anos. Faça a economia andar.",
+  "storyEn": "The country stopped years ago. Make the economy move.",
+  "country": "JP",
+  "office": "head",
+  "opening": null,
+  "changes": [
+   {
+    "change": "product",
+    "country": "JP",
+    "percent": 92
+   }
+  ],
+  "goals": [
+   {
+    "kind": "growth",
+    "country": "JP",
+    "years": 3,
+    "main": true,
+    "value": 12,
+    "below": false
+   }
+  ]
+ }
+]

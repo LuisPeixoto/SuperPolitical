@@ -49,6 +49,8 @@ enum Wish {
         code: String,
         name: String,
         character: Value,
+        #[serde(default)]
+        role: u8,
     },
     Enter {
         address: String,
@@ -58,6 +60,10 @@ enum Wish {
         address: String,
     },
     Room,
+    /// The text of something of the shelf.
+    Shelf {
+        number: u64,
+    },
     Do {
         deed: Value,
     },
@@ -153,13 +159,13 @@ impl Table {
                 told["address"] = json!(address);
                 Ok(told)
             }
-            Wish::Join { address: text, code, name, character } => {
+            Wish::Join { address: text, code, name, character, role } => {
                 let address = address(&text)?;
                 let hello = value(&self.send(&stranger(&address), "/hello", b"{}")?);
                 if hello["contract"] != json!(sp_session::CONTRACT) {
                     return Err("version".into());
                 }
-                let body = json!({ "code": code, "name": name, "character": character }).to_string();
+                let body = json!({ "code": code, "name": name, "character": character, "role": role }).to_string();
                 let told = value(&self.send(&stranger(&address), "/join", body.as_bytes())?);
                 let one = Known {
                     address: address.clone(),
@@ -195,6 +201,10 @@ impl Table {
             }
             Wish::Room => Ok(value(&self.send(&self.here()?, "/room", b"{}")?)),
             Wish::Do { deed } => Ok(value(&self.send(&self.here()?, "/do", deed.to_string().as_bytes())?)),
+            Wish::Shelf { number } => {
+                let text = self.send(&self.here()?, &format!("/shelf/{number}"), b"{}")?;
+                Ok(json!(String::from_utf8(text).map_err(|_| "The world answered something else.")?))
+            }
             Wish::Order { order } => Ok(value(&self.send(&self.here()?, "/order", order.to_string().as_bytes())?)),
             Wish::Host { name, code, most, me, near } => self.host(session, name, code, most, me, near),
             Wish::Close => {

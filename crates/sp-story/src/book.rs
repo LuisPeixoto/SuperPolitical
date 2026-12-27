@@ -234,6 +234,10 @@ pub enum Effect {
     },
     /// Whatever stopped on the desk of the first person of the scene moves again.
     Unstick {},
+    /// What the country says of who governs it, in thousandths.
+    Head {
+        by: i64,
+    },
     /// A line that is crossed once, and changes what can be done after.
     Cross {
         line: String,
@@ -312,11 +316,12 @@ pub const START: &str = "start";
 pub const ANYBODY: &str = "*";
 
 pub struct Book {
-    scenes: Vec<Scene>,
+    pub(crate) scenes: Vec<Scene>,
 }
 
 /// The files of the book, in the order they are read.
-const FILES: [(&str, &str); 10] = [
+const FILES: [(&str, &str); 11] = [
+    ("callings", include_str!("../../../data/story/callings.json")),
     ("day", include_str!("../../../data/story/day.json")),
     ("home", include_str!("../../../data/story/home.json")),
     ("calls", include_str!("../../../data/story/calls.json")),
@@ -408,8 +413,13 @@ pub fn lines() -> &'static BTreeSet<&'static str> {
 }
 
 impl Book {
-    pub fn scene(&self, id: &str) -> Option<&Scene> {
+    pub(crate) fn own(&self, id: &str) -> Option<&Scene> {
         self.scenes.binary_search_by(|one| one.id.as_str().cmp(id)).ok().map(|at| &self.scenes[at])
+    }
+
+    /// A scene of the book, or of a pack that was added to it.
+    pub fn scene(&self, id: &str) -> Option<&Scene> {
+        self.own(id).or_else(|| crate::packs::elsewhere(id))
     }
 
     pub fn all(&self) -> &[Scene] {

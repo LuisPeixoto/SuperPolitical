@@ -86,6 +86,10 @@ export type Tale =
   | { tale: "plot"; target: number; through: number; with: number[] }
   | { tale: "strike"; stop: boolean }
   | { tale: "court"; how: number }
+  | { tale: "live"; way: number }
+  | { tale: "craft"; act: number }
+  | { tale: "open"; start: number }
+  | { tale: "hard"; level: number }
   | { tale: "respond"; how: number }
   | { tale: "speech"; theme: number; promise: number; enemy: number; tone: number }
   | { tale: "protect"; guard: number };

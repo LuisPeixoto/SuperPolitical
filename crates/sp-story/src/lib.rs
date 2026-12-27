@@ -5,9 +5,11 @@
 
 pub mod access;
 pub mod book;
+pub mod callings;
 pub mod circle;
 pub mod families;
 pub mod matters;
+pub mod packs;
 pub mod plans;
 pub mod public;
 pub mod stage;
@@ -120,6 +122,11 @@ pub struct Story {
     pub season: Option<Season>,
     /// The day of the last speech.
     pub spoke: Option<Date>,
+    pub calling: Option<callings::Calling>,
+    /// How hard this life is: 0 forgives, 1 is as it is, and 2 forgives nothing.
+    pub hard: u8,
+    /// Tags of the packs whose scenes can happen in this life.
+    pub packs: Vec<String>,
 }
 
 codec!(Story {
@@ -150,7 +157,10 @@ codec!(Story {
     scandals,
     body,
     season,
-    spoke
+    spoke,
+    calling,
+    hard,
+    packs
 });
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -292,6 +302,21 @@ pub enum Tale {
     Protect {
         guard: u8,
     },
+    /// Chooses what to do with this life: one of `callings::ways`.
+    Live {
+        way: u8,
+    },
+    /// Something of the trade: 0 of every day, 1 the weapon and 2 what keeps danger away.
+    Craft {
+        act: u8,
+    },
+    /// A start that was written before, on the first day.
+    Open {
+        start: u8,
+    },
+    Hard {
+        level: u8,
+    },
     /// Wins people inside of the party.
     Court {
         how: u8,
@@ -331,6 +356,9 @@ impl Story {
             body: Body::default(),
             season: None,
             spoke: None,
+            calling: None,
+            hard: 1,
+            packs: Vec::new(),
         };
         story.meet(hands, player, cause);
         story.open_doors(hands);
@@ -414,6 +442,16 @@ impl Story {
                 self.speak(hands, Words { theme: *theme, promise: *promise, enemy: *enemy, tone: *tone })
             }
             Tale::Protect { guard } => self.protect(hands, *guard),
+            Tale::Live { way } => self.live_as(hands, *way),
+            Tale::Craft { act } => self.craft(hands, *act),
+            Tale::Open { start } => self.open_with(hands, *start),
+            Tale::Hard { level } => {
+                if *level > 2 {
+                    return Err(Refusal::OutOfLimits);
+                }
+                self.hard = *level;
+                Ok(self.last_event())
+            }
             Tale::Court { how } => self.court(hands, *how),
             Tale::Drop { goal } => self.drop_matter(hands, goal),
         }
@@ -538,6 +576,10 @@ impl Story {
         let sorted = self.marks.windows(2).all(|pair| pair[0].name < pair[1].name);
         self.event < next
             && self.since <= today
+            && self.hard <= 2
+            && self.packs.len() <= packs::MOST
+            && self.packs.iter().all(|tag| packs::pack(tag).is_some())
+            && self.calling.as_ref().is_none_or(callings::Calling::fits)
             && self.circle.len() <= MOST_PEOPLE
             && self.circle.iter().all(|bond| bond.fits(people))
             && self.ties.iter().all(|tie| known(tie.a) && known(tie.b) && (-100..=100).contains(&tie.close))

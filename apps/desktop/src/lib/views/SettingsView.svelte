@@ -4,13 +4,22 @@
   import Board from "../shell/Board.svelte";
   import { game } from "../stores/game.svelte.ts";
   import { canSpeak } from "../world/voice.ts";
-  import { defaults, palettes, steps, stopNames, textSizes, type Settings } from "../stores/settings.svelte.ts";
+  import {
+    defaults,
+    palettes,
+    readings,
+    steps,
+    stopNames,
+    textSizes,
+    type Settings,
+  } from "../stores/settings.svelte.ts";
   import Button from "../ui/Button.svelte";
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import Chips from "../ui/Chips.svelte";
   import ErrorState from "../ui/ErrorState.svelte";
   import KeyValues from "../ui/KeyValues.svelte";
+  import { pad } from "../ui/pad.svelte.ts";
   import PalettePreview from "../ui/PalettePreview.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import Select from "../ui/Select.svelte";
@@ -26,6 +35,7 @@
   const w = $derived(i18n.m.horizon.writer);
   const sound = $derived(i18n.m.immersion.music);
   const screen = $derived(i18n.m.play.screen);
+  const ways = $derived(i18n.m.ways.reading);
   const choices = $derived(settings.choices);
 
   async function arrows(event: KeyboardEvent) {
@@ -99,6 +109,13 @@
     </Card>
     <Card>
       <CardTitle title={m.reading} />
+      <Chips
+        label={ways.title}
+        options={readings.map((value, at) => ({ value, label: ways.all[at]! }))}
+        value={choices.reading}
+        onchange={(reading) => settings.change({ reading })}
+      />
+      <p class="t-detail body">{ways.texts[readings.indexOf(choices.reading)]}</p>
       <Slider
         label={m.textSize}
         value={choices.textSize}
@@ -151,6 +168,14 @@
         checked={choices.music}
         onchange={(on) => settings.change({ music: on })}
       />
+      <Switch
+        label={ways.places}
+        hint={ways.placesHint}
+        checked={choices.places}
+        onchange={(places) => settings.change({ places })}
+      />
+      <span class="t-row plain">{ways.pad}</span>
+      <p class="t-caption muted">{pad.found ? ways.padFound : ways.padHint}</p>
     </Card>
     <Card>
       <CardTitle title={screen.title} />

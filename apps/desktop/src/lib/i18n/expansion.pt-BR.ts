@@ -156,7 +156,8 @@ export const expansionPtBR = {
     known: "Entrar",
     asName: "como {name}",
     need: "Para jogar junto é preciso rede. O jogo sozinho funciona sem ela.",
-    plain: "A conversa com o servidor não é cifrada. Use na sua rede, em uma rede privada ou por um túnel.",
+    plain:
+      "Só os recados entre duas pessoas são cifrados. O resto não é. Use na sua rede, em uma rede privada ou por um túnel.",
     pace: "1 dia a cada {time}",
     hours: { one: "{count} hora", other: "{count} horas" },
     minutes: { one: "{count} minuto", other: "{count} minutos" },
