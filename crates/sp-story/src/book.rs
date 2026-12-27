@@ -212,6 +212,18 @@ pub enum Effect {
         topic: String,
         side: i16,
     },
+    /// People of the party who change sides, out of a hundred.
+    Delegates {
+        by: i16,
+    },
+    /// How much the target of the plot of the player hears.
+    Heard {
+        by: i16,
+    },
+    /// Something more is known of what somebody plans.
+    Clue {
+        who: String,
+    },
     /// Whatever stopped on the desk of the first person of the scene moves again.
     Unstick {},
     /// A line that is crossed once, and changes what can be done after.
@@ -296,12 +308,13 @@ pub struct Book {
 }
 
 /// The files of the book, in the order they are read.
-const FILES: [(&str, &str); 6] = [
+const FILES: [(&str, &str); 7] = [
     ("day", include_str!("../../../data/story/day.json")),
     ("home", include_str!("../../../data/story/home.json")),
     ("calls", include_str!("../../../data/story/calls.json")),
     ("crisis", include_str!("../../../data/story/crisis.json")),
     ("road", include_str!("../../../data/story/road.json")),
+    ("talk", include_str!("../../../data/story/talk.json")),
     ("small", include_str!("../../../data/story/small.json")),
 ];
 
@@ -472,6 +485,7 @@ impl Book {
                     | Effect::Fear { who, .. }
                     | Effect::Owe { who, .. }
                     | Effect::Know { who }
+                    | Effect::Clue { who }
                     | Effect::Promise { who, .. } => vec![who],
                     Effect::Tie { a, b, .. } => vec![a, b],
                     _ => vec![],

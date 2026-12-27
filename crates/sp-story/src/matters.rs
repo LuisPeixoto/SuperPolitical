@@ -135,6 +135,10 @@ impl Story {
         }
         let keeper = self.bond(&path.keeper).map(|bond| bond.person).ok_or(Refusal::Gone)?;
         pay(hands, path.strength)?;
+        // Something large is answered by whoever loses with it, a few days later.
+        if path.strength >= 10 && self.rested("counter", hands.world.day) {
+            self.call("counter", hands.world.day.plus_days(6));
+        }
         self.openings.remove(at);
         for (group, by) in &path.likes {
             self.sway(group, *by);

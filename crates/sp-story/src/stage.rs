@@ -9,6 +9,7 @@ use sp_government::Refusal;
 
 use crate::book::{ANYBODY, Beat, Choice, Effect, Role, START, Scene, Slot, When, book};
 use crate::circle::{Bond, SECRETS, TEMPERS, Tie, WANTS, weighted};
+use crate::plans::habit;
 use crate::{Hands, MOST_LIVED, Promise, Sight, Story, Told};
 
 type Cast = Vec<(String, PersonId)>;
@@ -334,6 +335,19 @@ impl Story {
         Ok(())
     }
 
+    /// What an answer says about who gave it. The ones who plan are listening.
+    fn learn(&mut self, effects: &[Effect]) {
+        for effect in effects {
+            let at = match effect {
+                Effect::Owe { .. } => habit::DEALS,
+                Effect::Fear { by, .. } if *by > 0 => habit::THREATS,
+                Effect::Peace { by } if *by > 7 => habit::HONEST,
+                _ => continue,
+            };
+            self.habits[at] = self.habits[at].saturating_add(1);
+        }
+    }
+
     /// Where the player is, for whoever draws it.
     pub fn now(&self) -> Option<(&'static Scene, &'static Beat, &Card)> {
         let run = self.running.as_ref()?;
@@ -350,6 +364,7 @@ impl Story {
             return Err(Refusal::NotNow);
         }
         let event = self.record(hands, cast.first().map(|(_, who)| *who), at);
+        self.learn(&choice.effects);
         for effect in &choice.effects {
             self.apply(hands, effect, &cast, event);
         }
@@ -476,6 +491,18 @@ impl Story {
                 let keeper = cast.first().map(|(_, who)| *who);
                 for one in self.matters.iter_mut().filter(|one| Some(one.keeper) == keeper) {
                     one.still = 0;
+                }
+            }
+            Effect::Delegates { by } => self.party.win(*by),
+            Effect::Heard { by } => {
+                for plot in self.plots.iter_mut().filter(|one| one.state == 0) {
+                    plot.heard = (i16::from(plot.heard) + by).clamp(0, 100) as u8;
+                }
+            }
+            Effect::Clue { who: name } => {
+                let one = who(name);
+                for plan in self.plans.iter_mut().filter(|plan| Some(plan.who) == one && plan.state == 0) {
+                    plan.clue = (plan.clue + 1).min(3);
                 }
             }
             Effect::Group { who, by } => self.sway(who, *by),
