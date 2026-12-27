@@ -1,5 +1,12 @@
 # Phase 11: Immersion (v0.11.0)
 
+> **Done** on 26 December 2026. How it works is in the [immersion guide](../immersion-guide.md). What was delivered differently from the plan:
+>
+> - The satellite view is the Earth at night, drawn from the cities of the game, and not a photograph.
+> - Districts come from the places that GeoNames marks as a part of a larger one. They have people, and no figures of their own.
+> - No session with people who use assistive technology was possible. The automatic checks and the keyboard paths pass, and that is not the same.
+> - The music was heard and measured in a browser. The three webviews are measured before the release.
+
 **Goal.** Everything on, everything smooth, everything beautiful. No new system changes the rules; the world gains depth and the game
 meets every measured goal.
 
@@ -73,12 +80,12 @@ How it behaves:
 - One switch, *Música*, in Settings. It takes effect at once, is kept between sessions, and off means that no music file is even loaded.
 - The music stops when the window is hidden. If a file fails or the system has no sound, the game goes on in silence.
 
-What is still to decide or do:
+What was decided ([ADR 0020](../adr/0020-music-without-a-seam.md)):
 
-- Draw the switch in the picture of [Settings](../../design/screens/settings.webp) before writing it.
-- Choose the format by playing it in the three webviews, WebKitGTK included, and check the seam of the loops there.
-- Decide where the rendered files live: they are not in the repository, and the size of the installer has to be measured.
-- Allow the game's own audio in the content security policy, which today forbids all media, and nothing from outside.
+- The switch is in the picture of [Settings](../../design/screens/settings.webp).
+- MP3 at 192 kbps, 37 MB in all, with a loop that does not depend on the decoder.
+- The files live in a release of the repository and go inside of the installers.
+- The shell hands the bytes to the interface, so the content security policy still forbids all media.
 
 ## Branches, in order
 

@@ -56,11 +56,13 @@ The program is `target/release/superpolitical-cli`. On Windows it ends in `.exe`
 11. **Progress** (`sp-progress`), after institutions: diseases every week; science on the 18th, nature on the 19th, care on the 20th and disasters on the
     21st.
 
-12. **Markets** (`sp-markets`), last: prices and missions every day, and the company and the income of the player on the 22nd.
+12. **Culture** (`sp-culture`), after progress: the final of a cup on its day, and everything else on the 23rd.
+
+13. **Markets** (`sp-markets`), last: prices and missions every day, and the company and the income of the player on the 22nd.
 
 The [economy guide](economy-guide.md), the [government guide](government-guide.md), the [elections guide](elections-guide.md), the
-[geopolitics guide](geopolitics-guide.md), the [people guide](people-guide.md), the [institutions guide](institutions-guide.md) and the
-[markets, science and climate guide](markets-climate-guide.md) say what each of them does.
+[geopolitics guide](geopolitics-guide.md), the [people guide](people-guide.md), the [institutions guide](institutions-guide.md) the
+[markets, science and climate guide](markets-climate-guide.md) and the [immersion guide](immersion-guide.md) say what each of them does.
 
 What the player decides happens between two days, and is written down as an **order**. When a game goes back to a day, the orders after the last copy
 are done again on the same days, so the world is the same.
@@ -79,6 +81,7 @@ Countries are worked on at the same time by all the cores. The result never depe
 | `sp-geopolitics` | Relations, treaties, organizations, forces, conflicts, energy and resources |
 | `sp-institutions` | Acts, cases, courts, press, network, groups, linked bodies and intelligence |
 | `sp-progress` | Technologies, forests, climate, disasters and diseases that travel |
+| `sp-culture` | Visitors, sport, culture, faith, homes, shops and phones |
 | `sp-markets` | Daily prices, what the player owns, a company and a post abroad |
 | `sp-lives` | Memory, families, work, what is known of somebody and the end of a life |
 | `sp-elections` | Voters, races, campaigns, the career of the player and movements |

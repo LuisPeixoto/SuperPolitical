@@ -9,7 +9,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use sp_session::Session;
-use tauri::{AppHandle, RunEvent};
+use tauri::ipc::Response;
+use tauri::{AppHandle, Manager, RunEvent};
 
 #[tauri::command]
 fn load_settings() -> Result<Option<String>, String> {
@@ -44,6 +45,17 @@ async fn rewrite(
     tauri::async_runtime::spawn_blocking(asked).await.map_err(|_| "The words did not arrive.".to_owned())?
 }
 
+/// A file of the soundtrack. Nothing at all is a copy of the game that came without it, and the game goes on in silence.
+#[tauri::command]
+async fn music(app: AppHandle, file: String) -> Response {
+    let known = file
+        .strip_suffix(".mp3")
+        .is_some_and(|name| !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-'));
+    let folder = app.path().resource_dir().ok().filter(|_| known).map(|home| home.join("music"));
+    let read = move || folder.and_then(|folder| std::fs::read(folder.join(file)).ok()).unwrap_or_default();
+    Response::new(tauri::async_runtime::spawn_blocking(read).await.unwrap_or_default())
+}
+
 /// Opens the game and returns when its window closes.
 pub fn run() {
     // Without a place for the games, the first save says so in words.
@@ -56,6 +68,7 @@ pub fn run() {
             self_check_wanted,
             finish_self_check,
             rewrite,
+            music,
             engine::engine,
             engine::watch
         ])

@@ -28,7 +28,7 @@ use crate::places::name;
 use crate::{Result, Session};
 
 pub fn rules() -> Value {
-    json!({ "progress": progress_rules(), "markets": market_rules() })
+    json!({ "progress": progress_rules(), "markets": market_rules(), "culture": sp_culture::culture_rules() })
 }
 
 /// What a day of a copy costs in one thread of this computer, in microseconds. The first forecast corrects it.
@@ -672,7 +672,7 @@ impl Session {
         self.answered(|world| world.ask_adviser(&ask))
     }
 
-    fn answered(
+    pub(crate) fn answered(
         &self,
         act: impl FnOnce(&mut World) -> std::result::Result<sp_core::EventId, sp_government::Refusal>,
     ) -> Result<Value> {

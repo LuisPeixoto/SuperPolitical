@@ -56,6 +56,7 @@ const event = (changes: Partial<EventInfo>): EventInfo => ({
   refugees: 45_000,
   source: 0,
   profession: 2,
+  faith: null,
   level: 1,
   score: 71,
   tool: 3,

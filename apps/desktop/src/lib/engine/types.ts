@@ -151,7 +151,19 @@ export interface PlaceDetails {
   changes?: { births: number; deaths: number };
   divisions?: { regions?: number; towns: number };
   code?: string;
-  places?: { count: number; largest: [string, number, number, number][] };
+  /** What it lives from (from 1, as in the layer of areas), its size in km² and the forces with a base there. */
+  land?: { kind: number; area: number; bases: number[] };
+  places?: {
+    count: number;
+    /** Name, people, longitude, latitude, whether it is a part of a larger place, and height in metres. */ largest: [
+      string,
+      number,
+      number,
+      number,
+      boolean,
+      number,
+    ][];
+  };
 }
 
 export interface TownRow {
@@ -235,6 +247,7 @@ export interface EventInfo {
   danger: number | null;
   illness: number | null;
   asset: number | null;
+  faith: number | null;
 }
 export type Subject =
   | "elections"
@@ -733,7 +746,8 @@ export type LayerName =
   | "energy"
   | "environment"
   | "safety"
-  | "logistics";
+  | "logistics"
+  | "areas";
 
 type Nothing = Record<string, never>;
 export interface Questions
@@ -794,6 +808,7 @@ export type CountryQuestion =
   | "science"
   | "environment"
   | "market"
+  | "culture"
   | "justice"
   | "media"
   | "lobby"

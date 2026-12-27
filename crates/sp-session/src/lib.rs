@@ -3,6 +3,7 @@
 //! The interface asks by name and gets JSON or, for what is long, plain numbers. It never calculates anything about the world.
 
 mod affairs;
+mod culture;
 mod economy;
 mod elections;
 mod figures;
@@ -36,7 +37,7 @@ pub use library::Creating;
 pub use play::Play;
 
 /// Goes up when the questions or the answers change, so an interface never talks to an engine it does not know.
-pub const CONTRACT: u32 = 8;
+pub const CONTRACT: u32 = 9;
 
 static WORLD: &[u8] = include_bytes!("../../../data/world.pack");
 static SHAPES: &[u8] = include_bytes!("../../../data/shapes.pack");
@@ -217,6 +218,8 @@ impl Session {
             "advisers" => self.advisers().and_then(json),
             "advise" => self.advise(&read(arguments)?).and_then(json),
             "askAdviser" => self.ask_adviser(&arguments).and_then(json),
+            "culture" => self.culture(read(arguments)?).and_then(json),
+            "custom" => self.custom(&arguments).and_then(json),
             "planAhead" => self.plan_ahead(&arguments).and_then(json),
             "venture" => self.venture(&arguments).and_then(json),
             "deal" => self.deal(&arguments).and_then(json),

@@ -7,6 +7,7 @@
   import { life } from "$lib/stores/life.svelte.ts";
   import { race } from "$lib/stores/race.svelte.ts";
   import type { Settings } from "$lib/stores/settings.svelte.ts";
+  import { music } from "$lib/music/index.svelte.ts";
   import Toaster from "$lib/ui/Toaster.svelte";
   import { toasts } from "$lib/ui/toasts.svelte.ts";
   import { fill } from "$lib/i18n/index.svelte.ts";
@@ -43,7 +44,7 @@
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
     ...["sandbox", "legacy", "justice", "lobby", "media", "network", "intelligence"],
-    ...["science", "environment", "market", "company", "forecasts", "advisers"],
+    ...["science", "environment", "culture", "market", "company", "forecasts", "advisers"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
   $effect(() => {
@@ -86,6 +87,7 @@
     intelligence: ["defense", () => import("$lib/views/Intelligence.svelte")],
     science: ["economy", () => import("$lib/views/Science.svelte")],
     environment: ["society", () => import("$lib/views/Environment.svelte")],
+    culture: ["society", () => import("$lib/views/Culture.svelte")],
     market: ["business", () => import("$lib/views/Market.svelte")],
     company: ["business", () => import("$lib/views/Firm.svelte")],
     forecasts: ["statistics", () => import("$lib/views/Forecasts.svelte")],
@@ -121,6 +123,15 @@
       .catch(() => null)
       .then((mine) => game.stops({ ...chosen, country: stopsHere ? mine : null }))
       .catch(() => {});
+  });
+
+  // Each part of the game has its music, and a new office has one of its own.
+  $effect(() => music.follow(area ?? "", settings.choices.music));
+  let won: number | null | undefined;
+  $effect(() => {
+    const now = race.career?.transition ? race.career.transition.starts : null;
+    if (won !== undefined && now !== null && won === null) music.mark("09");
+    won = now;
   });
 
   // Why the time stopped, and what goes wrong with a save, are said wherever the player is.
@@ -288,6 +299,13 @@
     width: 100%;
     min-width: 0;
     display: flex;
+    animation: open var(--motion-base) var(--easing);
+  }
+
+  @keyframes open {
+    from {
+      opacity: 0;
+    }
   }
 
   .screen > :global(main) {

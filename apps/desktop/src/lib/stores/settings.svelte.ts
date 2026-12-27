@@ -9,6 +9,7 @@ export interface Choices {
   /** In percent of the size drawn in the design system. */
   textSize: number;
   reduceMotion: boolean;
+  music: boolean;
   /** What the main button of the header advances. */
   advanceBy: Step;
   /** When time stops by itself. */
@@ -32,6 +33,7 @@ export const defaults: Choices = {
   palette: "standard",
   textSize: 100,
   reduceMotion: false,
+  music: true,
   advanceBy: "day",
   stops: { elections: false, leaders: false, deaths: false, crises: false, mine: true },
   stopsHere: true,
@@ -56,6 +58,7 @@ export function parse(text: string | null): Choices {
     palette: choice(saved.palette, palettes, defaults.palette),
     textSize: Math.min(textSizes.max, Math.max(textSizes.min, Math.round(size / textSizes.step) * textSizes.step)),
     reduceMotion: saved.reduceMotion === true,
+    music: saved.music !== false,
     advanceBy: choice(saved.advanceBy, steps, defaults.advanceBy),
     stops: Object.fromEntries(
       stopNames.map((name) => [name, typeof stops[name] === "boolean" ? stops[name] : defaults.stops[name]]),

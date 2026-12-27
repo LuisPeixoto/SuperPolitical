@@ -68,7 +68,7 @@ export function story(event: EventInfo, cause?: EventInfo): Story {
     crisis: said(crisisOf(event)?.name),
     choice: chosen(event),
     seat: officeOf(event.seat, false),
-    rival: event.other?.name ?? "",
+    rival: event.other?.name ?? (event.country ? game.name(event.country) : ""),
     second: share(event.second),
     movement: causeOf(event)?.name ?? "",
     note: causeOf(event)?.note ?? "",
@@ -112,6 +112,7 @@ function slow(event: EventInfo): Record<string, string> {
     mission: of(rules?.markets.missions[event.choice ?? -1]),
     topic: advisers.topics[event.choice ?? 0] ?? "",
     verdict: event.worked ? words.right : words.wrong,
+    faith: of(rules?.culture.faiths[event.faith ?? -1]),
   };
 }
 
@@ -372,6 +373,10 @@ const looks: Record<number, [string, Tone]> = {
   147: ["business", "you"],
   148: ["diplomacy", "you"],
   149: ["statistics", "you"],
+  150: ["population", "positive"],
+  151: ["population", "you"],
+  152: ["population", "you"],
+  153: ["alert", "warning"],
 };
 
 function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, string | undefined, string, Tone] {
@@ -385,6 +390,7 @@ function pieces(event: EventInfo, cause?: EventInfo): [string | undefined, strin
     ...i18n.m.lives.stories,
     ...i18n.m.institutions.stories,
     ...i18n.m.horizon.stories,
+    ...i18n.m.immersion.stories,
   } as Record<number, readonly string[]>;
   if (event.kind === 54) {
     const { acts } = i18n.m.affairs;

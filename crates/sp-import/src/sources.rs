@@ -8,6 +8,7 @@ use std::path::Path;
 use serde::Deserialize;
 use serde_json::value::RawValue;
 use sha2::{Digest, Sha256};
+use sp_geo::geography::UNKNOWN_HEIGHT;
 use sp_geo::{Provenance, SourceNote};
 
 use crate::decimal::decimal;
@@ -117,6 +118,8 @@ pub struct PlaceRow {
     /// Codes of the four levels of division. Empty when the source does not say.
     pub levels: [String; 4],
     pub population: u32,
+    /// Metres above the sea.
+    pub height: i16,
 }
 
 /// Countries that no longer exist and are still in the list.
@@ -184,6 +187,7 @@ pub fn places(files: &Files) -> Result<Vec<PlaceRow>> {
             country: fields[8].into(),
             levels: [code(fields[10]), code(fields[11]), code(fields[12]), code(fields[13])],
             population: decimal(fields[14], 0).and_then(|p| u32::try_from(p).ok()).ok_or_else(short)?,
+            height: decimal(fields[16], 0).and_then(|height| i16::try_from(height).ok()).unwrap_or(UNKNOWN_HEIGHT),
         });
     }
     Ok(rows)

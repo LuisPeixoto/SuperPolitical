@@ -3390,6 +3390,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-culture"
+version = "0.4.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-economy",
+ "sp-elections",
+ "sp-geo",
+ "sp-geopolitics",
+ "sp-government",
+ "sp-institutions",
+ "sp-people",
+ "sp-politics",
+ "sp-society",
+]
+
+[[package]]
 name = "sp-economy"
 version = "0.4.0"
 dependencies = [
@@ -3421,6 +3439,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sp-core",
+ "sp-culture",
  "sp-economy",
  "sp-elections",
  "sp-geo",
@@ -3596,6 +3615,7 @@ dependencies = [
  "serde",
  "serde_json",
  "sp-core",
+ "sp-culture",
  "sp-economy",
  "sp-elections",
  "sp-engine",

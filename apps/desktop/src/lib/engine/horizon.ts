@@ -12,6 +12,7 @@ interface Noted extends Named {
   noteEn: string;
 }
 export interface HorizonRules {
+  culture: CultureRules;
   progress: {
     areas: Named[];
     technologies: (Noted & {
@@ -309,6 +310,60 @@ export type Venture =
   | { venture: "mission"; kind: number }
   | { venture: "banker"; how: number };
 
+/** Life outside politics (EXT-01). */
+export interface CultureRules {
+  faiths: { id: string; pt: string; en: string }[];
+  sectors: { id: string; pt: string; en: string }[];
+  clubs: { pt: string[]; en: string[] };
+}
+export interface CultureDetails {
+  place: PlaceName;
+  mine: boolean;
+  coin: string;
+  /** From 0 to 100. */
+  pride: number;
+  prideBefore: number;
+  visitors: number;
+  visitorsBefore: number;
+  weight: number;
+  receives: number;
+  sport: {
+    team: number;
+    rank: number | null;
+    chance: number;
+    titles: number;
+    next: Day | null;
+    clubs: { town: PlaceName; which: number; fans: number }[];
+    last: { day: Day; event: number; best: PlaceName[]; received: boolean; fresh: boolean } | null;
+  };
+  tourism: {
+    campaign: number;
+    open: boolean;
+    cost: number;
+    regions: { region: PlaceName; visitors: number }[];
+  };
+  culture: { jobs: number; level: number; money: number }[];
+  faiths: { share: number; trust: number | null; met: Day | null }[];
+  /** Rent and pay of each month, against 100 on the first day. */
+  rents: [number, number][];
+  homes: number;
+  shops: {
+    sales: number | null;
+    confidence: number;
+    internet: number;
+    signal: number;
+    online: number;
+    traffic: number;
+    transport: number;
+  };
+}
+export type Custom =
+  | { custom: "campaign"; level: number }
+  | { custom: "visas"; open: boolean }
+  | { custom: "culture"; which: number; level: number }
+  | { custom: "receive" }
+  | { custom: "meet"; faith: number };
+
 interface Done {
   event?: number;
   refused?: string;
@@ -331,6 +386,8 @@ export interface HorizonQuestions {
   askAdviser: { ask: "future"; body: number; topic: number };
   planAhead: Plan;
   venture: Venture;
+  culture: { country: number };
+  custom: Custom;
 }
 export interface HorizonAnswers {
   horizonRules: HorizonRules;
@@ -348,5 +405,7 @@ export interface HorizonAnswers {
   advise: AdviceDetails;
   askAdviser: Done;
   planAhead: Done;
+  culture: CultureDetails;
+  custom: Done;
   venture: Done;
 }

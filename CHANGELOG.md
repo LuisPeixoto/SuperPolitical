@@ -164,6 +164,25 @@ The fast and the slow forces arrive, with tools to see ahead.
 
 - Towns take turns to count births and deaths, and a day of the world costs about 40% less.
 
+### Immersion (phase 11)
+
+The world has light, sound and a life outside politics.
+
+#### Added
+
+- Four views of the map: political, geographic, topographic with real heights, and the Earth at night with the cities of the game.
+- What each municipality lives from: rural areas, cities, industrial, economic and military zones, on the map of a country and of a city.
+- Districts and villages told apart, with their height.
+- Tourism, sport with a world cup, culture, faith, rents, shops, phones and traffic, each one with an effect on something else.
+- The screen *Culture, sport and tourism*.
+- The original soundtrack: ten tracks tied to the screens, with one switch.
+- Maps that fly from one scale to the next, news that slides in and chambers that fill.
+- The [immersion guide](docs/immersion-guide.md).
+
+#### Changed
+
+- The data package has format 6, with the height of each place and which ones are a part of another.
+
 ## [0.3.0] - 2026-12-25
 
 The living map: the world of 0.2.0 is on screen, and you can live in it. There is no office to win yet.

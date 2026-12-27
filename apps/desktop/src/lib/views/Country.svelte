@@ -4,6 +4,7 @@
   import { fill, i18n } from "../i18n/index.svelte.ts";
   import WorldMap from "../map/WorldMap.svelte";
   import { format, game } from "../stores/game.svelte.ts";
+  import { world } from "../stores/world.svelte.ts";
   import CardTitle from "../ui/CardTitle.svelte";
   import Icon from "../ui/Icon.svelte";
   import Table from "../ui/Table.svelte";
@@ -24,6 +25,7 @@
     "social",
     "infrastructure",
     "moves",
+    "areas",
   ] as const;
   type View = (typeof views)[number];
   let view = $state<View>("economy");
@@ -132,17 +134,18 @@
     <div class="layers" role="radiogroup" aria-label={m.world.layers}>
       {#each views as one (one)}
         <button type="button" role="radio" class="t-row" aria-checked={view === one} onclick={() => (view = one)}>
-          <Icon name={one} size={18} current={view === one} />{m.world.layer[one]}
+          <Icon name={one === "areas" ? "environment" : one} size={18} current={view === one} />{m.world.layer[one]}
         </button>
       {/each}
     </div>
-    <div class="push"><LayerLegend {layer} {limits} /></div>
+    <div class="push"><LayerLegend {layer} {limits} view={world.look} /></div>
   </aside>
   <div class="middle">
     <div class="stage">
       <WorldMap
         label={m.world.map}
         {layer}
+        view={world.look}
         focus={inside}
         selected={shown.kind === "town" ? inside : shown}
         onpick={pick}

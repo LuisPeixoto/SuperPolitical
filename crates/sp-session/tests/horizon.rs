@@ -118,3 +118,36 @@ fn a_business_person_buys_sells_and_runs_a_company() {
     live(&game, "month");
     assert_eq!(ask(&game, "check", json!({}))["faults"], json!([]));
 }
+
+#[test]
+fn a_president_sees_what_people_do_outside_politics() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = Arc::new(Session::new(folder.path().to_path_buf()));
+    begin(&game, "culture", "head");
+    let of = json!({ "country": BRAZIL });
+    let life = ask(&game, "culture", of.clone());
+    let shares: f64 = life["faiths"].as_array().unwrap().iter().map(|one| one["share"].as_f64().unwrap()).sum();
+    assert!((shares - 100.0).abs() < 1e-6);
+    assert!(life["visitors"].as_i64().unwrap() > 5_000_000 && life["sport"]["clubs"].as_array().unwrap().len() == 4);
+    assert_eq!(life["tourism"]["regions"].as_array().unwrap().len(), 5);
+    assert!(ask(&game, "custom", json!({ "custom": "campaign", "level": 80 }))["event"].is_u64());
+    assert_eq!(ask(&game, "culture", of)["tourism"]["campaign"], json!(80));
+    assert_eq!(ask(&game, "custom", json!({ "custom": "campaign", "level": 101 }))["refused"], "outOfLimits");
+    assert_eq!(ask(&game, "custom", json!({ "custom": "receive" }))["refused"], "notNow");
+
+    // What each municipality lives from, and the bases of the forces.
+    let town = ask(&game, "place", json!({ "kind": "town", "id": 9467 }));
+    assert!((1..=5).contains(&town["land"]["kind"].as_u64().unwrap()) && town["land"]["area"].as_f64().unwrap() > 1.0);
+    let Ok(Answer::Numbers(kinds)) = game.ask("layer", json!({ "layer": "areas", "level": "town" })) else {
+        panic!("no numbers")
+    };
+    let seen: std::collections::BTreeSet<u32> = kinds
+        .as_chunks::<4>()
+        .0
+        .iter()
+        .map(|&bytes| f32::from_le_bytes(bytes))
+        .filter(|&kind| kind > 0.0)
+        .map(|kind| kind as u32)
+        .collect();
+    assert_eq!(seen.into_iter().collect::<Vec<_>>(), [1, 2, 3, 4, 5], "a kind of land is missing");
+}

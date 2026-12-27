@@ -182,7 +182,8 @@ fn subject(kind: EventKind) -> Option<Subject> {
         | EventKind::EarthquakeHit
         | EventKind::WorldWarmed => Some(Subject::Nature),
         EventKind::OutbreakSpread | EventKind::OutbreakAnswered => Some(Subject::Society),
-        EventKind::MarketCrashed => Some(Subject::Economy),
+        EventKind::MarketCrashed | EventKind::RentsSoared => Some(Subject::Economy),
+        EventKind::CupWon | EventKind::TeamReceived | EventKind::FaithMet => Some(Subject::Society),
         EventKind::AssetTraded | EventKind::FirmChanged | EventKind::MissionDone | EventKind::AdviceJudged => {
             Some(Subject::Mine)
         }
@@ -242,7 +243,7 @@ pub fn describe(world: &World, id: EventId, event: &Event) -> Value {
         "profession": amount(EffectKind::Profession), "level": amount(EffectKind::Level), "score": amount(EffectKind::Score), "tool": amount(EffectKind::Tool),
         "practice": amount(EffectKind::Practice), "evidence": amount(EffectKind::Evidence), "watcher": amount(EffectKind::Watcher), "years": amount(EffectKind::Years),
         "outlet": amount(EffectKind::Outlet), "rumour": amount(EffectKind::Rumour), "goal": amount(EffectKind::Goal), "group": amount(EffectKind::Group), "agency": amount(EffectKind::Agency),
-        "technology": amount(EffectKind::Technology), "danger": amount(EffectKind::Danger), "illness": amount(EffectKind::Illness), "asset": amount(EffectKind::Asset),
+        "technology": amount(EffectKind::Technology), "danger": amount(EffectKind::Danger), "illness": amount(EffectKind::Illness), "asset": amount(EffectKind::Asset), "faith": amount(EffectKind::Faith),
         "dispute": amount(EffectKind::Dispute), "dead": amount(EffectKind::Dead), "refugees": amount(EffectKind::Refugees), "source": amount(EffectKind::Source),
         "country": amount(EffectKind::Country).and_then(|id| u32::try_from(id).ok()).filter(|&id| (id as usize) < world.geography().countries.len())
             .map(|id| name(world.geography(), Place::Country(sp_core::CountryId(id)))),

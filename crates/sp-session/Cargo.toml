@@ -21,6 +21,7 @@ sp-geopolitics.workspace = true
 sp-institutions.workspace = true
 sp-progress.workspace = true
 sp-markets.workspace = true
+sp-culture.workspace = true
 sp-lives.workspace = true
 sp-government.workspace = true
 sp-people.workspace = true

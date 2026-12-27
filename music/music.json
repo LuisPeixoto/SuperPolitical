@@ -1,0 +1,86 @@
+{
+  "$comment": "The original soundtrack, rendered by tools/soundtrack and encoded by tools/encode-music.mjs. The files are not in the repository: tools/fetch-music.mjs brings them.",
+  "archive": "https://github.com/LuisPeixoto/SuperPolitical/releases/download/music-6/",
+  "tracks": [
+    {
+      "file": "01-tema-principal.mp3",
+      "seconds": 203.14933333333335,
+      "lead": 0,
+      "loop": false,
+      "bytes": 4877036,
+      "sha256": "95fad7dd434242747254485ba82289e422b40bf4f7a337c1369b2462d510f5f5"
+    },
+    {
+      "file": "02-um-mundo-que-nao-espera.mp3",
+      "seconds": 116.363625,
+      "lead": 1,
+      "loop": true,
+      "bytes": 2842028,
+      "sha256": "7a2a99c24c0ee1de4def2aec8b71a1a2a52e4d8cc29222e35abee8e8ba8e7aa1"
+    },
+    {
+      "file": "03-primeiro-mandato.mp3",
+      "seconds": 146.54,
+      "lead": 0,
+      "loop": false,
+      "bytes": 3518252,
+      "sha256": "acec06962d8b338701a75221e0ad8dcfa6f2865bfbbdd4a46c44baa05e6a1c32"
+    },
+    {
+      "file": "04-gabinete.mp3",
+      "seconds": 120,
+      "lead": 1,
+      "loop": true,
+      "bytes": 2929580,
+      "sha256": "50cb229bc0a96ce1cbac6d5a938226c91e13e4ff52dabd68829bea4b463f4a9a"
+    },
+    {
+      "file": "05-campanha.mp3",
+      "seconds": 120,
+      "lead": 1,
+      "loop": true,
+      "bytes": 2929580,
+      "sha256": "700cd25ee4ce21f49a6fa48c00227ca2e60298d5865991f8d75e352ea06f2c59"
+    },
+    {
+      "file": "06-noite-de-apuracao.mp3",
+      "seconds": 110.76922916666666,
+      "lead": 1,
+      "loop": true,
+      "bytes": 2707820,
+      "sha256": "fa2e7e1ffbc212b9ad3af2b8f946ad5547fa2fcb6d771836f43bae6f2a04f5ae"
+    },
+    {
+      "file": "07-sala-de-crise.mp3",
+      "seconds": 126.31577083333333,
+      "lead": 1,
+      "loop": true,
+      "bytes": 3081068,
+      "sha256": "6b5797ba3b644cd6d76cbd35b30c279c91e1fa733c73d4cfe65706a39816856b"
+    },
+    {
+      "file": "08-dossie.mp3",
+      "seconds": 128,
+      "lead": 1,
+      "loop": true,
+      "bytes": 3121388,
+      "sha256": "4dc275311103dfe348a11b7b8b0c60a5ede3b5d4e53bf3cb6ca786ac10d95640"
+    },
+    {
+      "file": "09-posse.mp3",
+      "seconds": 139.32866666666666,
+      "lead": 0,
+      "loop": false,
+      "bytes": 3345452,
+      "sha256": "ae24cf46f44f45641f2186650c35292d68d5746708f53935f9e02cd21ac9473d"
+    },
+    {
+      "file": "10-queda-e-legado.mp3",
+      "seconds": 155.63866666666667,
+      "lead": 0,
+      "loop": false,
+      "bytes": 3736556,
+      "sha256": "4205e3135a4ea7760f36842796627d44ef693620bff2392ae427df7c51099b56"
+    }
+  ]
+}

@@ -55,6 +55,8 @@ jobs:
       - name: Install the packages of the interface
         working-directory: apps/desktop
         run: npm ci
+      - name: Bring the music of the game
+        run: node tools/fetch-music.mjs
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

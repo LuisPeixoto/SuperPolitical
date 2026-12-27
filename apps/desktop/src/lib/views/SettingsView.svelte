@@ -14,6 +14,7 @@
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import Select from "../ui/Select.svelte";
   import Slider from "../ui/Slider.svelte";
+  import { music } from "../music/index.svelte.ts";
   import Switch from "../ui/Switch.svelte";
   import TextField from "../ui/TextField.svelte";
   import { version } from "../version.ts";
@@ -21,6 +22,7 @@
   let { settings }: { settings: Settings } = $props();
   const m = $derived(i18n.m.settings);
   const w = $derived(i18n.m.horizon.writer);
+  const sound = $derived(i18n.m.immersion.music);
   const choices = $derived(settings.choices);
 
   async function arrows(event: KeyboardEvent) {
@@ -126,6 +128,12 @@
         onchange={(language) => settings.change({ language })}
       />
       <p class="t-caption muted">{m.languageHint}</p>
+      <Switch
+        label={sound.label}
+        hint={music.missing ? sound.missing : sound.text}
+        checked={choices.music}
+        onchange={(on) => settings.change({ music: on })}
+      />
     </Card>
     <Card>
       <CardTitle title={m.privacy} />

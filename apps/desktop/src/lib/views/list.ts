@@ -70,6 +70,7 @@ const inGame = [
   "/intelligence",
   "/science",
   "/environment",
+  "/culture",
   "/market",
   "/company",
   "/forecasts",
