@@ -31,6 +31,13 @@ impl Lives {
         self.kin.binary_search_by_key(&person, |one| one.person).ok().map(|at| &mut self.kin[at])
     }
 
+    /// Time with the family, or away from it.
+    pub fn closer(&mut self, person: PersonId, by: i64) {
+        if let Some(kin) = self.kin_mut(person) {
+            kin.close = (kin.close + by).clamp(0, 100);
+        }
+    }
+
     /// Gives somebody the family they already had when they became known.
     pub fn meet_family(&mut self, scene: &mut Scene<'_>, person: PersonId, cause: EventId) {
         if self.kin(person).is_some() || !scene.people.is_alive(person) {
