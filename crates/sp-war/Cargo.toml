@@ -1,0 +1,19 @@
+[package]
+name = "sp-war"
+description = "The war as it is seen from the table of who decides it: why, by whom, with what, what is told and what it leaves"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde.workspace = true
+sp-core.workspace = true
+sp-geo.workspace = true
+sp-geopolitics.workspace = true
+sp-government.workspace = true
+
+[lints]
+workspace = true

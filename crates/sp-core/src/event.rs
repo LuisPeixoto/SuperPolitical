@@ -348,6 +348,12 @@ kinds! {
     RegionRose = 159,
     /// Who has an office moved somebody who holds up a government, or used what the rules give them.
     RegimeOrder = 160,
+    /// Who governs decided something about a war.
+    WarOrder = 161,
+    /// A screen said that missiles were coming.
+    ScreenLit = 162,
+    /// Nuclear fire fell on two countries.
+    FireFell = 163,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

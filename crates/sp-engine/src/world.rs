@@ -34,6 +34,7 @@ use sp_story::book::When;
 use sp_story::families::Market;
 use sp_story::{Hands as Stage, Sight, Story, Tale};
 use sp_supply::{Order as SupplyOrder, Supply};
+use sp_war::{Duty as Fate, Order as WarOrder, War};
 
 use crate::counsel::{self, Advice, Ask};
 use crate::indicators;
@@ -90,6 +91,8 @@ pub struct State {
     pub ages: Ages,
     /// The rules of each country, who holds them up and what is on its way to change them.
     pub regimes: Regimes,
+    /// The war of each country that somebody plays, as it is seen from the table.
+    pub war: War,
 }
 
 codec!(State {
@@ -118,7 +121,8 @@ codec!(State {
     stories,
     supply,
     ages,
-    regimes
+    regimes,
+    war
 });
 
 /// Something the player did, as they asked for it.
@@ -980,56 +984,41 @@ impl World {
         self.with_governments(|governments, scene| governments.may(scene, act))
     }
 
+    /// Does one written order again. Each kind has its own tag, so only one of them can read it.
+    fn again(&mut self, act: &str) -> Option<Result<(), Refusal>> {
+        macro_rules! first {
+            ($($kind:ty => $does:ident),+ $(,)?) => {
+                $(if let Ok(order) = serde_json::from_str::<$kind>(act) {
+                    return Some(self.$does(&order).map(|_| ()));
+                })+
+            };
+        }
+        first!(
+            Act => act,
+            Step => step,
+            Move => deal,
+            Deed => live_on,
+            Tool => shape,
+            Measure => measure,
+            Plan => plan,
+            Venture => venture,
+            Custom => custom,
+            Pact => agree,
+            Tale => live_scene,
+            SupplyOrder => provide,
+            RegimeOrder => rule,
+            WarOrder => command,
+            Ask => ask_adviser,
+        );
+        None
+    }
+
     /// Does again what the player did on this day, from a list that may have more of them. Used when the past is lived again.
     pub fn repeat(&mut self, orders: &[Order]) {
         while let Some(order) = orders.get(self.state.orders.len()).filter(|order| order.day == self.today) {
             self.sit(order.seat as usize);
-            let done = match serde_json::from_str::<Act>(&order.act) {
-                Ok(act) => Some(self.act(&act)),
-                Err(_) => match serde_json::from_str::<Step>(&order.act) {
-                    Ok(step) => Some(self.step(&step)),
-                    Err(_) => match serde_json::from_str::<Move>(&order.act) {
-                        Ok(step) => Some(self.deal(&step)),
-                        Err(_) => match serde_json::from_str::<Deed>(&order.act) {
-                            Ok(deed) => Some(self.live_on(&deed)),
-                            Err(_) => match serde_json::from_str::<Tool>(&order.act) {
-                                Ok(tool) => Some(self.shape(&tool)),
-                                Err(_) => match serde_json::from_str::<Measure>(&order.act) {
-                                    Ok(measure) => Some(self.measure(&measure)),
-                                    Err(_) => match serde_json::from_str::<Plan>(&order.act) {
-                                        Ok(plan) => Some(self.plan(&plan)),
-                                        Err(_) => match serde_json::from_str::<Venture>(&order.act) {
-                                            Ok(venture) => Some(self.venture(&venture)),
-                                            Err(_) => match serde_json::from_str::<Custom>(&order.act) {
-                                                Ok(custom) => Some(self.custom(&custom)),
-                                                Err(_) => match serde_json::from_str::<Pact>(&order.act) {
-                                                    Ok(pact) => Some(self.agree(&pact)),
-                                                    Err(_) => match serde_json::from_str::<Tale>(&order.act) {
-                                                        Ok(tale) => Some(self.live_scene(&tale)),
-                                                        Err(_) => match serde_json::from_str::<SupplyOrder>(&order.act)
-                                                        {
-                                                            Ok(order) => Some(self.provide(&order)),
-                                                            Err(_) => {
-                                                                match serde_json::from_str::<RegimeOrder>(&order.act) {
-                                                                    Ok(order) => Some(self.rule(&order)),
-                                                                    Err(_) => serde_json::from_str::<Ask>(&order.act)
-                                                                        .ok()
-                                                                        .map(|ask| self.ask_adviser(&ask)),
-                                                                }
-                                                            }
-                                                        },
-                                                    },
-                                                },
-                                            },
-                                        },
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-            };
-            if !matches!(done, Some(Ok(_))) {
+            let done = self.again(&order.act);
+            if !matches!(done, Some(Ok(()))) {
                 break;
             }
         }
@@ -1095,6 +1084,7 @@ impl World {
             supply: Supply::default(),
             ages: Ages::default(),
             regimes: Regimes::default(),
+            war: War::default(),
             population,
             people,
             offices,
@@ -1196,6 +1186,9 @@ impl World {
         }
         if of_month == 6 {
             self.live_regimes();
+        }
+        if of_month % 10 == 7 {
+            self.live_war(of_month == 7);
         }
         self.govern(first, of_month == 4);
         self.live_seats(first);
@@ -1353,6 +1346,79 @@ impl World {
         if let Some(charter) = self.state.regimes.charters.get_mut(country) {
             charter.pillars.fill(with.clamp(0, 100));
         }
+    }
+
+    /// Ten days of the wars of who plays.
+    fn live_war(&mut self, month: bool) {
+        let head = |me: &sp_government::act::Me| match me.place {
+            Place::Country(country) if me.governs(rules()) => Some(country),
+            _ => None,
+        };
+        let state = &self.state;
+        let seats = state.seats.all.iter().filter_map(|seat| seat.me.as_ref());
+        let players: Vec<CountryId> = state.governments.me.iter().chain(seats).filter_map(head).collect();
+        if players.is_empty() && state.war.homes.is_empty() {
+            return;
+        }
+        let mut war = std::mem::take(&mut self.state.war);
+        self.with_affairs(|affairs, governments, scene| {
+            war.week(affairs, scene, &players);
+            if month {
+                war.month(governments, affairs, scene);
+            }
+        });
+        self.state.war = war;
+    }
+
+    /// The player decides something about a war, about bread at home, or about a light on a screen.
+    pub fn command(&mut self, order: &WarOrder) -> Result<EventId, Refusal> {
+        let mut war = std::mem::take(&mut self.state.war);
+        let done = self.with_affairs(|affairs, governments, scene| war.act(governments, affairs, scene, order));
+        self.state.war = war;
+        let (event, fate) = done?;
+        if let Some(Fate::Fire(one, other, cause)) = fate {
+            self.burn(one, other, cause);
+        }
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(order).unwrap_or_default(),
+        });
+        Ok(event)
+    }
+
+    /// Puts a light on the screen of a country, for tests.
+    #[doc(hidden)]
+    pub fn set_alarm(&mut self, country: CountryId, alarm: sp_war::Alarm) {
+        self.state.war.light(country, alarm);
+    }
+
+    /// Nobody wins. Both countries lose cities, and the world keeps the date.
+    fn burn(&mut self, one: CountryId, other: CountryId, cause: EventId) {
+        self.with_affairs(|affairs, governments, scene| {
+            for (country, with) in [(one, other), (other, one)] {
+                let people = scene.economy.nations[country.index()].people;
+                let dead = affairs.lose_people(scene, country, None, people / 14);
+                let nation = &mut scene.economy.nations[country.index()];
+                nation.capital = nation.capital * 6 / 10;
+                nation.confidence = 600_000;
+                for said in &mut governments.nations[country.index()].said {
+                    *said = -1_000;
+                }
+                affairs.ties.change(country, with, -1_000);
+                scene.write(
+                    News::of(EventKind::FireFell, country)
+                        .because(Because::Event(cause))
+                        .about(Topic::War)
+                        .with(EffectKind::Dead, dead),
+                );
+            }
+        });
+        self.with_story(|story, stage| {
+            if let Some(story) = story {
+                story.remember("fire-fell", stage.world.day);
+            }
+        });
     }
 
     /// The player touches the rules of the country, or who holds them up.
@@ -2027,6 +2093,7 @@ fn misfit(geography: &Geography, state: &State, today: Date, next: EventId) -> O
         (state.institutions.fits(geography, people, companies, next), "its courts and its press"),
         (state.markets.fits(countries, companies, people, towns, next), "its markets"),
         (state.supply.fits(geography.countries.len(), next), "its supply"),
+        (state.war.fits(geography.countries.len(), today), "its war room"),
         (state.regimes.fits(geography.countries.len(), geography.regions.len(), today), "its rules"),
         (state.ages.fits(geography.countries.len(), today, next), "its memory"),
         (state.counsel.iter().all(|one| one.fits(people)), "its advice"),

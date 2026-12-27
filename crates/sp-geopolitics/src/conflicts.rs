@@ -721,7 +721,7 @@ impl Affairs {
     }
 
     /// People who die in some regions, or in all of a country. Returns how many.
-    fn lose_people(&mut self, scene: &mut Scene<'_>, country: CountryId, region: Option<u32>, count: i64) -> i64 {
+    pub fn lose_people(&mut self, scene: &mut Scene<'_>, country: CountryId, region: Option<u32>, count: i64) -> i64 {
         let towns = region.map_or_else(
             || scene.geography.municipalities_of(country),
             |region| scene.geography.municipalities_of_region(RegionId(region)),

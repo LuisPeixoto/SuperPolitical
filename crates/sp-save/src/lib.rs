@@ -22,7 +22,7 @@ const OLD_FORMAT: i32 = 2;
 /// Version 1.0. Its state is the one of today without what is at the end of it: the days of who plays.
 const FORMAT_1_0: i32 = 3;
 /// Nobody has a story yet, here or in another seat, and nobody looked behind the counter of any country.
-const NO_STORY: [u8; 41] = [0; 41];
+const NO_STORY: [u8; 57] = [0; 57];
 /// The copy of the largest world after 30 years has about 70 MB. More than this is damage or an attack.
 const LARGEST_COPY: u64 = 1 << 30;
 /// A copy of one year in every so many stays for good.
