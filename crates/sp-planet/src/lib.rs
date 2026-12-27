@@ -180,6 +180,11 @@ pub enum Order {
     Stop,
 }
 
+/// Unemployment that is usual after a year in which machines did a part of the work. Where it was already high, machines do not bring it down.
+fn replaced(usual: i64, machines: i64) -> i64 {
+    usual.max((usual + machines / 2).min(180_000))
+}
+
 impl Planet {
     /// How likely the table is to say yes to a clause, out of 100.
     pub fn chance_of(summit: &Summit, clause: u8) -> i64 {
@@ -313,7 +318,7 @@ impl Planet {
         // Machines do the work of some people for ever, and politics has to say what those people are for.
         for nation in &mut scene.economy.nations {
             if nation.active {
-                nation.usual_idle = (nation.usual_idle + self.tools[0] / 2).min(180_000);
+                nation.usual_idle = replaced(nation.usual_idle, self.tools[0]);
             }
         }
     }
@@ -867,5 +872,17 @@ impl Planet {
             && self.secrets.iter().all(|one| {
                 real(one.country) && real(one.target) && usize::from(one.kind) < SECRETS.len() && one.state < 4
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::replaced;
+
+    #[test]
+    fn machines_never_bring_jobs_back() {
+        assert_eq!(replaced(50_000, 400), 50_200);
+        assert_eq!(replaced(179_900, 400), 180_000);
+        assert_eq!(replaced(320_000, 400), 320_000, "a country with more than that keeps what it has");
     }
 }
