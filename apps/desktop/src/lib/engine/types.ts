@@ -3,7 +3,7 @@ import type { ExpansionAnswers, ExpansionQuestions } from "./expansion.ts";
 import type { HorizonAnswers, HorizonQuestions } from "./horizon.ts";
 import type { InstitutionAnswers, InstitutionQuestions } from "./institutions.ts";
 import type { KnownInfo, LifeAnswers, LifeQuestions, Relative } from "./lives.ts";
-import type { StoryAnswers, StoryQuestions } from "./story.ts";
+import type { CastInfo, Said, StoryAnswers, StoryQuestions } from "./story.ts";
 import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
 import type { GovernmentAnswers, GovernmentQuestions } from "./government.ts";
 
@@ -689,6 +689,9 @@ export interface SavedGame {
     profession?: number;
     office?: PlaceName | null;
     people?: number;
+    /** What waits for the player, and who is in it. */
+    hook?: Said;
+    who?: CastInfo | null;
   };
 }
 

@@ -12,6 +12,13 @@ const [smallest, laptop, reference, wide, large] = [
 /** The screens of an open game. The numbers are Brazil, Rio de Janeiro, Campos dos Goytacazes and somebody who governs a city. */
 const inGame = [
   "/today",
+  "/desk",
+  "/matters",
+  "/people",
+  "/doors",
+  "/promises",
+  "/street",
+  "/menu",
   "/world",
   "/country/30",
   "/region/380",
@@ -84,7 +91,7 @@ const inGame = [
 /** Every address of the app and the sizes in which it must fit. The self check and the tests go through this list. */
 export const views: readonly View[] = [
   ...["/", "/settings"].map((route) => ({ route, sizes: [smallest, laptop, reference, wide, large] })),
-  ...["/new", "/scenarios", "/shared"].map((route) => ({
+  ...["/new", "/new/world", "/scenarios", "/shared"].map((route) => ({
     route,
     sizes: [smallest, laptop, reference, wide, large],
     game: true,

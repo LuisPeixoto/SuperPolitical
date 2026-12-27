@@ -12,6 +12,7 @@
   import { toasts } from "$lib/ui/toasts.svelte.ts";
   import { fill } from "$lib/i18n/index.svelte.ts";
   import Home from "$lib/views/Home.svelte";
+  import Nothing from "$lib/views/Nothing.svelte";
   import SettingsView from "$lib/views/SettingsView.svelte";
   import { parts, screenNames, type PartName } from "$lib/views/parts.ts";
   import { story } from "$lib/world/news.ts";
@@ -44,7 +45,7 @@
     ...["movements", "press", "reports", "fall"],
     ...["relations", "negotiation", "organizations", "forces", "conflicts", "conflict", "energy"],
     ...["sandbox", "legacy", "justice", "lobby", "media", "network", "intelligence"],
-    ...["taxes", "today"],
+    ...["taxes", "today", "desk", "matters", "doors", "promises", "street", "people", "menu"],
     ...["science", "environment", "culture", "market", "company", "forecasts", "advisers"],
   ];
   const lost = $derived(inGame.includes(area ?? "") && !game.open);
@@ -60,6 +61,12 @@
 
   /** The screens about one country: where they are in the rail and what opens them. */
   const about: Record<string, [AreaName, () => Promise<{ default: any }>]> = {
+    desk: ["desk", () => import("$lib/views/Desk.svelte")],
+    matters: ["desk", () => import("$lib/views/Matters.svelte")],
+    people: ["people", () => import("$lib/views/People.svelte")],
+    doors: ["people", () => import("$lib/views/Doors.svelte")],
+    promises: ["people", () => import("$lib/views/Promises.svelte")],
+    menu: ["more", async () => ({ default: Nothing })],
     economy: ["economy", () => import("$lib/views/Economy.svelte")],
     bank: ["economy", () => import("$lib/views/Bank.svelte")],
     trade: ["economy", () => import("$lib/views/Trade.svelte")],
@@ -245,14 +252,20 @@
     </Shell>
   {:else if area === "new" && second === "character"}
     {@render alone(() => import("$lib/views/CreateCharacter.svelte"))}
-  {:else if area === "new"}
+  {:else if area === "new" && second === "world"}
     {@render alone(() => import("$lib/views/NewGame.svelte"))}
+  {:else if area === "new" && second === "past"}
+    {@render alone(() => import("$lib/views/NewPast.svelte"))}
+  {:else if area === "new"}
+    {@render alone(() => import("$lib/views/NewLife.svelte"))}
   {:else if area === "creating"}
     {@render alone(() => import("$lib/views/Creating.svelte"))}
   {:else if lost}
     <div class="screen"><Home /></div>
   {:else if area === "today"}
     {@render alone(() => import("$lib/views/Today.svelte"))}
+  {:else if area === "street"}
+    {@render alone(() => import("$lib/views/Street.svelte"))}
   {:else if area === "observer"}
     {@render alone(() => import("$lib/views/Observer.svelte"))}
   {:else if area === "search"}

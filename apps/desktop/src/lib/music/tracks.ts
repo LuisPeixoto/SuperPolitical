@@ -20,7 +20,21 @@ const parts: Record<string, readonly string[]> = {
     ...["science", "companies", "company", "market", "society", "services", "safety", "migration", "environment"],
     ...["culture", "relations", "negotiation", "organizations", "forces"],
   ],
-  "03": ["today", "council", "hall", "me", "career", "movements"],
+  "03": [
+    "today",
+    "desk",
+    "matters",
+    "people",
+    "doors",
+    "promises",
+    "street",
+    "menu",
+    "council",
+    "hall",
+    "me",
+    "career",
+    "movements",
+  ],
   "04": [
     ...[
       "cabinet",
