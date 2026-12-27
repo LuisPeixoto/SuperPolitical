@@ -517,6 +517,10 @@ impl Shared {
 
 fn stops_time(world: &World, event: &Event, stops: Stops) -> bool {
     let me = world.state().people.player().map(|player| player.person);
+    // What the player answered, or let go, is nothing new to them.
+    if event.kind == EventKind::SceneLived {
+        return false;
+    }
     if stops.mine && event.people.iter().any(|&person| Some(person) == me) {
         return true;
     }

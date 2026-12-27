@@ -29,7 +29,9 @@ use sp_progress::{Plan, Progress};
 use sp_society::society::Purses;
 use sp_society::{Conditions, Ground, Service, Society, services};
 use sp_story::book::When;
+use sp_story::families::Market;
 use sp_story::{Hands as Stage, Sight, Story, Tale};
+use sp_supply::{Order as SupplyOrder, Supply};
 
 use crate::counsel::{self, Advice, Ask};
 use crate::indicators;
@@ -80,6 +82,8 @@ pub struct State {
     /// The ones of who is not in the place now, by their seat. They are at the end of the state, and not in the seats, so that a game of version 1.0
     /// opens as it is with nothing after what it had.
     pub stories: Vec<Option<Story>>,
+    /// From the field to the table, in every country. Empty in a game of version 1.0 until the first month.
+    pub supply: Supply,
 }
 
 codec!(State {
@@ -105,7 +109,8 @@ codec!(State {
     seats,
     quest,
     story,
-    stories
+    stories,
+    supply
 });
 
 /// Something the player did, as they asked for it.
@@ -974,9 +979,13 @@ impl World {
                                                     Ok(pact) => Some(self.agree(&pact)),
                                                     Err(_) => match serde_json::from_str::<Tale>(&order.act) {
                                                         Ok(tale) => Some(self.live_scene(&tale)),
-                                                        Err(_) => serde_json::from_str::<Ask>(&order.act)
-                                                            .ok()
-                                                            .map(|ask| self.ask_adviser(&ask)),
+                                                        Err(_) => match serde_json::from_str::<SupplyOrder>(&order.act)
+                                                        {
+                                                            Ok(order) => Some(self.provide(&order)),
+                                                            Err(_) => serde_json::from_str::<Ask>(&order.act)
+                                                                .ok()
+                                                                .map(|ask| self.ask_adviser(&ask)),
+                                                        },
                                                     },
                                                 },
                                             },
@@ -1051,6 +1060,7 @@ impl World {
             quest: None,
             story: None,
             stories: Vec::new(),
+            supply: Supply::default(),
             population,
             people,
             offices,
@@ -1147,6 +1157,9 @@ impl World {
         }
         self.decide_locally();
         let end = Instant::now();
+        if of_month == 5 {
+            self.live_supply();
+        }
         self.govern(first, of_month == 4);
         self.live_seats(first);
         if of_month == 2 {
@@ -1191,6 +1204,50 @@ impl World {
         self.live_story(first);
         counsel::judge(self);
         self.end_if_over();
+    }
+
+    /// A month of what people buy every day, and of the tables the player follows.
+    fn live_supply(&mut self) {
+        let mut supply = std::mem::take(&mut self.state.supply);
+        self.with_governments(|governments, scene| supply.month(governments, scene));
+        self.state.supply = supply;
+        for seat in 0..self.state.seats.all.len().max(1) {
+            self.sit(seat);
+            self.live_families();
+        }
+        self.sit(0);
+    }
+
+    fn live_families(&mut self) {
+        let Some(home) = self.state.elections.career.as_ref().map(|career| career.home) else { return };
+        let country = self.geography.country_of(home);
+        // Wages follow prices and what a job produces, so a plate is measured against both.
+        let nation = &self.state.economy.nations[country.index()];
+        let wages = scale(nation.level, nation.productivity, sp_core::ONE).max(1);
+        let table = &self.state.supply.tables[country.index()];
+        let market = Market {
+            prices: std::array::from_fn(|chain| scale(table.chains[chain].price, 1_000, wages)),
+            shortage: table.chains.iter().map(|chain| chain.shortage).max().unwrap_or(0),
+        };
+        self.with_story(|story, stage| {
+            if let Some(story) = story {
+                story.families_month(stage, market);
+            }
+        });
+    }
+
+    /// The player does something about prices, the machine of the State or what lives outside of it.
+    pub fn provide(&mut self, order: &SupplyOrder) -> Result<EventId, Refusal> {
+        let mut supply = std::mem::take(&mut self.state.supply);
+        let done = self.with_governments(|governments, scene| supply.act(governments, scene, order));
+        self.state.supply = supply;
+        let event = done?;
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(order).unwrap_or_default(),
+        });
+        Ok(event)
     }
 
     /// The part of today that is only of who is in the place now, when the world was lived with somebody else in it.
@@ -1830,6 +1887,7 @@ fn misfit(geography: &Geography, state: &State, today: Date, next: EventId) -> O
         (state.lives.fits(geography, people, next), "its people and what they remember"),
         (state.institutions.fits(geography, people, companies, next), "its courts and its press"),
         (state.markets.fits(countries, companies, people, towns, next), "its markets"),
+        (state.supply.fits(geography.countries.len(), next), "its supply"),
         (state.counsel.iter().all(|one| one.fits(people)), "its advice"),
         (
             state.stories.len() <= crate::seats::MOST_SEATS

@@ -27,6 +27,7 @@ sp-people.workspace = true
 sp-politics.workspace = true
 sp-society.workspace = true
 sp-story.workspace = true
+sp-supply.workspace = true
 
 [lints]
 workspace = true

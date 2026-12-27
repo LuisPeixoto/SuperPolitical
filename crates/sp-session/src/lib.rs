@@ -24,6 +24,7 @@ mod scenarios;
 mod search;
 mod society;
 mod story;
+mod supply;
 pub mod words;
 
 use std::path::PathBuf;
@@ -265,6 +266,9 @@ impl Session {
             "matters" => self.matters().and_then(json),
             "plots" => self.plots().and_then(json),
             "account" => self.account().and_then(json),
+            "supply" => self.supply(read(arguments)?).and_then(json),
+            "families" => self.families().and_then(json),
+            "provide" => self.provide(&arguments).and_then(json),
             "street" => self.street().and_then(json),
             "tale" => self.tale(&arguments).and_then(json),
             "liveOn" => self.live_on(&arguments).and_then(json),
