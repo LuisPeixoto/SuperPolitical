@@ -177,6 +177,11 @@ export const circlePtBR = {
       "used-blackmail": "Chantageou alguém",
       "used-the-office": "Usou o cargo para um favor",
       "dealt-with-gang": "Fez acordo com quem manda na rua",
+      "left-a-rider": "Deixou passar um jabuti",
+      "burned-archive": "Queimou um arquivo",
+      "job-for-brother": "Deu emprego ao irmão",
+      "made-a-fake": "Fez uma montagem falsa",
+      "bought-a-poll": "Publicou pesquisa comprada",
     },
   },
   desk: {
