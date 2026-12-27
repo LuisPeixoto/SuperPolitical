@@ -1,5 +1,8 @@
 <script lang="ts">
   import { ask } from "../engine/client.ts";
+  import type { BondDetails } from "../engine/story.ts";
+  import { circle } from "../stores/circle.svelte.ts";
+  import BondPanel from "../world/circle/BondPanel.svelte";
   import type { PersonDetails } from "../engine/types.ts";
   import Network from "../charts/Network.svelte";
   import Radar from "../charts/Radar.svelte";
@@ -39,6 +42,12 @@
       .then((found) => !old && ([person, problem] = [found, ""]))
       .catch((error: Error) => !old && (problem = error.message));
     return () => (old = true);
+  });
+  let bond = $state.raw<BondDetails | null>(null);
+  $effect(() => {
+    circle.follow();
+    const wanted = id;
+    void ask("bond", { id: wanted }).then((found) => (bond = found?.person.id === wanted ? found : null));
   });
   const shown = $derived(person?.id === id ? person : null);
   const office = $derived(shown?.office ? fill(m.office, { place: game.name(shown.office.place) }) : m.noOffice);
@@ -148,6 +157,7 @@
         </Button>
       </div>
     {/if}
+    {#if bond}<BondPanel {bond} />{/if}
     <div class="actions">
       {#if shown.office}
         <Button full href={address(shown.office.place)}>{m.onMap}</Button>

@@ -72,6 +72,21 @@ export const circlePtBR = {
     press: "imprensa",
     party: "partido",
   },
+  bond: {
+    title: "Vocês dois",
+    says: "Diz que quer",
+    wants: "Quer",
+    hides: "Esconde",
+    unknown: [
+      "Você só conhece o rosto.",
+      "Você sabe como a pessoa é.",
+      "Você sabe o que a pessoa quer.",
+      "Você sabe até o que a pessoa esconde.",
+    ],
+    scenes: "O que vocês viveram",
+    none: "Vocês ainda não viveram nada juntos.",
+    since: "Na sua vida desde {day}",
+  },
   desk: {
     title: "Sua cidade",
     titles: { none: "Sua vida", town: "Sua cidade", region: "Seu estado", nation: "Seu país" },

@@ -79,6 +79,21 @@ export const circleEn = {
     press: "the press",
     party: "the party",
   },
+  bond: {
+    title: "The two of you",
+    says: "Says they want",
+    wants: "Wants",
+    hides: "Hides",
+    unknown: [
+      "You only know the face.",
+      "You know what they are like.",
+      "You know what they want.",
+      "You even know what they hide.",
+    ],
+    scenes: "What you lived",
+    none: "You have not lived anything together yet.",
+    since: "In your life since {day}",
+  },
   desk: {
     title: "Your city",
     titles: { none: "Your life", town: "Your city", region: "Your state", nation: "Your country" },
