@@ -39,7 +39,15 @@ const onTop = (target) =>
     const top = document.elementFromPoint(x + width / 2, y + height / 2);
     return !!top && (element.contains(top) || top.contains(element));
   });
-const NOTHING = { elections: false, leaders: false, deaths: false, crises: false, mine: false, country: null };
+const NOTHING = {
+  elections: false,
+  leaders: false,
+  deaths: false,
+  crises: false,
+  mine: false,
+  scenes: false,
+  country: null,
+};
 async function until(truth) {
   for (let time = 0; time < 200; time += 1) {
     if (await truth()) return;
@@ -159,6 +167,19 @@ await story("a life begins", async (page, shot) => {
   const before = Date.now();
   await map.waitFor();
   must(Date.now() - before < 700, `the map took ${Date.now() - before} ms to come back`);
+});
+
+await story("a vote is watched", async (page, shot) => {
+  await ask(address, "clock", { stops: { ...NOTHING, scenes: false } });
+  const { bills } = await ask(address, "government", { country: 30 });
+  const bill = bills.find((one) => one.stage < 8 && one.needed > 0);
+  must(bill, "there must be a bill in the parliament");
+  await open(page, address, `/plenary/${bill.number}`);
+  must((await page.locator("svg g.on").count()) > 100, "the votes must be lit");
+  await shot("open");
+  await page.getByRole("button", { name: /Fechar o painel|Avançar até a votação/ }).click();
+  await page.getByText(/^(Aprovado|Rejeitado)$/).waitFor({ timeout: 60_000 });
+  await shot("closed");
 });
 
 await story("a tax changes", async (page, shot) => {
