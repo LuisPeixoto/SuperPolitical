@@ -1,0 +1,2303 @@
+{
+ "$comment": "What only happens sometimes, what takes decades and what belongs to one country only. Every sentence is of the game. Nothing here describes a real person.",
+ "swans": [
+  {
+   "id": "harvest",
+   "pt": "Um fungo no trigo",
+   "en": "A fungus on the wheat",
+   "signPt": "Três fazendas longe daqui perderam tudo. O jornal deu quatro linhas.",
+   "signEn": "Three farms far away lost everything. The paper gave it four lines.",
+   "camePt": "O pão sumiu em metade do mundo.",
+   "cameEn": "Bread is gone in half of the world."
+  },
+  {
+   "id": "bank",
+   "pt": "Um banco que não atende",
+   "en": "A bank that does not answer",
+   "signPt": "Um caixa eletrônico em outro país deu erro o dia inteiro.",
+   "signEn": "A cash machine in another country failed all day.",
+   "camePt": "O banco caiu. Os outros estão se olhando.",
+   "cameEn": "The bank fell. The others are looking at each other."
+  },
+  {
+   "id": "cable",
+   "pt": "Um barco parado no mesmo lugar",
+   "en": "A boat in the same place",
+   "signPt": "Um barco de pesca ficou dez dias em cima de um cabo de internet.",
+   "signEn": "A fishing boat spent ten days over an internet cable.",
+   "camePt": "O cabo foi cortado. Meio continente sem rede.",
+   "cameEn": "The cable was cut. Half a continent has no network."
+  },
+  {
+   "id": "ash",
+   "pt": "Cabras que não sobem o morro",
+   "en": "Goats that will not go up",
+   "signPt": "Pastores dizem que as cabras não querem subir o vulcão.",
+   "signEn": "Shepherds say the goats will not go up the volcano.",
+   "camePt": "O vulcão cobriu o céu. Faz frio em julho.",
+   "cameEn": "The volcano covered the sky. It is cold in July."
+  },
+  {
+   "id": "sun",
+   "pt": "Uma mancha no sol",
+   "en": "A spot on the sun",
+   "signPt": "Um observatório pequeno mandou uma foto. Ninguém respondeu.",
+   "signEn": "A small observatory sent a photograph. Nobody answered.",
+   "camePt": "A tempestade do sol queimou satélites. Os aviões pararam.",
+   "cameEn": "A storm from the sun burned satellites. Planes stopped."
+  },
+  {
+   "id": "strait",
+   "pt": "O seguro dos navios subiu",
+   "en": "Insurance for ships went up",
+   "signPt": "O seguro dos navios dobrou em uma semana. Sem explicação.",
+   "signEn": "Insurance for ships doubled in a week. No reason given.",
+   "camePt": "O estreito fechou. Nada passa.",
+   "cameEn": "The strait closed. Nothing goes through."
+  },
+  {
+   "id": "leader",
+   "pt": "A cadeira vazia no desfile",
+   "en": "The empty chair at the parade",
+   "signPt": "Um chefe de governo não aparece há onze dias.",
+   "signEn": "A head of government has not been seen for eleven days.",
+   "camePt": "Ele não volta. Ninguém sabe quem manda.",
+   "cameEn": "He is not coming back. Nobody knows who rules."
+  },
+  {
+   "id": "coin",
+   "pt": "Gente comprando ouro",
+   "en": "People buying gold",
+   "signPt": "As joalherias de três capitais ficaram sem ouro.",
+   "signEn": "Jewellers in three capitals ran out of gold.",
+   "camePt": "Uma moeda grande virou papel em nove dias.",
+   "cameEn": "A great currency became paper in nine days."
+  },
+  {
+   "id": "video",
+   "pt": "Um vídeo perfeito demais",
+   "en": "A video that is too perfect",
+   "signPt": "Um discurso que ninguém fez já tem dois milhões de vistas.",
+   "signEn": "A speech that nobody gave has two million views.",
+   "camePt": "O vídeo era falso. As mortes não.",
+   "cameEn": "The video was false. The deaths were not."
+  },
+  {
+   "id": "river",
+   "pt": "A pedra que ninguém via",
+   "en": "The stone nobody used to see",
+   "signPt": "Apareceu no rio uma pedra com data de 1616: “Se me vir, chore”.",
+   "signEn": "A stone showed up in the river, dated 1616: “If you see me, weep”.",
+   "camePt": "O rio secou. Os navios estão na lama.",
+   "cameEn": "The river dried up. Ships are in the mud."
+  }
+ ],
+ "projects": [
+  {
+   "id": "money",
+   "pt": "Moeda própria no comércio",
+   "en": "Trading in our own money",
+   "days": 9000
+  },
+  {
+   "id": "cities",
+   "pt": "Mil cidades novas",
+   "en": "A thousand new cities",
+   "days": 10000
+  },
+  {
+   "id": "forest",
+   "pt": "Plantar de volta a floresta",
+   "en": "Planting the forest again",
+   "days": 8000
+  },
+  {
+   "id": "rail",
+   "pt": "Trem de ponta a ponta",
+   "en": "A railway from end to end",
+   "days": 7000
+  },
+  {
+   "id": "school",
+   "pt": "Uma geração que lê",
+   "en": "A generation that reads",
+   "days": 6000
+  },
+  {
+   "id": "atom",
+   "pt": "Energia que não acaba",
+   "en": "Energy without an end",
+   "days": 12000
+  },
+  {
+   "id": "sea",
+   "pt": "Muro contra o mar",
+   "en": "A wall against the sea",
+   "days": 7000
+  },
+  {
+   "id": "space",
+   "pt": "Gente nossa no espaço",
+   "en": "Our people in space",
+   "days": 9000
+  }
+ ],
+ "themes": [
+  {
+   "id": "climate",
+   "pt": "Clima",
+   "en": "Climate",
+   "clauses": [
+    {
+     "id": "coal",
+     "pt": "Fechar o carvão",
+     "en": "Closing coal"
+    },
+    {
+     "id": "fund",
+     "pt": "Pagar quem polui menos",
+     "en": "Paying who pollutes less"
+    },
+    {
+     "id": "forest",
+     "pt": "Guardar a floresta",
+     "en": "Keeping the forest"
+    },
+    {
+     "id": "cars",
+     "pt": "Carro sem fumaça",
+     "en": "Cars without smoke"
+    },
+    {
+     "id": "count",
+     "pt": "Quem confere os números",
+     "en": "Who checks the numbers"
+    },
+    {
+     "id": "sea",
+     "pt": "Terra para quem perde a sua",
+     "en": "Land for who loses theirs"
+    }
+   ]
+  },
+  {
+   "id": "trade",
+   "pt": "Comércio",
+   "en": "Trade",
+   "clauses": [
+    {
+     "id": "tariff",
+     "pt": "Baixar tarifas",
+     "en": "Lower tariffs"
+    },
+    {
+     "id": "food",
+     "pt": "Comida sem fila na fronteira",
+     "en": "Food without a queue at the border"
+    },
+    {
+     "id": "work",
+     "pt": "Regra para o trabalho",
+     "en": "A rule for work"
+    },
+    {
+     "id": "chips",
+     "pt": "Dividir as fábricas de chips",
+     "en": "Sharing chip factories"
+    },
+    {
+     "id": "tax",
+     "pt": "Imposto igual para gigantes",
+     "en": "The same tax for giants"
+    },
+    {
+     "id": "court",
+     "pt": "Um juiz para as brigas",
+     "en": "A judge for the fights"
+    }
+   ]
+  },
+  {
+   "id": "arms",
+   "pt": "Armas",
+   "en": "Arms",
+   "clauses": [
+    {
+     "id": "count",
+     "pt": "Contar as ogivas",
+     "en": "Counting warheads"
+    },
+    {
+     "id": "test",
+     "pt": "Nenhum teste",
+     "en": "No tests"
+    },
+    {
+     "id": "drone",
+     "pt": "Drone precisa de gente",
+     "en": "A drone needs a person"
+    },
+    {
+     "id": "mine",
+     "pt": "Tirar as minas",
+     "en": "Taking out the mines"
+    },
+    {
+     "id": "line",
+     "pt": "Uma linha direta",
+     "en": "A direct line"
+    },
+    {
+     "id": "visit",
+     "pt": "Visita sem aviso",
+     "en": "Visits without warning"
+    }
+   ]
+  },
+  {
+   "id": "people",
+   "pt": "Quem foge",
+   "en": "Who flees",
+   "clauses": [
+    {
+     "id": "share",
+     "pt": "Dividir quem chega",
+     "en": "Sharing who arrives"
+    },
+    {
+     "id": "work",
+     "pt": "Trabalho no primeiro mês",
+     "en": "Work in the first month"
+    },
+    {
+     "id": "child",
+     "pt": "Escola para as crianças",
+     "en": "School for the children"
+    },
+    {
+     "id": "boat",
+     "pt": "Não deixar barco afundar",
+     "en": "No boat left to sink"
+    },
+    {
+     "id": "home",
+     "pt": "Pagar a volta de quem quer",
+     "en": "Paying the way back of who wants it"
+    },
+    {
+     "id": "camp",
+     "pt": "Fechar os acampamentos",
+     "en": "Closing the camps"
+    }
+   ]
+  }
+ ],
+ "own": [
+  {
+   "id": "nigeria",
+   "codes": [
+    "NG"
+   ],
+   "pt": "Reis, petróleo e geradores",
+   "en": "Kings, oil and generators",
+   "subPt": "Lagos apagou. De novo.",
+   "subEn": "Lagos went dark. Again.",
+   "gauges": [
+    {
+     "id": "light",
+     "pt": "Luz por dia",
+     "en": "Light in a day",
+     "start": 24,
+     "lowPt": "A cidade vive de gerador.",
+     "lowEn": "The city lives on generators."
+    },
+    {
+     "id": "queue",
+     "pt": "Gasolina no posto",
+     "en": "Petrol at the pump",
+     "start": 42,
+     "lowPt": "A fila do posto dobra a esquina.",
+     "lowEn": "The queue for petrol turns the corner."
+    },
+    {
+     "id": "balance",
+     "pt": "Norte e Sul",
+     "en": "North and South",
+     "start": 44,
+     "lowPt": "O Norte e o Sul param de conversar.",
+     "lowEn": "North and South stop talking."
+    },
+    {
+     "id": "kings",
+     "pt": "Reis e chefes",
+     "en": "Kings and chiefs",
+     "start": 56,
+     "lowPt": "Os reis fecham a porta para você.",
+     "lowEn": "The kings close their doors to you."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Pedir ao emir que fale no rádio",
+     "en": "Ask the emir to speak on the radio",
+     "hintPt": "o Norte escuta ele",
+     "hintEn": "the North listens to him",
+     "gauges": [
+      0,
+      0,
+      12,
+      -6
+     ],
+     "said": 0,
+     "trust": 0,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Cortar a luz do palácio também",
+     "en": "Cut the light of the palace too",
+     "hintPt": "Lagos vai filmar",
+     "hintEn": "Lagos will film it",
+     "gauges": [
+      5,
+      0,
+      4,
+      0
+     ],
+     "said": 14,
+     "trust": 0,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Prender o dono da rede elétrica",
+     "en": "Arrest the owner of the grid",
+     "hintPt": "ele pagou sua campanha",
+     "hintEn": "he paid for your campaign",
+     "gauges": [
+      14,
+      -4,
+      0,
+      -3
+     ],
+     "said": 10,
+     "trust": -14,
+     "price": 8,
+     "abroad": 0
+    },
+    {
+     "pt": "Refinar o petróleo aqui",
+     "en": "Refine the oil here",
+     "hintPt": "quem importa vai lutar",
+     "hintEn": "importers will fight it",
+     "gauges": [
+      2,
+      16,
+      0,
+      -4
+     ],
+     "said": 4,
+     "trust": 6,
+     "price": 10,
+     "abroad": 0
+    },
+    {
+     "pt": "Dividir os cargos pelas fés",
+     "en": "Share the posts among the faiths",
+     "hintPt": "metade acha pouco",
+     "hintEn": "half thinks it is little",
+     "gauges": [
+      0,
+      0,
+      14,
+      5
+     ],
+     "said": -4,
+     "trust": 0,
+     "price": 6,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "france",
+   "codes": [
+    "FR"
+   ],
+   "pt": "O palácio e a rua",
+   "en": "The palace and the street",
+   "subPt": "Ele governa. Você assina.",
+   "subEn": "He governs. You sign.",
+   "gauges": [
+    {
+     "id": "cohabit",
+     "pt": "Paz com o primeiro-ministro",
+     "en": "Peace with the prime minister",
+     "start": 46,
+     "lowPt": "O primeiro-ministro foi à TV antes de você.",
+     "lowEn": "The prime minister went on TV before you."
+    },
+    {
+     "id": "strike",
+     "pt": "A rua calma",
+     "en": "A calm street",
+     "start": 40,
+     "lowPt": "Greve geral. O metrô parou.",
+     "lowEn": "General strike. The underground stopped."
+    },
+    {
+     "id": "europe",
+     "pt": "Peso na Europa",
+     "en": "Weight in Europe",
+     "start": 62,
+     "lowPt": "Bruxelas decidiu sem ligar para você.",
+     "lowEn": "Brussels decided without calling you."
+    },
+    {
+     "id": "pride",
+     "pt": "Orgulho",
+     "en": "Pride",
+     "start": 58,
+     "lowPt": "O país diz que virou museu.",
+     "lowEn": "The country says it became a museum."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Assinar em silêncio",
+     "en": "Sign in silence",
+     "hintPt": "a culpa vira dele",
+     "hintEn": "the blame becomes his",
+     "gauges": [
+      12,
+      -10,
+      0,
+      -4
+     ],
+     "said": -8,
+     "trust": 0,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Não assinar",
+     "en": "Refuse to sign",
+     "hintPt": "ele pode ir à TV",
+     "hintEn": "he may go on TV",
+     "gauges": [
+      -16,
+      12,
+      0,
+      6
+     ],
+     "said": 10,
+     "trust": 0,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Abrir a janela e ouvir",
+     "en": "Open the window and listen",
+     "hintPt": "eles vão ouvir tudo",
+     "hintEn": "they will hear everything",
+     "gauges": [
+      -3,
+      9,
+      0,
+      5
+     ],
+     "said": 12,
+     "trust": 0,
+     "price": 3,
+     "abroad": 0
+    },
+    {
+     "pt": "Jantar com quem governa a Alemanha",
+     "en": "Dinner with who governs Germany",
+     "hintPt": "o queijo é seu",
+     "hintEn": "the cheese is on you",
+     "gauges": [
+      0,
+      0,
+      14,
+      3
+     ],
+     "said": 0,
+     "trust": 6,
+     "price": 5,
+     "abroad": 40
+    },
+    {
+     "pt": "Usar o artigo que dispensa o voto",
+     "en": "Use the article that skips the vote",
+     "hintPt": "da última vez queimaram carros",
+     "hintEn": "last time cars burned",
+     "gauges": [
+      6,
+      -22,
+      3,
+      -6
+     ],
+     "said": -26,
+     "trust": 14,
+     "price": 9,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "tuvalu",
+   "codes": [
+    "TV"
+   ],
+   "pt": "Um país que vira mar",
+   "en": "A country that turns into sea",
+   "subPt": "Você tem um voto e uma boa história.",
+   "subEn": "You have one vote and a good story.",
+   "gauges": [
+    {
+     "id": "land",
+     "pt": "Terra seca",
+     "en": "Dry land",
+     "start": 38,
+     "lowPt": "O mar levou mais uma rua.",
+     "lowEn": "The sea took another street."
+    },
+    {
+     "id": "ear",
+     "pt": "Quem escuta você",
+     "en": "Who listens to you",
+     "start": 34,
+     "lowPt": "O microfone desligou no meio da sua frase.",
+     "lowEn": "The microphone went off in the middle of your sentence."
+    },
+    {
+     "id": "stay",
+     "pt": "Quem quer ficar",
+     "en": "Who wants to stay",
+     "start": 70,
+     "lowPt": "Saiu um barco com doze famílias.",
+     "lowEn": "A boat left with twelve families."
+    },
+    {
+     "id": "name",
+     "pt": "O endereço .tv",
+     "en": "The .tv address",
+     "start": 60,
+     "lowPt": "Venderam o nome do país por pouco.",
+     "lowEn": "The name of the country was sold for little."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Discursar daqui, dentro da água",
+     "en": "Give the speech from here, in the water",
+     "hintPt": "o mundo inteiro repassa",
+     "hintEn": "the whole world shares it",
+     "gauges": [
+      0,
+      18,
+      4,
+      2
+     ],
+     "said": 14,
+     "trust": 0,
+     "price": 3,
+     "abroad": 20
+    },
+    {
+     "pt": "Trocar o voto na ONU por terra firme",
+     "en": "Trade the UN vote for dry land",
+     "hintPt": "ninguém quer partir",
+     "hintEn": "nobody wants to leave",
+     "gauges": [
+      10,
+      -8,
+      -16,
+      0
+     ],
+     "said": -14,
+     "trust": 0,
+     "price": 5,
+     "abroad": 60
+    },
+    {
+     "pt": "Processar quem polui",
+     "en": "Sue who pollutes",
+     "hintPt": "leva anos, e todos olham",
+     "hintEn": "takes years, and everybody watches",
+     "gauges": [
+      2,
+      14,
+      5,
+      0
+     ],
+     "said": 8,
+     "trust": 0,
+     "price": 6,
+     "abroad": -30
+    },
+    {
+     "pt": "Construir um muro",
+     "en": "Build a wall",
+     "hintPt": "dinheiro para metade",
+     "hintEn": "money for half of it",
+     "gauges": [
+      16,
+      0,
+      6,
+      -4
+     ],
+     "said": 6,
+     "trust": -6,
+     "price": 8,
+     "abroad": 0
+    },
+    {
+     "pt": "Subir o preço do .tv",
+     "en": "Raise the price of .tv",
+     "hintPt": "é a maior empresa do país",
+     "hintEn": "it is the largest company here",
+     "gauges": [
+      3,
+      0,
+      2,
+      14
+     ],
+     "said": 2,
+     "trust": 10,
+     "price": 4,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "brazil",
+   "codes": [
+    "BR"
+   ],
+   "pt": "O país do puxadinho",
+   "en": "The country of the workaround",
+   "subPt": "Tudo funciona. Ninguém sabe como.",
+   "subEn": "Everything works. Nobody knows how.",
+   "gauges": [
+    {
+     "id": "centre",
+     "pt": "O centrão",
+     "en": "The big middle",
+     "start": 50,
+     "lowPt": "O centrão marcou outro jantar, sem você.",
+     "lowEn": "The big middle had another dinner, without you."
+    },
+    {
+     "id": "forest",
+     "pt": "A floresta",
+     "en": "The forest",
+     "start": 56,
+     "lowPt": "A fumaça chegou à capital.",
+     "lowEn": "Smoke reached the capital."
+    },
+    {
+     "id": "lorry",
+     "pt": "Os caminhões",
+     "en": "The lorries",
+     "start": 60,
+     "lowPt": "Os caminhões pararam na estrada.",
+     "lowEn": "Lorries stopped on the road."
+    },
+    {
+     "id": "mood",
+     "pt": "O bom humor",
+     "en": "Good humour",
+     "start": 66,
+     "lowPt": "Nem o meme do dia teve graça.",
+     "lowEn": "Not even the meme of the day was funny."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Liberar as emendas",
+     "en": "Release the amendments",
+     "hintPt": "o centrão atende no primeiro toque",
+     "hintEn": "the middle answers on the first ring",
+     "gauges": [
+      18,
+      -3,
+      0,
+      -6
+     ],
+     "said": -4,
+     "trust": -8,
+     "price": 3,
+     "abroad": 0
+    },
+    {
+     "pt": "Mandar fiscal para a mata",
+     "en": "Send inspectors to the forest",
+     "hintPt": "são nove para um estado",
+     "hintEn": "nine of them for a whole state",
+     "gauges": [
+      -6,
+      14,
+      0,
+      3
+     ],
+     "said": 4,
+     "trust": 2,
+     "price": 6,
+     "abroad": 20
+    },
+    {
+     "pt": "Tabelar o diesel",
+     "en": "Fix the price of diesel",
+     "hintPt": "alguém paga a conta depois",
+     "hintEn": "somebody pays later",
+     "gauges": [
+      0,
+      0,
+      18,
+      0
+     ],
+     "said": 8,
+     "trust": -14,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Decretar ponto facultativo",
+     "en": "Declare a day off",
+     "hintPt": "é jogo da seleção",
+     "hintEn": "the national team plays",
+     "gauges": [
+      0,
+      0,
+      -3,
+      16
+     ],
+     "said": 12,
+     "trust": -4,
+     "price": 2,
+     "abroad": 0
+    },
+    {
+     "pt": "Ir à feira sem segurança",
+     "en": "Go to the market without guards",
+     "hintPt": "vão oferecer pastel",
+     "hintEn": "they will offer you a pastel",
+     "gauges": [
+      0,
+      0,
+      3,
+      9
+     ],
+     "said": 10,
+     "trust": 0,
+     "price": 3,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "states",
+   "codes": [
+    "US"
+   ],
+   "pt": "Metade contra metade",
+   "en": "Half against half",
+   "subPt": "Cinquenta estados e dois países.",
+   "subEn": "Fifty states and two countries.",
+   "gauges": [
+    {
+     "id": "halves",
+     "pt": "As duas metades se falam",
+     "en": "The two halves talk",
+     "start": 34,
+     "lowPt": "Um estado disse que não vai obedecer.",
+     "lowEn": "A state said it will not obey."
+    },
+    {
+     "id": "shut",
+     "pt": "O governo aberto",
+     "en": "The government open",
+     "start": 58,
+     "lowPt": "O governo fechou por falta de acordo.",
+     "lowEn": "The government shut for lack of a deal."
+    },
+    {
+     "id": "allies",
+     "pt": "Aliados confiam",
+     "en": "Allies trust",
+     "start": 60,
+     "lowPt": "Os aliados fizeram uma reunião sem você.",
+     "lowEn": "The allies met without you."
+    },
+    {
+     "id": "opiates",
+     "pt": "Cidades pequenas",
+     "en": "Small towns",
+     "start": 36,
+     "lowPt": "Mais uma cidade enterrou uma turma de escola.",
+     "lowEn": "Another town buried a school class."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Convidar o outro partido para jantar",
+     "en": "Have the other party to dinner",
+     "hintPt": "os seus vão vaiar",
+     "hintEn": "yours will boo",
+     "gauges": [
+      12,
+      8,
+      0,
+      0
+     ],
+     "said": -4,
+     "trust": 0,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Governar por decreto",
+     "en": "Govern by order",
+     "hintPt": "um juiz já está lendo",
+     "hintEn": "a judge is reading it",
+     "gauges": [
+      -12,
+      -6,
+      0,
+      2
+     ],
+     "said": 6,
+     "trust": -3,
+     "price": 3,
+     "abroad": 0
+    },
+    {
+     "pt": "Pagar pelos aliados",
+     "en": "Pay for the allies",
+     "hintPt": "em casa perguntam por quê",
+     "hintEn": "at home they ask why",
+     "gauges": [
+      -3,
+      0,
+      14,
+      0
+     ],
+     "said": -8,
+     "trust": 3,
+     "price": 5,
+     "abroad": 40
+    },
+    {
+     "pt": "Processar os laboratórios",
+     "en": "Sue the drug makers",
+     "hintPt": "eles pagam os dois partidos",
+     "hintEn": "they pay both parties",
+     "gauges": [
+      4,
+      0,
+      0,
+      16
+     ],
+     "said": 8,
+     "trust": -8,
+     "price": 8,
+     "abroad": 0
+    },
+    {
+     "pt": "Aumentar o teto da dívida",
+     "en": "Raise the debt ceiling",
+     "hintPt": "à meia-noite, como sempre",
+     "hintEn": "at midnight, as always",
+     "gauges": [
+      0,
+      18,
+      2,
+      0
+     ],
+     "said": 0,
+     "trust": 8,
+     "price": 6,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "china",
+   "codes": [
+    "CN"
+   ],
+   "pt": "O partido e o prazo",
+   "en": "The party and the deadline",
+   "subPt": "Ninguém discorda. Alguns ficam quietos.",
+   "subEn": "Nobody disagrees. Some go quiet.",
+   "gauges": [
+    {
+     "id": "party",
+     "pt": "O partido unido",
+     "en": "The party together",
+     "start": 66,
+     "lowPt": "Um grupo do partido passou a se reunir sem você.",
+     "lowEn": "A group in the party began to meet without you."
+    },
+    {
+     "id": "homes",
+     "pt": "Prédios pagos",
+     "en": "Paid-for buildings",
+     "start": 38,
+     "lowPt": "Prédios vazios pararam no décimo andar.",
+     "lowEn": "Empty buildings stopped at the tenth floor."
+    },
+    {
+     "id": "young",
+     "pt": "Jovens com emprego",
+     "en": "Young people with jobs",
+     "start": 44,
+     "lowPt": "Formados entregam comida e escrevem poemas tristes.",
+     "lowEn": "Graduates deliver food and write sad poems."
+    },
+    {
+     "id": "silence",
+     "pt": "O que não se diz",
+     "en": "What is not said",
+     "start": 52,
+     "lowPt": "Uma palavra proibida apareceu em todas as telas.",
+     "lowEn": "A forbidden word showed up on every screen."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Trocar três governadores",
+     "en": "Replace three governors",
+     "hintPt": "os outros aplaudem de pé",
+     "hintEn": "the others applaud standing",
+     "gauges": [
+      12,
+      0,
+      0,
+      -6
+     ],
+     "said": -3,
+     "trust": 0,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Terminar os prédios parados",
+     "en": "Finish the stopped buildings",
+     "hintPt": "alguém tem de perder",
+     "hintEn": "somebody has to lose",
+     "gauges": [
+      -4,
+      16,
+      2,
+      2
+     ],
+     "said": 8,
+     "trust": -8,
+     "price": 8,
+     "abroad": 0
+    },
+    {
+     "pt": "Mandar as empresas contratarem",
+     "en": "Order companies to hire",
+     "hintPt": "elas obedecem no papel",
+     "hintEn": "they obey on paper",
+     "gauges": [
+      0,
+      -3,
+      14,
+      2
+     ],
+     "said": 4,
+     "trust": -8,
+     "price": 5,
+     "abroad": 0
+    },
+    {
+     "pt": "Deixar um filme passar",
+     "en": "Let one film through",
+     "hintPt": "todos vão entender",
+     "hintEn": "everybody will understand",
+     "gauges": [
+      -6,
+      0,
+      4,
+      14
+     ],
+     "said": 8,
+     "trust": 2,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Emprestar para um porto distante",
+     "en": "Lend for a distant port",
+     "hintPt": "volta em navios",
+     "hintEn": "it comes back in ships",
+     "gauges": [
+      2,
+      -3,
+      2,
+      0
+     ],
+     "said": 0,
+     "trust": 4,
+     "price": 5,
+     "abroad": 50
+    }
+   ]
+  },
+  {
+   "id": "india",
+   "codes": [
+    "IN"
+   ],
+   "pt": "Um continente que vota",
+   "en": "A continent that votes",
+   "subPt": "Vinte e duas línguas na mesma fila.",
+   "subEn": "Twenty-two languages in the same queue.",
+   "gauges": [
+    {
+     "id": "monsoon",
+     "pt": "A chuva certa",
+     "en": "The right rain",
+     "start": 54,
+     "lowPt": "A chuva não veio na semana dela.",
+     "lowEn": "The rain did not come in its week."
+    },
+    {
+     "id": "faiths",
+     "pt": "As fés em paz",
+     "en": "Faiths at peace",
+     "start": 44,
+     "lowPt": "Duas ruas viraram fronteira.",
+     "lowEn": "Two streets became a border."
+    },
+    {
+     "id": "farmers",
+     "pt": "Os agricultores",
+     "en": "The farmers",
+     "start": 46,
+     "lowPt": "Mil tratores a caminho da capital.",
+     "lowEn": "A thousand tractors on the way to the capital."
+    },
+    {
+     "id": "engineers",
+     "pt": "Quem volta de fora",
+     "en": "Who comes back",
+     "start": 50,
+     "lowPt": "Metade da turma já tem passagem.",
+     "lowEn": "Half of the class has a ticket."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Garantir o preço do grão",
+     "en": "Guarantee the price of grain",
+     "hintPt": "o caixa sente por anos",
+     "hintEn": "the treasury feels it for years",
+     "gauges": [
+      0,
+      0,
+      18,
+      0
+     ],
+     "said": 8,
+     "trust": -8,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Andar entre os dois templos",
+     "en": "Walk between the two temples",
+     "hintPt": "a pé, e sem discurso",
+     "hintEn": "on foot, with no speech",
+     "gauges": [
+      0,
+      14,
+      0,
+      2
+     ],
+     "said": 8,
+     "trust": 0,
+     "price": 5,
+     "abroad": 0
+    },
+    {
+     "pt": "Guardar água em cada vila",
+     "en": "Store water in every village",
+     "hintPt": "são seiscentas mil",
+     "hintEn": "there are six hundred thousand",
+     "gauges": [
+      16,
+      0,
+      6,
+      0
+     ],
+     "said": 6,
+     "trust": -3,
+     "price": 8,
+     "abroad": 0
+    },
+    {
+     "pt": "Dar terra para fábricas",
+     "en": "Give land to factories",
+     "hintPt": "a terra tem dono",
+     "hintEn": "the land has owners",
+     "gauges": [
+      -3,
+      -3,
+      -12,
+      14
+     ],
+     "said": -4,
+     "trust": 12,
+     "price": 5,
+     "abroad": 0
+    },
+    {
+     "pt": "Filmar com um ator famoso",
+     "en": "Film with a famous actor",
+     "hintPt": "ele quer ser candidato",
+     "hintEn": "he wants to run",
+     "gauges": [
+      0,
+      3,
+      0,
+      4
+     ],
+     "said": 10,
+     "trust": 0,
+     "price": 3,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "britain",
+   "codes": [
+    "GB"
+   ],
+   "pt": "Chá, ilha e fila",
+   "en": "Tea, island and queue",
+   "subPt": "O sistema é antigo. O telhado também.",
+   "subEn": "The system is old. So is the roof.",
+   "gauges": [
+    {
+     "id": "nations",
+     "pt": "Quatro nações juntas",
+     "en": "Four nations together",
+     "start": 48,
+     "lowPt": "Uma das quatro marcou uma votação.",
+     "lowEn": "One of the four set a vote."
+    },
+    {
+     "id": "queue",
+     "pt": "Fila do hospital",
+     "en": "The hospital queue",
+     "start": 34,
+     "lowPt": "A fila passou de um ano.",
+     "lowEn": "The queue is over a year."
+    },
+    {
+     "id": "back",
+     "pt": "Seus deputados",
+     "en": "Your own benches",
+     "start": 50,
+     "lowPt": "Quarenta e oito cartas chegaram ao comitê.",
+     "lowEn": "Forty-eight letters reached the committee."
+    },
+    {
+     "id": "crown",
+     "pt": "A coroa",
+     "en": "The crown",
+     "start": 64,
+     "lowPt": "O palácio pediu para não aparecer na foto.",
+     "lowEn": "The palace asked not to be in the picture."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Mandar mais dinheiro ao Norte",
+     "en": "Send more money north",
+     "hintPt": "Londres repara",
+     "hintEn": "London notices",
+     "gauges": [
+      14,
+      3,
+      -4,
+      0
+     ],
+     "said": 4,
+     "trust": -3,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Contratar mil médicos de fora",
+     "en": "Hire a thousand doctors from abroad",
+     "hintPt": "o mesmo jornal reclama duas vezes",
+     "hintEn": "the same paper complains twice",
+     "gauges": [
+      0,
+      16,
+      -3,
+      0
+     ],
+     "said": 6,
+     "trust": -3,
+     "price": 6,
+     "abroad": 10
+    },
+    {
+     "pt": "Almoçar com os rebeldes",
+     "en": "Lunch with the rebels",
+     "hintPt": "peixe com batata",
+     "hintEn": "fish and chips",
+     "gauges": [
+      0,
+      0,
+      14,
+      0
+     ],
+     "said": 0,
+     "trust": 2,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Pedir desculpa por uma guerra antiga",
+     "en": "Say sorry for an old war",
+     "hintPt": "cem anos depois",
+     "hintEn": "a hundred years later",
+     "gauges": [
+      4,
+      0,
+      -6,
+      2
+     ],
+     "said": 4,
+     "trust": 0,
+     "price": 4,
+     "abroad": 40
+    },
+    {
+     "pt": "Chamar o palácio para inaugurar",
+     "en": "Have the palace open it",
+     "hintPt": "vai dar tudo certo e chover",
+     "hintEn": "all will go well, and it will rain",
+     "gauges": [
+      2,
+      0,
+      2,
+      8
+     ],
+     "said": 6,
+     "trust": 0,
+     "price": 3,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "argentina",
+   "codes": [
+    "AR"
+   ],
+   "pt": "O dólar no colchão",
+   "en": "Dollars in the mattress",
+   "subPt": "Todo mundo é economista aqui.",
+   "subEn": "Everybody is an economist here.",
+   "gauges": [
+    {
+     "id": "dollar",
+     "pt": "Dólares na reserva",
+     "en": "Dollars in reserve",
+     "start": 24,
+     "lowPt": "O banco central está raspando o cofre.",
+     "lowEn": "The central bank is scraping the safe."
+    },
+    {
+     "id": "fund",
+     "pt": "Paciência do Fundo",
+     "en": "Patience of the Fund",
+     "start": 40,
+     "lowPt": "O Fundo mandou três homens de terno.",
+     "lowEn": "The Fund sent three men in suits."
+    },
+    {
+     "id": "unions",
+     "pt": "Os sindicatos",
+     "en": "The unions",
+     "start": 42,
+     "lowPt": "O bumbo começou às seis da manhã.",
+     "lowEn": "The drums began at six in the morning."
+    },
+    {
+     "id": "steak",
+     "pt": "O churrasco",
+     "en": "The barbecue",
+     "start": 58,
+     "lowPt": "Domingo sem churrasco. Isso é grave.",
+     "lowEn": "A Sunday without a barbecue. This is serious."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Travar a compra de dólar",
+     "en": "Limit buying dollars",
+     "hintPt": "nasce outro dólar na esquina",
+     "hintEn": "another dollar is born on the corner",
+     "gauges": [
+      14,
+      4,
+      -3,
+      -3
+     ],
+     "said": -10,
+     "trust": -14,
+     "price": 5,
+     "abroad": 0
+    },
+    {
+     "pt": "Pagar o Fundo em dia",
+     "en": "Pay the Fund on time",
+     "hintPt": "ninguém vai comemorar",
+     "hintEn": "nobody will celebrate",
+     "gauges": [
+      -14,
+      20,
+      -6,
+      0
+     ],
+     "said": -6,
+     "trust": 14,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Aumentar salários antes do feriado",
+     "en": "Raise wages before the holiday",
+     "hintPt": "os preços leem o jornal",
+     "hintEn": "prices read the news",
+     "gauges": [
+      -4,
+      -8,
+      16,
+      8
+     ],
+     "said": 12,
+     "trust": -10,
+     "price": 5,
+     "abroad": 0
+    },
+    {
+     "pt": "Proibir vender carne lá fora",
+     "en": "Forbid selling beef abroad",
+     "hintPt": "o campo fecha a estrada",
+     "hintEn": "farmers close the road",
+     "gauges": [
+      -8,
+      -3,
+      3,
+      16
+     ],
+     "said": 8,
+     "trust": -10,
+     "price": 5,
+     "abroad": -20
+    },
+    {
+     "pt": "Assinar dois acordos no mesmo dia",
+     "en": "Sign two deals on the same day",
+     "hintPt": "um não sabe do outro",
+     "hintEn": "one does not know of the other",
+     "gauges": [
+      12,
+      6,
+      0,
+      0
+     ],
+     "said": 0,
+     "trust": 3,
+     "price": 6,
+     "abroad": 20
+    }
+   ]
+  },
+  {
+   "id": "japan",
+   "codes": [
+    "JP"
+   ],
+   "pt": "Silêncio, trem e tempo",
+   "en": "Silence, trains and time",
+   "subPt": "Há mais gente de cem anos que de cem dias.",
+   "subEn": "More people of a hundred years than of a hundred days.",
+   "gauges": [
+    {
+     "id": "babies",
+     "pt": "Berços",
+     "en": "Cradles",
+     "start": 22,
+     "lowPt": "Fechou a última escola de mais uma cidade.",
+     "lowEn": "Another town closed its last school."
+    },
+    {
+     "id": "elders",
+     "pt": "Quem cuida dos velhos",
+     "en": "Who looks after the old",
+     "start": 46,
+     "lowPt": "Um senhor foi achado depois de dois meses.",
+     "lowEn": "An old man was found after two months."
+    },
+    {
+     "id": "work",
+     "pt": "A hora de ir para casa",
+     "en": "The hour to go home",
+     "start": 38,
+     "lowPt": "Alguém dormiu na mesa e não acordou.",
+     "lowEn": "Somebody slept at the desk and did not wake up."
+    },
+    {
+     "id": "quake",
+     "pt": "Prontos para o tremor",
+     "en": "Ready for the quake",
+     "start": 70,
+     "lowPt": "A sirene falhou no treino.",
+     "lowEn": "The siren failed in the drill."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Pagar para ter filhos",
+     "en": "Pay for having children",
+     "hintPt": "dinheiro não embala berço",
+     "hintEn": "money does not rock a cradle",
+     "gauges": [
+      8,
+      -3,
+      2,
+      0
+     ],
+     "said": 4,
+     "trust": -4,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Abrir a porta para quem vem de fora",
+     "en": "Open the door to who comes from abroad",
+     "hintPt": "devagar, com formulário",
+     "hintEn": "slowly, with a form",
+     "gauges": [
+      6,
+      14,
+      3,
+      0
+     ],
+     "said": -8,
+     "trust": 6,
+     "price": 7,
+     "abroad": 20
+    },
+    {
+     "pt": "Apagar a luz dos escritórios às seis",
+     "en": "Turn off office lights at six",
+     "hintPt": "levam o trabalho para o café",
+     "hintEn": "they take the work to the café",
+     "gauges": [
+      4,
+      2,
+      16,
+      0
+     ],
+     "said": 8,
+     "trust": -3,
+     "price": 5,
+     "abroad": 0
+    },
+    {
+     "pt": "Treinar a cidade inteira",
+     "en": "Drill the whole city",
+     "hintPt": "até o imperador desce a escada",
+     "hintEn": "even the emperor takes the stairs",
+     "gauges": [
+      0,
+      2,
+      -3,
+      14
+     ],
+     "said": 4,
+     "trust": 0,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Dar um robô para cada asilo",
+     "en": "Give a robot to every home",
+     "hintPt": "dona Emi deu um nome ao dela",
+     "hintEn": "Mrs. Emi gave hers a name",
+     "gauges": [
+      0,
+      14,
+      2,
+      0
+     ],
+     "said": 6,
+     "trust": 2,
+     "price": 6,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "southafrica",
+   "codes": [
+    "ZA"
+   ],
+   "pt": "A promessa de um arco-íris",
+   "en": "The promise of a rainbow",
+   "subPt": "A luz tem hora marcada.",
+   "subEn": "The light has a timetable.",
+   "gauges": [
+    {
+     "id": "power",
+     "pt": "Luz sem corte",
+     "en": "Light without cuts",
+     "start": 32,
+     "lowPt": "Seis horas de corte por dia.",
+     "lowEn": "Six hours of cuts a day."
+    },
+    {
+     "id": "land",
+     "pt": "A terra dividida",
+     "en": "Land shared",
+     "start": 36,
+     "lowPt": "Uma fazenda foi ocupada de madrugada.",
+     "lowEn": "A farm was occupied before dawn."
+    },
+    {
+     "id": "party",
+     "pt": "O partido da libertação",
+     "en": "The party of the freedom",
+     "start": 46,
+     "lowPt": "O partido velho rachou no congresso.",
+     "lowEn": "The old party split at its congress."
+    },
+    {
+     "id": "mines",
+     "pt": "As minas",
+     "en": "The mines",
+     "start": 50,
+     "lowPt": "Mineiros pararam no fundo do poço.",
+     "lowEn": "Miners stopped at the bottom of the pit."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Comprar luz de quem tem sol",
+     "en": "Buy light from who has sun",
+     "hintPt": "a estatal vai gritar",
+     "hintEn": "the state company will shout",
+     "gauges": [
+      16,
+      0,
+      -6,
+      0
+     ],
+     "said": 6,
+     "trust": 6,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Devolver uma fazenda por semana",
+     "en": "Give back one farm a week",
+     "hintPt": "devagar para uns, rápido para outros",
+     "hintEn": "slow for some, fast for others",
+     "gauges": [
+      0,
+      14,
+      3,
+      0
+     ],
+     "said": 3,
+     "trust": -8,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Expulsar um velho amigo",
+     "en": "Expel an old friend",
+     "hintPt": "ele tem uma pasta",
+     "hintEn": "he has a folder",
+     "gauges": [
+      0,
+      2,
+      -10,
+      0
+     ],
+     "said": 10,
+     "trust": 3,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Descer até a mina",
+     "en": "Go down into the mine",
+     "hintPt": "são três quilômetros",
+     "hintEn": "three kilometres down",
+     "gauges": [
+      0,
+      2,
+      2,
+      14
+     ],
+     "said": 8,
+     "trust": -2,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Chamar todos para uma conversa de um dia",
+     "en": "Call everybody for a day of talks",
+     "hintPt": "ninguém sai antes do hino",
+     "hintEn": "nobody leaves before the anthem",
+     "gauges": [
+      2,
+      5,
+      6,
+      4
+     ],
+     "said": 6,
+     "trust": 0,
+     "price": 7,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "island",
+   "kind": "island",
+   "pt": "Pequeno e no meio do mar",
+   "en": "Small and in the middle of the sea",
+   "subPt": "Todo mundo aqui conhece sua tia.",
+   "subEn": "Everybody here knows your aunt.",
+   "gauges": [
+    {
+     "id": "shore",
+     "pt": "A praia",
+     "en": "The shore",
+     "start": 50,
+     "lowPt": "A maré levou o cais.",
+     "lowEn": "The tide took the pier."
+    },
+    {
+     "id": "ear",
+     "pt": "Quem escuta você",
+     "en": "Who listens to you",
+     "start": 34,
+     "lowPt": "Ninguém virou a cadeira para ouvir.",
+     "lowEn": "Nobody turned their chair to listen."
+    },
+    {
+     "id": "visitors",
+     "pt": "Visitantes",
+     "en": "Visitors",
+     "start": 54,
+     "lowPt": "O navio de turistas passou reto.",
+     "lowEn": "The tourist ship sailed by."
+    },
+    {
+     "id": "stay",
+     "pt": "Quem quer ficar",
+     "en": "Who wants to stay",
+     "start": 62,
+     "lowPt": "A turma inteira foi embora junto.",
+     "lowEn": "The whole class left together."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Contar sua história na ONU",
+     "en": "Tell your story at the UN",
+     "hintPt": "três minutos e um voto",
+     "hintEn": "three minutes and one vote",
+     "gauges": [
+      0,
+      16,
+      0,
+      4
+     ],
+     "said": 8,
+     "trust": 0,
+     "price": 3,
+     "abroad": 20
+    },
+    {
+     "pt": "Trocar seu voto por um porto",
+     "en": "Trade your vote for a port",
+     "hintPt": "vão cobrar em toda votação",
+     "hintEn": "they will ask at every vote",
+     "gauges": [
+      8,
+      -8,
+      6,
+      0
+     ],
+     "said": -3,
+     "trust": 6,
+     "price": 5,
+     "abroad": 50
+    },
+    {
+     "pt": "Vender licença de pesca",
+     "en": "Sell fishing licences",
+     "hintPt": "os barcos são enormes",
+     "hintEn": "the boats are huge",
+     "gauges": [
+      -6,
+      0,
+      -2,
+      -4
+     ],
+     "said": -3,
+     "trust": 12,
+     "price": 3,
+     "abroad": 20
+    },
+    {
+     "pt": "Plantar mangue",
+     "en": "Plant mangroves",
+     "hintPt": "as crianças plantam melhor",
+     "hintEn": "children plant better",
+     "gauges": [
+      14,
+      3,
+      4,
+      4
+     ],
+     "said": 8,
+     "trust": 0,
+     "price": 5,
+     "abroad": 0
+    },
+    {
+     "pt": "Chamar quem foi embora",
+     "en": "Call back who left",
+     "hintPt": "cada um com uma mala e uma ideia",
+     "hintEn": "each with a bag and an idea",
+     "gauges": [
+      0,
+      0,
+      4,
+      14
+     ],
+     "said": 6,
+     "trust": 3,
+     "price": 5,
+     "abroad": 0
+    }
+   ]
+  },
+  {
+   "id": "oil",
+   "kind": "oil",
+   "pt": "O poço e a coroa",
+   "en": "The well and the crown",
+   "subPt": "Tudo é barato, menos falar.",
+   "subEn": "Everything is cheap, except speaking.",
+   "gauges": [
+    {
+     "id": "price",
+     "pt": "O preço do barril",
+     "en": "The price of the barrel",
+     "start": 54,
+     "lowPt": "O barril caiu, e o deserto ficou caro.",
+     "lowEn": "The barrel fell, and the desert got expensive."
+    },
+    {
+     "id": "family",
+     "pt": "A família unida",
+     "en": "The family together",
+     "start": 56,
+     "lowPt": "Um primo comprou um jornal.",
+     "lowEn": "A cousin bought a newspaper."
+    },
+    {
+     "id": "guests",
+     "pt": "Quem faz o trabalho",
+     "en": "Who does the work",
+     "start": 36,
+     "lowPt": "Os operários pararam no calor.",
+     "lowEn": "The workers stopped in the heat."
+    },
+    {
+     "id": "after",
+     "pt": "O dia sem petróleo",
+     "en": "The day without oil",
+     "start": 30,
+     "lowPt": "Mais uma cidade nova parou no projeto.",
+     "lowEn": "Another new city stopped at the drawing."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Fechar um pouco a torneira",
+     "en": "Close the tap a little",
+     "hintPt": "os compradores ligam hoje mesmo",
+     "hintEn": "buyers call today",
+     "gauges": [
+      16,
+      0,
+      0,
+      0
+     ],
+     "said": 0,
+     "trust": 8,
+     "price": 4,
+     "abroad": -40
+    },
+    {
+     "pt": "Dar um ministério a um primo",
+     "en": "Give a ministry to a cousin",
+     "hintPt": "ele não pediu esse",
+     "hintEn": "he did not ask for that one",
+     "gauges": [
+      0,
+      14,
+      0,
+      -3
+     ],
+     "said": -4,
+     "trust": -3,
+     "price": 3,
+     "abroad": 0
+    },
+    {
+     "pt": "Pagar no dia certo",
+     "en": "Pay on the right day",
+     "hintPt": "parece pouco, e muda tudo",
+     "hintEn": "it looks small, and changes everything",
+     "gauges": [
+      0,
+      -3,
+      18,
+      0
+     ],
+     "said": 4,
+     "trust": -2,
+     "price": 5,
+     "abroad": 20
+    },
+    {
+     "pt": "Plantar sol no deserto",
+     "en": "Plant sun in the desert",
+     "hintPt": "em vinte anos",
+     "hintEn": "in twenty years",
+     "gauges": [
+      -3,
+      0,
+      0,
+      14
+     ],
+     "said": 4,
+     "trust": 4,
+     "price": 8,
+     "abroad": 0
+    },
+    {
+     "pt": "Comprar um time de futebol",
+     "en": "Buy a football team",
+     "hintPt": "o mundo fala de outra coisa",
+     "hintEn": "the world talks of something else",
+     "gauges": [
+      -3,
+      3,
+      -3,
+      3
+     ],
+     "said": 6,
+     "trust": 0,
+     "price": 3,
+     "abroad": 15
+    }
+   ]
+  },
+  {
+   "id": "fragile",
+   "kind": "poor",
+   "pt": "O Estado chega de moto",
+   "en": "The State comes by motorbike",
+   "subPt": "Metade do país nunca viu você.",
+   "subEn": "Half of the country has never seen you.",
+   "gauges": [
+    {
+     "id": "road",
+     "pt": "A estrada",
+     "en": "The road",
+     "start": 34,
+     "lowPt": "A chuva levou a única ponte.",
+     "lowEn": "The rain took the only bridge."
+    },
+    {
+     "id": "help",
+     "pt": "Ajuda de fora",
+     "en": "Help from abroad",
+     "start": 50,
+     "lowPt": "O avião da comida não pousou.",
+     "lowEn": "The plane with the food did not land."
+    },
+    {
+     "id": "chiefs",
+     "pt": "Os chefes locais",
+     "en": "The local chiefs",
+     "start": 48,
+     "lowPt": "Um chefe cobra imposto no seu lugar.",
+     "lowEn": "A chief collects taxes in your place."
+    },
+    {
+     "id": "school",
+     "pt": "Crianças na escola",
+     "en": "Children at school",
+     "start": 40,
+     "lowPt": "A professora não recebe há seis meses.",
+     "lowEn": "The teacher has not been paid for six months."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Abrir uma estrada de cada vez",
+     "en": "Open one road at a time",
+     "hintPt": "cada vila quer ser a primeira",
+     "hintEn": "every village wants to be first",
+     "gauges": [
+      16,
+      -2,
+      3,
+      3
+     ],
+     "said": 6,
+     "trust": 3,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Aceitar comida com condição",
+     "en": "Take food with conditions",
+     "hintPt": "a condição está em inglês",
+     "hintEn": "the condition is in English",
+     "gauges": [
+      0,
+      16,
+      -3,
+      3
+     ],
+     "said": 2,
+     "trust": -3,
+     "price": 3,
+     "abroad": 20
+    },
+    {
+     "pt": "Sentar embaixo da árvore",
+     "en": "Sit under the tree",
+     "hintPt": "a conversa leva três dias",
+     "hintEn": "the talk takes three days",
+     "gauges": [
+      0,
+      0,
+      16,
+      0
+     ],
+     "said": 6,
+     "trust": 0,
+     "price": 4,
+     "abroad": 0
+    },
+    {
+     "pt": "Pagar as professoras primeiro",
+     "en": "Pay the teachers first",
+     "hintPt": "o general espera",
+     "hintEn": "the general waits",
+     "gauges": [
+      0,
+      0,
+      -4,
+      16
+     ],
+     "said": 8,
+     "trust": -2,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Cobrar mais pelo minério",
+     "en": "Charge more for the ore",
+     "hintPt": "a empresa tem um advogado por mina",
+     "hintEn": "the company has a lawyer for each mine",
+     "gauges": [
+      4,
+      -6,
+      3,
+      3
+     ],
+     "said": 6,
+     "trust": -8,
+     "price": 7,
+     "abroad": -20
+    }
+   ]
+  },
+  {
+   "id": "club",
+   "kind": "rich",
+   "pt": "Rico, velho e com frio",
+   "en": "Rich, old and cold",
+   "subPt": "O maior problema é não ter um.",
+   "subEn": "The largest problem is not having one.",
+   "gauges": [
+    {
+     "id": "union",
+     "pt": "Voz entre vizinhos",
+     "en": "A voice among neighbours",
+     "start": 50,
+     "lowPt": "Os vizinhos votaram sem perguntar.",
+     "lowEn": "The neighbours voted without asking."
+    },
+    {
+     "id": "pensions",
+     "pt": "As aposentadorias",
+     "en": "The pensions",
+     "start": 44,
+     "lowPt": "A conta das aposentadorias não fecha.",
+     "lowEn": "The sums of the pensions do not add up."
+    },
+    {
+     "id": "homes",
+     "pt": "Casa que se paga",
+     "en": "A home one can pay for",
+     "start": 34,
+     "lowPt": "Jovens moram com os pais aos quarenta.",
+     "lowEn": "People live with their parents at forty."
+    },
+    {
+     "id": "strangers",
+     "pt": "Quem chegou de fora",
+     "en": "Who came from abroad",
+     "start": 46,
+     "lowPt": "Queimaram um centro de acolhida.",
+     "lowEn": "A reception centre was burned."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Subir a idade de se aposentar",
+     "en": "Raise the retirement age",
+     "hintPt": "por três meses de cada vez",
+     "hintEn": "three months at a time",
+     "gauges": [
+      0,
+      16,
+      0,
+      -2
+     ],
+     "said": -16,
+     "trust": 10,
+     "price": 7,
+     "abroad": 0
+    },
+    {
+     "pt": "Construir onde é proibido",
+     "en": "Build where it is forbidden",
+     "hintPt": "o vizinho tem vista",
+     "hintEn": "the neighbour has a view",
+     "gauges": [
+      0,
+      0,
+      16,
+      3
+     ],
+     "said": 3,
+     "trust": 3,
+     "price": 7,
+     "abroad": 0
+    },
+    {
+     "pt": "Ensinar a língua a quem chega",
+     "en": "Teach the language to who arrives",
+     "hintPt": "a professora é voluntária",
+     "hintEn": "the teacher is a volunteer",
+     "gauges": [
+      0,
+      3,
+      0,
+      14
+     ],
+     "said": 4,
+     "trust": 3,
+     "price": 5,
+     "abroad": 10
+    },
+    {
+     "pt": "Discordar em público dos vizinhos",
+     "en": "Disagree with the neighbours in public",
+     "hintPt": "em casa aplaudem",
+     "hintEn": "at home they applaud",
+     "gauges": [
+      -12,
+      0,
+      0,
+      0
+     ],
+     "said": 10,
+     "trust": -3,
+     "price": 3,
+     "abroad": -30
+    },
+    {
+     "pt": "Propor uma regra para todos",
+     "en": "Propose a rule for everybody",
+     "hintPt": "leva nove anos e doze línguas",
+     "hintEn": "takes nine years and twelve languages",
+     "gauges": [
+      14,
+      0,
+      2,
+      0
+     ],
+     "said": 0,
+     "trust": 4,
+     "price": 6,
+     "abroad": 30
+    }
+   ]
+  },
+  {
+   "id": "middle",
+   "kind": "any",
+   "pt": "Nem grande, nem pequeno",
+   "en": "Neither large nor small",
+   "subPt": "Sempre na foto, nunca no meio.",
+   "subEn": "Always in the picture, never in the centre.",
+   "gauges": [
+    {
+     "id": "capital",
+     "pt": "A capital e o resto",
+     "en": "The capital and the rest",
+     "start": 42,
+     "lowPt": "O interior parou de atender a capital.",
+     "lowEn": "The provinces stopped answering the capital."
+    },
+    {
+     "id": "giants",
+     "pt": "Entre dois gigantes",
+     "en": "Between two giants",
+     "start": 50,
+     "lowPt": "Os dois gigantes ligaram no mesmo dia.",
+     "lowEn": "Both giants called on the same day."
+    },
+    {
+     "id": "bribe",
+     "pt": "Balcão limpo",
+     "en": "A clean counter",
+     "start": 36,
+     "lowPt": "O carimbo agora custa dois envelopes.",
+     "lowEn": "The stamp now costs two envelopes."
+    },
+    {
+     "id": "young",
+     "pt": "Jovens que ficam",
+     "en": "Young people who stay",
+     "start": 46,
+     "lowPt": "A fila da embaixada começou de madrugada.",
+     "lowEn": "The queue at the embassy began before dawn."
+    }
+   ],
+   "acts": [
+    {
+     "pt": "Levar o governo para viajar",
+     "en": "Take the government on the road",
+     "hintPt": "uma semana em cada cidade",
+     "hintEn": "a week in each city",
+     "gauges": [
+      16,
+      0,
+      2,
+      2
+     ],
+     "said": 8,
+     "trust": 0,
+     "price": 5,
+     "abroad": 0
+    },
+    {
+     "pt": "Jantar com um, almoçar com o outro",
+     "en": "Dinner with one, lunch with the other",
+     "hintPt": "os garçons são espiões",
+     "hintEn": "the waiters are spies",
+     "gauges": [
+      0,
+      14,
+      0,
+      0
+     ],
+     "said": 0,
+     "trust": 3,
+     "price": 4,
+     "abroad": 30
+    },
+    {
+     "pt": "Pôr o preço do carimbo na parede",
+     "en": "Put the price of the stamp on the wall",
+     "hintPt": "quem recebia vai lembrar",
+     "hintEn": "who used to collect will remember",
+     "gauges": [
+      0,
+      0,
+      16,
+      3
+     ],
+     "said": 8,
+     "trust": 5,
+     "price": 7,
+     "abroad": 0
+    },
+    {
+     "pt": "Pagar o primeiro emprego",
+     "en": "Pay for the first job",
+     "hintPt": "um ano, e depois?",
+     "hintEn": "one year, and then?",
+     "gauges": [
+      2,
+      0,
+      0,
+      14
+     ],
+     "said": 6,
+     "trust": -3,
+     "price": 6,
+     "abroad": 0
+    },
+    {
+     "pt": "Escolher um lado",
+     "en": "Choose a side",
+     "hintPt": "o outro tem memória",
+     "hintEn": "the other has a memory",
+     "gauges": [
+      0,
+      -18,
+      0,
+      0
+     ],
+     "said": 3,
+     "trust": 8,
+     "price": 3,
+     "abroad": 60
+    }
+   ]
+  }
+ ]
+}

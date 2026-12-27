@@ -130,6 +130,7 @@ pub mod stream {
     pub const AGES: u32 = 49;
     pub const REGIMES: u32 = 50;
     pub const WAR: u32 = 51;
+    pub const PLANET: u32 = 52;
 }
 
 /// SplitMix64: small, fast, good enough for a game, and the same on every processor.

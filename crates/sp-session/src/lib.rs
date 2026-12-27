@@ -7,6 +7,7 @@ mod circle;
 mod culture;
 mod economy;
 mod elections;
+mod far;
 mod figures;
 mod government;
 mod horizon;
@@ -275,6 +276,10 @@ impl Session {
             "ages" => self.ages(read(arguments)?).and_then(json),
             "charter" => self.charter(read(arguments)?).and_then(json),
             "rule" => self.rule(&arguments).and_then(json),
+            "warroom" => self.warroom(read(arguments)?).and_then(json),
+            "command" => self.command(&arguments).and_then(json),
+            "planet" => self.planet(read(arguments)?).and_then(json),
+            "decideFar" => self.decide_far(&arguments).and_then(json),
             "biography" => self.biography().and_then(json),
             "street" => self.street().and_then(json),
             "tale" => self.tale(&arguments).and_then(json),

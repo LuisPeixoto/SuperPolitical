@@ -28,6 +28,7 @@ sp-people = { path = "crates/sp-people" }
 sp-politics = { path = "crates/sp-politics" }
 sp-save = { path = "crates/sp-save" }
 sp-society = { path = "crates/sp-society" }
+sp-planet = { path = "crates/sp-planet" }
 sp-war = { path = "crates/sp-war" }
 sp-regimes = { path = "crates/sp-regimes" }
 sp-ages = { path = "crates/sp-ages" }

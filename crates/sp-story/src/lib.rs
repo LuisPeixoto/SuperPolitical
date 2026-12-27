@@ -497,6 +497,15 @@ impl Story {
         }
     }
 
+    /// Something that is true now and was not before, or the other way round.
+    pub fn state(&mut self, name: &str, on: bool, day: Date) {
+        if on {
+            self.mark(name, day);
+        } else {
+            self.marks.retain(|mark| mark.name != name);
+        }
+    }
+
     /// Something that the world did to the player, and that scenes remember.
     pub fn remember(&mut self, name: &str, day: Date) {
         self.mark(name, day);

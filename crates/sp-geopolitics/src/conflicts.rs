@@ -1260,6 +1260,10 @@ impl Affairs {
     pub fn move_refugees(&mut self, scene: &mut Scene<'_>) {
         let count = self.postures.len();
         let mut flight = vec![1000_i64; count];
+        // Where the land gave nothing, a part of who lived from it leaves, and somebody else has to open the door.
+        for (of, nation) in flight.iter_mut().zip(&scene.economy.nations) {
+            *of += i64::from(nation.drought) * 45;
+        }
         for conflict in self.conflicts.iter().filter(|one| one.phase == phase::ACTIVE && has_fronts(one.kind)) {
             let (_, _, of_people, _) = hardness(conflict.kind);
             let people: u64 = conflict

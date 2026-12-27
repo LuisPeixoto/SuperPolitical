@@ -354,6 +354,30 @@ kinds! {
     ScreenLit = 162,
     /// Nuclear fire fell on two countries.
     FireFell = 163,
+    /// A weak sign of something rare was seen.
+    SignSeen = 164,
+    /// Something rare happened, and there had been a sign.
+    SwanCame = 165,
+    /// Another country became the one that weighs more.
+    OrderShifted = 166,
+    /// Half of the world uses something that changes politics.
+    ToolSpread = 167,
+    /// A project of decades is finished.
+    ProjectDone = 168,
+    /// A port stopped, and a factory far away too.
+    ChainBroke = 169,
+    /// Something that only this country has is almost gone.
+    OwnTrouble = 170,
+    /// A secret operation is not a secret any more.
+    SecretFound = 171,
+    /// A table of many countries ended with a text.
+    SummitSigned = 172,
+    /// A table of many countries ended with a photograph.
+    SummitFailed = 173,
+    /// Who governs decided something that is not for this year.
+    PlanetOrder = 174,
+    /// A country stopped fighting beside another one.
+    AllyLeft = 175,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]

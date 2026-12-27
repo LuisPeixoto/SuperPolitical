@@ -24,6 +24,7 @@ use sp_institutions::{Hands, Institutions, Measure};
 use sp_lives::{Deed, Lives, step::After};
 use sp_markets::{Markets, Start, Venture};
 use sp_people::{AGES, GROUPS, Local, NewPlayer, People, Population};
+use sp_planet::{Order as PlanetOrder, Planet};
 use sp_politics::Offices;
 use sp_politics::office::Today;
 use sp_progress::{Plan, Progress};
@@ -93,6 +94,8 @@ pub struct State {
     pub regimes: Regimes,
     /// The war of each country that somebody plays, as it is seen from the table.
     pub war: War,
+    /// Signs, projects of decades, tables, secrets and what belongs to one country only.
+    pub planet: Planet,
 }
 
 codec!(State {
@@ -122,7 +125,8 @@ codec!(State {
     supply,
     ages,
     regimes,
-    war
+    war,
+    planet
 });
 
 /// Something the player did, as they asked for it.
@@ -1008,6 +1012,7 @@ impl World {
             SupplyOrder => provide,
             RegimeOrder => rule,
             WarOrder => command,
+            PlanetOrder => decide_far,
             Ask => ask_adviser,
         );
         None
@@ -1085,6 +1090,7 @@ impl World {
             ages: Ages::default(),
             regimes: Regimes::default(),
             war: War::default(),
+            planet: Planet::default(),
             population,
             people,
             offices,
@@ -1189,6 +1195,9 @@ impl World {
         }
         if of_month % 10 == 7 {
             self.live_war(of_month == 7);
+        }
+        if of_month == 9 {
+            self.live_planet();
         }
         self.govern(first, of_month == 4);
         self.live_seats(first);
@@ -1348,16 +1357,41 @@ impl World {
         }
     }
 
-    /// Ten days of the wars of who plays.
-    fn live_war(&mut self, month: bool) {
+    /// The countries that somebody governs now.
+    fn governed(&self) -> Vec<CountryId> {
         let head = |me: &sp_government::act::Me| match me.place {
             Place::Country(country) if me.governs(rules()) => Some(country),
             _ => None,
         };
-        let state = &self.state;
-        let seats = state.seats.all.iter().filter_map(|seat| seat.me.as_ref());
-        let players: Vec<CountryId> = state.governments.me.iter().chain(seats).filter_map(head).collect();
-        if players.is_empty() && state.war.homes.is_empty() {
+        let seats = self.state.seats.all.iter().filter_map(|seat| seat.me.as_ref());
+        self.state.governments.me.iter().chain(seats).filter_map(head).collect()
+    }
+
+    fn live_planet(&mut self) {
+        let players = self.governed();
+        let mut planet = std::mem::take(&mut self.state.planet);
+        self.with_affairs(|affairs, governments, scene| planet.month(governments, affairs, scene, &players));
+        self.state.planet = planet;
+    }
+
+    /// The player decides something that is not for this year.
+    pub fn decide_far(&mut self, order: &PlanetOrder) -> Result<EventId, Refusal> {
+        let mut planet = std::mem::take(&mut self.state.planet);
+        let done = self.with_affairs(|affairs, governments, scene| planet.act(governments, affairs, scene, order));
+        self.state.planet = planet;
+        let event = done?;
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(order).unwrap_or_default(),
+        });
+        Ok(event)
+    }
+
+    /// Ten days of the wars of who plays.
+    fn live_war(&mut self, month: bool) {
+        let players = self.governed();
+        if players.is_empty() && self.state.war.homes.is_empty() {
             return;
         }
         let mut war = std::mem::take(&mut self.state.war);
@@ -1368,6 +1402,24 @@ impl World {
             }
         });
         self.state.war = war;
+        // Who lives in a country at war meets it in the kitchen, in the car and at the door.
+        let home = self.state.governments.me.as_ref().map(|me| me.country(&self.geography));
+        let fights = home.is_some_and(|home| {
+            self.state.war.rooms.iter().any(|room| {
+                let conflict = self.state.affairs.conflict(room.conflict);
+                conflict.is_some_and(|one| one.sides[usize::from(room.side)] == Some(home))
+            })
+        });
+        let day = self.today;
+        if let Some(story) = &mut self.state.story {
+            let before = story.has("at-war");
+            story.state("at-war", fights, day);
+            let ration = home.and_then(|home| self.state.war.home(home)).is_some_and(|home| home.ration > 0);
+            story.state("rationed", ration, day);
+            if before && !fights {
+                story.state("war-over", true, day);
+            }
+        }
     }
 
     /// The player decides something about a war, about bread at home, or about a light on a screen.
@@ -1402,9 +1454,7 @@ impl World {
                 let nation = &mut scene.economy.nations[country.index()];
                 nation.capital = nation.capital * 6 / 10;
                 nation.confidence = 600_000;
-                for said in &mut governments.nations[country.index()].said {
-                    *said = -1_000;
-                }
+                governments.nations[country.index()].said.fill(-1_000);
                 affairs.ties.change(country, with, -1_000);
                 scene.write(
                     News::of(EventKind::FireFell, country)
@@ -2094,6 +2144,7 @@ fn misfit(geography: &Geography, state: &State, today: Date, next: EventId) -> O
         (state.markets.fits(countries, companies, people, towns, next), "its markets"),
         (state.supply.fits(geography.countries.len(), next), "its supply"),
         (state.war.fits(geography.countries.len(), today), "its war room"),
+        (state.planet.fits(geography.countries.len(), today, next), "its planet"),
         (state.regimes.fits(geography.countries.len(), geography.regions.len(), today), "its rules"),
         (state.ages.fits(geography.countries.len(), today, next), "its memory"),
         (state.counsel.iter().all(|one| one.fits(people)), "its advice"),

@@ -135,6 +135,10 @@ pub enum Order {
     Front {
         how: u8,
     },
+    /// Gives something to who fights beside, before they ask for more.
+    Ally {
+        which: u8,
+    },
     /// Asks for the numbers without the general.
     Truth,
     Ration {
@@ -322,10 +326,31 @@ impl War {
     pub fn month(
         &mut self,
         governments: &mut Governments,
-        affairs: &Affairs,
+        affairs: &mut Affairs,
         scene: &mut Scene<'_>,
     ) -> Vec<(CountryId, EventId)> {
         let mut lit = Vec::new();
+        // Who came for a reason leaves when the reason is over, when it goes badly, or when nobody said thank you.
+        for room in &self.rooms {
+            let side = usize::from(room.side);
+            let Some(conflict) = affairs.conflicts.iter_mut().find(|one| one.number == room.conflict) else { continue };
+            let Some(own) = conflict.sides[side] else { continue };
+            let mut random = scene.random(stream::WAR, room.conflict | 3 << 27);
+            let tired = if conflict.support[side] < 400 { 6 } else { 2 };
+            let ties = &affairs.ties;
+            let leaves =
+                conflict.allies[side].iter().position(|&ally| ties.trust(own, ally) < 560 && random.chance(tired, 40));
+            if let Some(at) = leaves {
+                let ally = conflict.allies[side].remove(at);
+                let cause = scene.memory.of(Some(own), Topic::War);
+                scene.write(
+                    News::of(EventKind::AllyLeft, own)
+                        .because(Because::Event(cause))
+                        .about(Topic::War)
+                        .with(EffectKind::Country, i64::from(ally.0)),
+                );
+            }
+        }
         for at in 0..self.homes.len() {
             let home = &mut self.homes[at];
             let country = home.country;
@@ -391,6 +416,7 @@ impl War {
             Order::General { which } if at.is_some_and(|at| usize::from(which) < self.rooms[at].bench.len()) => (6, 10),
             Order::Send { good } if usize::from(good) < GOODS.len() => (5, 20 + i64::from(good)),
             Order::Front { how } if how < 4 => ([6, 5, 3, 1][usize::from(how)], 30 + i64::from(how)),
+            Order::Ally { which } => (5, 90 + i64::from(which)),
             Order::Truth => (4, 40),
             Order::Ration { level } if level < 3 => (4, 50 + i64::from(level)),
             Order::Ladder { up } => {
@@ -441,6 +467,10 @@ impl War {
                         conflict.support[side] = (conflict.support[side] + support).clamp(0, 1_000);
                         room.crimes = (room.crimes + crimes).clamp(0, 100);
                     }
+                }
+                Order::Ally { which } => {
+                    let friend = conflict.and_then(|one| one.allies[side].get(usize::from(which)).copied());
+                    affairs.ties.change(country, friend.ok_or(Refusal::Gone)?, 70);
                 }
                 Order::Truth => {
                     room.asked = Some(day);
