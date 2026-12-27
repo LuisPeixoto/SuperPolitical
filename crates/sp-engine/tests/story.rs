@@ -88,6 +88,13 @@ fn work_a_little(world: &mut World, random: &mut Random) {
         let with = vec![random.pick(&now.circle).unwrap().person.0, random.pick(&now.circle).unwrap().person.0];
         let _ = world.live_scene(&Tale::Plot { target: person, through: random.below(4) as u8, with });
     }
+    if random.chance(1, 12) {
+        let [theme, promise, enemy, tone] =
+            [random.below(8), random.below(5), random.below(6), random.below(4)].map(|one| one as u8);
+        let _ = world.live_scene(&Tale::Speech { theme, promise, enemy, tone });
+        let _ = world.live_scene(&Tale::Respond { how: 1 + random.below(4) as u8 });
+        let _ = world.live_scene(&Tale::Protect { guard: random.below(3) as u8 });
+    }
     if random.chance(1, 40) {
         let _ = world.live_scene(&Tale::Strike { stop: random.chance(1, 4) });
     }
@@ -295,4 +302,34 @@ fn others_have_plans_and_a_plot_ends_by_who_was_in_it() {
         story(&world).plots[0].state
     };
     assert_eq!((ends(95), ends(0)), (1, 2), "good company wins, and strangers do not");
+}
+
+#[test]
+fn what_was_hidden_comes_up_and_the_answer_decides_how_it_ends() {
+    // The same line, crossed by three people who answer in three ways.
+    let ends = |how: Option<u8>| {
+        let mut world = played(91, Some("head"), 50);
+        world.advance();
+        world.with_story(|story, stage| {
+            let day = stage.world.day.plus_days(-900);
+            let story = story.as_mut().unwrap();
+            story.since = day;
+            story.marks.insert(0, sp_story::Mark { name: "burned-proof".into(), day });
+            story.marks.sort_by(|a, b| a.name.cmp(&b.name));
+        });
+        for _ in 0..1_150 {
+            world.advance();
+            world.forget_events();
+            if let Some(how) = how
+                && story(&world).scandals.iter().any(|one| one.step < 4 && one.answer == 0)
+            {
+                world.live_scene(&Tale::Respond { how }).unwrap();
+            }
+        }
+        assert!(world.verify().is_empty());
+        story(&world).scandals.first().map(|one| (one.step, one.end))
+    };
+    let (truth, lie) = (ends(Some(1)).expect("it came up"), ends(Some(2)).expect("it came up"));
+    assert_eq!((truth.0, lie.0), (4, 4), "every scandal ends");
+    assert!(truth.1 < lie.1, "the truth costs less: {truth:?} {lie:?}");
 }

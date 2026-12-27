@@ -493,6 +493,12 @@ impl Story {
                     one.still = 0;
                 }
             }
+            Effect::Health { by } => self.body.health = (self.body.health + by).clamp(0, 1_000),
+            Effect::Heat { by } => {
+                for one in self.scandals.iter_mut().filter(|one| one.step < crate::public::step::OVER) {
+                    one.heat = (one.heat + by).clamp(0, 100);
+                }
+            }
             Effect::Delegates { by } => self.party.win(*by),
             Effect::Heard { by } => {
                 for plot in self.plots.iter_mut().filter(|one| one.state == 0) {
