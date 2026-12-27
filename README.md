@@ -7,7 +7,10 @@ a company, lead a party, represent a country. Every country, city, company and p
 
 ![The world screen, from the design reference](design/screens/world.webp)
 
-> **Status: all twelve phases are done.** You can create a world and a character, go from the planet to any city, watch money and people move for
+> **Version 2: one life inside a living world.** Days with choices, people who remember, wars seen from the table of who decides them, and a book of your life at
+> the end. [What is new, and what is not there yet](docs/version-2.md).
+>
+> You can create a world and a character, go from the planet to any city, watch money and people move for
 > decades with the reason for each number, run for an office, win or lose, govern a city, a state or a country, deal with all the others, prepare your own worlds and
 > share one with other people.
 

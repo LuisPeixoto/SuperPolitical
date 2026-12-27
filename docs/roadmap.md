@@ -20,7 +20,7 @@ screens it delivers, which requirements it meets and which content it must cover
 | [12. Expansion](phases/12-expansion.md) | v1.0.0 | 2 | 1 | 3 | [#14](https://github.com/LuisPeixoto/SuperPolitical/issues/14) |
 <!-- plan:end -->
 
-**Done:** phases 1 to 4. **Next:** phase 5.
+**Done:** the twelve phases, released as 1.0.0, and [version 2](version-2.md), which puts one life inside that world.
 
 **The first playable version (V1) is phase 6**: Brazil in detail inside a whole world simulated in aggregate, from councillor to president.
 

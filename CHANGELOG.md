@@ -4,9 +4,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-27
+
+One life inside a living world. The [page of the version](docs/version-2.md) says what is there and what is not.
+
+### Added
+
+- **Days to live.** Morning, afternoon and evening, more than 180 scenes with choices, and people who remember what you did.
+- **Eight ways to live**: politics, soldier, judge, journalist, business, faith, union and diplomacy, each with its day, its weapon and its danger. Three starts in
+  the middle of something, and three levels of difficulty.
+- **Goals with more than one way**, doors to knock on, plots, promises that are due, lines that cannot be crossed back.
+- **From the field to the table**: bread, meat, fuel and medicine, with who earns in each link, shortages, and a State that may not deliver what the law says.
+- **Scandals, speeches and a body** that gets tired. The higher the office, the fewer people tell you the truth.
+- **Constitutions article by article**, coups that take months, dictatorship, crowns with heirs and regions that want to leave.
+- **The war room**: a reason said or hidden, generals with a temper, supplies, papers from the front that may lie, cards for bread at home, allies that leave, and what
+  stays for decades. Countries with nuclear weapons have a ladder and, some night, a light on a screen.
+- **The planet**: rare events that always give a sign before, projects of decades, summits in rounds, secret operations and the order of the world.
+- **Countries that are different games**: eleven have pages of their own, and the others one of how they live.
+- **The book of your life**, with the front page as a picture, and any day lived again another way.
+- **Workshop**: the challenge of the week, scenes written by anybody, and a shelf in each shared world with likes and reports.
+- **Friends**: roles, notes that only two people can read, and rooms that go one week for each day.
+- Three ways to read the screen, game controllers, sounds of the street, the plenary and the barracks, and achievements.
+
 ### Changed
 
 - The rules for numbers and dates of a language are loaded once, so a screen with many of them is written sooner.
+- Games of 1.0.0 open in this version and begin a life on the next day. A game of this version does not open in 1.0.0.
+
+### Fixed
+
+- The frame of the screens asked for everything again at every beat of the clock. It asks once for each day now.
 
 ## [1.0.0] - 2026-12-27
 
