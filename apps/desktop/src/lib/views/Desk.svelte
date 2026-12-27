@@ -48,11 +48,14 @@
   const city = $derived(home?.kind === "town" ? cityPicture(home.id, people) : null);
   /** What the town asks for, where it is asked. */
   const icons = ["health", "education", "logistics", "environment", "energy", "social", "safety", "infrastructure"];
+  const over = $derived(matters?.matters.filter((one) => one.state === 1) ?? []);
   const pins = $derived(
     city
       ? [
           ...going.map((one) => ({ goal: one.goal, on: true })),
           ...openings.map((one) => ({ goal: one.goal, on: false })),
+          // What was done stays on the map of the city.
+          ...over.map((one) => ({ goal: one.goal, on: false, done: true })),
         ]
           .slice(0, city.spots.length)
           .map((one, k) => ({ ...one, spot: city.spots[k]!, icon: icons[one.goal.service ?? 5]! }))
@@ -103,7 +106,7 @@
       <img class="city" src={city.picture} alt={i18n.m.world.map} />
       {#each pins as pin (pin.goal.id)}
         <a
-          class={["pin", { on: pin.on }]}
+          class={["pin", { on: pin.on, done: "done" in pin }]}
           href="#/matters"
           style:left={`${pin.spot.x * 100}%`}
           style:top={`${pin.spot.y * 100}%`}
@@ -212,6 +215,10 @@
 
   .pin.on {
     border-color: var(--you);
+  }
+
+  .pin.done {
+    border-color: var(--positive);
   }
 
   .pin:hover {

@@ -95,6 +95,9 @@ export const immersionPtBR = {
     152: ["Governo recebe líderes: {faith}", "{person} ouviu o que eles pedem."],
     153: ["Aluguel dispara: {place}", "Subiu {change} a mais que o salário em um ano."],
     154: ["Uma escolha sua", "Quem estava lá vai lembrar."],
+    155: ["Falta na prateleira: {place}", "Um produto de todo dia acabou em muitas cidades."],
+    156: ["Voltou à prateleira: {place}", "O que faltava chegou às lojas."],
+    157: ["O governo mexeu nos preços ou na máquina: {place}", "A ordem foi assinada. Falta acontecer."],
   } as Record<number, string[]>,
   music: {
     title: "Som",

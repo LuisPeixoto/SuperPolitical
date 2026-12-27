@@ -4,6 +4,7 @@ import type { HorizonAnswers, HorizonQuestions } from "./horizon.ts";
 import type { InstitutionAnswers, InstitutionQuestions } from "./institutions.ts";
 import type { KnownInfo, LifeAnswers, LifeQuestions, Relative } from "./lives.ts";
 import type { CastInfo, Said, StoryAnswers, StoryQuestions } from "./story.ts";
+import type { SupplyAnswers, SupplyQuestions } from "./supply.ts";
 import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
 import type { GovernmentAnswers, GovernmentQuestions } from "./government.ts";
 
@@ -770,6 +771,7 @@ export interface Questions
     AffairQuestions,
     LifeQuestions,
     StoryQuestions,
+    SupplyQuestions,
     InstitutionQuestions,
     HorizonQuestions,
     ExpansionQuestions {
@@ -857,6 +859,7 @@ export interface Answers
     AffairAnswers,
     LifeAnswers,
     StoryAnswers,
+    SupplyAnswers,
     InstitutionAnswers,
     HorizonAnswers,
     ExpansionAnswers {
