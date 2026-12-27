@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { likely, roughly } from "../world/likely.svelte.ts";
   import { ask } from "../engine/client.ts";
   import { follow } from "../engine/follow.ts";
   import type { CrisisInfo, CrisisOption, GovernmentDetails, MinistryInfo } from "../engine/government.ts";
@@ -63,8 +64,6 @@
       option.mood * (6 - market / 10);
     return [...options].sort((a, b) => worth(b) - worth(a))[0];
   }
-  const best = (options: CrisisOption[]) =>
-    [...options].sort((a, b) => b.chance * (b.mood + 4) - a.chance * (a.mood + 4))[0];
 </script>
 
 <CountryView question="government">
@@ -142,13 +141,12 @@
                 />
                 <Meter
                   label={m.chance}
-                  value={option.chance}
-                  text={f.percent(option.chance)}
+                  value={roughly(option.chance)}
+                  text={likely(option.chance)}
                   tone={option.chance > 65 ? "positive" : "warning"}
                 />
                 {#if data.mine}
                   <Button
-                    variant={option === best(kind.options) ? "primary" : "secondary"}
                     full
                     disabled={!allowed}
                     busy={power.busy}

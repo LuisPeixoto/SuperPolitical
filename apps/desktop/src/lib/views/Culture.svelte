@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { likely, roughly } from "../world/likely.svelte.ts";
   import BarChart from "../charts/BarChart.svelte";
   import LineChart from "../charts/LineChart.svelte";
   import type { CultureDetails } from "../engine/horizon.ts";
@@ -91,7 +92,7 @@
           </CardTitle>
           <p class="t-base body">{m.sportText}</p>
           {#if sport.rank}
-            <Meter label={m.chance} value={sport.chance} text={f.percent(sport.chance, 1)} />
+            <Meter label={m.chance} value={roughly(sport.chance)} text={likely(sport.chance)} />
             <p class="t-detail muted">{fill(m.rank, { rank: sport.rank })}</p>
           {:else}<p class="t-detail muted">{m.out}</p>{/if}
           <Table

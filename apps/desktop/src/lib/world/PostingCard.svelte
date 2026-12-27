@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { likely } from "./likely.svelte.ts";
   import { ask } from "../engine/client.ts";
   import type { PostingDetails } from "../engine/horizon.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
@@ -81,7 +82,7 @@
               title={told(mission)}
               text={fill(m.text, {
                 days: f.plural(i18n.m.units.days, mission.days),
-                chance: f.percent(post.chances?.[kind] ?? 0),
+                chance: likely(post.chances?.[kind] ?? 0),
               })}
             >
               <Button

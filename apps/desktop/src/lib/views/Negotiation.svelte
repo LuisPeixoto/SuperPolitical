@@ -8,6 +8,7 @@
 </script>
 
 <script lang="ts">
+  import { likely } from "../world/likely.svelte.ts";
   import type { NegotiationDetails, TableDetails } from "../engine/affairs.ts";
   import { ask } from "../engine/client.ts";
   import { follow } from "../engine/follow.ts";
@@ -187,7 +188,7 @@
         <div class="chance">
           <div class="number">
             <span class="t-caption muted">{m.chance}</span>
-            <strong class="t-display">{f.percent(table.chance)}</strong>
+            <strong class="t-display">{likely(table.chance)}</strong>
             <span class="t-caption muted">{fill(m.doubt, { value: table.doubt })}</span>
           </div>
           <div class="parts">

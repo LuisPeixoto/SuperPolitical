@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { likely } from "../world/likely.svelte.ts";
   import Hemicycle from "../charts/Hemicycle.svelte";
   import type { CaseInfo, JusticeDetails } from "../engine/institutions.ts";
   import { fill, i18n } from "../i18n/index.svelte.ts";
@@ -145,7 +146,7 @@
               {#if one.abroad !== null}<Figure
                   size="small"
                   label={m.abroad}
-                  value={fill(m.chance, { value: f.percent(one.abroad) })}
+                  value={fill(m.chance, { value: likely(one.abroad) })}
                   valueTone="warning"
                 />{/if}
             </Figures>
@@ -167,7 +168,7 @@
                 <Button variant="danger" busy={institutions.busy} onclick={() => answer(one, "hush", m.hushed)}>
                   {m.hush}
                 </Button>
-                <span class="t-detail warn">{fill(m.hushRisk, { value: f.percent(data.hush) })}</span>
+                <span class="t-detail warn">{fill(m.hushRisk, { value: likely(data.hush) })}</span>
               {:else if one.stance}<span class="t-base muted">{m.stance[one.stance]}</span>{/if}
               <Button href="#/news/{one.event}">{m.chain}</Button>
             </div>
