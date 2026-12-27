@@ -28,6 +28,7 @@ sp-people.workspace = true
 sp-politics.workspace = true
 sp-save.workspace = true
 sp-society.workspace = true
+sp-story.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

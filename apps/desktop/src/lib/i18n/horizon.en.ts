@@ -244,7 +244,7 @@ export const horizonEn = {
     done: "Missions",
     doneOf: "{good} worked, {bad} did not",
     missions: "What to do now",
-    text: "{days}, {chance} chance of working",
+    text: "{days}. Working out: {chance}",
     begin: "Begin",
     began: "The mission began.",
     going: "Under way: {name}, until {date}",

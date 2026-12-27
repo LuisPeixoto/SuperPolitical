@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { likely } from "../world/likely.svelte.ts";
   import { ask } from "../engine/client.ts";
   import type { LadderStep } from "../engine/elections.ts";
   import type { PostInfo, WorkDetails } from "../engine/lives.ts";
@@ -218,7 +219,7 @@
                     </th>
                     <td>{employerOf(one.post)}</td>
                     <td class="right numbers">{money(one.post.pay)}</td>
-                    <td class="right numbers" style:color={tone(levelTone(one.chance))}>{f.percent(one.chance)}</td>
+                    <td class="right numbers" style:color={tone(levelTone(one.chance))}>{likely(one.chance)}</td>
                     <td class="right">
                       <Button
                         size="small"

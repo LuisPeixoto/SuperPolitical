@@ -39,6 +39,14 @@ const onTop = (target) =>
     const top = document.elementFromPoint(x + width / 2, y + height / 2);
     return !!top && (element.contains(top) || top.contains(element));
   });
+const NOTHING = { elections: false, leaders: false, deaths: false, crises: false, mine: false, country: null };
+async function until(truth) {
+  for (let time = 0; time < 200; time += 1) {
+    if (await truth()) return;
+    await new Promise((done) => setTimeout(done, 40));
+  }
+  throw new Error("what was expected never came");
+}
 const office = () => ask(address, "office");
 
 await story("a work begins", async (page, shot) => {
@@ -85,6 +93,42 @@ await story("a refusal is read", async (page, shot) => {
   must((await notice.innerText()).includes(`você tem ${capital}`), `it must say how much there is: ${capital}`);
   await notice.getByRole("button").last().click();
   await notice.waitFor({ state: "detached" });
+});
+
+await story("a day is lived", async (page, shot) => {
+  await ask(address, "clock", { stops: { ...NOTHING, scenes: true } });
+  await open(page, address, "/today");
+  const next = page.getByRole("button", { name: "Continuar" });
+  for (let day = 0, lived = 0; lived < Number(process.env.SCENES ?? 3); day += 1) {
+    must(day < 40, "forty days passed with nothing to live");
+    const card = page.locator("section.now button[data-card]").first();
+    const end = page.getByRole("button", { name: /Viver o próximo dia|Pular até algo acontecer/ });
+    await card.or(end).first().waitFor();
+    if (!(await card.count())) {
+      await shot(`end-${day}`);
+      const before = (await ask(address, "pulse")).day;
+      await end.click();
+      await until(async () => (await ask(address, "pulse")).day > before && !(await ask(address, "pulse")).advancing);
+      continue;
+    }
+    await shot(`day-${day}`);
+    const name = await card.getAttribute("data-card");
+    await card.click();
+    await page.locator(`main[data-scene="${name}"]`).waitFor();
+    for (let step = 0; ; step += 1) {
+      must(step < 60, `${name} never ends`);
+      const scene = page.locator("main[data-scene]");
+      if (!(await scene.count())) break;
+      if (await scene.getAttribute("data-asking")) {
+        await shot(`${name}-${step}`);
+        await page.locator(".answers button").first().click();
+      } else await next.click();
+      await page.waitForTimeout(60);
+    }
+    lived += 1;
+  }
+  const told = await ask(address, "story");
+  must(told.now === null, "nothing stays open");
 });
 
 await story("a tax changes", async (page, shot) => {

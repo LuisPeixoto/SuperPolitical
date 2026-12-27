@@ -94,6 +94,7 @@ export const immersionPtBR = {
     151: ["Seleção recebida no palácio", "{person} recebeu os jogadores."],
     152: ["Governo recebe líderes: {faith}", "{person} ouviu o que eles pedem."],
     153: ["Aluguel dispara: {place}", "Subiu {change} a mais que o salário em um ano."],
+    154: ["Uma escolha sua", "Quem estava lá vai lembrar."],
   } as Record<number, string[]>,
   music: {
     title: "Som",

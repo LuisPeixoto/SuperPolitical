@@ -32,6 +32,9 @@ pub struct Stops {
     crises: bool,
     /// Something happens to the character of the player.
     mine: bool,
+    /// The day brings something to live. The calm days pass by themselves.
+    #[serde(default)]
+    scenes: bool,
     /// Only in this country. Without it, in any.
     country: Option<u32>,
 }
@@ -45,6 +48,8 @@ struct Clock {
     stops: Stops,
     /// The event that stopped the time.
     stopped_by: Option<EventId>,
+    /// The time stopped because this day has something to live.
+    scene: bool,
     /// The thread must end.
     closing: bool,
 }
@@ -296,7 +301,7 @@ impl Play {
         if let Some(speed) = change.speed {
             clock.speed = speed.min(FASTEST);
             clock.target = None;
-            clock.stopped_by = None;
+            (clock.stopped_by, clock.scene) = (None, false);
         }
         if let Some(step) = change.advance {
             let (year, month, _) = today.parts();
@@ -310,7 +315,7 @@ impl Play {
                 Step::Year => today.plus_years(1),
                 Step::Decade => today.plus_years(10),
             });
-            clock.stopped_by = None;
+            (clock.stopped_by, clock.scene) = (None, false);
         }
         drop(clock);
         self.shared.wake.notify_all();
@@ -318,13 +323,13 @@ impl Play {
     }
 
     pub fn pulse(&self) -> Value {
-        let (speed, busy, stopped_by) = {
+        let (speed, busy, stopped_by, scene) = {
             let clock = hold(&self.shared.clock);
-            (clock.speed, clock.target.is_some(), clock.stopped_by)
+            (clock.speed, clock.target.is_some(), clock.stopped_by, clock.scene)
         };
         let pulse = hold(&self.shared.pulse).clone();
         json!({
-            "id": self.id, "mode": self.about["mode"], "day": pulse.day.map(Date::days), "speed": speed, "advancing": busy, "stoppedBy": stopped_by.map(|id| id.0),
+            "id": self.id, "mode": self.about["mode"], "day": pulse.day.map(Date::days), "speed": speed, "advancing": busy, "stoppedBy": stopped_by.map(|id| id.0), "scene": scene,
             "news": pulse.news.iter().map(|id| id.0).collect::<Vec<_>>(), "saved": pulse.saved.map(Date::days), "problem": pulse.problem,
             "cost": pulse.cost, "past": self.shared.past.read().ok().and_then(|past| past.as_ref().map(|world| world.today().days())),
         })
@@ -401,6 +406,7 @@ impl Shared {
             let Ok(mut world) = self.world.write() else { return };
             let first = world.log().next();
             world.advance();
+            let scene = stops.scenes && world.state().story.as_ref().is_some_and(|story| !story.cards.is_empty());
             let (today, stopped) = (world.today(), self.report(&world, first, stops, begin.elapsed()));
             drop(world);
 
@@ -410,9 +416,12 @@ impl Shared {
             let mut clock = hold(&self.clock);
             if let Some(event) = stopped {
                 (clock.speed, clock.target, clock.stopped_by) = (0, None, Some(event));
+            } else if scene {
+                (clock.speed, clock.target) = (0, None);
             } else if target.is_some() && clock.target == target && target.is_some_and(|target| today >= target) {
                 clock.target = None;
             }
+            clock.scene = scene;
             // Late days are not lived in a hurry afterwards.
             next = next.max(begin) + Duration::from_secs(1) / speed.max(1);
         }
@@ -434,7 +443,7 @@ impl Shared {
         pulse.cost = if pulse.cost == 0 { cost } else { (pulse.cost * 31 + cost) / 32 };
         for (event, id) in world.log().since(first).iter().zip(first.0..) {
             let id = EventId(id);
-            if matches!(event.place, Place::Country(_)) {
+            if matches!(event.place, Place::Country(_)) && event.kind != EventKind::SceneLived {
                 pulse.news.push_front(id);
                 pulse.news.truncate(NEWS);
             }

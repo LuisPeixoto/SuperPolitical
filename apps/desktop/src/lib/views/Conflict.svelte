@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { likely } from "../world/likely.svelte.ts";
   import BarChart from "../charts/BarChart.svelte";
   import type { ConflictDetails } from "../engine/affairs.ts";
   import { ask } from "../engine/client.ts";
@@ -239,7 +240,7 @@
           {#if one.fronts.length || terms === 1}<ItemRow
               title={m.terms[terms]!}
               text={m.termsText[terms]}
-              tag={f.percent(chance)}
+              tag={likely(chance)}
               tone={levelTone(chance)}
             >
               <Button

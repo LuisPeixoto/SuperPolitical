@@ -37,7 +37,7 @@
       if (draft.town !== null && !observer) [game.town, game.selected] = [draft.town, { kind: "town", id: draft.town }];
       draft.again();
       // A moment to read the last number.
-      setTimeout(() => (location.hash = free ? "/sandbox" : observer ? "/observer" : "/world"), 700);
+      setTimeout(() => (location.hash = free ? "/sandbox" : observer ? "/observer" : "/today"), 700);
     } catch (error) {
       problem = (error as Error).message;
     }

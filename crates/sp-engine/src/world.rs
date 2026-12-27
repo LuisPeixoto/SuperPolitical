@@ -28,6 +28,8 @@ use sp_politics::office::Today;
 use sp_progress::{Plan, Progress};
 use sp_society::society::Purses;
 use sp_society::{Conditions, Ground, Service, Society, services};
+use sp_story::book::When;
+use sp_story::{Hands as Stage, Sight, Story, Tale};
 
 use crate::counsel::{self, Advice, Ask};
 use crate::indicators;
@@ -73,6 +75,11 @@ pub struct State {
     pub seats: Seats,
     /// What the scenario of this world asks to reach.
     pub quest: Option<Quest>,
+    /// The days of who plays: the people around them and the scenes they live.
+    pub story: Option<Story>,
+    /// The ones of who is not in the place now, by their seat. They are at the end of the state, and not in the seats, so that a game of version 1.0
+    /// opens as it is with nothing after what it had.
+    pub stories: Vec<Option<Story>>,
 }
 
 codec!(State {
@@ -96,7 +103,9 @@ codec!(State {
     free,
     orders,
     seats,
-    quest
+    quest,
+    story,
+    stories
 });
 
 /// Something the player did, as they asked for it.
@@ -274,6 +283,41 @@ impl World {
         world
     }
 
+    /// Lends everything a scene of the player can touch. Without a player there is no story.
+    pub fn with_story<T>(&mut self, work: impl FnOnce(&mut Option<Story>, &mut Stage<'_, '_>) -> T) -> T {
+        let mut story = self.state.story.take();
+        let done = self.with_lives(|lives, elections, governments, scene| {
+            work(&mut story, &mut Stage { world: scene, lives, elections, governments })
+        });
+        self.state.story = story;
+        done
+    }
+
+    /// Whether what a text of a scene asks for is true now, with these people.
+    pub fn scene_allows(&self, when: &When, cast: &[(String, PersonId)]) -> bool {
+        let sight = Sight {
+            geography: &self.geography,
+            people: &self.state.people,
+            me: self.state.governments.me.as_ref(),
+            day: self.today,
+        };
+        self.state.story.as_ref().is_some_and(|story| story.holds(&sight, when, cast))
+    }
+
+    /// The player lives a part of their day.
+    pub fn live_scene(&mut self, tale: &Tale) -> Result<EventId, Refusal> {
+        let event = self.with_story(|story, stage| match story {
+            Some(story) => story.act(stage, tale),
+            None => Err(Refusal::Gone),
+        })?;
+        self.state.orders.push(Order {
+            day: self.today,
+            seat: self.state.seats.now,
+            act: serde_json::to_string(tale).unwrap_or_default(),
+        });
+        Ok(event)
+    }
+
     /// Somebody who plays arrives in a world that was already there.
     pub(crate) fn bring(&mut self, player: NewPlayer) {
         let way = way_of(&player);
@@ -298,6 +342,7 @@ impl World {
             self.with_lives(|lives, _, governments, scene| lives.begin(scene, governments, BEGAN));
             self.with_markets(|markets, _, hands| markets.begin(hands, way, family, BEGAN));
         }
+        self.with_story(|story, stage| *story = Story::begin(stage, BEGAN));
     }
 
     /// The player begins with an office: the one of the city, of the region or of the country where they were born.
@@ -639,11 +684,16 @@ impl World {
         let event = match after {
             After::Nothing => event,
             After::Judge => self.end_life(1),
-            After::GoOn(person) => self.go_on_as(person, event),
+            After::GoOn(person) => {
+                let event = self.go_on_as(person, event);
+                self.with_story(|story, stage| *story = Story::begin(stage, event));
+                event
+            }
             After::Watch => {
                 self.state.elections.career = None;
                 self.state.lives.waiting = false;
                 self.state.lives.work = None;
+                self.state.story = None;
                 event
             }
         };
@@ -917,9 +967,12 @@ impl World {
                                                 Ok(custom) => Some(self.custom(&custom)),
                                                 Err(_) => match serde_json::from_str::<Pact>(&order.act) {
                                                     Ok(pact) => Some(self.agree(&pact)),
-                                                    Err(_) => serde_json::from_str::<Ask>(&order.act)
-                                                        .ok()
-                                                        .map(|ask| self.ask_adviser(&ask)),
+                                                    Err(_) => match serde_json::from_str::<Tale>(&order.act) {
+                                                        Ok(tale) => Some(self.live_scene(&tale)),
+                                                        Err(_) => serde_json::from_str::<Ask>(&order.act)
+                                                            .ok()
+                                                            .map(|ask| self.ask_adviser(&ask)),
+                                                    },
                                                 },
                                             },
                                         },
@@ -991,6 +1044,8 @@ impl World {
             free: None,
             seats: Seats::default(),
             quest: None,
+            story: None,
+            stories: Vec::new(),
             population,
             people,
             offices,
@@ -1128,6 +1183,7 @@ impl World {
         let patents: Vec<i64> = self.state.progress.knowhow.iter().map(|one| one.patents[0]).collect();
         self.with_culture(|culture, hands| culture.day(hands, &patents));
         self.with_markets(|markets, institutions, hands| markets.day(institutions, hands));
+        self.live_story(first);
         counsel::judge(self);
         self.end_if_over();
     }
@@ -1142,8 +1198,26 @@ impl World {
         self.with_lives(|lives, elections, governments, scene| lives.seat_day(scene, governments, elections, &news));
         self.with_institutions(|institutions, hands| institutions.seat_day(hands));
         self.with_markets(|markets, _, hands| markets.seat_day(hands));
+        self.live_story(first);
         counsel::judge(self);
         self.end_if_over();
+    }
+
+    /// The day of the player ends and another one begins.
+    fn live_story(&mut self, first: EventId) {
+        // A game of version 1.0 has a life and no story yet: it begins today, with who is already around.
+        let begins = self.state.story.is_none() && self.state.elections.career.is_some() && !self.state.lives.waiting;
+        if begins {
+            let last = EventId(self.log.next().0.saturating_sub(1));
+            self.with_story(|story, stage| *story = Story::begin(stage, last));
+        } else if self.state.story.is_some() {
+            let news = self.told_since(first);
+            self.with_story(|story, stage| {
+                if let Some(story) = story {
+                    story.day(stage, &news);
+                }
+            });
+        }
     }
 
     /// A life that ended today is judged once.
@@ -1752,6 +1826,15 @@ fn misfit(geography: &Geography, state: &State, today: Date, next: EventId) -> O
         (state.institutions.fits(geography, people, companies, next), "its courts and its press"),
         (state.markets.fits(countries, companies, people, towns, next), "its markets"),
         (state.counsel.iter().all(|one| one.fits(people)), "its advice"),
+        (
+            state.stories.len() <= crate::seats::MOST_SEATS
+                && state
+                    .story
+                    .iter()
+                    .chain(state.stories.iter().flatten())
+                    .all(|story| story.fits(people, today, next)),
+            "its story",
+        ),
     ]
     .into_iter()
     .find_map(|(fits, what)| (!fits).then_some(what))

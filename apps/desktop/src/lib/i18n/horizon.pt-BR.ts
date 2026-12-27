@@ -244,7 +244,7 @@ export const horizonPtBR = {
     done: "Missões",
     doneOf: "{good} deram certo, {bad} não",
     missions: "O que fazer agora",
-    text: "{days}, {chance} de dar certo",
+    text: "{days}. Dar certo: {chance}",
     begin: "Começar",
     began: "A missão começou.",
     going: "Em curso: {name}, até {date}",

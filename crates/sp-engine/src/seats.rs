@@ -188,6 +188,10 @@ impl World {
         swap(&mut one.firm, &mut markets.firm);
         swap(&mut one.posting, &mut markets.posting);
         swap(&mut one.counsel, &mut state.counsel);
+        if state.stories.len() <= seat {
+            state.stories.resize(seat + 1, None);
+        }
+        swap(&mut state.stories[seat], &mut state.story);
         self.seats_mut().all[seat] = one;
     }
 

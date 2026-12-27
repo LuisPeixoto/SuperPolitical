@@ -118,6 +118,9 @@
   const player = $derived(me ? { person: portrait(me), name: me.name, role: duty(me) } : undefined);
 
   const areas = $derived([
+    ...(me && game.pulse.mode === "career"
+      ? [{ id: "today", label: m.play.day.nav, icon: "elections", href: "#/today" }]
+      : []),
     { id: "world", label: m.areas.world, icon: "world", href: "#/world" },
     { id: "government", label: m.nav.government, icon: "government", href: "#/cabinet" },
     { id: "politics", label: m.navGovernment.politics, icon: "politics", href: "#/parties" },

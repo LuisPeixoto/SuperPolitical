@@ -3,6 +3,7 @@ import type { ExpansionAnswers, ExpansionQuestions } from "./expansion.ts";
 import type { HorizonAnswers, HorizonQuestions } from "./horizon.ts";
 import type { InstitutionAnswers, InstitutionQuestions } from "./institutions.ts";
 import type { KnownInfo, LifeAnswers, LifeQuestions, Relative } from "./lives.ts";
+import type { StoryAnswers, StoryQuestions } from "./story.ts";
 import type { ElectionAnswers, ElectionQuestions } from "./elections.ts";
 import type { GovernmentAnswers, GovernmentQuestions } from "./government.ts";
 
@@ -56,6 +57,8 @@ export interface Pulse {
   speed?: number;
   advancing?: boolean;
   stoppedBy?: number | null;
+  /** The time stopped because this day has something to live. */
+  scene?: boolean;
   news?: number[];
   saved?: Day;
   problem?: string | null;
@@ -726,6 +729,8 @@ export interface Stops {
   deaths: boolean;
   crises: boolean;
   mine: boolean;
+  /** The day brings something to live. */
+  scenes?: boolean;
   country: number | null;
 }
 export type Step = "day" | "week" | "month" | "year";
@@ -761,6 +766,7 @@ export interface Questions
     ElectionQuestions,
     AffairQuestions,
     LifeQuestions,
+    StoryQuestions,
     InstitutionQuestions,
     HorizonQuestions,
     ExpansionQuestions {
@@ -847,6 +853,7 @@ export interface Answers
     ElectionAnswers,
     AffairAnswers,
     LifeAnswers,
+    StoryAnswers,
     InstitutionAnswers,
     HorizonAnswers,
     ExpansionAnswers {

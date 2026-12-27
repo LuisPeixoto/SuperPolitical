@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { likely } from "../world/likely.svelte.ts";
   import { ask } from "../engine/client.ts";
   import { follow } from "../engine/follow.ts";
   import type { ReportInfo } from "../engine/institutions.ts";
@@ -169,7 +170,7 @@
                   label: m.success,
                   width: 18,
                   align: "right",
-                  text: (row) => f.percent(row.chance),
+                  text: (row) => likely(row.chance),
                   tone: (row) => levelTone(row.chance),
                 },
               ]}
@@ -287,7 +288,7 @@
       />
       {#if plan && target}
         <p class="t-base body">
-          {fill(m.plan, { money: f.money(plan.cost, data.coin), chance: f.percent(plan.chance) })}
+          {fill(m.plan, { money: f.money(plan.cost, data.coin), chance: likely(plan.chance) })}
         </p>
       {/if}
       <p class="t-detail warn">{m.warn}</p>

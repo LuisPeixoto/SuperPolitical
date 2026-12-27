@@ -233,6 +233,47 @@ fn a_city_is_found_inside_a_country_and_a_refusal_says_how_much_is_missing() {
     assert!(no["needs"].as_i64().unwrap() > 0);
 }
 
+/// Somebody opens a day, goes to one place, answers until it ends and reads what stayed.
+#[test]
+fn a_day_is_lived_from_the_screen() {
+    let folder = tempfile::tempdir().unwrap();
+    let game = session(folder.path());
+    observer(&game);
+    assert_eq!(ask(&game, "story", json!({})), Value::Null, "who only looks at the world has no day of their own");
+    assert_eq!(ask(&game, "tale", json!({ "tale": "pass" }))["refused"], json!("gone"));
+    let home = town(&game, "Campos dos Goytacazes");
+    let country = ask(&game, "place", json!({ "kind": "town", "id": home }))["country"]["id"].clone();
+    let invented = ask(&game, "invent", json!({ "country": country, "number": 7, "female": true }));
+    let player = json!({ "given": "Marina", "family": "Couto", "female": true, "birth": day("1982-03-03"), "town": home,
+        "traits": invented["traits"], "mortal": true, "office": "councillor" });
+    ask(&game, "create", json!({ "seed": "day", "start": day("2026-01-01"), "player": player }));
+    ask(
+        &game,
+        "clock",
+        json!({ "stops": { "elections": false, "leaders": false, "deaths": false, "crises": false, "mine": false, "scenes": true, "country": null } }),
+    );
+    ask(&game, "clock", json!({ "advance": "month" }));
+    let pulse = wait(&game);
+    assert_eq!(pulse["scene"], json!(true), "the time stops when there is something to live: {pulse}");
+    let story = ask(&game, "story", json!({}));
+    let first = &story["cards"][0];
+    assert!(first["title"]["pt"].as_str().unwrap().len() > 3 && !first["title"]["pt"].as_str().unwrap().contains('{'));
+    ask(&game, "tale", json!({ "tale": "enter", "card": 0 }));
+    for _ in 0..20 {
+        let now = ask(&game, "story", json!({}))["now"].clone();
+        if now.is_null() {
+            break;
+        }
+        assert!(!now["lines"].as_array().unwrap().is_empty() && !now["choices"].as_array().unwrap().is_empty());
+        let words = serde_json::to_string(&now).unwrap();
+        assert!(!words.contains("{me") && !words.contains("{aide"), "a name was not written: {words}");
+        ask(&game, "tale", json!({ "tale": "answer", "choice": now["choices"][0]["at"] }));
+    }
+    let story = ask(&game, "story", json!({}));
+    assert_eq!(story["lived"].as_array().unwrap().len(), 1);
+    assert!(!story["last"].is_null());
+}
+
 #[test]
 fn a_wrong_question_is_explained() {
     let folder = tempfile::tempdir().unwrap();

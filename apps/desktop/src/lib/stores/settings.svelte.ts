@@ -1,6 +1,7 @@
 import type { Backend } from "../backend.ts";
 import type { Step } from "../engine/types.ts";
 import { i18n, languages, type Language } from "../i18n/index.svelte.ts";
+import { chances } from "../world/likely.svelte.ts";
 import type { PaletteName } from "../tokens.ts";
 
 export interface Choices {
@@ -12,6 +13,8 @@ export interface Choices {
   music: boolean;
   /** The window over the whole screen. The shell reads it before the first drawing. */
   fullscreen: boolean;
+  /** Every chance as a number, and not in words. */
+  exact: boolean;
   /** What the main button of the header advances. */
   advanceBy: Step;
   /** When time stops by itself. */
@@ -24,12 +27,12 @@ export interface Choices {
   writerModel: string;
 }
 export type WriterName = "none" | "local";
-export type StopName = "elections" | "leaders" | "deaths" | "crises" | "mine";
+export type StopName = "elections" | "leaders" | "deaths" | "crises" | "mine" | "scenes";
 
 export const palettes: readonly PaletteName[] = ["standard", "safe", "contrast"];
 export const textSizes = { min: 90, max: 130, step: 5 } as const;
 export const steps: readonly Step[] = ["day", "week", "month", "year"];
-export const stopNames: readonly StopName[] = ["elections", "leaders", "deaths", "crises", "mine"];
+export const stopNames: readonly StopName[] = ["elections", "leaders", "deaths", "crises", "mine", "scenes"];
 export const defaults: Choices = {
   language: "pt-BR",
   palette: "standard",
@@ -37,8 +40,9 @@ export const defaults: Choices = {
   reduceMotion: false,
   music: true,
   fullscreen: true,
+  exact: false,
   advanceBy: "day",
-  stops: { elections: false, leaders: false, deaths: false, crises: false, mine: true },
+  stops: { elections: false, leaders: false, deaths: false, crises: false, mine: true, scenes: true },
   stopsHere: true,
   writer: "none",
   writerAddress: "127.0.0.1:11434",
@@ -63,6 +67,7 @@ export function parse(text: string | null): Choices {
     reduceMotion: saved.reduceMotion === true,
     music: saved.music !== false,
     fullscreen: saved.fullscreen !== false,
+    exact: saved.exact === true,
     advanceBy: choice(saved.advanceBy, steps, defaults.advanceBy),
     stops: Object.fromEntries(
       stopNames.map((name) => [name, typeof stops[name] === "boolean" ? stops[name] : defaults.stops[name]]),
@@ -122,6 +127,7 @@ export class Settings {
 
   private apply(): void {
     i18n.language = this.choices.language;
+    chances.exact = this.choices.exact;
     if (typeof document === "undefined") return;
     const root = document.documentElement;
     root.lang = this.choices.language;

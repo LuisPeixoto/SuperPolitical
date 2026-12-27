@@ -1,0 +1,1837 @@
+[
+ {
+  "id": "crisis-protest",
+  "slot": "morning",
+  "set": "office",
+  "title": {
+   "pt": "A praça encheu",
+   "en": "The square is full"
+  },
+  "teaser": {
+   "pt": "{chief} e {aide} discordam. Um deles vai se machucar.",
+   "en": "{chief} and {aide} disagree. One of them will get hurt."
+  },
+  "cast": [
+   {
+    "as": "chief",
+    "key": "chief"
+   },
+   {
+    "as": "aide",
+    "key": "aide"
+   }
+  ],
+  "weight": 0,
+  "again": 200,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "pt": "Da janela dá para ler os cartazes. Um deles tem o seu nome escrito errado.",
+      "en": "From the window you can read the signs. One of them has your name misspelled."
+     },
+     {
+      "who": "chief",
+      "mood": "cold",
+      "pt": "O protocolo é esvaziar antes das cinco. Eu assino a ordem. Meu nome, não o seu.",
+      "en": "The protocol is to clear it before five. I sign the order. My name, not yours."
+     },
+     {
+      "who": "aide",
+      "mood": "angry",
+      "pt": "Minha filha está naquela praça. De tênis branco. Eu a vi daqui.",
+      "en": "My daughter is in that square. In white sneakers. I saw her from here."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Assinar a ordem de {chief}",
+      "en": "Sign {chief}'s order",
+      "hint": {
+       "pt": "cinco horas, pontual",
+       "en": "five o'clock, sharp"
+      },
+      "do": [
+       {
+        "do": "cross",
+        "line": "cleared-square"
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 12
+       },
+       {
+        "do": "trust",
+        "who": "aide",
+        "by": -30
+       },
+       {
+        "do": "fame",
+        "by": -14
+       },
+       {
+        "do": "peace",
+        "by": -20
+       },
+       {
+        "do": "tension",
+        "by": 12
+       },
+       {
+        "do": "mark",
+        "name": "square-cleared"
+       },
+       {
+        "do": "later",
+        "scene": "white-sneaker",
+        "days": [
+         1,
+         3
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "who": "aide",
+        "mood": "hurt",
+        "pt": "Vou ligar para ela. Com licença.",
+        "en": "I will call her. Excuse me."
+       }
+      ]
+     },
+     {
+      "pt": "Descer e falar com eles",
+      "en": "Go down and talk to them",
+      "hint": {
+       "pt": "{chief} tranca a porta",
+       "en": "{chief} locks the door"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 16
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": -10
+       },
+       {
+        "do": "respect",
+        "who": "aide",
+        "by": 14
+       },
+       {
+        "do": "tired",
+        "by": 10
+       },
+       {
+        "do": "tension",
+        "by": -8
+       },
+       {
+        "do": "mark",
+        "name": "went-to-square"
+       },
+       {
+        "do": "later",
+        "scene": "square-list",
+        "days": [
+         2,
+         5
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "who": "chief",
+        "mood": "afraid",
+        "pt": "Se jogarem uma pedra, sou eu que explico para a sua família.",
+        "en": "If they throw a stone, I am the one who explains it to your family."
+       },
+       {
+        "who": "aide",
+        "mood": "smile",
+        "pt": "Eu vou na frente. Eu conheço o tênis.",
+        "en": "I go first. I know the sneakers."
+       }
+      ]
+     },
+     {
+      "pt": "Esperar a noite e o frio",
+      "en": "Wait for the night and the cold",
+      "hint": {
+       "pt": "a praça também sabe esperar",
+       "en": "the square can wait too"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": -6
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": -3
+       },
+       {
+        "do": "tension",
+        "by": 8
+       },
+       {
+        "do": "later",
+        "scene": "square-list",
+        "days": [
+         3,
+         7
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "pt": "Às nove eles acendem os celulares. Parece o céu ao contrário.",
+        "en": "At nine they turn on their phones. It looks like the sky upside down."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "missed": {
+   "pt": "{chief} assinou a ordem às quatro e meia. A praça foi esvaziada.",
+   "en": "{chief} signed the order at half past four. The square was cleared.",
+   "do": [
+    {
+     "do": "trust",
+     "who": "aide",
+     "by": -20
+    },
+    {
+     "do": "fame",
+     "by": -10
+    },
+    {
+     "do": "peace",
+     "by": -10
+    },
+    {
+     "do": "mark",
+     "name": "square-cleared"
+    }
+   ]
+  }
+ },
+ {
+  "id": "white-sneaker",
+  "slot": "evening",
+  "set": "hospital",
+  "title": {
+   "pt": "O tênis branco",
+   "en": "The white sneaker"
+  },
+  "teaser": {
+   "pt": "{aide} não atende. A filha {aide:dele|dela} está no hospital.",
+   "en": "{aide} does not answer. The daughter is in hospital."
+  },
+  "cast": [
+   {
+    "as": "aide",
+    "key": "aide"
+   }
+  ],
+  "weight": 0,
+  "again": 300,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "aide",
+      "mood": "cold",
+      "pt": "Três pontos na testa. Ela está bem. Ela perguntou se foi você, e eu disse que não sabia.",
+      "en": "Three stitches on the forehead. She is fine. She asked if it was you, and I said I did not know."
+     },
+     {
+      "who": "aide",
+      "mood": "hurt",
+      "pt": "É a primeira vez que eu minto para ela.",
+      "en": "It is the first time I lied to her."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "“Fui eu. Eu conto a ela.”",
+      "en": "“It was me. I will tell her.”",
+      "hint": {
+       "pt": "ela está acordada",
+       "en": "she is awake"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 12
+       },
+       {
+        "do": "trust",
+        "who": "aide",
+        "by": 10
+       },
+       {
+        "do": "fame",
+        "by": -4
+       },
+       {
+        "do": "mark",
+        "name": "told-daughter"
+       }
+      ],
+      "reply": [
+       {
+        "pt": "Ela ouve até o fim. Depois pede para você assinar o gesso do vizinho de cama.",
+        "en": "She listens to the end. Then she asks you to sign the cast of the boy in the next bed."
+       }
+      ]
+     },
+     {
+      "pt": "Deixar o tênis que ficou na praça",
+      "en": "Leave the sneaker found in the square",
+      "hint": {
+       "pt": "só tem um",
+       "en": "there is only one"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "aide",
+        "by": 4
+       },
+       {
+        "do": "peace",
+        "by": -4
+       },
+       {
+        "do": "know",
+        "who": "aide"
+       }
+      ],
+      "reply": [
+       {
+        "who": "aide",
+        "mood": "hurt",
+        "pt": "O outro ela não tirou do pé. Nem para dormir.",
+        "en": "She did not take the other one off. Not even to sleep."
+       }
+      ]
+     },
+     {
+      "pt": "Dizer que foi a polícia",
+      "en": "Say it was the police",
+      "hint": {
+       "pt": "tecnicamente, foi",
+       "en": "technically, it was"
+      },
+      "do": [
+       {
+        "do": "cross",
+        "line": "blamed-friend"
+       },
+       {
+        "do": "trust",
+        "who": "aide",
+        "by": -24
+       },
+       {
+        "do": "peace",
+        "by": -18
+       }
+      ],
+      "reply": [
+       {
+        "who": "aide",
+        "mood": "cold",
+        "pt": "Claro. Eu trago o carro às sete.",
+        "en": "Of course. I will bring the car at seven."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "square-list",
+  "slot": "afternoon",
+  "set": "office",
+  "title": {
+   "pt": "A lista deles",
+   "en": "Their list"
+  },
+  "teaser": {
+   "pt": "Mandaram uma representante. Ela tem 19 anos e uma lista.",
+   "en": "They sent someone. She is 19 and has a list."
+  },
+  "cast": [
+   {
+    "as": "student",
+    "key": "student-leader",
+    "age": [
+     19,
+     21
+    ],
+    "female": true,
+    "title": {
+     "pt": "Fala pela praça",
+     "en": "Speaks for the square"
+    }
+   },
+   {
+    "as": "chief",
+    "key": "chief"
+   }
+  ],
+  "weight": 0,
+  "again": 300,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "student",
+      "mood": "cold",
+      "pt": "São sete itens. O sete é o banheiro químico. Dá para começar por ele.",
+      "en": "Seven items. Number seven is portable toilets. You can start with that."
+     },
+     {
+      "who": "student",
+      "mood": "tired",
+      "pt": "Eu tenho prova amanhã. Não me faz voltar.",
+      "en": "I have an exam tomorrow. Do not make me come back."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Aceitar três e pôr no papel",
+      "en": "Accept three, in writing",
+      "hint": {
+       "pt": "ela lê cada vírgula",
+       "en": "she reads every comma"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "student",
+        "by": 14
+       },
+       {
+        "do": "strength",
+        "by": -6
+       },
+       {
+        "do": "fame",
+        "by": 12
+       },
+       {
+        "do": "tension",
+        "by": -14
+       },
+       {
+        "do": "mark",
+        "name": "signed-list"
+       }
+      ],
+      "reply": [
+       {
+        "who": "student",
+        "mood": "curious",
+        "pt": "Você assina igual à minha mãe. Rápido, para não mudar de ideia.",
+        "en": "You sign like my mother. Fast, before you change your mind."
+       }
+      ]
+     },
+     {
+      "pt": "“Fica. Me ajuda a fazer os sete.”",
+      "en": "“Stay. Help me do all seven.”",
+      "hint": {
+       "pt": "vão dizer que ela se vendeu",
+       "en": "the square will say she sold out"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "student",
+        "by": 6
+       },
+       {
+        "do": "respect",
+        "who": "student",
+        "by": -6
+       },
+       {
+        "do": "strength",
+        "by": 5
+       },
+       {
+        "do": "fame",
+        "by": 4
+       },
+       {
+        "do": "mark",
+        "name": "hired-student"
+       },
+       {
+        "do": "later",
+        "scene": "student-quits",
+        "days": [
+         30,
+         60
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "who": "student",
+        "mood": "afraid",
+        "pt": "Eles vão me chamar de traidora. Tem café?",
+        "en": "They will call me a traitor. Is there coffee?"
+       }
+      ]
+     },
+     {
+      "pt": "Ouvir tudo e não prometer",
+      "en": "Listen and promise nothing",
+      "hint": {
+       "pt": "ela guarda a lista no bolso",
+       "en": "she puts the list in her pocket"
+      },
+      "do": [
+       {
+        "do": "respect",
+        "who": "student",
+        "by": 4
+       },
+       {
+        "do": "trust",
+        "who": "student",
+        "by": -6
+       },
+       {
+        "do": "tension",
+        "by": 4
+       },
+       {
+        "do": "peace",
+        "by": 3
+       }
+      ],
+      "reply": [
+       {
+        "who": "student",
+        "mood": "cold",
+        "pt": "Obrigada pela sinceridade. A gente vai gritar mesmo assim.",
+        "en": "Thank you for being honest. We will shout anyway."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "missed": {
+   "pt": "A representante esperou uma hora e deixou a lista com o porteiro.",
+   "en": "She waited an hour and left the list with the doorman.",
+   "do": [
+    {
+     "do": "fame",
+     "by": -6
+    },
+    {
+     "do": "tension",
+     "by": 6
+    }
+   ]
+  }
+ },
+ {
+  "id": "student-quits",
+  "slot": "morning",
+  "set": "office",
+  "title": {
+   "pt": "O crachá na mesa",
+   "en": "The badge on the desk"
+  },
+  "teaser": {
+   "pt": "Tem um crachá na sua mesa. Virado para baixo.",
+   "en": "There is a badge on your desk. Face down."
+  },
+  "cast": [
+   {
+    "as": "student",
+    "key": "student-leader",
+    "age": [
+     19,
+     21
+    ],
+    "female": true,
+    "title": {
+     "pt": "Fala pela praça",
+     "en": "Speaks for the square"
+    }
+   }
+  ],
+  "weight": 0,
+  "again": 500,
+  "pull": 1,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "student",
+      "mood": "tired",
+      "pt": "Fizemos quatro. Os três que faltam são os que importam. Você sabia disso quando me convidou.",
+      "en": "We did four. The three missing are the ones that matter. You knew that when you invited me."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "“Sabia.”",
+      "en": "“I did.”",
+      "hint": {
+       "pt": "ela esperava outra coisa",
+       "en": "she expected something else"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 6
+       },
+       {
+        "do": "respect",
+        "who": "student",
+        "by": 8
+       },
+       {
+        "do": "trust",
+        "who": "student",
+        "by": -4
+       }
+      ],
+      "reply": [
+       {
+        "who": "student",
+        "mood": "smile",
+        "pt": "Pelo menos isso. Boa sorte. Vou para a praça.",
+        "en": "At least that. Good luck. I am going to the square."
+       }
+      ]
+     },
+     {
+      "pt": "Fazer mais um dos três, hoje",
+      "en": "Do one of the three, today",
+      "hint": {
+       "pt": "vai custar caro",
+       "en": "it will be expensive"
+      },
+      "do": [
+       {
+        "do": "strength",
+        "by": -9
+       },
+       {
+        "do": "fame",
+        "by": 10
+       },
+       {
+        "do": "trust",
+        "who": "student",
+        "by": 16
+       },
+       {
+        "do": "mark",
+        "name": "kept-student"
+       }
+      ],
+      "reply": [
+       {
+        "who": "student",
+        "mood": "curious",
+        "pt": "Qual?",
+        "en": "Which one?"
+       },
+       {
+        "who": "student",
+        "mood": "smile",
+        "pt": "Não, não me fala. Eu quero ler no jornal.",
+        "en": "No, do not tell me. I want to read it in the paper."
+       }
+      ]
+     },
+     {
+      "pt": "Pendurar o crachá no quadro",
+      "en": "Pin the badge on the board",
+      "hint": {
+       "pt": "para lembrar",
+       "en": "to remember"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": -3
+       },
+       {
+        "do": "trust",
+        "who": "student",
+        "by": -8
+       }
+      ],
+      "reply": [
+       {
+        "pt": "Fica ali o ano todo. Ninguém pergunta de quem é.",
+        "en": "It stays there all year. Nobody asks whose it is."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "crisis-epidemic",
+  "slot": "morning",
+  "set": "hospital",
+  "title": {
+   "pt": "Quarenta leitos",
+   "en": "Forty beds"
+  },
+  "teaser": {
+   "pt": "{doctor} tem quarenta leitos e sessenta nomes.",
+   "en": "{doctor} has forty beds and sixty names."
+  },
+  "cast": [
+   {
+    "as": "doctor",
+    "key": "head-doctor",
+    "age": [
+     38,
+     56
+    ],
+    "title": {
+     "pt": "Dirige o hospital",
+     "en": "Runs the hospital"
+    }
+   },
+   {
+    "as": "chief",
+    "key": "chief"
+   }
+  ],
+  "weight": 0,
+  "again": 300,
+  "pull": 3,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "doctor",
+      "mood": "tired",
+      "pt": "Se fechar tudo hoje, eu perco menos gente. Se fechar na segunda, perco o meu pessoal.",
+      "en": "If you close everything today, I lose fewer people. If you close on Monday, I lose my team."
+     },
+     {
+      "who": "chief",
+      "mood": "cold",
+      "pt": "Se fechar hoje, meu irmão fecha o restaurante e não abre mais. Ele e mais nove mil.",
+      "en": "If you close today, my brother closes his restaurant for good. He and nine thousand others."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Fechar hoje",
+      "en": "Close today",
+      "hint": {
+       "pt": "{chief} liga para o irmão",
+       "en": "{chief} calls a brother"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "doctor",
+        "by": 18
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": -14
+       },
+       {
+        "do": "fame",
+        "by": -4
+       },
+       {
+        "do": "peace",
+        "by": 4
+       },
+       {
+        "do": "tension",
+        "by": 8
+       },
+       {
+        "do": "mark",
+        "name": "closed-early"
+       },
+       {
+        "do": "later",
+        "scene": "empty-restaurant",
+        "days": [
+         20,
+         40
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "who": "doctor",
+        "mood": "tired",
+        "pt": "Obrigad{doctor:o|a}. Agora manda gente também.",
+        "en": "Thank you. Now send people too."
+       },
+       {
+        "who": "chief",
+        "mood": "hurt",
+        "pt": "Eu vou contar pessoalmente. Ele vai querer me dar comida.",
+        "en": "I will tell him in person. He will want to feed me."
+       }
+      ]
+     },
+     {
+      "pt": "Fechar na segunda",
+      "en": "Close on Monday",
+      "hint": {
+       "pt": "são três dias",
+       "en": "it is three days"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "doctor",
+        "by": -20
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 8
+       },
+       {
+        "do": "peace",
+        "by": -16
+       },
+       {
+        "do": "fame",
+        "by": -2
+       },
+       {
+        "do": "mark",
+        "name": "closed-late"
+       },
+       {
+        "do": "later",
+        "scene": "the-names",
+        "days": [
+         14,
+         30
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "who": "doctor",
+        "mood": "cold",
+        "pt": "Três dias. Eu vou anotar os nomes. Alguém devia.",
+        "en": "Three days. I will write down the names. Somebody should."
+       }
+      ]
+     },
+     {
+      "pt": "Perguntar o que {doctor} faria no seu lugar",
+      "en": "Ask what {doctor} would do in your place",
+      "hint": {
+       "pt": "a resposta demora",
+       "en": "the answer takes a while"
+      },
+      "do": [
+       {
+        "do": "know",
+        "who": "doctor"
+       },
+       {
+        "do": "respect",
+        "who": "doctor",
+        "by": 6
+       },
+       {
+        "do": "trust",
+        "who": "doctor",
+        "by": 4
+       }
+      ],
+      "reply": [
+       {
+        "who": "doctor",
+        "mood": "hurt",
+        "pt": "No seu lugar eu também perguntaria. Para não ficar sozinh{doctor:o|a} com isso.",
+        "en": "In your place I would ask too. So as not to be alone with it."
+       }
+      ],
+      "then": "alone"
+     }
+    ]
+   },
+   "alone": {
+    "lines": [
+     {
+      "pt": "O relógio do corredor está parado às três e dez. Ninguém teve tempo de trocar a pilha.",
+      "en": "The hallway clock stopped at ten past three. Nobody had time to change the battery."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Fechar hoje",
+      "en": "Close today",
+      "do": [
+       {
+        "do": "trust",
+        "who": "doctor",
+        "by": 14
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": -14
+       },
+       {
+        "do": "tension",
+        "by": 8
+       },
+       {
+        "do": "mark",
+        "name": "closed-early"
+       },
+       {
+        "do": "later",
+        "scene": "empty-restaurant",
+        "days": [
+         20,
+         40
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "who": "doctor",
+        "mood": "smile",
+        "pt": "Então vamos. Eu começo pelo relógio.",
+        "en": "Then let us go. I will start with the clock."
+       }
+      ]
+     },
+     {
+      "pt": "Fechar na segunda",
+      "en": "Close on Monday",
+      "do": [
+       {
+        "do": "trust",
+        "who": "doctor",
+        "by": -16
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 8
+       },
+       {
+        "do": "peace",
+        "by": -16
+       },
+       {
+        "do": "mark",
+        "name": "closed-late"
+       },
+       {
+        "do": "later",
+        "scene": "the-names",
+        "days": [
+         14,
+         30
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "who": "doctor",
+        "mood": "cold",
+        "pt": "Certo. Foi você que decidiu. Eu só perguntei as horas.",
+        "en": "Right. You decided. I only told you the time."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "missed": {
+   "pt": "Ninguém decidiu. {doctor} escolheu, cama por cama.",
+   "en": "Nobody decided. {doctor} chose, bed by bed.",
+   "do": [
+    {
+     "do": "trust",
+     "who": "doctor",
+     "by": -24
+    },
+    {
+     "do": "fame",
+     "by": -12
+    },
+    {
+     "do": "peace",
+     "by": -12
+    },
+    {
+     "do": "later",
+     "scene": "the-names",
+     "days": [
+      14,
+      30
+     ]
+    }
+   ]
+  }
+ },
+ {
+  "id": "empty-restaurant",
+  "slot": "evening",
+  "set": "kitchen",
+  "title": {
+   "pt": "A última mesa",
+   "en": "The last table"
+  },
+  "teaser": {
+   "pt": "O irmão de {chief} fechou hoje. Ele cozinhou para vocês.",
+   "en": "{chief}'s brother closed today. He cooked for you."
+  },
+  "cast": [
+   {
+    "as": "chief",
+    "key": "chief"
+   }
+  ],
+  "weight": 0,
+  "again": 500,
+  "pull": 1,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "chief",
+      "mood": "tired",
+      "pt": "Ele fez questão. Disse que quem fecha tem que saber o que fechou.",
+      "en": "He insisted. He said whoever closes a place should know what they closed."
+     },
+     {
+      "pt": "É o melhor peixe que você já comeu.",
+      "en": "It is the best fish you ever had."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Comer tudo e lavar os pratos",
+      "en": "Eat it all and wash up",
+      "hint": {
+       "pt": "ele olha da porta",
+       "en": "somebody watches from the door"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 12
+       },
+       {
+        "do": "peace",
+        "by": 5
+       }
+      ],
+      "reply": [
+       {
+        "who": "chief",
+        "mood": "smile",
+        "pt": "Ele disse que você lava mal. É elogio.",
+        "en": "He says you wash badly. It is a compliment."
+       }
+      ]
+     },
+     {
+      "pt": "Prometer que ele reabre",
+      "en": "Promise he will reopen",
+      "hint": {
+       "pt": "com que dinheiro?",
+       "en": "with what money?"
+      },
+      "do": [
+       {
+        "do": "promise",
+        "who": "chief",
+        "key": "reopen",
+        "days": 150,
+        "pt": "Reabrir o restaurante do irmão",
+        "en": "Reopen the brother's restaurant"
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "who": "chief",
+        "mood": "afraid",
+        "pt": "Não fala isso para ele hoje. Ele vai acreditar.",
+        "en": "Do not tell him that today. He will believe it."
+       }
+      ]
+     },
+     {
+      "pt": "Pagar a conta",
+      "en": "Pay the bill",
+      "hint": {
+       "pt": "ele não aceita",
+       "en": "it is not accepted"
+      },
+      "do": [
+       {
+        "do": "money",
+        "by": -2
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": -2
+       }
+      ],
+      "reply": [
+       {
+        "who": "chief",
+        "pt": "Ele devolveu com troco. Não me pergunta como.",
+        "en": "He gave it back with change. Do not ask me how."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "the-names",
+  "slot": "morning",
+  "set": "letter",
+  "title": {
+   "pt": "Os nomes",
+   "en": "The names"
+  },
+  "teaser": {
+   "pt": "Uma folha, sem assinatura. São nomes e idades.",
+   "en": "One sheet, no signature. Names and ages."
+  },
+  "cast": [
+   {
+    "as": "doctor",
+    "key": "head-doctor",
+    "age": [
+     38,
+     56
+    ],
+    "title": {
+     "pt": "Dirige o hospital",
+     "en": "Runs the hospital"
+    }
+   }
+  ],
+  "weight": 0,
+  "again": 500,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "doctor",
+      "mood": "cold",
+      "pt": "“Sexta, onze. Sábado, catorze. Domingo, dezenove.”",
+      "en": "“Friday, eleven. Saturday, fourteen. Sunday, nineteen.”"
+     },
+     {
+      "pt": "O último nome tem três anos.",
+      "en": "The last name is three years old."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Ler todos em voz alta",
+      "en": "Read them all out loud",
+      "hint": {
+       "pt": "leva nove minutos",
+       "en": "it takes nine minutes"
+      },
+      "do": [
+       {
+        "do": "peace",
+        "by": 8
+       },
+       {
+        "do": "tired",
+        "by": 6
+       },
+       {
+        "do": "mark",
+        "name": "read-names"
+       }
+      ],
+      "reply": [
+       {
+        "pt": "No corredor, alguém para de digitar.",
+        "en": "In the hallway, somebody stops typing."
+       }
+      ]
+     },
+     {
+      "pt": "Ligar para {doctor}",
+      "en": "Call {doctor}",
+      "hint": {
+       "pt": "chama muito",
+       "en": "it rings for long"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "doctor",
+        "by": 8
+       },
+       {
+        "do": "peace",
+        "by": 2
+       },
+       {
+        "do": "know",
+        "who": "doctor"
+       }
+      ],
+      "reply": [
+       {
+        "who": "doctor",
+        "mood": "hurt",
+        "pt": "Eu não mandei para te machucar. Eu mandei porque não cabia mais comigo.",
+        "en": "I did not send it to hurt you. I sent it because I could not hold it any more."
+       }
+      ]
+     },
+     {
+      "pt": "Guardar na gaveta de baixo",
+      "en": "Put it in the bottom drawer",
+      "hint": {
+       "pt": "a gaveta range",
+       "en": "the drawer creaks"
+      },
+      "do": [
+       {
+        "do": "cross",
+        "line": "hid-names"
+       },
+       {
+        "do": "peace",
+        "by": -18
+       }
+      ],
+      "reply": [
+       {
+        "pt": "À noite você ainda sabe o terceiro nome.",
+        "en": "At night you still know the third name."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ },
+ {
+  "id": "crisis-dark",
+  "slot": "evening",
+  "set": "home",
+  "title": {
+   "pt": "Sem luz",
+   "en": "No light"
+  },
+  "teaser": {
+   "pt": "A cidade apagou. Dá para ver as estrelas.",
+   "en": "The city went dark. You can see the stars."
+  },
+  "cast": [
+   {
+    "as": "chief",
+    "key": "chief"
+   },
+   {
+    "as": "child",
+    "key": "child",
+    "optional": true
+   }
+  ],
+  "weight": 0,
+  "again": 240,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "chief",
+      "mood": "tired",
+      "pt": "Tem energia para o hospital ou para a água. Até as quatro. Eu estou no escuro também, desculpa a voz.",
+      "en": "There is power for the hospital or for the water. Until four. I am in the dark too, sorry about the voice."
+     },
+     {
+      "who": "child",
+      "mood": "curious",
+      "pt": "Por que as estrelas só aparecem quando quebra?",
+      "en": "Why do the stars only show up when something breaks?"
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Hospital",
+      "en": "Hospital",
+      "hint": {
+       "pt": "amanhã falta água em metade da cidade",
+       "en": "half the city without water tomorrow"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 3
+       },
+       {
+        "do": "fame",
+        "by": -5
+       },
+       {
+        "do": "peace",
+        "by": 3
+       },
+       {
+        "do": "tension",
+        "by": 5
+       },
+       {
+        "do": "mark",
+        "name": "chose-hospital"
+       }
+      ],
+      "reply": [
+       {
+        "who": "chief",
+        "pt": "Hospital. Eu aviso o resto. Vão me xingar primeiro, é uma vantagem sua.",
+        "en": "Hospital. I will tell the others. They will curse me first, that is your advantage."
+       }
+      ]
+     },
+     {
+      "pt": "Água",
+      "en": "Water",
+      "hint": {
+       "pt": "o gerador do hospital é velho",
+       "en": "the hospital's generator is old"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": 5
+       },
+       {
+        "do": "peace",
+        "by": -12
+       },
+       {
+        "do": "tension",
+        "by": 8
+       },
+       {
+        "do": "mark",
+        "name": "chose-water"
+       }
+      ],
+      "reply": [
+       {
+        "pt": "Você fica acordad{me:o|a} até as quatro, ouvindo o encanamento.",
+        "en": "You stay awake until four, listening to the pipes."
+       }
+      ]
+     },
+     {
+      "pt": "Metade para cada",
+      "en": "Half for each",
+      "hint": {
+       "pt": "dá duas horas",
+       "en": "that is two hours"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": -5
+       },
+       {
+        "do": "fame",
+        "by": 1
+       },
+       {
+        "do": "peace",
+        "by": -2
+       },
+       {
+        "do": "tension",
+        "by": 6
+       }
+      ],
+      "reply": [
+       {
+        "who": "chief",
+        "mood": "cold",
+        "pt": "Duas horas de cada. É justo. Não sei se é bom.",
+        "en": "Two hours each. It is fair. I do not know if it is good."
+       }
+      ]
+     },
+     {
+      "pt": "Olhar as estrelas um minuto",
+      "en": "Look at the stars for a minute",
+      "hint": {
+       "pt": "{chief} espera na linha",
+       "en": "{chief} waits on the line"
+      },
+      "do": [
+       {
+        "do": "family",
+        "by": 6
+       },
+       {
+        "do": "peace",
+        "by": 4
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": -4
+       }
+      ],
+      "reply": [
+       {
+        "who": "child",
+        "mood": "smile",
+        "pt": "Aquela ali é a minha. Você pode pegar a do lado.",
+        "en": "That one is mine. You can have the one beside it."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "missed": {
+   "pt": "{chief} escolheu o hospital, no escuro, por telefone.",
+   "en": "{chief} chose the hospital, in the dark, by phone.",
+   "do": [
+    {
+     "do": "trust",
+     "who": "chief",
+     "by": -8
+    },
+    {
+     "do": "fame",
+     "by": -5
+    }
+   ]
+  }
+ },
+ {
+  "id": "crisis-money",
+  "slot": "morning",
+  "set": "office",
+  "title": {
+   "pt": "A conta não fecha",
+   "en": "The sums do not close"
+  },
+  "teaser": {
+   "pt": "{chief} e {boss} trouxeram dois papéis. Só um cabe.",
+   "en": "{chief} and {boss} brought two papers. Only one fits."
+  },
+  "cast": [
+   {
+    "as": "chief",
+    "key": "chief"
+   },
+   {
+    "as": "boss",
+    "key": "boss"
+   }
+  ],
+  "weight": 0,
+  "again": 300,
+  "pull": 2,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "chief",
+      "mood": "tired",
+      "pt": "Cortar agora dói este ano. Depois passa. Eu vou embora se for o outro papel.",
+      "en": "Cutting now hurts this year. Then it passes. I leave if it is the other paper."
+     },
+     {
+      "who": "boss",
+      "mood": "cold",
+      "pt": "Gastar agora. Gente com fome não espera gráfico. Eu também vou embora, se for o dele.",
+      "en": "Spend now. Hungry people do not wait for charts. I leave too, if it is the other one."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Assinar o papel de {chief}",
+      "en": "Sign {chief}'s paper",
+      "hint": {
+       "pt": "{boss} já tem o casaco na mão",
+       "en": "{boss} is holding a coat"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 16
+       },
+       {
+        "do": "trust",
+        "who": "boss",
+        "by": -20
+       },
+       {
+        "do": "strength",
+        "by": -8
+       },
+       {
+        "do": "fame",
+        "by": -10
+       },
+       {
+        "do": "mark",
+        "name": "chose-cuts"
+       },
+       {
+        "do": "tie",
+        "a": "chief",
+        "b": "boss",
+        "by": -20
+       }
+      ],
+      "reply": [
+       {
+        "who": "boss",
+        "mood": "cold",
+        "pt": "Me avisa quando os gráficos comerem.",
+        "en": "Let me know when the charts eat."
+       }
+      ]
+     },
+     {
+      "pt": "Assinar o papel de {boss}",
+      "en": "Sign {boss}'s paper",
+      "hint": {
+       "pt": "{chief} tira o crachá",
+       "en": "{chief} takes off the badge"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "boss",
+        "by": 16
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": -20
+       },
+       {
+        "do": "strength",
+        "by": 6
+       },
+       {
+        "do": "fame",
+        "by": 8
+       },
+       {
+        "do": "peace",
+        "by": -2
+       },
+       {
+        "do": "mark",
+        "name": "chose-spending"
+       },
+       {
+        "do": "tie",
+        "a": "chief",
+        "b": "boss",
+        "by": -20
+       },
+       {
+        "do": "later",
+        "scene": "loan-letter",
+        "days": [
+         60,
+         120
+        ]
+       }
+      ],
+      "reply": [
+       {
+        "who": "chief",
+        "mood": "hurt",
+        "pt": "Eu deixo as contas prontas. É a última coisa que eu sei fazer aqui.",
+        "en": "I will leave the accounts ready. It is the last thing I know how to do here."
+       }
+      ]
+     },
+     {
+      "pt": "Trancar os dois na sala até combinarem",
+      "en": "Lock both in until they agree",
+      "hint": {
+       "pt": "tem uma jarra de água",
+       "en": "there is a jug of water"
+      },
+      "do": [
+       {
+        "do": "tie",
+        "a": "chief",
+        "b": "boss",
+        "by": 14
+       },
+       {
+        "do": "tension",
+        "by": -4
+       },
+       {
+        "do": "tired",
+        "by": 5
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 3
+       },
+       {
+        "do": "trust",
+        "who": "boss",
+        "by": 3
+       },
+       {
+        "do": "strength",
+        "by": -3
+       },
+       {
+        "do": "mark",
+        "name": "locked-room"
+       }
+      ],
+      "reply": [
+       {
+        "pt": "Seis horas. O papel que sai de lá tem duas letras diferentes e uma mancha de café.",
+        "en": "Six hours. The paper that comes out has two handwritings and a coffee stain."
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "missed": {
+   "pt": "Os dois papéis ficaram na mesa. O mercado escolheu primeiro.",
+   "en": "Both papers stayed on the desk. The market chose first.",
+   "do": [
+    {
+     "do": "strength",
+     "by": -6
+    },
+    {
+     "do": "fame",
+     "by": -8
+    }
+   ]
+  }
+ },
+ {
+  "id": "crisis-strike",
+  "slot": "morning",
+  "set": "phone",
+  "title": {
+   "pt": "Tudo parado",
+   "en": "Everything stopped"
+  },
+  "teaser": {
+   "pt": "Ônibus, escola, porto. {neighbour} ligou primeiro.",
+   "en": "Buses, schools, the port. {neighbour} called first."
+  },
+  "cast": [
+   {
+    "as": "neighbour",
+    "key": "neighbour"
+   },
+   {
+    "as": "chief",
+    "key": "chief"
+   }
+  ],
+  "weight": 0,
+  "again": 240,
+  "pull": 1,
+  "beats": {
+   "start": {
+    "lines": [
+     {
+      "who": "neighbour",
+      "mood": "tired",
+      "pt": "Eu fui a pé. Duas horas. E eu apoio a greve, viu? Só queria te contar das duas horas.",
+      "en": "I walked. Two hours. And I support the strike, you know? I only wanted to tell you about the two hours."
+     },
+     {
+      "who": "chief",
+      "mood": "cold",
+      "pt": "Posso descontar os dias. Volta todo mundo amanhã, com raiva.",
+      "en": "I can cut their pay for these days. Everybody is back tomorrow, angry."
+     }
+    ],
+    "choices": [
+     {
+      "pt": "Descontar os dias",
+      "en": "Cut their pay",
+      "hint": {
+       "pt": "são professores também",
+       "en": "teachers too"
+      },
+      "do": [
+       {
+        "do": "fame",
+        "by": -8
+       },
+       {
+        "do": "strength",
+        "by": 5
+       },
+       {
+        "do": "trust",
+        "who": "neighbour",
+        "by": -8
+       },
+       {
+        "do": "trust",
+        "who": "chief",
+        "by": 6
+       },
+       {
+        "do": "tension",
+        "by": 8
+       },
+       {
+        "do": "mark",
+        "name": "cut-days"
+       }
+      ],
+      "reply": [
+       {
+        "who": "neighbour",
+        "mood": "cold",
+        "pt": "Amanhã eu vou de ônibus então. Olhando para o motorista.",
+        "en": "Then I take the bus tomorrow. Looking at the driver."
+       }
+      ]
+     },
+     {
+      "pt": "Negociar de madrugada",
+      "en": "Negotiate through the night",
+      "hint": {
+       "pt": "você não dorme",
+       "en": "no sleep"
+      },
+      "do": [
+       {
+        "do": "tired",
+        "by": 16
+       },
+       {
+        "do": "fame",
+        "by": 8
+       },
+       {
+        "do": "strength",
+        "by": -6
+       },
+       {
+        "do": "tension",
+        "by": -10
+       },
+       {
+        "do": "trust",
+        "who": "neighbour",
+        "by": 5
+       },
+       {
+        "do": "mark",
+        "name": "night-deal"
+       }
+      ],
+      "reply": [
+       {
+        "who": "chief",
+        "mood": "tired",
+        "pt": "Às cinco e meia todo mundo concorda com qualquer coisa. É o segredo.",
+        "en": "At half past five everybody agrees to anything. That is the secret."
+       }
+      ]
+     },
+     {
+      "pt": "Dar carona a {neighbour} amanhã",
+      "en": "Give {neighbour} a lift tomorrow",
+      "hint": {
+       "pt": "resolve para um",
+       "en": "it solves it for one"
+      },
+      "do": [
+       {
+        "do": "trust",
+        "who": "neighbour",
+        "by": 12
+       },
+       {
+        "do": "peace",
+        "by": 3
+       },
+       {
+        "do": "fame",
+        "by": 2
+       }
+      ],
+      "reply": [
+       {
+        "who": "neighbour",
+        "mood": "laugh",
+        "pt": "De carro oficial? Então eu vou acenando.",
+        "en": "In the official car? Then I will wave all the way."
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+]

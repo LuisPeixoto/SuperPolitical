@@ -1,0 +1,22 @@
+[package]
+name = "sp-story"
+description = "The days of who plays: scenes written by hand, the people around, promises and what comes back years later"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sp-core.workspace = true
+sp-elections.workspace = true
+sp-geo.workspace = true
+sp-government.workspace = true
+sp-lives.workspace = true
+sp-people.workspace = true
