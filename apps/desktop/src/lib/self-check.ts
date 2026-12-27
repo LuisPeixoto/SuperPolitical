@@ -11,33 +11,50 @@ export interface View {
   game?: boolean;
 }
 
+/** The browser tests measure every size. Here the question is whether this webview draws like that one, so the ends of a common screen are enough. */
+const SIZES = [
+  [1280, 720],
+  [1920, 1080],
+] as const;
+/** The program gives up a little after this, and then nobody would know how far it went. */
+const PATIENCE = 390_000;
+
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Opens each view in a frame of an exact size, inside the real webview, and measures it. */
-async function look(route: string, [width, height]: readonly [number, number]): Promise<Fault[]> {
+/** A window of an exact size inside the real one, where the app runs as it does for a player. */
+function open([width, height]: readonly [number, number]): HTMLIFrameElement {
   const frame = document.createElement("iframe");
   frame.style.cssText = `position:fixed;left:0;top:0;border:0;width:${width}px;height:${height}px;visibility:hidden`;
-  frame.src = `${location.pathname}#${route}`;
+  frame.src = `${location.pathname}#/`;
   document.body.append(frame);
-  try {
+  return frame;
+}
+
+/** Goes from the screen before to this one, waits for what it asked the engine, and measures it. */
+async function look(frame: HTMLIFrameElement, route: string): Promise<Fault[]> {
+  const until = async (done: (doc: Document) => boolean) => {
     for (let tries = 0; tries < 300; tries += 1) {
       const doc = frame.contentDocument;
-      if (doc?.documentElement.dataset.ready === route) {
-        await doc.fonts.ready;
-        for (let more = 0; more < 200 && doc.querySelector("[data-map]:not([data-ready])"); more += 1) await pause(50);
-        const blank = doc.querySelector("[data-map]:not([data-ready])");
-        return [
-          ...measureFont(doc),
-          ...measure(doc),
-          ...(blank ? [{ kind: "image" as const, where: route, detail: "the map was not drawn in 10 seconds" }] : []),
-        ];
-      }
+      if (doc && done(doc)) return doc;
       await pause(50);
     }
-    return [{ kind: "outside", where: route, detail: "the view did not open in 15 seconds" }];
-  } finally {
-    frame.remove();
-  }
+    return null;
+  };
+  await until((doc) => doc.documentElement.dataset.ready !== undefined);
+  frame.contentWindow!.location.hash = route;
+  // A screen that is only for who plays sends an observer somewhere else, and then that is what is measured.
+  const here = () => frame.contentWindow!.location.hash.slice(1);
+  const doc = await until(
+    (doc) => doc.documentElement.dataset.ready === here() && !doc.querySelector("[data-waiting]"),
+  );
+  if (!doc) return [{ kind: "outside", where: route, detail: "the view did not open in 15 seconds" }];
+  await doc.fonts.ready;
+  const map = await until((doc) => !doc.querySelector("[data-map]:not([data-ready])"));
+  return [
+    ...measureFont(doc),
+    ...measure(doc),
+    ...(map ? [] : [{ kind: "image" as const, where: route, detail: "the map was not drawn in 15 seconds" }]),
+  ];
 }
 
 /** A short life of a game, inside the real app: create, live a year, save, close, open again and find everything in its place. */
@@ -158,22 +175,30 @@ export async function selfCheck(backend: Backend, views: readonly View[], years:
   try {
     await document.fonts.ready;
     lines.push(...(await journey()));
-    for (const view of views) {
-      for (const size of view.sizes) {
-        const found = await look(view.route, size);
-        faults += found.length;
-        lines.push(
-          `${found.length ? "FAIL" : "ok"} ${view.route} ${size.join(" × ")}`,
-          ...found.slice(0, 12).map((f) => `  ${f.kind}: ${f.where}: ${f.detail}`),
-        );
+    for (const size of SIZES) {
+      const frame = open(size);
+      try {
+        for (const { route } of views) {
+          if (performance.now() > PATIENCE) throw new Error(`the time was over before ${route}`);
+          const began = performance.now();
+          const found = await look(frame, route);
+          faults += found.length;
+          lines.push(
+            `${found.length ? "FAIL" : "ok"} ${route} ${size.join(" × ")} in ${Math.round(performance.now() - began)} ms`,
+            ...found.slice(0, 12).map((f) => `  ${f.kind}: ${f.where}: ${f.detail}`),
+          );
+        }
+      } finally {
+        frame.remove();
       }
     }
+    lines.push(`every screen was measured in ${Math.round(performance.now() / 1000)} s`);
     const seen = await lookAround(years);
     faults += seen.filter((line) => line.startsWith("FAIL")).length;
     lines.push(...seen);
   } catch (error) {
     faults += 1;
-    lines.push(`FAIL ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
+    lines.push(`FAIL ${error instanceof Error ? `${error.message}\n${error.stack ?? ""}` : String(error)}`);
   }
   lines.push(faults ? `${faults} faults` : "ready");
   await backend.finishSelfCheck(faults === 0, `${lines.join("\n")}\n`);
