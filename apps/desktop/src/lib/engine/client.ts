@@ -18,12 +18,21 @@ const text = new TextDecoder();
 /** What the engine said when it could not answer, in words for the player. */
 export class EngineError extends Error {}
 
+/** What a frame of the self check still waits for, so that a screen that never opens can say why. */
+const asking = new Map<number, string>();
+let asked = 0;
+
 async function bytes(name: string, question: unknown): Promise<ArrayBuffer> {
   if (inside) {
+    const number = (asked += 1);
+    if (framed) document.documentElement.dataset.asking = [...asking.set(number, name).values()].join(" ");
     try {
       return await call<ArrayBuffer>("engine", { name, arguments: question });
     } catch (error) {
       throw new EngineError(typeof error === "string" ? error : String(error));
+    } finally {
+      asking.delete(number);
+      if (framed) document.documentElement.dataset.asking = [...asking.values()].join(" ");
     }
   }
   // In a browser, during development and tests, `crates/sp-server/examples/serve.rs` answers.

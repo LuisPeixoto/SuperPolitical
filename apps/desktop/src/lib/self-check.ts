@@ -47,7 +47,12 @@ async function look(frame: HTMLIFrameElement, route: string): Promise<Fault[]> {
   const doc = await until(
     (doc) => doc.documentElement.dataset.ready === here() && !doc.querySelector("[data-waiting]"),
   );
-  if (!doc) return [{ kind: "outside", where: route, detail: "the view did not open in 15 seconds" }];
+  if (!doc) {
+    const root = frame.contentDocument!.documentElement;
+    const { ready, asking } = root.dataset;
+    const detail = `the view did not open in 15 seconds. It is in ${here()}, drew ${ready} and waits for: ${asking || "nothing"}`;
+    return [{ kind: "outside", where: route, detail }];
+  }
   await doc.fonts.ready;
   const map = await until((doc) => !doc.querySelector("[data-map]:not([data-ready])"));
   return [

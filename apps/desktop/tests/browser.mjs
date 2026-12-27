@@ -26,7 +26,11 @@ const { views: all } = await import(data(load("views/list.ts").replace(/from "\.
 const known = program ? all : all.filter((view) => !view.game);
 /** `ONLY=/laws,/vote` looks at a few screens, for who is working on them. The pipeline looks at all of them. */
 const only = process.env.ONLY?.split(",");
-export const views = only ? known.filter((view) => only.includes(view.route)) : known;
+const [part, parts] = (process.env.PART || "1/1").split("/").map(Number);
+export const views = (only ? known.filter((view) => only.includes(view.route)) : known).filter(
+  // `PART=2/3` is the second of three shares, for computers that work side by side.
+  (_, at) => at % parts === part - 1,
+);
 const measureCode = load("measure.ts").replace(/^export /gm, "");
 
 /** Serves the interface with the engine behind it and, when there is a game to look at, a world two years old. */
@@ -123,6 +127,16 @@ async function play(address, wanted) {
     await advance(address, "month");
     const tools = [{ tool: "money", country: 30, millions: 5000 }];
     return void (await ask(address, "shape", { country: 30, tools }));
+  }
+  // Nobody plays, and the screens of a country show the first one: `OFFICE=observer`.
+  if (wanted === "observer") {
+    await ask(address, "create", {
+      seed: "self check",
+      start: Date.UTC(2026, 0, 1) / 864e5,
+      player: null,
+      forward: false,
+    });
+    return void (await advance(address, "year"));
   }
   const office = wanted === RETIRED || wanted === SHARED ? "head" : wanted;
   const { traits } = await ask(address, "invent", { country: 30, number: 3, female: true });

@@ -121,9 +121,13 @@ jobs:
           git diff --exit-code --stat data/world.pack data/shapes.pack
 
   screens:
-    name: Screens in a browser
+    name: Screens in a browser (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ["1/4", "2/4", "3/4", "4/4", rest]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -147,12 +151,13 @@ jobs:
         working-directory: apps/desktop
         env:
           SUPERPOLITICAL_SERVE: ${{ github.workspace }}/target/release/examples/serve
+          PART: ${{ matrix.part }}
         run: npm run test:screens
       - name: Keep the pictures when something differs
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: screens
+          name: screens-${{ strategy.job-index }}
           path: apps/desktop/tests/out
 
   dependencies:
