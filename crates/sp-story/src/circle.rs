@@ -33,6 +33,17 @@ pub mod secret {
     pub const COUNT: u8 = 7;
 }
 
+/// The names of what somebody wants, hides and is, for the scenes.
+pub const WANTS: [&str; want::COUNT as usize] =
+    ["power", "money", "recognition", "safety", "revenge", "belonging", "justice", "peace"];
+pub const SECRETS: [&str; secret::COUNT as usize] = ["none", "debt", "affair", "illness", "spy", "bribe", "past"];
+/// In the order of the nature of a person: ambition, honesty, warmth, caution, charm and loyalty.
+pub const TEMPERS: [&str; 6] = ["bold", "honest", "warm", "careful", "charming", "loyal"];
+
+pub(crate) fn is_word(word: &str) -> bool {
+    word == "any" || WANTS.contains(&word) || SECRETS.contains(&word) || TEMPERS.contains(&word)
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Bond {
     pub person: PersonId,

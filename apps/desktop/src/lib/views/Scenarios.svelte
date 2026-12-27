@@ -201,7 +201,7 @@
   async function play() {
     if (!(await save())) return;
     [draft.scenario, draft.base] = [id, null];
-    location.hash = "/new";
+    location.hash = "/new/world";
   }
   async function run() {
     if (trial?.running) return void (trial = await ask("stopTrial", {}));

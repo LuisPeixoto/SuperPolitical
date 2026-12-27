@@ -109,6 +109,7 @@
           onchange={(id) => (location.hash = `/vote/${id}`)}
         />
       {/if}
+      {#if mine && !waits}<Button href={`#/plenary/${bill.number}`}>{i18n.m.play.plenary.open}</Button>{/if}
       <CountryPicker />
     </ScreenTitle>
     <div class="floor">

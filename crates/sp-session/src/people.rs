@@ -2,9 +2,9 @@
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use sp_core::{Date, EventId, EventKind, PersonId, Place};
+use sp_core::{CountryId, Date, EventId, EventKind, PersonId, Place, Random, Seed};
 use sp_engine::World;
-use sp_people::Sex;
+use sp_people::{Sex, traits};
 
 use crate::library::{looks_json, post_json, traits_json};
 use crate::{Result, Session};
@@ -18,6 +18,17 @@ pub fn card(world: &World, person: PersonId) -> Value {
         "id": person.0, "name": people.name(geography, person), "female": people.sex(person) == Sex::Female, "age": people.age(person, world.today()),
         "alive": people.is_alive(person), "looks": looks_json(&traits), "you": player,
     })
+}
+
+/// Somebody who walks by. Nobody of the world: only a face, a name and an age, always the same for the same number.
+pub fn passerby(world: &World, country: CountryId, number: u32) -> Value {
+    let geography = world.geography();
+    let culture = &geography.cultures[usize::from(geography.country(country).culture)];
+    let mut random = Random::new(Seed::new(u64::from(number)), 904, country.0, Date::from_days(0));
+    let female = random.chance(1, 2);
+    let traits = traits::of(Seed::new(904), PersonId(number), if female { Sex::Female } else { Sex::Male }, culture);
+    let names = if female { &culture.female } else { &culture.male };
+    json!({ "id": number, "name": random.pick(names), "female": female, "age": 19 + random.below(56), "looks": looks_json(&traits) })
 }
 
 #[derive(Deserialize)]

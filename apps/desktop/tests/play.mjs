@@ -39,7 +39,15 @@ const onTop = (target) =>
     const top = document.elementFromPoint(x + width / 2, y + height / 2);
     return !!top && (element.contains(top) || top.contains(element));
   });
-const NOTHING = { elections: false, leaders: false, deaths: false, crises: false, mine: false, country: null };
+const NOTHING = {
+  elections: false,
+  leaders: false,
+  deaths: false,
+  crises: false,
+  mine: false,
+  scenes: false,
+  country: null,
+};
 async function until(truth) {
   for (let time = 0; time < 200; time += 1) {
     if (await truth()) return;
@@ -129,6 +137,49 @@ await story("a day is lived", async (page, shot) => {
   }
   const told = await ask(address, "story");
   must(told.now === null, "nothing stays open");
+});
+
+await story("a life begins", async (page, shot) => {
+  await open(page, address, "/new");
+  await page.getByRole("button", { name: "Viver esta vida" }).click();
+  for (let question = 0; question < 5; question += 1) {
+    await page
+      .getByRole("radio")
+      .nth(question % 4)
+      .click();
+    if (question === 1) await shot("question");
+    await page.getByRole("button", { name: /^(Próxima|Começar)$/ }).click();
+  }
+  // The first thing in a new life is a knock on the gate, and not a form.
+  const card = page.locator('button[data-card="first-night"]');
+  await card.waitFor({ timeout: 60_000 });
+  await shot("first-day");
+  await card.click();
+  await page.locator('main[data-scene="first-night"]').waitFor();
+  await shot("first-scene");
+  must((await ask(address, "office")) === null, "a teacher begins without an office");
+  // The map of the second visit is the one of the first, so it is there at once.
+  const map = page.locator("[data-map][data-ready]");
+  await open(page, address, "/world");
+  await map.waitFor({ timeout: 30_000 });
+  await open(page, address, "/matters");
+  await page.evaluate(() => (location.hash = "/world"));
+  const before = Date.now();
+  await map.waitFor();
+  must(Date.now() - before < 700, `the map took ${Date.now() - before} ms to come back`);
+});
+
+await story("a vote is watched", async (page, shot) => {
+  await ask(address, "clock", { stops: { ...NOTHING, scenes: false } });
+  const { bills } = await ask(address, "government", { country: 30 });
+  const bill = bills.find((one) => one.stage < 8 && one.needed > 0);
+  must(bill, "there must be a bill in the parliament");
+  await open(page, address, `/plenary/${bill.number}`);
+  must((await page.locator("svg g.on").count()) > 100, "the votes must be lit");
+  await shot("open");
+  await page.getByRole("button", { name: /Fechar o painel|Avançar até a votação/ }).click();
+  await page.getByText(/^(Aprovado|Rejeitado)$/).waitFor({ timeout: 60_000 });
+  await shot("closed");
 });
 
 await story("a tax changes", async (page, shot) => {

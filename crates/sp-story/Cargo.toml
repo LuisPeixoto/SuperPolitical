@@ -20,3 +20,5 @@ sp-geo.workspace = true
 sp-government.workspace = true
 sp-lives.workspace = true
 sp-people.workspace = true
+sp-politics.workspace = true
+sp-society.workspace = true

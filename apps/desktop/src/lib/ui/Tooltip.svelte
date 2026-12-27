@@ -7,7 +7,13 @@
     text,
     children,
     side = "top",
-  }: { text: string; children: Snippet<[string]>; side?: "top" | "bottom" } = $props();
+    lazy = false,
+  }: {
+    text: string;
+    children: Snippet<[string]>;
+    side?: "top" | "bottom";
+    /** Not in the page until it is asked for, for labels with little room. */ lazy?: boolean;
+  } = $props();
   const id = uid("tip");
   let shown = $state(false);
 </script>
@@ -22,7 +28,7 @@
   onkeydown={(event) => event.key === "Escape" && (shown = false)}
 >
   {@render children(id)}
-  <span {id} role="tooltip" class={[`tip t-detail ${side}`, { shown }]}>{text}</span>
+  {#if shown || !lazy}<span {id} role="tooltip" class={[`tip t-detail ${side}`, { shown }]}>{text}</span>{/if}
 </span>
 
 <style>

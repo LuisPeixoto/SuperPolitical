@@ -59,6 +59,23 @@ pub struct When {
     pub distrust: BTreeMap<String, i64>,
     /// At least this well known, from 0 to 3.
     pub known: BTreeMap<String, u8>,
+    /// What somebody really wants or hides, by its name in `circle`.
+    pub wants: BTreeMap<String, String>,
+    pub hides: BTreeMap<String, String>,
+    /// At least this much respect, fear, or favours owed to the player. Below zero, what the player owes.
+    pub respect: BTreeMap<String, i64>,
+    pub scared: BTreeMap<String, i64>,
+    pub owes: BTreeMap<String, i64>,
+    pub owing: BTreeMap<String, i64>,
+    /// How somebody is: `bold`, `honest`, `warm`, `careful`, `charming` or `loyal`.
+    pub temper: BTreeMap<String, String>,
+    /// Who somebody is for the player, one of these.
+    pub is: BTreeMap<String, Vec<String>>,
+    /// At least and at most this much support of a group.
+    pub group: BTreeMap<String, i64>,
+    pub against: BTreeMap<String, i64>,
+    /// At most this many answers were given in this scene.
+    pub turns: Option<usize>,
     pub tired: Option<i64>,
     pub rested: Option<i64>,
     /// Days since the life of the player began.
@@ -185,6 +202,18 @@ pub enum Effect {
     Break {
         key: String,
     },
+    /// What a group of people thinks of the player.
+    Group {
+        who: String,
+        by: i16,
+    },
+    /// Something the player defends in public: 1 is for and -1 is against. Who says the opposite later is remembered for it.
+    Stance {
+        topic: String,
+        side: i16,
+    },
+    /// Whatever stopped on the desk of the first person of the scene moves again.
+    Unstick {},
     /// A line that is crossed once, and changes what can be done after.
     Cross {
         line: String,
@@ -259,17 +288,20 @@ pub struct Scene {
 }
 
 pub const START: &str = "start";
+/// The key of a role that is filled by who the player chose.
+pub const ANYBODY: &str = "*";
 
 pub struct Book {
     scenes: Vec<Scene>,
 }
 
 /// The files of the book, in the order they are read.
-const FILES: [(&str, &str); 5] = [
+const FILES: [(&str, &str); 6] = [
     ("day", include_str!("../../../data/story/day.json")),
     ("home", include_str!("../../../data/story/home.json")),
     ("calls", include_str!("../../../data/story/calls.json")),
     ("crisis", include_str!("../../../data/story/crisis.json")),
+    ("road", include_str!("../../../data/story/road.json")),
     ("small", include_str!("../../../data/story/small.json")),
 ];
 
@@ -280,6 +312,12 @@ pub const SETS: [&str; 18] = [
 ];
 
 /// Roles that are there from the first day, when the life of the player has them.
+/// Who judges the player apart from the others.
+pub const GROUPS: [&str; 8] = ["workers", "business", "faith", "youth", "elders", "servants", "police", "press"];
+
+/// What can be defended or fought in public.
+pub const TOPICS: [&str; 8] = ["taxes", "strike", "police", "works", "forest", "schools", "press", "party"];
+
 pub const CIRCLE: [&str; 12] = [
     "partner",
     "child",
@@ -341,7 +379,12 @@ impl Book {
             }
             let cast: Vec<&str> = scene.cast.iter().map(|role| role.name.as_str()).collect();
             let known = |name: &str| cast.contains(&name);
-            for role in scene.cast.iter().filter(|role| !CIRCLE.contains(&role.key.as_str())) {
+            // Whoever is chosen by the player is written as a star.
+            if scene.weight > 0 && scene.cast.iter().any(|role| role.key == ANYBODY) {
+                say("it can come alone, and somebody has to be chosen for it".into());
+            }
+            let new = |role: &&Role| !CIRCLE.contains(&role.key.as_str()) && role.key != ANYBODY;
+            for role in scene.cast.iter().filter(new) {
                 if role.title.is_none() || role.age.is_none() {
                     say(format!("{} is somebody new and needs an age and a title", role.key));
                 }
@@ -403,7 +446,20 @@ impl Book {
             }
             for when in whens {
                 marks_asked.extend(when.marks.iter().chain(&when.not).map(|mark| (mark.clone(), scene.id.clone())));
-                for name in when.trust.keys().chain(when.distrust.keys()).chain(when.known.keys()) {
+                let numbers = [&when.trust, &when.distrust, &when.respect, &when.scared, &when.owes, &when.owing];
+                let codes = [&when.wants, &when.hides, &when.temper];
+                for (name, word) in codes.iter().flat_map(|map| map.iter()) {
+                    if !crate::circle::is_word(word) {
+                        say(format!("nobody can be \"{word}\" ({name})"));
+                    }
+                }
+                for group in when.group.keys().chain(when.against.keys()) {
+                    if !GROUPS.contains(&group.as_str()) {
+                        say(format!("there is no group \"{group}\""));
+                    }
+                }
+                let named = numbers.iter().flat_map(|map| map.keys()).chain(codes.iter().flat_map(|map| map.keys()));
+                for name in named.chain(when.known.keys()).chain(when.is.keys()) {
                     if !known(name) {
                         say(format!("it asks about \"{name}\", who is not there"));
                     }
@@ -432,6 +488,14 @@ impl Book {
                     }
                     Effect::Promise { key, .. } => {
                         marks_set.extend([format!("broke {key}"), format!("kept {key}"), format!("promised {key}")]);
+                    }
+                    Effect::Group { who, .. } if !GROUPS.contains(&who.as_str()) => {
+                        say(format!("there is no group \"{who}\""));
+                    }
+                    Effect::Stance { topic, side } => {
+                        if !TOPICS.contains(&topic.as_str()) || side.abs() != 1 {
+                            say(format!("\"{topic}\" is not something to defend"));
+                        }
                     }
                     Effect::Later { scene: next, days } => {
                         if self.scene(next).is_none() {

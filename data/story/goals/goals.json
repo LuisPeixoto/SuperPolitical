@@ -1,0 +1,1896 @@
+[
+ {
+  "id": "street-drain",
+  "title": {
+   "pt": "A rua para de alagar",
+   "en": "The street stops flooding"
+  },
+  "text": {
+   "pt": "Todo janeiro a água entra nas casas.",
+   "en": "Every January the water comes into the houses."
+  },
+  "offices": [
+   "none",
+   "councillor",
+   "mayor"
+  ],
+  "service": 3,
+  "points": 6,
+  "wins": {
+   "pt": "Quem mora na parte baixa",
+   "en": "Whoever lives in the low part"
+  },
+  "loses": {
+   "pt": "Quem recebia por obra que não saía",
+   "en": "Whoever was paid for works that never came"
+  },
+  "fame": 40,
+  "paths": [
+   {
+    "id": "law",
+    "title": {
+     "pt": "Pôr no orçamento",
+     "en": "Put it in the budget"
+    },
+    "text": {
+     "pt": "Demora, e fica escrito para sempre.",
+     "en": "It is slow, and it is written for good."
+    },
+    "keeper": "boss",
+    "days": 120,
+    "strength": 10,
+    "hard": 48,
+    "steps": [
+     {
+      "pt": "Escrever a emenda",
+      "en": "Write the amendment"
+     },
+     {
+      "pt": "Passar na comissão",
+      "en": "Pass the committee"
+     },
+     {
+      "pt": "Votar",
+      "en": "Vote"
+     },
+     {
+      "pt": "Abrir a obra",
+      "en": "Open the works"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      3
+     ],
+     [
+      "servants",
+      2
+     ]
+    ]
+   },
+   {
+    "id": "neighbours",
+    "title": {
+     "pt": "Mutirão no domingo",
+     "en": "A Sunday with shovels"
+    },
+    "text": {
+     "pt": "Os vizinhos cavam. Aguenta dois invernos.",
+     "en": "The neighbours dig. It lasts two winters."
+    },
+    "keeper": "neighbour",
+    "days": 30,
+    "strength": 3,
+    "hard": 24,
+    "steps": [
+     {
+      "pt": "Juntar gente",
+      "en": "Gather people"
+     },
+     {
+      "pt": "Achar as manilhas",
+      "en": "Find the pipes"
+     },
+     {
+      "pt": "Cavar",
+      "en": "Dig"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      4
+     ],
+     [
+      "youth",
+      3
+     ]
+    ]
+   },
+   {
+    "id": "shame",
+    "title": {
+     "pt": "Levar o papel ao jornal",
+     "en": "Take the paper to the press"
+    },
+    "text": {
+     "pt": "A prefeitura cava em uma semana, com raiva.",
+     "en": "City hall digs in a week, angry."
+    },
+    "keeper": "reporter",
+    "days": 18,
+    "strength": 5,
+    "hard": 40,
+    "steps": [
+     {
+      "pt": "Juntar as provas",
+      "en": "Gather the proof"
+     },
+     {
+      "pt": "Sair no jornal",
+      "en": "Get it in the paper"
+     },
+     {
+      "pt": "Esperar a máquina",
+      "en": "Wait for the digger"
+     }
+    ],
+    "likes": [
+     [
+      "press",
+      5
+     ],
+     [
+      "servants",
+      -5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "clinic-hours",
+  "title": {
+   "pt": "O posto abre à noite",
+   "en": "The clinic opens at night"
+  },
+  "text": {
+   "pt": "Quem trabalha de dia só adoece no domingo.",
+   "en": "Whoever works all day can only be ill on Sundays."
+  },
+  "offices": [
+   "none",
+   "councillor",
+   "mayor"
+  ],
+  "service": 0,
+  "points": 6,
+  "wins": {
+   "pt": "Quem trabalha de dia",
+   "en": "Whoever works all day"
+  },
+  "loses": {
+   "pt": "O dono da clínica particular",
+   "en": "The owner of the private clinic"
+  },
+  "fame": 38,
+  "paths": [
+   {
+    "id": "agreement",
+    "title": {
+     "pt": "Acordo com os enfermeiros",
+     "en": "A deal with the nurses"
+    },
+    "text": {
+     "pt": "Pagar a hora extra, sem inventar turno.",
+     "en": "Pay the extra hour, with no made-up shifts."
+    },
+    "keeper": "chief",
+    "days": 60,
+    "strength": 8,
+    "hard": 34,
+    "steps": [
+     {
+      "pt": "Sentar com eles",
+      "en": "Sit down with them"
+     },
+     {
+      "pt": "Fechar a escala",
+      "en": "Agree on the hours"
+     },
+     {
+      "pt": "Abrir a porta",
+      "en": "Open the door"
+     }
+    ],
+    "likes": [
+     [
+      "servants",
+      6
+     ],
+     [
+      "workers",
+      3
+     ]
+    ]
+   },
+   {
+    "id": "law",
+    "title": {
+     "pt": "Uma lei da cidade",
+     "en": "A law of the city"
+    },
+    "text": {
+     "pt": "Obriga quem vier depois também.",
+     "en": "It binds whoever comes later too."
+    },
+    "keeper": "boss",
+    "days": 110,
+    "strength": 11,
+    "hard": 46,
+    "steps": [
+     {
+      "pt": "Escrever",
+      "en": "Write"
+     },
+     {
+      "pt": "Comissão",
+      "en": "Committee"
+     },
+     {
+      "pt": "Voto",
+      "en": "Vote"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      4
+     ]
+    ]
+   },
+   {
+    "id": "donation",
+    "title": {
+     "pt": "Um doador paga o primeiro ano",
+     "en": "A donor pays the first year"
+    },
+    "text": {
+     "pt": "Abre amanhã, com uma placa na porta.",
+     "en": "It opens tomorrow, with a sign on the door."
+    },
+    "keeper": "donor",
+    "days": 14,
+    "strength": 2,
+    "hard": 16,
+    "steps": [
+     {
+      "pt": "Almoçar",
+      "en": "Have lunch"
+     },
+     {
+      "pt": "Pendurar a placa",
+      "en": "Hang the sign"
+     }
+    ],
+    "likes": [
+     [
+      "business",
+      4
+     ],
+     [
+      "press",
+      -3
+     ]
+    ],
+    "cross": "took-donor-money"
+   }
+  ]
+ },
+ {
+  "id": "school-meal",
+  "title": {
+   "pt": "Comida de verdade na escola",
+   "en": "Real food at school"
+  },
+  "text": {
+   "pt": "Hoje é bolacha. Amanhã, a mesma bolacha.",
+   "en": "Today it is crackers. Tomorrow, the same ones."
+  },
+  "offices": [
+   "none",
+   "councillor",
+   "mayor",
+   "governor",
+   "assembly"
+  ],
+  "service": 1,
+  "points": 5,
+  "wins": {
+   "pt": "As crianças e quem planta perto",
+   "en": "The children and the farmers nearby"
+  },
+  "loses": {
+   "pt": "A fornecedora de bolacha",
+   "en": "The cracker supplier"
+  },
+  "fame": 42,
+  "paths": [
+   {
+    "id": "farmers",
+    "title": {
+     "pt": "Comprar de quem planta perto",
+     "en": "Buy from nearby farmers"
+    },
+    "text": {
+     "pt": "Mais trabalho para todos, e melhor.",
+     "en": "More work for everybody, and better."
+    },
+    "keeper": "neighbour",
+    "days": 75,
+    "strength": 7,
+    "hard": 36,
+    "steps": [
+     {
+      "pt": "Listar quem planta",
+      "en": "List who grows"
+     },
+     {
+      "pt": "Fazer o contrato",
+      "en": "Write the contract"
+     },
+     {
+      "pt": "Primeira entrega",
+      "en": "First delivery"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      4
+     ],
+     [
+      "business",
+      -3
+     ]
+    ]
+   },
+   {
+    "id": "audit",
+    "title": {
+     "pt": "Abrir as contas da fornecedora",
+     "en": "Open the supplier's books"
+    },
+    "text": {
+     "pt": "Alguém ganha com a bolacha. Descobrir quem.",
+     "en": "Somebody profits from the crackers. Find out who."
+    },
+    "keeper": "reporter",
+    "days": 50,
+    "strength": 8,
+    "hard": 52,
+    "steps": [
+     {
+      "pt": "Pedir os contratos",
+      "en": "Ask for the contracts"
+     },
+     {
+      "pt": "Comparar os preços",
+      "en": "Compare the prices"
+     },
+     {
+      "pt": "Trocar de empresa",
+      "en": "Change supplier"
+     }
+    ],
+    "likes": [
+     [
+      "press",
+      5
+     ],
+     [
+      "business",
+      -5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "night-bus",
+  "title": {
+   "pt": "Ônibus depois das onze",
+   "en": "A bus after eleven"
+  },
+  "text": {
+   "pt": "A última linha sai antes do último turno.",
+   "en": "The last line leaves before the last shift."
+  },
+  "offices": [
+   "none",
+   "councillor",
+   "mayor"
+  ],
+  "service": 2,
+  "points": 6,
+  "wins": {
+   "pt": "Quem sai tarde do trabalho",
+   "en": "Whoever leaves work late"
+  },
+  "loses": {
+   "pt": "As empresas de ônibus",
+   "en": "The bus companies"
+  },
+  "fame": 36,
+  "paths": [
+   {
+    "id": "contract",
+    "title": {
+     "pt": "Exigir no contrato",
+     "en": "Demand it in the contract"
+    },
+    "text": {
+     "pt": "Está escrito desde 2014. Ninguém cobrou.",
+     "en": "It has been written since 2014. Nobody asked."
+    },
+    "keeper": "chief",
+    "days": 55,
+    "strength": 9,
+    "hard": 44,
+    "steps": [
+     {
+      "pt": "Achar a cláusula",
+      "en": "Find the clause"
+     },
+     {
+      "pt": "Notificar",
+      "en": "Give notice"
+     },
+     {
+      "pt": "Multar",
+      "en": "Fine them"
+     }
+    ],
+    "likes": [
+     [
+      "business",
+      -6
+     ],
+     [
+      "workers",
+      5
+     ]
+    ]
+   },
+   {
+    "id": "subsidy",
+    "title": {
+     "pt": "Pagar a diferença",
+     "en": "Pay the difference"
+    },
+    "text": {
+     "pt": "Eles aceitam na hora. O dinheiro sai de outro lugar.",
+     "en": "They accept at once. The money leaves another place."
+    },
+    "keeper": "boss",
+    "days": 25,
+    "strength": 13,
+    "hard": 22,
+    "steps": [
+     {
+      "pt": "Achar o dinheiro",
+      "en": "Find the money"
+     },
+     {
+      "pt": "Assinar",
+      "en": "Sign"
+     }
+    ],
+    "likes": [
+     [
+      "business",
+      5
+     ],
+     [
+      "elders",
+      -3
+     ]
+    ]
+   },
+   {
+    "id": "strike",
+    "title": {
+     "pt": "Parar a cidade com os usuários",
+     "en": "Stop the city with the riders"
+    },
+    "text": {
+     "pt": "Um dia parado convence mais que um ano de reunião.",
+     "en": "A stopped day convinces more than a year of meetings."
+    },
+    "keeper": "neighbour",
+    "days": 20,
+    "strength": 6,
+    "hard": 50,
+    "steps": [
+     {
+      "pt": "Marcar o dia",
+      "en": "Set the day"
+     },
+     {
+      "pt": "Encher a garagem",
+      "en": "Fill the garage"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      6
+     ],
+     [
+      "business",
+      -8
+     ],
+     [
+      "police",
+      -4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "street-lights",
+  "title": {
+   "pt": "Luz na rua escura",
+   "en": "Light on the dark street"
+  },
+  "text": {
+   "pt": "São onze postes. Nove apagados desde março.",
+   "en": "Eleven poles. Nine out since March."
+  },
+  "offices": [
+   "none",
+   "councillor",
+   "mayor"
+  ],
+  "service": 6,
+  "points": 5,
+  "wins": {
+   "pt": "Quem volta a pé à noite",
+   "en": "Whoever walks home at night"
+  },
+  "loses": {
+   "pt": "Ninguém que assine embaixo",
+   "en": "Nobody who would admit it"
+  },
+  "fame": 28,
+  "paths": [
+   {
+    "id": "request",
+    "title": {
+     "pt": "Pedir, e pedir de novo",
+     "en": "Ask, and ask again"
+    },
+    "text": {
+     "pt": "Um ofício por semana. Eles cansam primeiro.",
+     "en": "One letter a week. They tire first."
+    },
+    "keeper": "chief",
+    "days": 70,
+    "strength": 3,
+    "hard": 30,
+    "steps": [
+     {
+      "pt": "Protocolar",
+      "en": "File it"
+     },
+     {
+      "pt": "Insistir",
+      "en": "Insist"
+     },
+     {
+      "pt": "Acender",
+      "en": "Switch on"
+     }
+    ],
+    "likes": [
+     [
+      "elders",
+      3
+     ]
+    ]
+   },
+   {
+    "id": "rival",
+    "title": {
+     "pt": "Dividir o crédito com seu rival",
+     "en": "Share the credit with your rival"
+    },
+    "text": {
+     "pt": "Sai em dez dias, com duas fotos na placa.",
+     "en": "Ten days, with two faces on the sign."
+    },
+    "keeper": "rival",
+    "days": 10,
+    "strength": 4,
+    "hard": 28,
+    "steps": [
+     {
+      "pt": "Ligar",
+      "en": "Call"
+     },
+     {
+      "pt": "Tirar a foto",
+      "en": "Take the photo"
+     }
+    ],
+    "likes": [
+     [
+      "press",
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "land-titles",
+  "title": {
+   "pt": "A casa no nome de quem mora",
+   "en": "The house in the name of who lives there"
+  },
+  "text": {
+   "pt": "Trinta anos na mesma casa, e nenhum papel.",
+   "en": "Thirty years in the same house, and no paper."
+  },
+  "offices": [
+   "councillor",
+   "mayor",
+   "governor",
+   "assembly"
+  ],
+  "service": 7,
+  "points": 7,
+  "wins": {
+   "pt": "Quem nunca teve escritura",
+   "en": "Whoever never had a deed"
+  },
+  "loses": {
+   "pt": "Quem espera comprar barato",
+   "en": "Whoever hopes to buy cheap"
+  },
+  "fame": 46,
+  "paths": [
+   {
+    "id": "registry",
+    "title": {
+     "pt": "Rua por rua, no cartório",
+     "en": "Street by street, at the registry"
+    },
+    "text": {
+     "pt": "Lento, chato e sem volta.",
+     "en": "Slow, boring and for good."
+    },
+    "keeper": "chief",
+    "days": 150,
+    "strength": 9,
+    "hard": 38,
+    "steps": [
+     {
+      "pt": "Medir",
+      "en": "Measure"
+     },
+     {
+      "pt": "Conferir",
+      "en": "Check"
+     },
+     {
+      "pt": "Registrar",
+      "en": "Register"
+     },
+     {
+      "pt": "Entregar",
+      "en": "Hand over"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      5
+     ],
+     [
+      "elders",
+      4
+     ],
+     [
+      "business",
+      -4
+     ]
+    ]
+   },
+   {
+    "id": "decree",
+    "title": {
+     "pt": "Um decreto de uma vez",
+     "en": "One decree for all"
+    },
+    "text": {
+     "pt": "Rápido. Um juiz pode derrubar.",
+     "en": "Fast. A judge can bring it down."
+    },
+    "keeper": "boss",
+    "days": 35,
+    "strength": 16,
+    "hard": 62,
+    "steps": [
+     {
+      "pt": "Escrever",
+      "en": "Write"
+     },
+     {
+      "pt": "Assinar",
+      "en": "Sign"
+     },
+     {
+      "pt": "Resistir ao recurso",
+      "en": "Survive the appeal"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      7
+     ],
+     [
+      "business",
+      -8
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "fiber",
+  "title": {
+   "pt": "Internet na escola",
+   "en": "Internet at the school"
+  },
+  "text": {
+   "pt": "A professora usa o próprio celular.",
+   "en": "The teacher uses her own phone."
+  },
+  "offices": [
+   "councillor",
+   "mayor",
+   "governor",
+   "assembly",
+   "legislator"
+  ],
+  "service": 5,
+  "points": 8,
+  "wins": {
+   "pt": "Alunos e professores",
+   "en": "Students and teachers"
+  },
+  "loses": {
+   "pt": "A operadora de sempre",
+   "en": "The usual company"
+  },
+  "fame": 30,
+  "paths": [
+   {
+    "id": "company",
+    "title": {
+     "pt": "Trocar imposto por cabo",
+     "en": "Trade tax for cable"
+    },
+    "text": {
+     "pt": "A empresa puxa o fio e paga menos imposto.",
+     "en": "The company lays the wire and pays less tax."
+    },
+    "keeper": "donor",
+    "days": 40,
+    "strength": 8,
+    "hard": 28,
+    "steps": [
+     {
+      "pt": "Negociar",
+      "en": "Negotiate"
+     },
+     {
+      "pt": "Puxar o cabo",
+      "en": "Lay the cable"
+     }
+    ],
+    "likes": [
+     [
+      "business",
+      5
+     ],
+     [
+      "youth",
+      4
+     ]
+    ]
+   },
+   {
+    "id": "public",
+    "title": {
+     "pt": "Rede da própria cidade",
+     "en": "A network of the city's own"
+    },
+    "text": {
+     "pt": "Custa mais agora. Depois é de todo mundo.",
+     "en": "It costs more now. Then it belongs to everybody."
+    },
+    "keeper": "chief",
+    "days": 130,
+    "strength": 14,
+    "hard": 46,
+    "steps": [
+     {
+      "pt": "Projeto",
+      "en": "Design"
+     },
+     {
+      "pt": "Licitação",
+      "en": "Tender"
+     },
+     {
+      "pt": "Obra",
+      "en": "Works"
+     }
+    ],
+    "likes": [
+     [
+      "youth",
+      6
+     ],
+     [
+      "servants",
+      4
+     ],
+     [
+      "business",
+      -5
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "safe-square",
+  "title": {
+   "pt": "A praça de volta",
+   "en": "The square again"
+  },
+  "text": {
+   "pt": "Depois das sete, só passa quem precisa.",
+   "en": "After seven, only those who must go by."
+  },
+  "offices": [
+   "councillor",
+   "mayor",
+   "governor",
+   "assembly"
+  ],
+  "service": 6,
+  "points": 7,
+  "wins": {
+   "pt": "Quem mora em volta",
+   "en": "Whoever lives around it"
+  },
+  "loses": {
+   "pt": "Quem manda ali à noite",
+   "en": "Whoever runs it at night"
+  },
+  "fame": 40,
+  "paths": [
+   {
+    "id": "police",
+    "title": {
+     "pt": "Mais polícia na praça",
+     "en": "More police in the square"
+    },
+    "text": {
+     "pt": "Limpa em uma semana. Muda de rua em duas.",
+     "en": "Clean in a week. On the next street in two."
+    },
+    "keeper": "governor-here",
+    "days": 25,
+    "strength": 10,
+    "hard": 34,
+    "steps": [
+     {
+      "pt": "Pedir o efetivo",
+      "en": "Ask for officers"
+     },
+     {
+      "pt": "Fazer a ronda",
+      "en": "Patrol"
+     }
+    ],
+    "likes": [
+     [
+      "police",
+      6
+     ],
+     [
+      "youth",
+      -6
+     ],
+     [
+      "elders",
+      4
+     ]
+    ]
+   },
+   {
+    "id": "life",
+    "title": {
+     "pt": "Feira, luz e futebol",
+     "en": "A market, lights and football"
+    },
+    "text": {
+     "pt": "Quem ocupa não precisa expulsar.",
+     "en": "Whoever fills a place needs to expel nobody."
+    },
+    "keeper": "neighbour",
+    "days": 80,
+    "strength": 8,
+    "hard": 40,
+    "steps": [
+     {
+      "pt": "Acender",
+      "en": "Light it"
+     },
+     {
+      "pt": "Chamar a feira",
+      "en": "Bring the market"
+     },
+     {
+      "pt": "Marcar o jogo",
+      "en": "Set the match"
+     }
+    ],
+    "likes": [
+     [
+      "youth",
+      6
+     ],
+     [
+      "workers",
+      3
+     ],
+     [
+      "business",
+      2
+     ]
+    ]
+   },
+   {
+    "id": "deal",
+    "title": {
+     "pt": "Falar com quem manda ali",
+     "en": "Talk to whoever runs it"
+    },
+    "text": {
+     "pt": "Funciona. Você vai saber com quem falou.",
+     "en": "It works. You will know who you talked to."
+    },
+    "keeper": "aide",
+    "days": 9,
+    "strength": 2,
+    "hard": 20,
+    "steps": [
+     {
+      "pt": "Mandar recado",
+      "en": "Send word"
+     },
+     {
+      "pt": "Ouvir o preço",
+      "en": "Hear the price"
+     }
+    ],
+    "likes": [
+     [
+      "police",
+      -8
+     ]
+    ],
+    "cross": "dealt-with-gang"
+   }
+  ]
+ },
+ {
+  "id": "fire-list",
+  "title": {
+   "pt": "A fila da creche anda",
+   "en": "The nursery queue moves"
+  },
+  "text": {
+   "pt": "São duas mil crianças. A lista tem donos.",
+   "en": "Two thousand children. The list has owners."
+  },
+  "offices": [
+   "councillor",
+   "mayor"
+  ],
+  "service": 1,
+  "points": 7,
+  "wins": {
+   "pt": "As mães que esperam",
+   "en": "The mothers who wait"
+  },
+  "loses": {
+   "pt": "Quem vende o lugar na fila",
+   "en": "Whoever sells a place in it"
+  },
+  "fame": 44,
+  "paths": [
+   {
+    "id": "public-list",
+    "title": {
+     "pt": "Publicar a lista inteira",
+     "en": "Publish the whole list"
+    },
+    "text": {
+     "pt": "Todos veem quem passou na frente. Você também.",
+     "en": "Everybody sees who jumped ahead. So do you."
+    },
+    "keeper": "reporter",
+    "days": 20,
+    "strength": 9,
+    "hard": 50,
+    "steps": [
+     {
+      "pt": "Conseguir a lista",
+      "en": "Get the list"
+     },
+     {
+      "pt": "Publicar",
+      "en": "Publish"
+     },
+     {
+      "pt": "Aguentar os telefonemas",
+      "en": "Take the calls"
+     }
+    ],
+    "likes": [
+     [
+      "press",
+      6
+     ],
+     [
+      "workers",
+      5
+     ],
+     [
+      "servants",
+      -7
+     ]
+    ]
+   },
+   {
+    "id": "rooms",
+    "title": {
+     "pt": "Alugar salas de igreja",
+     "en": "Rent church rooms"
+    },
+    "text": {
+     "pt": "Abre em dois meses. O padre quer conversar.",
+     "en": "Open in two months. The priest wants a word."
+    },
+    "keeper": "mother",
+    "days": 60,
+    "strength": 7,
+    "hard": 32,
+    "steps": [
+     {
+      "pt": "Visitar as salas",
+      "en": "Visit the rooms"
+     },
+     {
+      "pt": "Contratar",
+      "en": "Hire"
+     },
+     {
+      "pt": "Abrir",
+      "en": "Open"
+     }
+    ],
+    "likes": [
+     [
+      "faith",
+      7
+     ],
+     [
+      "youth",
+      2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "river-clean",
+  "title": {
+   "pt": "O rio sem cheiro",
+   "en": "A river with no smell"
+  },
+  "text": {
+   "pt": "A fábrica solta à noite, quando chove.",
+   "en": "The factory lets it out at night, when it rains."
+  },
+  "offices": [
+   "mayor",
+   "governor",
+   "assembly",
+   "legislator",
+   "senator"
+  ],
+  "service": 3,
+  "points": 8,
+  "wins": {
+   "pt": "Quem pesca e quem mora perto",
+   "en": "Fishermen and neighbours"
+  },
+  "loses": {
+   "pt": "A fábrica e seus 400 empregos",
+   "en": "The factory and its 400 jobs"
+  },
+  "fame": 44,
+  "paths": [
+   {
+    "id": "fine",
+    "title": {
+     "pt": "Multar até doer",
+     "en": "Fine them until it hurts"
+    },
+    "text": {
+     "pt": "Eles recorrem. E param de soltar.",
+     "en": "They appeal. And they stop."
+    },
+    "keeper": "chief",
+    "days": 70,
+    "strength": 11,
+    "hard": 52,
+    "steps": [
+     {
+      "pt": "Colher a água",
+      "en": "Take samples"
+     },
+     {
+      "pt": "Multar",
+      "en": "Fine"
+     },
+     {
+      "pt": "Vencer o recurso",
+      "en": "Win the appeal"
+     }
+    ],
+    "likes": [
+     [
+      "business",
+      -8
+     ],
+     [
+      "youth",
+      6
+     ]
+    ]
+   },
+   {
+    "id": "plan",
+    "title": {
+     "pt": "Um prazo e um empréstimo",
+     "en": "A deadline and a loan"
+    },
+    "text": {
+     "pt": "Ninguém perde o emprego. Demora dois verões.",
+     "en": "Nobody loses a job. It takes two summers."
+    },
+    "keeper": "donor",
+    "days": 170,
+    "strength": 9,
+    "hard": 34,
+    "steps": [
+     {
+      "pt": "Assinar o prazo",
+      "en": "Sign the deadline"
+     },
+     {
+      "pt": "Instalar o filtro",
+      "en": "Install the filter"
+     },
+     {
+      "pt": "Medir",
+      "en": "Measure"
+     }
+    ],
+    "likes": [
+     [
+      "business",
+      4
+     ],
+     [
+      "workers",
+      4
+     ],
+     [
+      "youth",
+      -2
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "hospital-wing",
+  "title": {
+   "pt": "Mais quarenta leitos",
+   "en": "Forty more beds"
+  },
+  "text": {
+   "pt": "Hoje quem chega depois das seis espera sentado.",
+   "en": "Today whoever comes after six waits in a chair."
+  },
+  "offices": [
+   "mayor",
+   "governor",
+   "assembly",
+   "legislator",
+   "senator",
+   "head"
+  ],
+  "service": 0,
+  "points": 8,
+  "wins": {
+   "pt": "Quem depende do hospital",
+   "en": "Whoever depends on the hospital"
+  },
+  "loses": {
+   "pt": "O resto do orçamento",
+   "en": "The rest of the budget"
+  },
+  "fame": 52,
+  "paths": [
+   {
+    "id": "build",
+    "title": {
+     "pt": "Construir a ala",
+     "en": "Build the wing"
+    },
+    "text": {
+     "pt": "Fica pronto no mandato de alguém.",
+     "en": "It will be ready in somebody's term."
+    },
+    "keeper": "chief",
+    "days": 240,
+    "strength": 20,
+    "hard": 44,
+    "steps": [
+     {
+      "pt": "Projeto",
+      "en": "Design"
+     },
+     {
+      "pt": "Licitação",
+      "en": "Tender"
+     },
+     {
+      "pt": "Obra",
+      "en": "Works"
+     },
+     {
+      "pt": "Contratar",
+      "en": "Hire"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      5
+     ],
+     [
+      "servants",
+      5
+     ]
+    ]
+   },
+   {
+    "id": "rent",
+    "title": {
+     "pt": "Alugar da rede privada",
+     "en": "Rent from private hospitals"
+    },
+    "text": {
+     "pt": "Abre em três semanas. A conta nunca fecha.",
+     "en": "Open in three weeks. The bill never ends."
+    },
+    "keeper": "donor",
+    "days": 21,
+    "strength": 14,
+    "hard": 20,
+    "steps": [
+     {
+      "pt": "Negociar o preço",
+      "en": "Negotiate the price"
+     },
+     {
+      "pt": "Abrir",
+      "en": "Open"
+     }
+    ],
+    "likes": [
+     [
+      "business",
+      8
+     ],
+     [
+      "servants",
+      -6
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "police-cameras",
+  "title": {
+   "pt": "Câmera na farda",
+   "en": "Cameras on the uniform"
+  },
+  "text": {
+   "pt": "Metade da tropa quer. A outra metade manda.",
+   "en": "Half the force wants it. The other half gives orders."
+  },
+  "offices": [
+   "governor",
+   "assembly",
+   "legislator",
+   "senator",
+   "head"
+  ],
+  "service": 6,
+  "points": 6,
+  "wins": {
+   "pt": "Quem é parado na rua",
+   "en": "Whoever is stopped on the street"
+  },
+  "loses": {
+   "pt": "Quem prefere não ser filmado",
+   "en": "Whoever would rather not be filmed"
+  },
+  "fame": 36,
+  "paths": [
+   {
+    "id": "order",
+    "title": {
+     "pt": "Uma ordem, e pronto",
+     "en": "An order, and that is it"
+    },
+    "text": {
+     "pt": "Amanhã muitas câmeras aparecem quebradas.",
+     "en": "Tomorrow many cameras turn up broken."
+    },
+    "keeper": "governor-here",
+    "days": 30,
+    "strength": 12,
+    "hard": 60,
+    "steps": [
+     {
+      "pt": "Assinar",
+      "en": "Sign"
+     },
+     {
+      "pt": "Distribuir",
+      "en": "Hand out"
+     },
+     {
+      "pt": "Trocar as quebradas",
+      "en": "Replace the broken ones"
+     }
+    ],
+    "likes": [
+     [
+      "police",
+      -10
+     ],
+     [
+      "youth",
+      7
+     ],
+     [
+      "press",
+      4
+     ]
+    ]
+   },
+   {
+    "id": "trade",
+    "title": {
+     "pt": "Câmera em troca de salário",
+     "en": "Cameras for better pay"
+    },
+    "text": {
+     "pt": "Sai caro e ninguém quebra nada.",
+     "en": "Expensive, and nobody breaks anything."
+    },
+    "keeper": "chief",
+    "days": 70,
+    "strength": 17,
+    "hard": 34,
+    "steps": [
+     {
+      "pt": "Sentar com a tropa",
+      "en": "Sit with the force"
+     },
+     {
+      "pt": "Aprovar o aumento",
+      "en": "Approve the raise"
+     },
+     {
+      "pt": "Ligar",
+      "en": "Switch on"
+     }
+    ],
+    "likes": [
+     [
+      "police",
+      5
+     ],
+     [
+      "youth",
+      5
+     ],
+     [
+      "business",
+      -3
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "rail",
+  "title": {
+   "pt": "O trem de passageiros",
+   "en": "A passenger train"
+  },
+  "text": {
+   "pt": "Os trilhos estão lá. Só passa carga.",
+   "en": "The tracks are there. Only freight goes by."
+  },
+  "offices": [
+   "governor",
+   "assembly",
+   "legislator",
+   "senator",
+   "head"
+  ],
+  "service": 2,
+  "points": 10,
+  "wins": {
+   "pt": "Quem perde quatro horas por dia",
+   "en": "Whoever loses four hours a day"
+  },
+  "loses": {
+   "pt": "As empresas de ônibus e de carga",
+   "en": "Bus and freight companies"
+  },
+  "fame": 56,
+  "paths": [
+   {
+    "id": "share",
+    "title": {
+     "pt": "Dividir a linha com a carga",
+     "en": "Share the line with freight"
+    },
+    "text": {
+     "pt": "Trem de manhã e à noite. Carga no resto.",
+     "en": "Trains morning and night. Freight in between."
+    },
+    "keeper": "donor",
+    "days": 140,
+    "strength": 16,
+    "hard": 48,
+    "steps": [
+     {
+      "pt": "Estudar o horário",
+      "en": "Study the timetable"
+     },
+     {
+      "pt": "Fechar o acordo",
+      "en": "Close the deal"
+     },
+     {
+      "pt": "Reformar estações",
+      "en": "Repair stations"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      6
+     ],
+     [
+      "business",
+      -2
+     ]
+    ]
+   },
+   {
+    "id": "own",
+    "title": {
+     "pt": "Uma linha nova",
+     "en": "A new line"
+    },
+    "text": {
+     "pt": "Seu nome fica no trem. Se ficar pronto.",
+     "en": "Your name stays on the train. If it is finished."
+    },
+    "keeper": "boss",
+    "days": 300,
+    "strength": 26,
+    "hard": 56,
+    "steps": [
+     {
+      "pt": "Projeto",
+      "en": "Design"
+     },
+     {
+      "pt": "Terras",
+      "en": "Land"
+     },
+     {
+      "pt": "Dinheiro",
+      "en": "Money"
+     },
+     {
+      "pt": "Trilhos",
+      "en": "Tracks"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      8
+     ],
+     [
+      "business",
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "wage-floor",
+  "title": {
+   "pt": "Quem limpa ganha mais",
+   "en": "Cleaners earn more"
+  },
+  "text": {
+   "pt": "São terceirizados. Ninguém sabe de quem.",
+   "en": "They work for a contractor. Nobody knows whose."
+  },
+  "offices": [
+   "legislator",
+   "senator",
+   "head",
+   "governor"
+  ],
+  "service": null,
+  "points": 0,
+  "wins": {
+   "pt": "Quem limpa, vigia e serve café",
+   "en": "Whoever cleans, guards and serves coffee"
+  },
+  "loses": {
+   "pt": "As empresas de contrato",
+   "en": "The contractors"
+  },
+  "fame": 46,
+  "paths": [
+   {
+    "id": "law",
+    "title": {
+     "pt": "Uma lei com piso",
+     "en": "A law with a floor"
+    },
+    "text": {
+     "pt": "Passa se três partidos quiserem a mesma coisa.",
+     "en": "It passes if three parties want the same thing."
+    },
+    "keeper": "boss",
+    "days": 130,
+    "strength": 15,
+    "hard": 54,
+    "steps": [
+     {
+      "pt": "Escrever",
+      "en": "Write"
+     },
+     {
+      "pt": "Comissão",
+      "en": "Committee"
+     },
+     {
+      "pt": "Votar",
+      "en": "Vote"
+     },
+     {
+      "pt": "Sancionar",
+      "en": "Sign"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      9
+     ],
+     [
+      "business",
+      -7
+     ]
+    ]
+   },
+   {
+    "id": "example",
+    "title": {
+     "pt": "Começar pela sua casa",
+     "en": "Begin with your own building"
+    },
+    "text": {
+     "pt": "São só duzentas pessoas. Todos os jornais vão ver.",
+     "en": "Only two hundred people. Every paper will see it."
+    },
+    "keeper": "chief",
+    "days": 28,
+    "strength": 7,
+    "hard": 26,
+    "steps": [
+     {
+      "pt": "Rever o contrato",
+      "en": "Review the contract"
+     },
+     {
+      "pt": "Assinar",
+      "en": "Sign"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      5
+     ],
+     [
+      "press",
+      4
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "tax-basket",
+  "title": {
+   "pt": "Comida sem imposto",
+   "en": "Food without tax"
+  },
+  "text": {
+   "pt": "O feijão paga mais imposto que o iate.",
+   "en": "Beans pay more tax than yachts."
+  },
+  "offices": [
+   "legislator",
+   "senator",
+   "head"
+  ],
+  "service": null,
+  "points": 0,
+  "wins": {
+   "pt": "Quem gasta tudo no mercado",
+   "en": "Whoever spends it all at the market"
+  },
+  "loses": {
+   "pt": "O caixa dos estados",
+   "en": "The states' accounts"
+  },
+  "fame": 50,
+  "paths": [
+   {
+    "id": "swap",
+    "title": {
+     "pt": "Cobrar do iate",
+     "en": "Charge the yacht"
+    },
+    "text": {
+     "pt": "A conta fecha. Os donos de iate telefonam.",
+     "en": "The sums close. Yacht owners call."
+    },
+    "keeper": "chief",
+    "days": 110,
+    "strength": 17,
+    "hard": 58,
+    "steps": [
+     {
+      "pt": "Fazer a conta",
+      "en": "Do the sums"
+     },
+     {
+      "pt": "Convencer os estados",
+      "en": "Convince the states"
+     },
+     {
+      "pt": "Votar",
+      "en": "Vote"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      8
+     ],
+     [
+      "business",
+      -7
+     ]
+    ]
+   },
+   {
+    "id": "borrow",
+    "title": {
+     "pt": "Fazer agora, pagar depois",
+     "en": "Do it now, pay later"
+    },
+    "text": {
+     "pt": "Todos aplaudem. A conta chega em outro mandato.",
+     "en": "Everybody claps. The bill comes in another term."
+    },
+    "keeper": "boss",
+    "days": 45,
+    "strength": 12,
+    "hard": 30,
+    "steps": [
+     {
+      "pt": "Anunciar",
+      "en": "Announce"
+     },
+     {
+      "pt": "Votar",
+      "en": "Vote"
+     }
+    ],
+    "likes": [
+     [
+      "workers",
+      7
+     ],
+     [
+      "business",
+      2
+     ]
+    ],
+    "cross": "debt-on-debt"
+   }
+  ]
+ },
+ {
+  "id": "archive",
+  "title": {
+   "pt": "Abrir os arquivos",
+   "en": "Open the archives"
+  },
+  "text": {
+   "pt": "Há famílias que só querem saber onde.",
+   "en": "There are families who only want to know where."
+  },
+  "offices": [
+   "legislator",
+   "senator",
+   "head"
+  ],
+  "service": null,
+  "points": 0,
+  "wins": {
+   "pt": "As famílias dos desaparecidos",
+   "en": "The families of the missing"
+  },
+  "loses": {
+   "pt": "Quem assinou as ordens",
+   "en": "Whoever signed the orders"
+  },
+  "fame": 34,
+  "paths": [
+   {
+    "id": "commission",
+    "title": {
+     "pt": "Uma comissão com prazo",
+     "en": "A commission with a deadline"
+    },
+    "text": {
+     "pt": "Nomes, datas e lugares. Sem prisão.",
+     "en": "Names, dates and places. No prison."
+    },
+    "keeper": "chief",
+    "days": 180,
+    "strength": 14,
+    "hard": 48,
+    "steps": [
+     {
+      "pt": "Escolher as pessoas",
+      "en": "Choose the people"
+     },
+     {
+      "pt": "Ouvir",
+      "en": "Listen"
+     },
+     {
+      "pt": "Publicar",
+      "en": "Publish"
+     }
+    ],
+    "likes": [
+     [
+      "elders",
+      5
+     ],
+     [
+      "youth",
+      5
+     ],
+     [
+      "police",
+      -7
+     ],
+     [
+      "press",
+      5
+     ]
+    ]
+   },
+   {
+    "id": "all",
+    "title": {
+     "pt": "Abrir tudo de uma vez",
+     "en": "Open everything at once"
+    },
+    "text": {
+     "pt": "Ninguém sabe o que tem lá dentro.",
+     "en": "Nobody knows what is in there."
+    },
+    "keeper": "reporter",
+    "days": 12,
+    "strength": 18,
+    "hard": 66,
+    "steps": [
+     {
+      "pt": "Assinar",
+      "en": "Sign"
+     },
+     {
+      "pt": "Aguentar",
+      "en": "Hold on"
+     }
+    ],
+    "likes": [
+     [
+      "press",
+      9
+     ],
+     [
+      "police",
+      -14
+     ],
+     [
+      "youth",
+      7
+     ]
+    ]
+   }
+  ]
+ }
+]

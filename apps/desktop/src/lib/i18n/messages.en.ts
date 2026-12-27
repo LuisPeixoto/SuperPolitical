@@ -1,6 +1,8 @@
 import { affairsEn } from "./affairs.en.ts";
 import { expansionEn } from "./expansion.en.ts";
 import { playEn } from "./play.en.ts";
+import { glossEn } from "./gloss.en.ts";
+import { circleEn } from "./circle.en.ts";
 import { horizonEn } from "./horizon.en.ts";
 import { immersionEn } from "./immersion.en.ts";
 import { institutionsEn } from "./institutions.en.ts";
@@ -20,6 +22,8 @@ export const en: Messages = {
   horizon: horizonEn,
   expansion: expansionEn,
   play: playEn,
+  circle: circleEn,
+  gloss: glossEn,
   immersion: immersionEn,
   app: { name: "Superpolitical", loading: "Opening the game" },
   areas: {

@@ -146,6 +146,10 @@ pub fn describe(world: &World, fixed: &Value) -> String {
         about["office"] =
             json!(state.offices.post(geography, player.person).map(|place| crate::places::name(geography, place)));
     }
+    // What waits for the player when they come back, said by who is waiting.
+    if let Some((text, who)) = crate::story::hook(world) {
+        (about["hook"], about["who"]) = (text, who);
+    }
     about["people"] = json!(state.population.of_towns(0..geography.municipalities.names.len()));
     about.to_string()
 }

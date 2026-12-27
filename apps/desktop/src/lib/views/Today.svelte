@@ -35,18 +35,6 @@
     if (now && untrack(() => scene === null)) scene = now;
   });
 
-  /** The room where this office works. */
-  const desk = $derived(
-    !power.office
-      ? "#/me"
-      : power.office.level === "town"
-        ? power.office.governs
-          ? "#/hall"
-          : "#/council"
-        : power.office.level === "nation"
-          ? "#/cabinet"
-          : "#/state",
-  );
   /** How large the room of this office is. */
   const rank = $derived(
     !power.office
@@ -72,9 +60,9 @@
   {:else if scene}
     <Scene {scene} {rank} tense={story.now.tension > 66} onend={() => (scene = null)} />
   {:else if open}
-    <Board now={story.now} {female} {desk} />
+    <Board now={story.now} {female} desk="#/desk" />
   {:else}
-    <End now={story.now} {desk} onnext={() => void game.advance("month")} />
+    <End now={story.now} desk="#/desk" onnext={() => void game.advance("month")} />
   {/if}
 {/if}
 

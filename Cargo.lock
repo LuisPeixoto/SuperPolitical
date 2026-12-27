@@ -3674,6 +3674,8 @@ dependencies = [
  "sp-government",
  "sp-lives",
  "sp-people",
+ "sp-politics",
+ "sp-society",
 ]
 
 [[package]]

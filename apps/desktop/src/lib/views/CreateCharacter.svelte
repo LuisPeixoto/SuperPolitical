@@ -29,7 +29,7 @@
   const traits = $derived(draft.traits);
 
   $effect(() => {
-    if (draft.town === null || draft.country === null) return void (location.hash = "/new");
+    if (draft.town === null || draft.country === null) return void (location.hash = "/new/world");
     const country = draft.country;
     const from = number;
     void Promise.all(
@@ -291,14 +291,14 @@
           onchange={(goals) => goals.length > 0 && goals.length <= 3 && (draft.traits!.goals = goals.map(Number))}
         />
         <div class="actions">
-          <Button size="large" href="#/new">{i18n.m.newGame.back}</Button>
+          <Button size="large" href="#/new/world">{i18n.m.newGame.back}</Button>
           <Button
             variant="primary"
             size="large"
             full
             disabled={!named || young}
             title={named ? undefined : m.noName}
-            href="#/creating"
+            href={draft.office === null ? "#/new/past" : "#/creating"}
           >
             {m.begin}
           </Button>

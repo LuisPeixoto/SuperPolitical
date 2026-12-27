@@ -293,15 +293,20 @@ impl World {
         done
     }
 
-    /// Whether what a text of a scene asks for is true now, with these people.
-    pub fn scene_allows(&self, when: &When, cast: &[(String, PersonId)]) -> bool {
-        let sight = Sight {
+    /// What a scene looks at before it happens.
+    pub fn sight(&self) -> Sight<'_> {
+        Sight {
             geography: &self.geography,
             people: &self.state.people,
             me: self.state.governments.me.as_ref(),
             day: self.today,
-        };
-        self.state.story.as_ref().is_some_and(|story| story.holds(&sight, when, cast))
+            seed: self.seed,
+        }
+    }
+
+    /// Whether what a text of a scene asks for is true now, with these people.
+    pub fn scene_allows(&self, when: &When, cast: &[(String, PersonId)]) -> bool {
+        self.state.story.as_ref().is_some_and(|story| story.holds(&self.sight(), when, cast))
     }
 
     /// The player lives a part of their day.

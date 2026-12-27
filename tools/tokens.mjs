@@ -53,6 +53,8 @@ export const palettePreviews: Readonly<Record<PaletteName, readonly string[]>> =
 export const portraitColors = ${JSON.stringify({ skin: tokens.art.skin, hair: tokens.art.hair, clothes: tokens.art.clothes })} as const;
 /** Colours of the generator of faces. */
 export const faceColors = ${JSON.stringify(Object.fromEntries(entries(tokens.art.portrait).map(([name, value]) => [name.replace(/-(\w)/g, (_, letter) => letter.toUpperCase()), value])))} as const;
+/** Colours of a city seen from above. */
+export const cityColors = ${JSON.stringify(tokens.art.city)} as const;
 /** Colours of the places where a scene happens. */
 export const sceneColors = ${JSON.stringify(Object.fromEntries(entries(tokens.art.scene)))} as const;
 export const motion = ${JSON.stringify({ fast: tokens.motion.fast, base: tokens.motion.base, slow: tokens.motion.slow })} as const;

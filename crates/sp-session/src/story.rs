@@ -198,3 +198,23 @@ fn tomorrow(world: &World, story: &Story, today: Date) -> Value {
     let texts = scene.hook.as_ref().unwrap_or(&scene.teaser);
     json!({ "slot": scene.slot as u8, "set": scene.set, "text": Teller::new(world, &cast).texts(texts), "cast": cast_json(world, story, &cast) })
 }
+
+/// What the first window says to who comes back: the next thing that is not answered, and who is in it.
+pub fn hook(world: &World) -> Option<(Value, Value)> {
+    let story = world.state().story.as_ref()?;
+    let coming = tomorrow(world, story, world.today());
+    let open = story
+        .cards
+        .iter()
+        .filter(|card| card.state == 0)
+        .max_by_key(|card| book().scene(&card.scene).map(|scene| scene.pull));
+    let (text, cast) = if let Some(open) = open {
+        let scene = book().scene(&open.scene)?;
+        (Teller::new(world, &open.cast).texts(&scene.teaser), cast_json(world, story, &open.cast))
+    } else if !coming.is_null() {
+        (coming["text"].clone(), coming["cast"].as_array().cloned().unwrap_or_default())
+    } else {
+        return None;
+    };
+    Some((text, cast.first().cloned().unwrap_or_default()))
+}

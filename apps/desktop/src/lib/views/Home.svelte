@@ -3,16 +3,14 @@
   import type { SavedGame } from "../engine/types.ts";
   import relief from "$design/map/base-world.jpg";
   import { fill, i18n } from "../i18n/index.svelte.ts";
-  import { asDate, format, game } from "../stores/game.svelte.ts";
+  import { format, game } from "../stores/game.svelte.ts";
   import Button from "../ui/Button.svelte";
   import ErrorState from "../ui/ErrorState.svelte";
-  import { faceKey } from "../ui/face.ts";
-  import KeyValues from "../ui/KeyValues.svelte";
-  import Portrait from "../ui/Portrait.svelte";
+  import { faceKey, facePicture } from "../ui/face.ts";
+  import { faceOf, inWords } from "../stores/story.svelte.ts";
   import Symbol from "../ui/Symbol.svelte";
   import { toasts } from "../ui/toasts.svelte.ts";
   import { version } from "../version.ts";
-  import { people } from "../world/text.ts";
 
   /** The first window: go on, begin, open and leave. Behind it, the planet. */
   const m = $derived(i18n.m.menu);
@@ -35,12 +33,25 @@
     busy = true;
     try {
       if (game.id !== last.id) await game.act("open", { id: last.id });
-      location.hash = last.about?.mode === "career" ? "/world" : "/observer";
+      location.hash = last.about?.mode === "career" ? "/today" : "/observer";
     } catch (error) {
       toasts.show(String((error as Error).message), { tone: "critical" });
     }
     busy = false;
   }
+  /** What was left open the last time, and whoever is waiting. Without it, the player as they were. */
+  const hook = $derived(last?.about?.hook ? inWords(last.about.hook) : last ? i18n.m.play.home.back : null);
+  const face = $derived(last?.about?.who?.person ?? (last?.about?.looks ? { name: last.about.name ?? "" } : null));
+  const picture = $derived.by(() => {
+    const about = last?.about;
+    if (!about) return undefined;
+    if (about.who?.person) return facePicture(faceOf(about.who, "curious", true), 900);
+    if (!about.looks) return undefined;
+    return facePicture(
+      faceKey({ looks: about.looks, female: about.female ?? true, age: age(last), seed: 0, bare: true }),
+      900,
+    );
+  });
   const age = (one: SavedGame) => Math.floor(((one.day ?? 0) - (one.about?.birth ?? 0)) / 365.25);
 </script>
 
@@ -51,7 +62,7 @@
     <Symbol size={130} />
     <div class="stack">
       <h1 class="t-display-large">{i18n.m.app.name}</h1>
-      <p class="t-panel-title motto">{m.motto}</p>
+      <p class="t-panel-title motto">{hook ?? i18n.m.play.home.begin}</p>
     </div>
     {#if !game.info}
       <ErrorState title={m.noEngine} text={m.noEngineText} />
@@ -63,48 +74,19 @@
         </button>
       {/if}
       {#if game.info}
-        <a href="#/new" class={["t-card-title-small", { main: !last }]}>
-          {m.new}<span class="t-base">{m.newHint}</span>
-        </a>
+        <a href="#/new" class={["t-card-title-small", { main: !last }]}>{m.new}</a>
         {#if games.length}
           <a href="#/games" class="t-card-title-small">
             {m.open}<span class="t-base">{f.plural(m.saved, games.length)}</span>
           </a>
         {/if}
-      {/if}
-      {#if game.info}
-        <a href="#/scenarios" class="t-card-title-small">{w.scenarios}<span class="t-base">{w.scenariosHint}</span></a>
-        <a href="#/shared" class="t-card-title-small">{w.shared}<span class="t-base">{w.sharedHint}</span></a>
+        <a href="#/shared" class="t-card-title-small">{w.shared}</a>
       {/if}
       <a href="#/settings" class="t-card-title-small">{m.settings}</a>
-      <a href="#/gallery/foundations" class="t-card-title-small">{m.kit}</a>
     </nav>
   </div>
-  {#if last?.about}
-    {const about = $derived(last.about)}
-    <section class="last">
-      {#if about.looks}
-        <Portrait
-          person={faceKey({ looks: about.looks, female: about.female ?? true, age: age(last), seed: 0, you: true })}
-          name={about.name ?? ""}
-          shape="photo"
-          size={150}
-          height={184}
-          silent
-        />
-      {/if}
-      <div class="stack grow">
-        <span class="t-base you">{m.last}</span>
-        <strong class="t-panel-title">{about.name ?? m.alone}</strong>
-        <span class="t-base">{f.date(asDate(last.day ?? 0))}</span>
-        <KeyValues
-          rows={[
-            ...(about.town ? [{ label: m.born, value: about.town }] : []),
-            ...(about.people ? [{ label: m.people, value: people(about.people) }] : []),
-          ]}
-        />
-      </div>
-    </section>
+  {#if picture}
+    <img class="who" src={picture} alt={face?.name} />
   {/if}
   <p class="t-detail muted version">{fill(m.footer, { version })}</p>
 </main>
@@ -154,10 +136,6 @@
     min-width: 0;
   }
 
-  .grow {
-    flex: 1;
-  }
-
   .motto {
     font-weight: 400;
     letter-spacing: 0;
@@ -202,34 +180,16 @@
     letter-spacing: 0;
   }
 
-  .last {
+  .who {
     position: absolute;
-    right: 60px;
-    bottom: 60px;
-    width: 560px;
-    display: flex;
-    align-items: center;
-    gap: var(--space-18);
-    background: var(--overlay);
-    border: 1px solid var(--line);
-    border-radius: var(--radius-card);
-    padding: var(--space-14);
-  }
-
-  .you {
-    color: var(--you);
-    font-weight: 600;
+    right: 6%;
+    bottom: 0;
+    height: 88%;
   }
 
   .version {
     position: relative;
     padding: 0 var(--space-40) var(--space-26);
     margin-left: var(--space-40);
-  }
-
-  @media (max-width: 1500px) {
-    .last {
-      display: none;
-    }
   }
 </style>

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Gloss from "./Gloss.svelte";
   import Bar from "./Bar.svelte";
   import type { Tone } from "./types.ts";
 
@@ -13,7 +14,7 @@
 
 <div>
   <span class="head">
-    <span class={small ? "t-caption muted" : "t-base"}>{label}</span><span
+    <span class={small ? "t-caption muted" : "t-base"}><Gloss text={label} /></span><span
       class={[small ? "t-caption" : "t-base", "value numbers"]}
     >
       {text ?? value}
