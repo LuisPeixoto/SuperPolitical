@@ -2,6 +2,7 @@ import { ask } from "../engine/client.ts";
 import type { FoundingInfo } from "../engine/elections.ts";
 import type { Act, LawRule, OfficeDetails, RulesInfo, Texts } from "../engine/government.ts";
 import { i18n } from "../i18n/index.svelte.ts";
+import { tellRefusal } from "./refusal.ts";
 import { toasts } from "../ui/toasts.svelte.ts";
 
 /** What the player can decide. It never says yes by itself: every action goes to the engine, which may refuse it. */
@@ -34,9 +35,9 @@ class Power {
   async act(act: Act, done?: string): Promise<boolean> {
     this.busy = true;
     try {
-      const { refused } = await ask("act", act);
-      if (refused) {
-        toasts.show(i18n.m.power.refusals[refused], { tone: "warning" });
+      const answer = await ask("act", act);
+      if (answer.refused) {
+        tellRefusal(answer);
         return false;
       }
       await this.refresh();

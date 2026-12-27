@@ -7,9 +7,29 @@
   import { tone } from "./types.ts";
 
   let { list = toasts.list, inline = false }: { list?: readonly Toast[]; inline?: boolean } = $props();
+
+  /** An open dialog covers everything outside it and takes no clicks there, so the notices move into it while it is open. */
+  function follow(element: HTMLElement) {
+    if (inline) return;
+    const home = element.parentElement!;
+    const place = () => {
+      const open = [...document.querySelectorAll<HTMLElement>("dialog[open]")].at(-1) ?? home;
+      if (element.parentElement !== open) open.append(element);
+    };
+    $effect(() => {
+      void list.length;
+      place();
+    });
+    // `close` does not go up the page, but it can be heard on the way down.
+    document.addEventListener("close", place, true);
+    return () => {
+      document.removeEventListener("close", place, true);
+      element.remove();
+    };
+  }
 </script>
 
-<div class={["toaster", { inline }]} role="status">
+<div class={["toaster", { inline }]} role="status" {@attach follow}>
   {#each list as toast (toast.id)}
     <div class="toast" style:border-color={tone(toast.tone)}>
       {#if toast.tone === "warning" || toast.tone === "critical"}<span style:color={tone(toast.tone)}>
