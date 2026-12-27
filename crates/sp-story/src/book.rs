@@ -1,0 +1,529 @@
+//! The scenes, as they are written in `data/story`. A scene is data and never code: who is there, what is said, what can be answered and what each
+//! answer does. Everything is checked when the book opens, so a mistake in a text is found by the tests and not by a player.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::OnceLock;
+
+use serde::{Deserialize, Serialize};
+
+/// The same words in each language of the game. Between braces go names and what changes with them: `{rival}`, `{rival:ele|ela}`, `{city}`.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Texts {
+    pub pt: String,
+    pub en: String,
+}
+
+/// The parts of a day, in order.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Slot {
+    Morning,
+    Afternoon,
+    Evening,
+}
+
+impl Slot {
+    pub const ALL: [Self; 3] = [Self::Morning, Self::Afternoon, Self::Evening];
+}
+
+/// How a face looks while it speaks.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum Mood {
+    #[default]
+    Calm,
+    Smile,
+    Laugh,
+    Angry,
+    Hurt,
+    Tired,
+    Curious,
+    Afraid,
+    Cold,
+    /// A smile that is only of the mouth.
+    False,
+}
+
+/// What has to be true. Everything that is written must hold.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[serde(default, deny_unknown_fields, rename_all = "camelCase")]
+pub struct When {
+    /// Offices, by their name in the rules, or `none` for who has no office.
+    pub office: Vec<String>,
+    /// Marks that somebody left before.
+    pub marks: Vec<String>,
+    pub not: Vec<String>,
+    /// At least this much trust of somebody of the scene, and at most.
+    pub trust: BTreeMap<String, i64>,
+    pub distrust: BTreeMap<String, i64>,
+    /// At least this well known, from 0 to 3.
+    pub known: BTreeMap<String, u8>,
+    pub tired: Option<i64>,
+    pub rested: Option<i64>,
+    /// Days since the life of the player began.
+    pub after: i32,
+    pub before: Option<i32>,
+    pub tense: Option<i64>,
+    pub quiet: Option<i64>,
+    pub fame: Option<i64>,
+    /// Countries by their code. Empty is any.
+    pub country: Vec<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Role {
+    /// The name they have in the texts of this scene.
+    #[serde(rename = "as")]
+    pub name: String,
+    /// Who they are for the player: `aide`, `rival`, `child`... A name that is new makes somebody new, who stays in the life of the player.
+    pub key: String,
+    /// The scene can go on without them.
+    #[serde(default)]
+    pub optional: bool,
+    /// For somebody new.
+    #[serde(default)]
+    pub age: Option<(u32, u32)>,
+    #[serde(default)]
+    pub female: Option<bool>,
+    #[serde(default)]
+    pub title: Option<Texts>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Line {
+    /// Somebody of the scene. Nobody is what is seen or heard.
+    #[serde(default)]
+    pub who: Option<String>,
+    #[serde(default)]
+    pub mood: Mood,
+    pub pt: String,
+    pub en: String,
+    #[serde(default, rename = "if")]
+    pub when: When,
+}
+
+/// What an answer does. The world hears only what goes to the record.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(tag = "do", deny_unknown_fields, rename_all = "camelCase")]
+pub enum Effect {
+    Trust {
+        who: String,
+        by: i16,
+    },
+    Respect {
+        who: String,
+        by: i16,
+    },
+    Fear {
+        who: String,
+        by: i16,
+    },
+    /// What they owe the player. Below zero, the player owes them.
+    Owe {
+        who: String,
+        by: i16,
+    },
+    /// The player understands them better.
+    Know {
+        who: String,
+    },
+    /// Two people of the scene get closer or farther from each other.
+    Tie {
+        a: String,
+        b: String,
+        by: i16,
+    },
+    /// Political strength, out of 100.
+    Strength {
+        by: i64,
+    },
+    /// How known and liked the player is where they live, in thousandths.
+    Fame {
+        by: i64,
+    },
+    /// Own money, in thousandths of a yearly wage of the country.
+    Money {
+        by: i64,
+    },
+    Tired {
+        by: i64,
+    },
+    /// Peace with oneself.
+    Peace {
+        by: i64,
+    },
+    Family {
+        by: i64,
+    },
+    Tension {
+        by: i64,
+    },
+    Mark {
+        name: String,
+    },
+    Unmark {
+        name: String,
+    },
+    /// Something that comes back, with the same people.
+    Later {
+        scene: String,
+        days: (i32, i32),
+    },
+    Promise {
+        who: String,
+        key: String,
+        days: i32,
+        pt: String,
+        en: String,
+    },
+    Keep {
+        key: String,
+    },
+    Break {
+        key: String,
+    },
+    /// A line that is crossed once, and changes what can be done after.
+    Cross {
+        line: String,
+    },
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Choice {
+    pub pt: String,
+    pub en: String,
+    /// What the player can feel about it. Never how likely it is to work.
+    #[serde(default)]
+    pub hint: Option<Texts>,
+    #[serde(default, rename = "if")]
+    pub when: When,
+    #[serde(default, rename = "do")]
+    pub effects: Vec<Effect>,
+    #[serde(default)]
+    pub reply: Vec<Line>,
+    /// The part of the scene that comes next. Without one, the scene is over.
+    #[serde(default)]
+    pub then: Option<String>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Beat {
+    pub lines: Vec<Line>,
+    pub choices: Vec<Choice>,
+}
+
+/// What happens when the player is somewhere else.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Missed {
+    pub pt: String,
+    pub en: String,
+    #[serde(default, rename = "do")]
+    pub effects: Vec<Effect>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+pub struct Scene {
+    pub id: String,
+    pub slot: Slot,
+    /// Where it happens, by the name of the picture.
+    pub set: String,
+    pub title: Texts,
+    /// One sentence for the plan of the day.
+    pub teaser: Texts,
+    /// What is said at the end of the day before, when it is known to come.
+    #[serde(default)]
+    pub hook: Option<Texts>,
+    #[serde(default)]
+    pub when: When,
+    #[serde(default)]
+    pub cast: Vec<Role>,
+    /// How often it is chosen when it can happen. Zero is only when something calls it.
+    #[serde(default)]
+    pub weight: u32,
+    /// Days until it can happen again. Without it, once in a life.
+    #[serde(default)]
+    pub again: Option<i32>,
+    /// How much it pulls: 0 a rest, 1 daily life, 2 something that matters and 3 a turning point.
+    #[serde(default)]
+    pub pull: u8,
+    pub beats: BTreeMap<String, Beat>,
+    #[serde(default)]
+    pub missed: Option<Missed>,
+}
+
+pub const START: &str = "start";
+
+pub struct Book {
+    scenes: Vec<Scene>,
+}
+
+/// The files of the book, in the order they are read.
+const FILES: [(&str, &str); 4] = [
+    ("day", include_str!("../../../data/story/day.json")),
+    ("home", include_str!("../../../data/story/home.json")),
+    ("calls", include_str!("../../../data/story/calls.json")),
+    ("small", include_str!("../../../data/story/small.json")),
+];
+
+/// Pictures the interface can draw.
+pub const SETS: [&str; 16] = [
+    "office", "car", "gate", "home", "kitchen", "street", "plenary", "school", "hospital", "square", "door", "phone",
+    "party", "letter", "yard", "palace",
+];
+
+/// Roles that are there from the first day, when the life of the player has them.
+pub const CIRCLE: [&str; 12] = [
+    "partner",
+    "child",
+    "mother",
+    "father",
+    "aide",
+    "chief",
+    "rival",
+    "reporter",
+    "boss",
+    "neighbour",
+    "donor",
+    "head",
+];
+
+/// Marks that the world leaves, and not a scene.
+pub const OF_THE_WORLD: [&str; 6] = ["won-vote", "lost-vote", "took-office", "fell", "in-crisis", "at-war"];
+
+pub fn book() -> &'static Book {
+    static BOOK: OnceLock<Book> = OnceLock::new();
+    BOOK.get_or_init(|| {
+        let mut scenes = Vec::new();
+        for (name, text) in FILES {
+            match serde_json::from_str::<Vec<Scene>>(text) {
+                Ok(list) => scenes.extend(list),
+                // The files are part of the program, so this is a mistake of who wrote it, and the tests find it.
+                Err(why) => unreachable!("data/story/{name}.json: {why}"),
+            }
+        }
+        scenes.sort_by(|a, b| a.id.cmp(&b.id));
+        Book { scenes }
+    })
+}
+
+impl Book {
+    pub fn scene(&self, id: &str) -> Option<&Scene> {
+        self.scenes.binary_search_by(|one| one.id.as_str().cmp(id)).ok().map(|at| &self.scenes[at])
+    }
+
+    pub fn all(&self) -> &[Scene] {
+        &self.scenes
+    }
+
+    /// Every mistake in the book, in words.
+    pub fn faults(&self) -> Vec<String> {
+        let mut faults = Vec::new();
+        let mut marks_set: BTreeSet<String> = OF_THE_WORLD.iter().map(|&mark| mark.to_owned()).collect();
+        let mut marks_asked = BTreeSet::new();
+        for pair in self.scenes.windows(2).filter(|pair| pair[0].id == pair[1].id) {
+            faults.push(format!("{}: written twice", pair[0].id));
+        }
+        for scene in &self.scenes {
+            let mut say = |what: String| faults.push(format!("{}: {what}", scene.id));
+            if !SETS.contains(&scene.set.as_str()) {
+                say(format!("there is no picture \"{}\"", scene.set));
+            }
+            if !scene.beats.contains_key(START) {
+                say("it has no start".into());
+            }
+            let cast: Vec<&str> = scene.cast.iter().map(|role| role.name.as_str()).collect();
+            let known = |name: &str| cast.contains(&name);
+            for role in scene.cast.iter().filter(|role| !CIRCLE.contains(&role.key.as_str())) {
+                if role.title.is_none() || role.age.is_none() {
+                    say(format!("{} is somebody new and needs an age and a title", role.key));
+                }
+            }
+            let mut words: Vec<(&str, usize)> =
+                vec![(&scene.title.pt, 8), (&scene.title.en, 9), (&scene.teaser.pt, 18), (&scene.teaser.en, 20)];
+            let mut whens = vec![&scene.when];
+            let mut effects: Vec<&Effect> = scene.missed.iter().flat_map(|missed| &missed.effects).collect();
+            let mut reached = BTreeSet::from([START]);
+            for (name, beat) in &scene.beats {
+                if beat.choices.len() < 2 || beat.choices.len() > 5 {
+                    say(format!("{name} has {} answers", beat.choices.len()));
+                }
+                if beat.choices.iter().all(|choice| choice.when != When::default()) {
+                    say(format!("{name} may leave the player with nothing to answer"));
+                }
+                let lines = beat.lines.iter().chain(beat.choices.iter().flat_map(|choice| &choice.reply));
+                for line in lines {
+                    if line.who.as_deref().is_some_and(|who| !known(who)) {
+                        say(format!("{:?} speaks and is not there", line.who));
+                    }
+                    // Nobody reads a wall of text while somebody waits for an answer.
+                    words.extend([(line.pt.as_str(), 28), (line.en.as_str(), 32)]);
+                    whens.push(&line.when);
+                }
+                for choice in &beat.choices {
+                    words.extend([(choice.pt.as_str(), 14), (choice.en.as_str(), 16)]);
+                    if let Some(hint) = &choice.hint {
+                        words.extend([(hint.pt.as_str(), 7), (hint.en.as_str(), 8)]);
+                        if hint.pt.contains('%') {
+                            say("a hint says a chance in numbers".into());
+                        }
+                    }
+                    whens.push(&choice.when);
+                    effects.extend(&choice.effects);
+                    if let Some(then) = &choice.then {
+                        reached.insert(then.as_str());
+                        if !scene.beats.contains_key(then) {
+                            say(format!("it goes to \"{then}\", which does not exist"));
+                        }
+                    }
+                }
+            }
+            for name in scene.beats.keys().filter(|name| !reached.contains(name.as_str())) {
+                say(format!("nothing leads to \"{name}\""));
+            }
+            for (text, most) in words {
+                if text.trim().is_empty() {
+                    say("a text is empty".into());
+                }
+                if text.split_whitespace().count() > most {
+                    say(format!("more than {most} words: \"{text}\""));
+                }
+                for name in names_in(text) {
+                    if !known(name) && !["me", "city", "region", "country", "office"].contains(&name) {
+                        say(format!("\"{name}\" is not there: \"{text}\""));
+                    }
+                }
+            }
+            for when in whens {
+                marks_asked.extend(when.marks.iter().chain(&when.not).map(|mark| (mark.clone(), scene.id.clone())));
+                for name in when.trust.keys().chain(when.distrust.keys()).chain(when.known.keys()) {
+                    if !known(name) {
+                        say(format!("it asks about \"{name}\", who is not there"));
+                    }
+                }
+            }
+            for effect in effects {
+                let people: Vec<&String> = match effect {
+                    Effect::Trust { who, .. }
+                    | Effect::Respect { who, .. }
+                    | Effect::Fear { who, .. }
+                    | Effect::Owe { who, .. }
+                    | Effect::Know { who }
+                    | Effect::Promise { who, .. } => vec![who],
+                    Effect::Tie { a, b, .. } => vec![a, b],
+                    _ => vec![],
+                };
+                for who in people.into_iter().filter(|who| !known(who)) {
+                    say(format!("it changes \"{who}\", who is not there"));
+                }
+                match effect {
+                    Effect::Mark { name } | Effect::Cross { line: name } => {
+                        marks_set.insert(name.clone());
+                    }
+                    Effect::Keep { key } => {
+                        marks_set.insert(format!("kept {key}"));
+                    }
+                    Effect::Promise { key, .. } => {
+                        marks_set.extend([format!("broke {key}"), format!("kept {key}"), format!("promised {key}")]);
+                    }
+                    Effect::Later { scene: next, days } => {
+                        if self.scene(next).is_none() {
+                            say(format!("it calls \"{next}\", which does not exist"));
+                        }
+                        if days.0 < 0 || days.1 < days.0 {
+                            say(format!("it calls \"{next}\" between {} and {} days", days.0, days.1));
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+        for (mark, scene) in marks_asked.into_iter().filter(|(mark, _)| !marks_set.contains(mark)) {
+            faults.push(format!("{scene}: nobody leaves the mark \"{mark}\""));
+        }
+        faults
+    }
+}
+
+/// The names between braces of a text.
+fn names_in(text: &str) -> impl Iterator<Item = &str> {
+    text.split('{')
+        .skip(1)
+        .filter_map(|rest| rest.split('}').next())
+        .map(|inside| inside.split([':', '.']).next().unwrap_or(inside))
+}
+
+/// Who somebody is in a text.
+pub struct Named {
+    pub given: String,
+    pub family: String,
+    pub female: bool,
+}
+
+/// Puts names in a text. `{rival}` is the first name, `{rival.full}` the whole one and `{rival:ele|ela}` what changes with who it is.
+pub fn tell<'n>(
+    text: &str,
+    find: &dyn Fn(&str) -> Option<&'n Named>,
+    places: &dyn Fn(&str) -> Option<String>,
+) -> String {
+    let mut out = String::with_capacity(text.len() + 16);
+    let mut rest = text;
+    while let Some(from) = rest.find('{') {
+        let Some(to) = rest[from..].find('}') else { break };
+        out.push_str(&rest[..from]);
+        let inside = &rest[from + 1..from + to];
+        rest = &rest[from + to + 1..];
+        let (name, how) = inside.split_once([':', '.']).unwrap_or((inside, ""));
+        match (find(name), places(name)) {
+            (Some(who), _) if inside.contains(':') => {
+                let (his, hers) = how.split_once('|').unwrap_or((how, how));
+                out.push_str(if who.female { hers } else { his });
+            }
+            (Some(who), _) if how == "full" => {
+                out.push_str(&who.given);
+                out.push(' ');
+                out.push_str(&who.family);
+            }
+            (Some(who), _) if how == "family" => out.push_str(&who.family),
+            (Some(who), _) => out.push_str(&who.given),
+            (None, Some(place)) => out.push_str(&place),
+            // It stays in sight, so that a mistake is seen.
+            (None, None) => {
+                out.push('{');
+                out.push_str(inside);
+                out.push('}');
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_book_has_no_mistakes() {
+        let faults = book().faults();
+        assert!(faults.is_empty(), "{} faults:\n{}", faults.len(), faults.join("\n"));
+    }
+
+    #[test]
+    fn a_text_takes_the_names_and_the_gender_of_who_is_there() {
+        let ana = Named { given: "Ana".into(), family: "Reis".into(), female: true };
+        let find = |name: &str| (name == "rival").then_some(&ana);
+        let places = |name: &str| (name == "city").then(|| "Campos".to_owned());
+        let told = |text| tell(text, &find, &places);
+        assert_eq!(told("{rival.full} saiu. {rival:Ele|Ela} volta a {city}."), "Ana Reis saiu. Ela volta a Campos.");
+        assert_eq!(told("{rival} e {rival.family}"), "Ana e Reis");
+        assert_eq!(told("{nobody} fica"), "{nobody} fica");
+        assert_eq!(told("um { solto"), "um { solto");
+    }
+}

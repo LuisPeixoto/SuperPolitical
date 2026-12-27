@@ -3452,6 +3452,7 @@ dependencies = [
  "sp-politics",
  "sp-progress",
  "sp-society",
+ "sp-story",
 ]
 
 [[package]]
@@ -3647,6 +3648,7 @@ dependencies = [
  "sp-progress",
  "sp-save",
  "sp-society",
+ "sp-story",
  "tempfile",
 ]
 
@@ -3657,6 +3659,20 @@ dependencies = [
  "rayon",
  "sp-core",
  "sp-geo",
+ "sp-people",
+]
+
+[[package]]
+name = "sp-story"
+version = "1.0.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sp-core",
+ "sp-elections",
+ "sp-geo",
+ "sp-government",
+ "sp-lives",
  "sp-people",
 ]
 

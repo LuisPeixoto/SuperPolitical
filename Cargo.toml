@@ -28,6 +28,7 @@ sp-people = { path = "crates/sp-people" }
 sp-politics = { path = "crates/sp-politics" }
 sp-save = { path = "crates/sp-save" }
 sp-society = { path = "crates/sp-society" }
+sp-story = { path = "crates/sp-story" }
 sp-server = { path = "crates/sp-server" }
 sp-session = { path = "crates/sp-session" }
 clap = { version = "4", features = ["derive"] }
