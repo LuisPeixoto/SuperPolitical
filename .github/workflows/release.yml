@@ -31,7 +31,14 @@ jobs:
         run: |
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --title "Superpolitical $TAG" \
             --notes "See the [changelog](https://github.com/$GITHUB_REPOSITORY/blob/main/CHANGELOG.md)."
-          gh api "repos/$GITHUB_REPOSITORY/releases" --jq "map(select(.tag_name == \"$TAG\")) | length" | grep -qx 1
+          # The list takes some seconds to show what was just made.
+          for _ in $(seq 1 12); do
+            count=$(gh api "repos/$GITHUB_REPOSITORY/releases" --jq "map(select(.tag_name == \"$TAG\")) | length")
+            if [ "$count" = 1 ]; then exit 0; fi
+            sleep 5
+          done
+          echo "There are $count drafts of $TAG, and there must be one." >&2
+          exit 1
 
   installers:
     name: Installers (${{ matrix.name }})
