@@ -1,0 +1,17 @@
+[package]
+name = "sp-ages"
+description = "What a country remembers for generations, and what stops being impossible"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[dependencies]
+sp-core.workspace = true
+sp-geo.workspace = true
+sp-government.workspace = true
+
+[lints]
+workspace = true

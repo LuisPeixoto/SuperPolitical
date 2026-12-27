@@ -3369,6 +3369,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "sp-ages"
+version = "1.0.0"
+dependencies = [
+ "sp-core",
+ "sp-geo",
+ "sp-government",
+]
+
+[[package]]
 name = "sp-cli"
 version = "1.0.0"
 dependencies = [
@@ -3438,6 +3447,7 @@ dependencies = [
  "rayon",
  "serde",
  "serde_json",
+ "sp-ages",
  "sp-core",
  "sp-culture",
  "sp-economy",
@@ -3633,6 +3643,7 @@ dependencies = [
  "rayon",
  "serde",
  "serde_json",
+ "sp-ages",
  "sp-core",
  "sp-culture",
  "sp-economy",
