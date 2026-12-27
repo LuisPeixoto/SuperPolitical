@@ -9,7 +9,7 @@ pub mod stage;
 
 use serde::{Deserialize, Serialize};
 use sp_core::codec;
-use sp_core::{Because, Date, EffectKind, Event, EventId, EventKind, News, PersonId};
+use sp_core::{Because, Date, EffectKind, Event, EventId, EventKind, News, PersonId, Place};
 use sp_elections::Elections;
 use sp_geo::Geography;
 use sp_government::act::Me;
@@ -110,6 +110,21 @@ pub struct Hands<'a, 'w> {
     pub governments: &'a mut Governments,
 }
 
+/// What the world does to a country knocks on the door of who governs a part of it.
+fn crisis(kind: EventKind, office: Option<&str>) -> Option<&'static str> {
+    let office = office?;
+    let head = office == "head";
+    let governs = head || office == "governor" || office == "mayor";
+    match kind {
+        EventKind::ProtestsBegan if head => Some("crisis-protest"),
+        EventKind::RecessionBegan if head => Some("crisis-money"),
+        EventKind::EpidemicBegan if governs => Some("crisis-epidemic"),
+        EventKind::EnergyCrisis if governs => Some("crisis-dark"),
+        EventKind::StrikeBegan if governs => Some("crisis-strike"),
+        _ => None,
+    }
+}
+
 /// What a scene looks at before it happens. Looking changes nothing.
 #[derive(Clone, Copy)]
 pub struct Sight<'a> {
@@ -178,6 +193,8 @@ impl Story {
     fn hear(&mut self, hands: &mut Hands<'_, '_>, news: &[(EventId, Event)]) {
         let player = hands.world.people.player().map(|player| player.person);
         let day = hands.world.day;
+        let office = hands.governments.me.as_ref().map(|me| me.office.clone());
+        let home = player.map(|player| Place::Country(hands.world.people.country(player)));
         for (_, event) in news {
             let first = event.people.first().copied();
             match event.kind {
@@ -191,7 +208,13 @@ impl Story {
                     self.unmark("won-vote");
                 }
                 EventKind::TookOffice if first == player => self.mark("took-office", day),
-                _ => {}
+                kind => {
+                    if let Some(scene) = crisis(kind, office.as_deref()).filter(|_| home == Some(event.place))
+                        && self.rested(scene, day)
+                    {
+                        self.call(scene, day);
+                    }
+                }
             }
         }
     }

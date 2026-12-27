@@ -289,7 +289,7 @@
  {
   "id": "elevator",
   "slot": "morning",
-  "set": "office",
+  "set": "elevator",
   "title": {
    "pt": "O elevador parou",
    "en": "The elevator stopped"
@@ -728,7 +728,7 @@
  {
   "id": "bus-ride",
   "slot": "morning",
-  "set": "street",
+  "set": "bus",
   "title": {
    "pt": "O ônibus das seis",
    "en": "The six o'clock bus"

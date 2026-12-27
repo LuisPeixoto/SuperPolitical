@@ -265,17 +265,18 @@ pub struct Book {
 }
 
 /// The files of the book, in the order they are read.
-const FILES: [(&str, &str); 4] = [
+const FILES: [(&str, &str); 5] = [
     ("day", include_str!("../../../data/story/day.json")),
     ("home", include_str!("../../../data/story/home.json")),
     ("calls", include_str!("../../../data/story/calls.json")),
+    ("crisis", include_str!("../../../data/story/crisis.json")),
     ("small", include_str!("../../../data/story/small.json")),
 ];
 
 /// Pictures the interface can draw.
-pub const SETS: [&str; 16] = [
-    "office", "car", "gate", "home", "kitchen", "street", "plenary", "school", "hospital", "square", "door", "phone",
-    "party", "letter", "yard", "palace",
+pub const SETS: [&str; 18] = [
+    "elevator", "bus", "office", "car", "gate", "home", "kitchen", "street", "plenary", "school", "hospital", "square",
+    "door", "phone", "party", "letter", "yard", "palace",
 ];
 
 /// Roles that are there from the first day, when the life of the player has them.

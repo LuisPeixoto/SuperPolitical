@@ -77,6 +77,7 @@ impl Session {
             let today = world.today();
             json!({
                 "day": today.days(), "hour": story.hour, "tired": story.inner.tired, "peace": story.inner.peace, "tension": story.tension,
+                "strength": world.state().governments.me.as_ref().map(|me| me.capital / 1_000),
                 "cards": story.cards.iter().map(|one| card_json(world, story, one)).collect::<Vec<_>>(),
                 "now": now(world, story),
                 "last": last_answer(world, story, today),
@@ -177,8 +178,10 @@ fn answer<'s>(scene: &'s Scene, beat: &str, at: u8) -> Option<(&'s str, &'s str)
 
 /// What is on its way for tomorrow, when somebody could already feel it.
 fn tomorrow(world: &World, story: &Story, today: Date) -> Value {
-    let next = story.due.iter().filter(|due| due.on.days() <= today.days() + 1).filter_map(|due| {
-        let scene = book().scene(&due.scene)?;
+    // What comes tomorrow says so. What comes in some days is only felt when it was written how.
+    let next = story.due.iter().filter(|due| due.on.days() <= today.days() + 12).filter_map(|due| {
+        let scene =
+            book().scene(&due.scene).filter(|scene| due.on.days() <= today.days() + 1 || scene.hook.is_some())?;
         let alive = due.cast.iter().all(|(_, who)| world.state().people.is_alive(*who));
         alive.then_some((scene, due))
     });

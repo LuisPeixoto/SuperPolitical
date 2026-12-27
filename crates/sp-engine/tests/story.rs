@@ -5,7 +5,7 @@ mod common;
 
 use std::collections::BTreeMap;
 
-use sp_core::{EventKind, Random, Seed};
+use sp_core::{Because, EventKind, News, Random, Seed};
 use sp_engine::World;
 use sp_government::Refusal;
 use sp_story::book::{SETS, book};
@@ -54,6 +54,11 @@ fn a_life_of_scenes_never_stops_and_is_the_same_when_lived_again() {
         let mut times: BTreeMap<String, u32> = BTreeMap::new();
         let mut busy = 0;
         for day in 0..420 {
+            let mut today: Vec<&str> = story(&world).cards.iter().map(|card| card.scene.as_str()).collect();
+            let many = today.len();
+            today.sort_unstable();
+            today.dedup();
+            assert_eq!(today.len(), many, "the same thing does not happen twice in a day: {today:?}");
             let lived = play_day(&mut world, &mut random);
             busy += u32::from(!lived.is_empty());
             for one in lived {
@@ -116,4 +121,21 @@ fn an_observer_has_no_story_and_every_picture_is_used_by_somebody() {
     assert_eq!(world.live_scene(&Tale::Pass), Err(Refusal::Gone));
     let used: Vec<&str> = SETS.into_iter().filter(|set| book().all().iter().any(|scene| scene.set == *set)).collect();
     assert!(used.len() >= 13, "{used:?}");
+}
+
+#[test]
+fn what_shakes_the_country_knocks_on_the_door_of_who_governs_it() {
+    for (office, wanted) in [(Some("head"), true), (Some("councillor"), false)] {
+        let mut world = played(51, office, 44);
+        world.with_story(|story, stage| {
+            let story = story.as_mut().unwrap();
+            let player = stage.world.people.player().unwrap().person;
+            let country = stage.world.people.country(player);
+            let cause = stage.world.log.iter().next().unwrap().0;
+            let id = stage.world.write(News::of(EventKind::ProtestsBegan, country).because(Because::Event(cause)));
+            let event = stage.world.log.iter().find(|(at, _)| *at == id).unwrap().1.clone();
+            story.day(stage, &[(id, event)]);
+            assert_eq!(story.cards.iter().any(|card| card.scene == "crisis-protest"), wanted, "{office:?}");
+        });
+    }
 }

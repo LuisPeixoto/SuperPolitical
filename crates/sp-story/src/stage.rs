@@ -115,6 +115,12 @@ impl Story {
         Some(cast)
     }
 
+    /// Whether enough time passed since something like this was lived.
+    pub(crate) fn rested(&self, scene: &str, day: Date) -> bool {
+        let again = book().scene(scene).and_then(|scene| scene.again).unwrap_or(i32::MAX);
+        self.lived_on(scene).is_none_or(|last| day.days() - last.days() >= again)
+    }
+
     fn lived_on(&self, scene: &str) -> Option<Date> {
         self.lived.iter().rev().find(|one| one.scene == scene).map(|one| one.day)
     }
@@ -141,6 +147,9 @@ impl Story {
                 if late < PATIENCE {
                     self.due.push(due);
                 }
+                continue;
+            }
+            if self.cards.iter().any(|card| card.scene == due.scene) {
                 continue;
             }
             // What was called happens to the people who were there. When one of them is gone, it does not happen.
@@ -376,7 +385,8 @@ impl Story {
             Effect::Later { scene, days } => {
                 let mut random = hands.world.random(stream::STORY, self.due.len() as u32 | 1 << 28);
                 let wait = days.0 + random.below((days.1 - days.0 + 1) as u32) as i32;
-                if self.due.len() < 400 {
+                // The same thing is not called twice: the first time it was called is the one that counts.
+                if self.due.len() < 400 && !self.due.iter().any(|due| due.scene == *scene) {
                     self.due.push(Due { scene: scene.clone(), on: day.plus_days(wait.max(1)), cast: cast.clone() });
                 }
             }
