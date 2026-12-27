@@ -9,16 +9,19 @@
   import Card from "../ui/Card.svelte";
   import CardTitle from "../ui/CardTitle.svelte";
   import EmptyState from "../ui/EmptyState.svelte";
+  import Loading from "../ui/Loading.svelte";
   import ScreenTitle from "../ui/ScreenTitle.svelte";
   import { tone } from "../ui/types.ts";
   import { date } from "../world/text.ts";
 
   /** The office of now as a season: its curve is made of what was lived in it. */
   const m = $derived(i18n.m.public.season);
+  /** The engine answered. Before that, nothing is only not known yet. */
+  let loaded = $state(false);
   let data = $state.raw<PublicInfo | null>(null);
   $effect(() => {
     circle.follow();
-    void ask("public", {}).then((found) => (data = found));
+    void ask("public", {}).then((found) => ([data, loaded] = [found, true]));
   });
   const season = $derived(data?.season);
   const LONG = 48 * 30.4;
@@ -49,7 +52,9 @@
 </script>
 
 <Board>
-  {#if season}
+  {#if !loaded}
+    <Loading lines={8} />
+  {:else if season}
     <ScreenTitle title={fill(m.title, { office: office ?? "" })} sub={`${m.acts[season.act]}. ${m.texts[season.act]}`}>
       <span class="t-base">{fill(m.since, { day: date(season.since) })}</span>
     </ScreenTitle>
