@@ -188,7 +188,7 @@ They are files that end in `.world`, one for each game, in the folder of the app
 
 Copy one to keep it safe. *Verify*, in *Saved games*, checks a whole game.
 
-A game of version 0.3.0 opens in this one. It becomes a game of 0.4.0 and goes on from the same day, now with an economy. The old file stays beside it,
+A game of version 0.3.0 opens in this one. It becomes a game of 1.0.0 and goes on from the same day, now with an economy. The old file stays beside it,
 with `-0.3.0` at the end of the name. Games of 0.2.0 do not open.
 
 ## Without a mouse

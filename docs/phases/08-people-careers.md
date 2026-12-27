@@ -1,4 +1,4 @@
-# Phase 8: People, families and careers (v0.8.0)
+# Phase 8: People, families and careers (v1.0.0)
 
 > **Done** on 26 December 2026. How it works is in the [people guide](../people-guide.md). What was delivered differently from the plan:
 >

@@ -1,4 +1,4 @@
-# Phase 11: Immersion (v0.11.0)
+# Phase 11: Immersion (v1.0.0)
 
 > **Done** on 26 December 2026. How it works is in the [immersion guide](../immersion-guide.md). What was delivered differently from the plan:
 >

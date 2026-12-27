@@ -1,4 +1,4 @@
-# Phase 7: Geopolitics and defence (v0.7.0)
+# Phase 7: Geopolitics and defence (v1.0.0)
 
 > **Done** on 26 December 2026. How it works is in the [geopolitics guide](../geopolitics-guide.md). What was delivered differently from the plan:
 >

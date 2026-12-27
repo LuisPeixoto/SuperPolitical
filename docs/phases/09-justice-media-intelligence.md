@@ -1,4 +1,4 @@
-# Phase 9: Justice, media and intelligence (v0.9.0)
+# Phase 9: Justice, media and intelligence (v1.0.0)
 
 > **Done** on 26 December 2026. How it works is in the [institutions guide](../institutions-guide.md). What was delivered differently from the plan:
 >

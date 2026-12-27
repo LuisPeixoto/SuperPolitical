@@ -3370,7 +3370,7 @@ dependencies = [
 
 [[package]]
 name = "sp-cli"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "clap",
  "sp-core",
@@ -3384,14 +3384,14 @@ dependencies = [
 
 [[package]]
 name = "sp-core"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "sha2 0.10.9",
 ]
 
 [[package]]
 name = "sp-culture"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3409,7 +3409,7 @@ dependencies = [
 
 [[package]]
 name = "sp-economy"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "rayon",
  "sp-core",
@@ -3418,7 +3418,7 @@ dependencies = [
 
 [[package]]
 name = "sp-elections"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3433,7 +3433,7 @@ dependencies = [
 
 [[package]]
 name = "sp-engine"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "rayon",
  "serde",
@@ -3456,7 +3456,7 @@ dependencies = [
 
 [[package]]
 name = "sp-geo"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3466,7 +3466,7 @@ dependencies = [
 
 [[package]]
 name = "sp-geopolitics"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "rayon",
  "serde",
@@ -3482,7 +3482,7 @@ dependencies = [
 
 [[package]]
 name = "sp-government"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3496,7 +3496,7 @@ dependencies = [
 
 [[package]]
 name = "sp-import"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3508,7 +3508,7 @@ dependencies = [
 
 [[package]]
 name = "sp-institutions"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3526,7 +3526,7 @@ dependencies = [
 
 [[package]]
 name = "sp-lives"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3542,7 +3542,7 @@ dependencies = [
 
 [[package]]
 name = "sp-markets"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3561,7 +3561,7 @@ dependencies = [
 
 [[package]]
 name = "sp-people"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "rayon",
  "sp-core",
@@ -3570,7 +3570,7 @@ dependencies = [
 
 [[package]]
 name = "sp-politics"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3581,7 +3581,7 @@ dependencies = [
 
 [[package]]
 name = "sp-progress"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -3599,7 +3599,7 @@ dependencies = [
 
 [[package]]
 name = "sp-save"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "rusqlite",
  "sp-core",
@@ -3611,7 +3611,7 @@ dependencies = [
 
 [[package]]
 name = "sp-server"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "clap",
  "getrandom 0.3.4",
@@ -3626,7 +3626,7 @@ dependencies = [
 
 [[package]]
 name = "sp-session"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "rayon",
  "serde",
@@ -3652,7 +3652,7 @@ dependencies = [
 
 [[package]]
 name = "sp-society"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "rayon",
  "sp-core",
@@ -3738,7 +3738,7 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "superpolitical-desktop"
-version = "0.4.0"
+version = "1.0.0"
 dependencies = [
  "dirs 6.0.0",
  "serde",

@@ -1,4 +1,4 @@
-# Phase 5: Government and laws (v0.5.0)
+# Phase 5: Government and laws (v1.0.0)
 
 > **Done** on 26 December 2026. How it works is in the [government guide](../government-guide.md). What was delivered differently from the plan:
 >

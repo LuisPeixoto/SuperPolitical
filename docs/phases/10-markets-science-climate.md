@@ -1,4 +1,4 @@
-# Phase 10: Markets, science, climate and advisors (v0.10.0)
+# Phase 10: Markets, science, climate and advisors (v1.0.0)
 
 > **Done** on 26 December 2026. How it works is in the [markets, science and climate guide](../markets-climate-guide.md). What was delivered differently
 > from the plan:

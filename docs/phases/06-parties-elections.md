@@ -1,4 +1,4 @@
-# Phase 6: Parties and elections (v0.6.0), the first playable version
+# Phase 6: Parties and elections (v1.0.0), the first playable version
 
 > **Done** on 26 December 2026. How it works is in the [elections guide](../elections-guide.md). What was delivered differently from the plan:
 >

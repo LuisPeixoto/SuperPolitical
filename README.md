@@ -43,6 +43,10 @@ These are from the design reference. All of them are in the [screen index](docs/
 | The economy of a country, live | How people live in each state, and what each group thinks |
 | ![Indicator](docs/images/indicator.jpg) | ![Companies](docs/images/companies.jpg) |
 | Any number opens to say what it is made of and why it changed | Sectors, companies and who owns them |
+| ![Cabinet](docs/images/cabinet.jpg) | ![A vote](docs/images/vote.jpg) |
+| Ministers, the base of the government and who to convince | A law in the parliament, with the reason of each vote |
+| ![Scenarios](docs/images/scenarios.jpg) | ![A shared world](docs/images/shared.jpg) |
+| Your own world, lived for thirty years before anybody plays | One world for several people |
 
 These are pictures of the game. The [player guide](docs/player-guide.md) says how to use it.
 
